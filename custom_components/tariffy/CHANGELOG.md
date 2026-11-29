@@ -7,6 +7,16 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.2-beta.2] - 2026-11-29
+
+Erste Beta mit diesen Änderungen. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Kündigungsfrist in Tagen (#133).** Im Vertragsformular kannst Du die Kündigungsfrist zusätzlich zu den Monaten in Tagen eintragen (zum Beispiel 14 Tage zum Monatsende). Monate und Tage werden zusammengezählt. „Kündigen bis", das Erinnerungsdatum und das Panel nutzen beides. Verträge mit einer Frist in Monaten bleiben unverändert.
+- **Eigener Titel und Text der Kündigungs-Erinnerung.** Zwei freiwillige Felder ersetzen Titel und Text der Meldung (Dauerbenachrichtigung und Push). Die Platzhalter `[vertrag]`, `[ende]` und `[kuendigung_bis]` werden ersetzt. Leer = die Standardmeldung wie bisher.
+- **Uhrzeit der Kündigungs-Erinnerung.** Eine freiwillige Uhrzeit: Am fälligen Tag kommt die Meldung erst ab dieser Zeit (zum Beispiel 09:00). Leer = bei der ersten Aktualisierung des Tages wie bisher. Der Sensor „Kündigungs-Erinnerung" bekommt die Attribute `kuendigungsfrist_tage` und `uhrzeit`.
+
 ## [1.33.2-beta.1] - 2026-11-29
 
 Erste Beta von 1.33.2. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

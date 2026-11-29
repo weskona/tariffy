@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.2-beta.2] - 2026-11-29
+
+First beta with these changes. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Notice period in days (#133).** In the contract form you can enter the notice period in days (for example 14 days to the end of a month), in addition to the months. Months and days add up. "Cancel by", the reminder date and the panel use both. Contracts with a notice period in months stay as they are.
+- **Own title and text of the cancellation reminder.** Two optional fields replace the standard title and text of the reminder (persistent notification and push). The placeholders `[vertrag]`, `[ende]` and `[kuendigung_bis]` are replaced. Empty = the standard message as before.
+- **Time of the cancellation reminder.** An optional time: on the day it is due the message comes only from then on (for example 09:00). Empty = at the first update of the day as before. The sensor "Cancellation reminder" gets the attributes `kuendigungsfrist_tage` and `uhrzeit`.
+
 ## [1.33.2-beta.1] - 2026-11-29
 
 First beta of 1.33.2. Please report problems with the bug report form and mention this exact version.

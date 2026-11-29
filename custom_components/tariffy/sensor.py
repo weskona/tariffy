@@ -330,6 +330,8 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
             "bestaetigt": d.get("erinnerung_bestaetigt"),
             "monate_vorher": d.get("erinnerung_monate"),
             "kuendigungsfrist_monate": d.get("kuendigungsfrist"),
+            "kuendigungsfrist_tage": d.get("kuendigungsfrist_tage"),
+            "uhrzeit": d.get("erinnerung_uhrzeit"),
             "kuendigung_bis": _fmt_date(d.get("kuendigung_bis")),
         },
     ),

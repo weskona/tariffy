@@ -51,6 +51,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": "2026-09-30",
       "erinnerung_monate": 3,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -129,6 +130,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 3,
       "leasing_gutschrift": null,
@@ -233,6 +235,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -280,6 +283,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -377,6 +381,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": 23.4,
       "garten_verbrauch": 12.0,
@@ -424,6 +429,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -512,6 +518,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -559,6 +566,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -647,6 +655,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": "2026-03-30",
       "erinnerung_monate": 3,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -694,6 +703,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": "2026-06-30",
       "kuendigungsfrist": 3,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -782,6 +792,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -829,6 +840,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -917,6 +929,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -964,6 +977,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -1059,6 +1073,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1138,6 +1153,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 2,
       "leasing_gutschrift": null,
@@ -1226,6 +1242,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": "2024-04-01",
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1273,6 +1290,7 @@
       "kredit_zinsen_gesamt": 101066.88,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": 240.0,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -1361,6 +1379,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1408,6 +1427,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": 0.0,
@@ -1496,6 +1516,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1543,6 +1564,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -1716,6 +1738,19 @@
           }
         },
         {
+          "name": "kuendigungsfrist_tage",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "number": {
+              "max": 365.0,
+              "min": 0.0,
+              "mode": "box",
+              "step": 1.0
+            }
+          }
+        },
+        {
           "default": "3",
           "name": "erinnerung_monate",
           "required": true,
@@ -1733,6 +1768,36 @@
               ],
               "sort": false,
               "translation_key": "erinnerung"
+            }
+          }
+        },
+        {
+          "name": "erinnerung_uhrzeit",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "time": {}
+          }
+        },
+        {
+          "name": "erinnerung_titel",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        {
+          "name": "erinnerung_text",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": true,
+              "multiple": false
             }
           }
         },
@@ -4118,6 +4183,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "3",
             "name": "erinnerung_monate",
             "required": true,
@@ -4135,6 +4213,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -4553,6 +4661,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -4570,6 +4691,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -4898,6 +5049,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -4915,6 +5079,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -5121,6 +5315,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -5138,6 +5345,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -5511,6 +5748,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -5528,6 +5778,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -5871,6 +6151,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -5888,6 +6181,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -6375,6 +6698,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "3",
             "name": "erinnerung_monate",
             "required": true,
@@ -6392,6 +6728,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -6612,6 +6978,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -6629,6 +7008,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -6849,6 +7258,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -6866,6 +7288,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -7086,6 +7538,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -7103,6 +7568,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -7512,6 +8007,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -7529,6 +8037,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },

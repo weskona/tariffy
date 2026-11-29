@@ -15,7 +15,11 @@
           "ende": "Vertragsende / Laufzeit bis",
           "mindestlaufzeit": "Mindestlaufzeit (Monate)",
           "kuendigungsfrist": "Kündigungsfrist (Monate)",
+          "kuendigungsfrist_tage": "Kündigungsfrist (Tage)",
           "erinnerung_monate": "Kündigung erinnern",
+          "erinnerung_uhrzeit": "Uhrzeit der Erinnerung",
+          "erinnerung_titel": "Titel der Erinnerung (eigener)",
+          "erinnerung_text": "Text der Erinnerung (eigener)",
           "notify_target": "Benachrichtigungs-Ziel (notify-Dienst)"
         },
         "data_description": {
@@ -28,7 +32,11 @@
           "ende": "Letzter Gültigkeitstag des Vertrags",
           "mindestlaufzeit": "Optional. Das Panel zeigt, bis wann der Vertrag mindestens läuft (Beginn + Mindestlaufzeit).",
           "kuendigungsfrist": "Optional. Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende.",
+          "kuendigungsfrist_tage": "Optional. Tage vor Vertragsende, bis zu denen die Kündigung vorliegen muss, zu den Monaten oben addiert (zum Beispiel 14 Tage zum Monatsende).",
           "erinnerung_monate": "Wie viele Monate vor Ablauf der Kündigungsfrist soll erinnert werden (ohne eingetragene Frist: vor Vertragsende)?",
+          "erinnerung_uhrzeit": "Optional. Die Erinnerung kommt am fälligen Tag erst ab dieser Uhrzeit (zum Beispiel 09:00). Leer = bei der ersten Aktualisierung des Tages.",
+          "erinnerung_titel": "Optional. Eigener Titel der Erinnerung. Platzhalter: [vertrag] (Name), [ende] (Vertragsende), [kuendigung_bis] (letzter Kündigungstag). Leer = Standardtitel.",
+          "erinnerung_text": "Optional. Eigener Text der Erinnerung, gleiche Platzhalter wie beim Titel. Leer = Standardtext.",
           "notify_target": "HA-Benachrichtigungsdienst für die Kündigungs-Erinnerung (z. B. notify.mobile_app)"
         }
       },
@@ -46,7 +54,11 @@
           "ende": "Vertragsende / Laufzeit bis",
           "mindestlaufzeit": "Mindestlaufzeit (Monate)",
           "kuendigungsfrist": "Kündigungsfrist (Monate)",
+          "kuendigungsfrist_tage": "Kündigungsfrist (Tage)",
           "erinnerung_monate": "Kündigung erinnern",
+          "erinnerung_uhrzeit": "Uhrzeit der Erinnerung",
+          "erinnerung_titel": "Titel der Erinnerung (eigener)",
+          "erinnerung_text": "Text der Erinnerung (eigener)",
           "notify_target": "Benachrichtigungs-Ziel (notify-Dienst)"
         },
         "data_description": {
@@ -59,7 +71,11 @@
           "ende": "Letzter Gültigkeitstag des Vertrags",
           "mindestlaufzeit": "Optional. Das Panel zeigt, bis wann der Vertrag mindestens läuft (Beginn + Mindestlaufzeit).",
           "kuendigungsfrist": "Optional. Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende.",
+          "kuendigungsfrist_tage": "Optional. Tage vor Vertragsende, bis zu denen die Kündigung vorliegen muss, zu den Monaten oben addiert (zum Beispiel 14 Tage zum Monatsende).",
           "erinnerung_monate": "Wie viele Monate vor Ablauf der Kündigungsfrist soll erinnert werden (ohne eingetragene Frist: vor Vertragsende)?",
+          "erinnerung_uhrzeit": "Optional. Die Erinnerung kommt am fälligen Tag erst ab dieser Uhrzeit (zum Beispiel 09:00). Leer = bei der ersten Aktualisierung des Tages.",
+          "erinnerung_titel": "Optional. Eigener Titel der Erinnerung. Platzhalter: [vertrag] (Name), [ende] (Vertragsende), [kuendigung_bis] (letzter Kündigungstag). Leer = Standardtitel.",
+          "erinnerung_text": "Optional. Eigener Text der Erinnerung, gleiche Platzhalter wie beim Titel. Leer = Standardtext.",
           "notify_target": "HA-Benachrichtigungsdienst für die Kündigungs-Erinnerung (z. B. notify.mobile_app)"
         }
       },

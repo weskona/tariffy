@@ -137,6 +137,8 @@ CONTRACT_FIELDS = (
     "erinnerung_bestaetigt",
     "erinnerung_monate",
     "kuendigungsfrist",
+    "kuendigungsfrist_tage",
+    "erinnerung_uhrzeit",
     "kuendigung_bis",
     "mindestlaufzeit",
     "mindestlaufzeit_bis",

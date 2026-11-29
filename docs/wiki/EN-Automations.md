@@ -20,7 +20,7 @@ Tariffy already reminds and warns with notifications. With automations you can e
 
 | Sensor | Example ID | What the examples use |
 |--------|------------|-----------------------|
-| Cancellation reminder | `sensor.strom_haus_cancellation_reminder` | Value: reminder date as text (DD.MM.YYYY); attributes `aktiv`, `bestaetigt`, `monate_vorher`, `kuendigungsfrist_monate`, `kuendigung_bis` |
+| Cancellation reminder | `sensor.strom_haus_cancellation_reminder` | Value: reminder date as text (DD.MM.YYYY); attributes `aktiv`, `bestaetigt`, `monate_vorher`, `kuendigungsfrist_monate`, `kuendigungsfrist_tage`, `uhrzeit`, `kuendigung_bis` |
 | Refund/balance due (contract end) | `sensor.strom_haus_refund_balance_due_contract_end` | Value: forecast in €, negative means balance due; attribute `abschlag_warnung_aktiv` |
 | Instalment adjustment (recommended) | `sensor.strom_haus_instalment_adjustment_recommended` | Value: recommended instalment per month; attributes `aktueller_abschlag`, `differenz` |
 | Projected kilometres at return | `sensor.car_lease_projected_kilometres_at_return` | Attributes `mehr_km`, `minder_km`, `abweichung_ende` |
@@ -32,7 +32,7 @@ The examples use the notation from Home Assistant 2024.10 on (`triggers`, `actio
 
 ## Cancellation reminder
 
-The built-in reminder reports once as a persistent notification and once as a push to the contract's notification target. This automation repeats the message **every morning at 9:00** while the reminder is active, and reports it at once when it starts. It stops by itself as soon as you press **Confirm cancellation**, because the attribute `aktiv` then becomes `false`, and once the contract end has passed.
+The built-in reminder reports once as a persistent notification and once as a push to the contract's notification target. You set time, title and text of the message in the contract form (see [Contract end and switching](EN-Contract-End-and-Switching#time-title-and-text-of-the-message)). This automation repeats the message **every morning at 9:00** while the reminder is active, and reports it at once when it starts. It stops by itself as soon as you press **Confirm cancellation**, because the attribute `aktiv` then becomes `false`, and once the contract end has passed.
 
 ```yaml
 alias: Tariffy Strom Haus - remind to cancel

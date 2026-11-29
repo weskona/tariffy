@@ -51,7 +51,11 @@ from .const import (
     CONF_BRENNWERT,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
+    CONF_ERINNERUNG_TEXT,
+    CONF_ERINNERUNG_TITEL,
+    CONF_ERINNERUNG_UHRZEIT,
     CONF_KUENDIGUNGSFRIST,
+    CONF_KUENDIGUNGSFRIST_TAGE,
     CONF_MINDESTLAUFZEIT,
     CONF_KUENDIGUNG_BESTAETIGT,
     CONF_NOTIFY_GESENDET,
@@ -287,6 +291,7 @@ def _keep_internal_state(alt: dict[str, Any], neu: dict[str, Any]) -> dict[str, 
         alt.get(CONF_ENDE) != ergebnis.get(CONF_ENDE)
         or str(alt.get(CONF_ERINNERUNG_MONATE, "")) != str(ergebnis.get(CONF_ERINNERUNG_MONATE, ""))
         or _monate(alt, CONF_KUENDIGUNGSFRIST) != _monate(ergebnis, CONF_KUENDIGUNGSFRIST)
+        or _monate(alt, CONF_KUENDIGUNGSFRIST_TAGE) != _monate(ergebnis, CONF_KUENDIGUNGSFRIST_TAGE)
     ):
         ergebnis.pop(CONF_KUENDIGUNG_BESTAETIGT, None)
         ergebnis.pop(CONF_NOTIFY_GESENDET, None)
@@ -507,11 +512,19 @@ def _common_schema(
     fields[_opt(CONF_ENDE, d.get(CONF_ENDE))] = selector.DateSelector()
     fields[_opt(CONF_MINDESTLAUFZEIT, d.get(CONF_MINDESTLAUFZEIT))] = _monate_feld()
     fields[_opt(CONF_KUENDIGUNGSFRIST, d.get(CONF_KUENDIGUNGSFRIST))] = _monate_feld()
+    fields[_opt(CONF_KUENDIGUNGSFRIST_TAGE, d.get(CONF_KUENDIGUNGSFRIST_TAGE))] = selector.NumberSelector(
+        selector.NumberSelectorConfig(min=0, max=365, step=1, mode=selector.NumberSelectorMode.BOX)
+    )
     fields[
         vol.Required(
             CONF_ERINNERUNG_MONATE, default=d.get(CONF_ERINNERUNG_MONATE, "3")
         )
     ] = _select(ERINNERUNG_OPTIONS, translation_key="erinnerung")
+    fields[_opt(CONF_ERINNERUNG_UHRZEIT, d.get(CONF_ERINNERUNG_UHRZEIT))] = selector.TimeSelector()
+    fields[_opt(CONF_ERINNERUNG_TITEL, d.get(CONF_ERINNERUNG_TITEL))] = selector.TextSelector()
+    fields[_opt(CONF_ERINNERUNG_TEXT, d.get(CONF_ERINNERUNG_TEXT))] = selector.TextSelector(
+        selector.TextSelectorConfig(multiline=True)
+    )
     notify_options = _notify_options(hass)
     if notify_options:
         fields[_opt(CONF_NOTIFY_TARGET, d.get(CONF_NOTIFY_TARGET))] = _select(notify_options, custom=True)

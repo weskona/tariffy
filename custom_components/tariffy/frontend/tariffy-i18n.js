@@ -57,7 +57,7 @@ export const I18N = {
     reminderDate: "Reminder from", reminderActive: "Active", reminderDone: "Acknowledged",
     nextStart: "Start", nextEnd: "End", nextProvider: "Provider", nextTariff: "Tariff",
     nextPrice: "Unit price", nextInstalment: "Instalment",
-    months: "{n} months", yes: "yes", no: "no",
+    months: "{n} months", daysN: "{n} days", yes: "yes", no: "no",
     actConfirmWarning: "Acknowledge warning", actConfirmCancel: "Acknowledge cancellation",
     actYesAck: "Yes, acknowledge", actCancel: "Cancel",
     actAskWarning: "Acknowledge the instalment warning? It will not be shown again for this contract unless the forecast recovers first.",
@@ -240,7 +240,7 @@ export const I18N = {
     reminderDate: "Erinnerung ab", reminderActive: "Aktiv", reminderDone: "Bestätigt",
     nextStart: "Beginn", nextEnd: "Ende", nextProvider: "Anbieter", nextTariff: "Tarif",
     nextPrice: "Arbeitspreis", nextInstalment: "Abschlag",
-    months: "{n} Monate", yes: "ja", no: "nein",
+    months: "{n} Monate", daysN: "{n} Tage", yes: "ja", no: "nein",
     actConfirmWarning: "Warnung bestätigen", actConfirmCancel: "Kündigung bestätigen",
    
     actYesAck: "Ja, bestätigen", actCancel: "Abbrechen",

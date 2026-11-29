@@ -1010,7 +1010,7 @@ class TariffyPanel extends HTMLElement {
   }
 
   _fieldSpec(raw, dlg, step) {
-    const kind = ["date", "text", "number", "select", "entity", "boolean", "icon"].find((k) => raw.selector && k in raw.selector) || null;
+    const kind = ["date", "time", "text", "number", "select", "entity", "boolean", "icon"].find((k) => raw.selector && k in raw.selector) || null;
     const sel = kind === "select" ? raw.selector.select : {};
     const suggested = raw.description && raw.description.suggested_value;
     const initial = suggested !== undefined && suggested !== null ? suggested : raw.default;
@@ -1284,7 +1284,7 @@ class TariffyPanel extends HTMLElement {
         h("datalist", { id: list }, ids.map((id) => h("option", { value: id }))),
       ];
     }
-    const type = f.kind === "date" ? "date" : "text";
+    const type = f.kind === "date" ? "date" : f.kind === "time" ? "time" : "text";
     return [h("input", { ...common, type, inputmode: f.kind === "number" ? "decimal" : null, autocomplete: "off" })];
   }
 
@@ -2656,7 +2656,9 @@ class TariffyPanel extends HTMLElement {
         row(this._t("remaining"), isNum(c.restlaufzeit) ? this._t("daysLeft", { n: c.restlaufzeit }) : null),
         row(this._t("minTerm"), isNum(c.mindestlaufzeit)
           ? `${this._t("months", { n: c.mindestlaufzeit })}${c.mindestlaufzeit_bis ? ` · ${this._t("untilDate", { d: this._date(c.mindestlaufzeit_bis) })}` : ""}` : null),
-        row(this._t("noticePeriod"), isNum(c.kuendigungsfrist) ? this._t("months", { n: c.kuendigungsfrist }) : null),
+        row(this._t("noticePeriod"), (isNum(c.kuendigungsfrist) || isNum(c.kuendigungsfrist_tage))
+          ? [isNum(c.kuendigungsfrist) ? this._t("months", { n: c.kuendigungsfrist }) : null,
+            isNum(c.kuendigungsfrist_tage) ? this._t("daysN", { n: c.kuendigungsfrist_tage }) : null].filter(Boolean).join(" + ") : null),
         row(this._t("cancelBy"), c.kuendigung_bis ? this._date(c.kuendigung_bis) : null),
         row(this._t("reminderDate"), c.erinnerung_datum
           ? `${this._date(c.erinnerung_datum)} · ${c.erinnerung_bestaetigt ? this._t("reminderDone") : c.erinnerung_aktiv ? this._t("reminderActive") : this._t("months", { n: c.erinnerung_monate })}`

@@ -165,6 +165,12 @@ CONF_ERINNERUNG_MONATE = "erinnerung_monate"
 # Optional, in Monaten: Kuendigungsfrist (die Erinnerung bezieht sich dann auf den letzten
 # Kuendigungstag statt auf das Vertragsende) und Mindestvertragslaufzeit (nur Anzeige).
 CONF_KUENDIGUNGSFRIST = "kuendigungsfrist"
+# Optional: Kuendigungsfrist zusaetzlich in Tagen (zu den Monaten addiert), eigener Titel/Text der
+# Erinnerung (Platzhalter [vertrag], [ende], [kuendigung_bis]) und Uhrzeit, ab der sie kommt.
+CONF_KUENDIGUNGSFRIST_TAGE = "kuendigungsfrist_tage"
+CONF_ERINNERUNG_TITEL = "erinnerung_titel"
+CONF_ERINNERUNG_TEXT = "erinnerung_text"
+CONF_ERINNERUNG_UHRZEIT = "erinnerung_uhrzeit"
 
 # PV-Autarkie in der Prognose (nur Strom, optional, standardmaessig aus): der Gesamtverbrauch des Hauses
 # (und beim Zweizaehlertarif der des Niedertarifs) ergibt mit dem Bezugssensor des Vertrags die Autarkie je Monat.

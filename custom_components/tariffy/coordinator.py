@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import calendar
 from collections.abc import Callable
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -48,7 +48,11 @@ from .const import (
     CONF_BRENNWERT,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
+    CONF_ERINNERUNG_TEXT,
+    CONF_ERINNERUNG_TITEL,
+    CONF_ERINNERUNG_UHRZEIT,
     CONF_KUENDIGUNGSFRIST,
+    CONF_KUENDIGUNGSFRIST_TAGE,
     CONF_MINDESTLAUFZEIT,
     CONF_ERSTE_ZAHLUNG,
     CONF_ARCHIVIERT,
@@ -291,6 +295,38 @@ def _monate_wert(value: Any) -> int:
     """Monate aus einer optionalen Eingabe (leer, 0 oder ungueltig = 0)."""
     zahl = _f(value)
     return int(zahl) if zahl is not None and zahl > 0 else 0
+
+
+def _tage_wert(value: Any) -> int:
+    """Tage aus einer optionalen Eingabe (leer, 0 oder ungueltig = 0)."""
+    return _monate_wert(value)
+
+
+def _uhrzeit_wert(value: Any) -> time | None:
+    """Uhrzeit "HH:MM" oder "HH:MM:SS" aus der Eingabe; leer oder ungueltig = None."""
+    if not value:
+        return None
+    try:
+        teile = [int(teil) for teil in str(value).split(":")[:2]]
+        return time(teile[0], teile[1])
+    except (ValueError, IndexError):
+        return None
+
+
+def _erinnerungstext(vorlage: str, **werte: str) -> str:
+    """Setzt die Platzhalter [vertrag], [ende] und [kuendigung_bis] in einen eigenen
+    Text ein; alles andere bleibt unveraendert stehen."""
+    for name, wert in werte.items():
+        vorlage = vorlage.replace("[" + name + "]", wert)
+    return vorlage
+
+
+def _kuendigung_bis(ende: date | None, monate: int, tage: int) -> date | None:
+    """Letzter Tag, an dem noch gekuendigt werden kann: Vertragsende minus Frist
+    (erst die Monate, dann die Tage); None ohne Ende oder ohne Frist."""
+    if ende is None or not (monate or tage):
+        return None
+    return _minus_months(ende, monate) - timedelta(days=tage)
 
 
 def _minus_months(d: date, months: int) -> date:
@@ -754,6 +790,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             async_track_time_change(hass, _midnight_refresh, hour=0, minute=0, second=1)
         )
 
+        # Eigene Uhrzeit der Kuendigungs-Erinnerung: zu dieser Minute neu rechnen, damit
+        # sie puenktlich kommt und nicht erst beim naechsten 6h-Poll.
+        uhrzeit = _uhrzeit_wert(entry.data.get(CONF_ERINNERUNG_UHRZEIT))
+        if uhrzeit is not None:
+            entry.async_on_unload(
+                async_track_time_change(
+                    hass, _midnight_refresh, hour=uhrzeit.hour, minute=uhrzeit.minute, second=5
+                )
+            )
+
     @property
     def _notification_id(self) -> str:
         return f"{NOTIFY_ID_PREFIX}{self.entry.entry_id}"
@@ -954,11 +1000,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 else {}
             ),
             # die Erinnerung haengt an der Kuendigungsfrist: sie bleibt beim Wechsel erhalten
-            **(
-                {CONF_KUENDIGUNGSFRIST: self.entry.data[CONF_KUENDIGUNGSFRIST]}
-                if self.entry.data.get(CONF_KUENDIGUNGSFRIST) not in (None, "")
-                else {}
-            ),
+            **{
+                key: self.entry.data[key]
+                for key in (
+                    CONF_KUENDIGUNGSFRIST,
+                    CONF_KUENDIGUNGSFRIST_TAGE,
+                    CONF_ERINNERUNG_TITEL,
+                    CONF_ERINNERUNG_TEXT,
+                    CONF_ERINNERUNG_UHRZEIT,
+                )
+                if self.entry.data.get(key) not in (None, "")
+            },
             CONF_NOTIFY_TARGET: self.entry.data.get(CONF_NOTIFY_TARGET),
         }
         for feld in BASIS_FELDER:
@@ -1039,23 +1091,47 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     ) -> None:
         if not aktiv:
             return
+        # Eigene Uhrzeit: vorher bleibt die Erinnerung stumm (und wird zu dieser Zeit
+        # durch eine Aktualisierung ausgeloest, siehe __init__).
+        uhrzeit = _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT))
+        if uhrzeit is not None and dt_util.now().time() < uhrzeit:
+            return
         frist = _monate_wert(data.get(CONF_KUENDIGUNGSFRIST))
-        kuendigung_bis = _minus_months(ende, frist) if (ende is not None and frist) else None
-        title = f"Kündigung: {self.entry.title}"
+        tage = _tage_wert(data.get(CONF_KUENDIGUNGSFRIST_TAGE))
+        kuendigung_bis = _kuendigung_bis(ende, frist, tage)
         ende_str = ende.isoformat() if ende else "?"
-        message = (
-            f"Vertrag **{data.get(CONF_ANBIETER) or ''}** "
-            f"({data.get(CONF_TARIF) or ''}) läuft am **{ende_str}** aus.\n\n"
-            + (
-                f"Kündigungsfrist {frist} Monat(e): Die Kündigung muss **bis {kuendigung_bis.isoformat()}** "
-                f"vorliegen. Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
-                if frist and kuendigung_bis
-                else f"Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
+        bis_str = kuendigung_bis.isoformat() if kuendigung_bis else ""
+        title = f"Kündigung: {self.entry.title}"
+        eigener_titel = str(data.get(CONF_ERINNERUNG_TITEL) or "").strip()
+        eigener_text = str(data.get(CONF_ERINNERUNG_TEXT) or "").strip()
+        if eigener_titel:
+            title = _erinnerungstext(
+                eigener_titel, vertrag=self.entry.title, ende=ende_str, kuendigung_bis=bis_str
             )
-            + "Bitte rechtzeitig kündigen oder den Folgevertrag eintragen.\n\n"
-            "_Diese Meldung bleibt bestehen, bis du sie über den Button "
-            "'Kündigung bestätigen' quittierst._"
-        )
+        if eigener_text:
+            message = _erinnerungstext(
+                eigener_text, vertrag=self.entry.title, ende=ende_str, kuendigung_bis=bis_str
+            )
+        else:
+            if frist and tage:
+                frist_str = f"{frist} Monat(e) und {tage} Tag(e)"
+            elif tage:
+                frist_str = f"{tage} Tag(e)"
+            else:
+                frist_str = f"{frist} Monat(e)"
+            message = (
+                f"Vertrag **{data.get(CONF_ANBIETER) or ''}** "
+                f"({data.get(CONF_TARIF) or ''}) läuft am **{ende_str}** aus.\n\n"
+                + (
+                    f"Kündigungsfrist {frist_str}: Die Kündigung muss **bis {bis_str}** "
+                    f"vorliegen. Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
+                    if (frist or tage) and kuendigung_bis
+                    else f"Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
+                )
+                + "Bitte rechtzeitig kündigen oder den Folgevertrag eintragen.\n\n"
+                "_Diese Meldung bleibt bestehen, bis du sie über den Button "
+                "'Kündigung bestätigen' quittierst._"
+            )
         await self.hass.services.async_call(
             "persistent_notification",
             "create",
@@ -2148,11 +2224,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         monate = int(data.get(CONF_ERINNERUNG_MONATE) or 0)
         bestaetigt = bool(data.get(CONF_KUENDIGUNG_BESTAETIGT))
         frist = _monate_wert(data.get(CONF_KUENDIGUNGSFRIST))
+        frist_tage = _tage_wert(data.get(CONF_KUENDIGUNGSFRIST_TAGE))
         mindest = _monate_wert(data.get(CONF_MINDESTLAUFZEIT))
         # letzter Tag, an dem noch gekuendigt werden kann; die Erinnerung kommt `monate` davor
-        kuendigung_bis = _minus_months(ende, frist) if (ende is not None and frist) else None
+        kuendigung_bis = _kuendigung_bis(ende, frist, frist_tage)
         erinnerung_datum = (
-            _minus_months(ende, monate + frist) if (ende is not None and monate) else None
+            _minus_months(ende, monate + frist) - timedelta(days=frist_tage)
+            if (ende is not None and monate)
+            else None
         )
         mindestlaufzeit_bis = _plus_months(beginn, mindest) if (beginn is not None and mindest) else None
         archiviert_am = _parse_date(data.get(CONF_ARCHIVIERT))
@@ -2295,6 +2374,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "erinnerung_bestaetigt": bestaetigt,
             "erinnerung_monate": monate,
             "kuendigungsfrist": frist or None,
+            "kuendigungsfrist_tage": frist_tage or None,
+            "erinnerung_uhrzeit": (
+                _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)).strftime("%H:%M")
+                if _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)) is not None
+                else None
+            ),
             "kuendigung_bis": kuendigung_bis,
             "mindestlaufzeit": mindest or None,
             "mindestlaufzeit_bis": mindestlaufzeit_bis,
