@@ -124,6 +124,7 @@ def _arbeitspreis_attrs(d: dict[str, Any]) -> dict[str, Any]:
         "arbeitspreis_aktuell": d.get("arbeitspreis_aktuell"),
         "arbeitspreis_mittelwert": d.get("arbeitspreis_mittelwert"),
         "arbeitspreis_gewichtet": d.get("arbeitspreis_gewichtet"),
+        "arbeitspreis_abrechnung": d.get("arbeitspreis_abrechnung"),
     }
 
 

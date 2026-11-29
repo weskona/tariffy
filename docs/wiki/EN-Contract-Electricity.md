@@ -99,6 +99,18 @@ Tariffy then replaces the unit price with the **average of the price sensor sinc
 
 > **Good to know:** If your contract has a **consumption sensor**, the average is **weighted by your consumption**: every hour counts as much as you used in it, like the bill of a dynamic tariff (Σ consumption × price ÷ Σ consumption). Whoever shifts consumption into cheap hours therefore gets a lower price. Without consumption data (or with the dual tariff HT/NT) Tariffy uses the simple mean of the hourly values. If the price sensor has no mean in its statistics (for example a sensor with `state_class: total` or none), Tariffy uses the hourly state instead. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
 
+### Price from the supplier's cost statistic
+
+Some integrations record what each hour **really cost**. The official Tibber integration keeps the statistic **"Home totalCost"** (`tibber:energy_totalcost_…`). Pick it in **Supplier's cost statistic (optional)**. Any statistic with a sum in your currency works, so the one of another supplier integration does too.
+
+Tariffy then divides the cost by your consumption from the consumption sensor: Σ cost ÷ Σ kWh, only over the hours the supplier has already reported (Tibber reports a few hours late). That is what a kWh really costs you, also with quarter-hour prices, and it keeps working while the price sensor is unavailable. No price sensor is needed for it, and the markup is not added (the cost already contains it). The attribute `arbeitspreis_abrechnung` on the sensor **Unit price** shows this price.
+
+- It needs a **consumption sensor**, otherwise the cost cannot be split into kWh. The dual tariff (HT/NT) does not have the field.
+- If consumption is in the statistics for less than 80 % of the cost hours (for example because the meter was set up later), Tariffy falls back to the price sensor or the entered unit price as above.
+- Without the field nothing changes.
+- **Base price:** Tibber's statistic also contains the fixed fees (Tibber fee, grid fee, metering), spread over the days. Then enter a **base price of 0**, otherwise they count twice. The price from the statistic is therefore a bit above the plain unit price on the bill. If another supplier's statistic has no fees in it, keep the base price as usual.
+- On a [next contract](EN-Next-Contract-or-Renew) the statistic stays unless you enter a new one there.
+
 ## Feed-in tariff
 
 The field **Feed-in tariff (per kWh, optional)** stores the remuneration for electricity fed into the grid (for example with photovoltaics). It is available everywhere and shown as the sensor **Feed-in tariff**. Tariffy calculates **nothing** with it: there is no revenue calculation and the cost does not change.

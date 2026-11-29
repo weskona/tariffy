@@ -100,6 +100,7 @@ from .const import (
     CONF_ARBEITSPREIS_NACHT,
     CONF_ARBEITSPREIS_SENSOR,
     CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_EINSPEISEVERGUETUNG,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_TAG,
@@ -578,6 +579,9 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
                 CONF_ARBEITSPREIS, default=d.get(CONF_ARBEITSPREIS, 0.0)
             ): _preis(0.0001),
             **_dynamischer_tarif_fields(d),
+            _opt(CONF_KOSTEN_STATISTIK, d.get(CONF_KOSTEN_STATISTIK)): selector.StatisticSelector(
+                selector.StatisticSelectorConfig()
+            ),
             vol.Required(
                 CONF_GRUNDPREIS, default=d.get(CONF_GRUNDPREIS, 0.0)
             ): _preis(0.01),
@@ -944,6 +948,10 @@ def _next_schema(d: dict[str, Any], *, energie: bool, gas: bool = False, ht_nt: 
             fields[_opt(k(CONF_ARBEITSPREIS_AUFSCHLAG), d.get(k(CONF_ARBEITSPREIS_AUFSCHLAG)))] = (
                 _preis(0.0001)
             )
+            if not ht_nt:
+                fields[_opt(k(CONF_KOSTEN_STATISTIK), d.get(k(CONF_KOSTEN_STATISTIK)))] = (
+                    selector.StatisticSelector(selector.StatisticSelectorConfig())
+                )
         fields[_opt(k(CONF_GRUNDPREIS), d.get(k(CONF_GRUNDPREIS)))] = _preis(0.01)
         fields[_opt(k(CONF_ABSCHLAG), d.get(k(CONF_ABSCHLAG)))] = _preis(0.01)
         fields[_opt(k(CONF_JAHRESVERBRAUCH), d.get(k(CONF_JAHRESVERBRAUCH)))] = (

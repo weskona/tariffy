@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.2-beta.3] - 2026-11-29
+
+Dritte Beta von 1.33.2. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Strom: Arbeitspreis aus der Kosten-Statistik des Anbieters (#130, Vorschlag von PXLJAKE).** Neues optionales Feld **Kosten-Statistik des Anbieters** bei Stromverträgen (ein Zähler), auch für den Folgevertrag. Manche Integrationen speichern, was jede Stunde wirklich gekostet hat, zum Beispiel die offizielle Tibber-Integration (`tibber:energy_totalcost_…`). Mit Verbrauchssensor nimmt Tariffy dann den Arbeitspreis daraus: Summe der Kosten ÷ Summe der kWh deines eigenen Zählers, über die Stunden, die der Anbieter schon geliefert hat. Das deckt Viertelstundenpreise ab und klappt auch, wenn der Preissensor gerade ausfällt; ein Preissensor ist nicht nötig und es kommt kein Aufschlag dazu. Die Tibber-Statistik enthält auch die festen Gebühren, der Grundpreis ist dann 0. Der Sensor **Arbeitspreis** bekommt das Attribut `arbeitspreis_abrechnung`. Steht für weniger als 80 % der Kosten-Stunden ein Verbrauch in der Statistik, bleibt der Preissensor oder der eingetragene Preis. **Bestehende Verträge ändern sich nicht**: Das Feld ist standardmäßig leer, und ohne es rechnet alles genau wie bisher.
+
 ## [1.33.2-beta.2] - 2026-11-29
 
 Erste Beta mit diesen Änderungen. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

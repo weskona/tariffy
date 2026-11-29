@@ -1010,7 +1010,7 @@ class TariffyPanel extends HTMLElement {
   }
 
   _fieldSpec(raw, dlg, step) {
-    const kind = ["date", "time", "text", "number", "select", "entity", "boolean", "icon"].find((k) => raw.selector && k in raw.selector) || null;
+    const kind = ["date", "time", "text", "number", "select", "entity", "statistic", "boolean", "icon"].find((k) => raw.selector && k in raw.selector) || null;
     const sel = kind === "select" ? raw.selector.select : {};
     const suggested = raw.description && raw.description.suggested_value;
     const initial = suggested !== undefined && suggested !== null ? suggested : raw.default;
@@ -1273,6 +1273,17 @@ class TariffyPanel extends HTMLElement {
     if (f.kind === "select" && !f.custom) {
       return [h("select", { ...common, onchange: (ev) => { dlg.values[f.name] = ev.target.value; } },
         f.options.map((o) => h("option", { value: o.value, text: o.label })))];
+    }
+    if (f.kind === "statistic") { // free text, suggesting the recorder's statistics with a sum
+      const list = `dl-${f.name}`;
+      const datalist = h("datalist", { id: list }, (this._statIds || []).map((id) => h("option", { value: id })));
+      if (!this._statIds && this._hass && this._hass.callWS) {
+        this._hass.callWS({ type: "recorder/list_statistic_ids", statistic_type: "sum" }).then((rows) => {
+          this._statIds = rows.map((r) => r.statistic_id).sort();
+          datalist.replaceChildren(...this._statIds.map((id) => h("option", { value: id })));
+        }).catch(() => { this._statIds = []; });
+      }
+      return [h("input", { ...common, type: "text", list, autocomplete: "off", spellcheck: "false" }), datalist];
     }
     if (f.kind === "entity" || f.kind === "select") { // free text with suggestions
       const list = `dl-${f.name}`;

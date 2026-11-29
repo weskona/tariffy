@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.2-beta.3] - 2026-11-29
+
+Third beta of 1.33.2. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Electricity: unit price from the supplier's cost statistic (#130, suggested by PXLJAKE).** New optional field **Supplier's cost statistic** on electricity contracts (single register), also for the next contract. Some integrations record what each hour really cost, for example the official Tibber integration (`tibber:energy_totalcost_…`). With a consumption sensor Tariffy then takes the unit price from it: sum of the cost ÷ sum of the kWh of your own meter, over the hours the supplier has already reported. That covers quarter-hour prices and keeps working while the price sensor is unavailable; no price sensor is needed and no markup is added. Tibber's statistic also contains the fixed fees, so the base price should then be 0. The sensor **Unit price** gets the attribute `arbeitspreis_abrechnung`. With consumption for less than 80 % of the cost hours the price sensor or the entered price stays. **Existing contracts are not changed**: the field is empty by default, and without it everything is calculated exactly as before.
+
 ## [1.33.2-beta.2] - 2026-11-29
 
 First beta with these changes. Please report problems with the bug report form and mention this exact version.
