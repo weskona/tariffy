@@ -54,10 +54,15 @@ Tariffy manages your utility and service contracts in Home Assistant: electricit
 
 ### Installation
 
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=weskona&repository=tariffy&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open Tariffy inside the Home Assistant Community Store."></a>
-  <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=tariffy"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Open your Home Assistant instance and start setting up Tariffy."></a>
-</p>
+Install Tariffy with HACS (the button adds the repository and opens it):
+
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=weskona&repository=tariffy&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open Tariffy inside the Home Assistant Community Store."></a>
+
+Already installed? Jump straight to setup:
+
+<a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=tariffy"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Open your Home Assistant instance and start setting up Tariffy."></a>
+
+#### Install manually
 
 1. HACS → Integrations → ⋮ → **Custom repositories**
 2. URL: `https://github.com/weskona/tariffy` – Category: **Integration**
@@ -88,10 +93,15 @@ Tariffy verwaltet Deine Energie- und Dienstleistungsverträge in Home Assistant:
 
 ### Installation
 
-<p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=weskona&repository=tariffy&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Öffnet Tariffy in HACS in deiner Home-Assistant-Instanz."></a>
-  <a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=tariffy"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Startet die Einrichtung von Tariffy in deiner Home-Assistant-Instanz."></a>
-</p>
+Tariffy mit HACS installieren (der Button fügt das Repository hinzu und öffnet es):
+
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=weskona&repository=tariffy&category=integration"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Öffnet Tariffy in HACS in deiner Home-Assistant-Instanz."></a>
+
+Schon installiert? Direkt zur Einrichtung:
+
+<a href="https://my.home-assistant.io/redirect/config_flow_start/?domain=tariffy"><img src="https://my.home-assistant.io/badges/config_flow_start.svg" alt="Startet die Einrichtung von Tariffy in deiner Home-Assistant-Instanz."></a>
+
+#### Manuell installieren
 
 1. HACS → Integrationen → ⋮ → **Benutzerdefinierte Repositories**
 2. URL: `https://github.com/weskona/tariffy` – Kategorie: **Integration**
