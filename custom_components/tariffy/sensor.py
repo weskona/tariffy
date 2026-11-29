@@ -39,6 +39,7 @@ from .const import (
     CONF_KUNDENNUMMER,
     CONF_MARKTLOKATION,
     CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -153,6 +154,10 @@ class VertragSensorDescription(SensorEntityDescription):
     leasing_only: bool = False
     leasing_too: bool = False  # Fahrzeugsensor der Versicherung, den auch ein Leasingvertrag bekommt
     currency_icon: bool = False
+    # Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch): die Abschlag-Sensoren
+    # entfallen, dafuer gibt es die Kosten des laufenden Monats
+    mit_abschlag_only: bool = False
+    ohne_abschlag_only: bool = False
 
 
 def _guthaben_icon_fn(key: str) -> Callable[[dict[str, Any]], str]:
@@ -198,11 +203,13 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         translation_key="abschlag",
         state_class=SensorStateClass.MEASUREMENT,
         currency_icon=True,
+        mit_abschlag_only=True,
         value_fn=lambda d: d.get(CONF_ABSCHLAG),
     ),
     VertragSensorDescription(
         key="jahreskosten",
         translation_key="jahreskosten",
+        mit_abschlag_only=True,
         icon="mdi:cash-multiple",
         state_class=SensorStateClass.MEASUREMENT,
         value_fn=lambda d: d.get("jahreskosten"),
@@ -561,6 +568,7 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
     VertragSensorDescription(
         key="prognose_real",
         translation_key="prognose_real",
+        mit_abschlag_only=True,
         icon="mdi:calculator-variant",
         icon_fn=_guthaben_icon_fn("prognose_real"),
         value_fn=lambda d: d.get("prognose_real"),
@@ -610,6 +618,24 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         },
     ),
     VertragSensorDescription(
+        key="kosten_monat",
+        translation_key="kosten_monat",
+        icon="mdi:calendar-month-outline",
+        state_class=SensorStateClass.MEASUREMENT,
+        ohne_abschlag_only=True,
+        value_fn=lambda d: d.get("kosten_monat"),
+        attr_fn=lambda d: dict(d.get("monat_details") or {}),
+    ),
+    VertragSensorDescription(
+        key="prognose_monat",
+        translation_key="prognose_monat",
+        icon="mdi:calendar-clock",
+        state_class=SensorStateClass.MEASUREMENT,
+        ohne_abschlag_only=True,
+        value_fn=lambda d: d.get("prognose_monat"),
+        attr_fn=lambda d: dict(d.get("monat_details") or {}),
+    ),
+    VertragSensorDescription(
         key="kosten_ht_bisher",
         translation_key="kosten_ht_bisher",
         currency_icon=True,
@@ -635,6 +661,7 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
     VertragSensorDescription(
         key="guthaben_bisher",
         translation_key="guthaben_bisher",
+        mit_abschlag_only=True,
         icon="mdi:calculator-variant",
         icon_fn=_guthaben_icon_fn("guthaben_bisher"),
         state_class=SensorStateClass.MEASUREMENT,
@@ -658,6 +685,7 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
     VertragSensorDescription(
         key="empfohlener_abschlag",
         translation_key="empfohlener_abschlag",
+        mit_abschlag_only=True,
         icon="mdi:cash-check",
         state_class=SensorStateClass.MEASUREMENT,
         energie_only=True,
@@ -676,6 +704,7 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
     VertragSensorDescription(
         key="abschlag_anpassung_empfohlen",
         translation_key="abschlag_anpassung_empfohlen",
+        mit_abschlag_only=True,
         icon="mdi:cash-sync",
         icon_fn=_abschlag_anpassung_icon,
         state_class=SensorStateClass.MEASUREMENT,
@@ -714,6 +743,7 @@ async def async_setup_entry(
     hat_aussen = bool(coordinator.data.get("aussenzaehler"))
     ist_kredit = sparte == SPARTE_LOAN
     ist_leasing = sparte == SPARTE_LEASING
+    ohne_abschlag = bool(coordinator.data.get(CONF_OHNE_ABSCHLAG))
 
     def _passend(desc: VertragSensorDescription) -> bool:
         if desc.energie_only and not ist_energie:
@@ -737,6 +767,10 @@ async def async_setup_entry(
         if desc.loan_only and not ist_kredit:
             return False
         if desc.leasing_only and not ist_leasing:
+            return False
+        if desc.mit_abschlag_only and ohne_abschlag:
+            return False
+        if desc.ohne_abschlag_only and not ohne_abschlag:
             return False
         return True
 
@@ -781,7 +815,7 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
         elif key == "jahreskosten":
             self._attr_native_unit_of_measurement = currency
-        elif key in ("prognose_real", "bonus", "kosten_bisher", "guthaben_bisher", "kosten_ht_bisher", "kosten_nt_bisher", "garten_kosten", "abwasser_kosten", "kredit_restschuld", "kredit_gezahlt", "kredit_restsumme", "kredit_zinsen_bisher", "leasing_km_kosten"):
+        elif key in ("prognose_real", "bonus", "kosten_bisher", "kosten_monat", "prognose_monat", "guthaben_bisher", "kosten_ht_bisher", "kosten_nt_bisher", "garten_kosten", "abwasser_kosten", "kredit_restschuld", "kredit_gezahlt", "kredit_restsumme", "kredit_zinsen_bisher", "leasing_km_kosten"):
             self._attr_native_unit_of_measurement = currency
         elif key in ("verbrauch_bisher", "verbrauch_hochgerechnet", "verbrauch_letzte_laufzeit", "garten_verbrauch", "abwasserpflichtiger_verbrauch"):
             if sparte in (GAS_SPARTE, WASSER_SPARTE):

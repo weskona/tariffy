@@ -80,6 +80,7 @@ from .const import (
     CONF_NOTIFY_GESENDET,
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -736,6 +737,10 @@ async def _get_price_stats(
 # Mindestanteil der Kosten-Stunden des Anbieters, fuer die auch der Zaehler einen Wert hat.
 # Darunter (Zaehler erst spaeter eingerichtet, lange Recorder-Luecke) passt der Preis nicht.
 KOSTEN_MIN_ABDECKUNG = 0.8
+# Spielraum der Plausibilitaetspruefung Monatsverbrauch <= Verbrauch seit Vertragsbeginn
+# (beide kommen aus Statistiken mit leicht verschiedenen Zeitpunkten)
+MONAT_TOLERANZ_KWH = 0.5
+MONAT_TOLERANZ_ANTEIL = 0.01
 
 
 def _entry_ts(entry: dict[str, Any]) -> float | None:
@@ -845,6 +850,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_date_nt: date | None = None
         # Aussenzaehler eines Wasservertrags: Offset je Sensor (Datum, sum, state)
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
+        # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
+        self._monat_offsets: dict[tuple[str, date], tuple[float | None, float | None]] = {}
         # PV-Autarkie: Monatsverbraeuche des Vorjahres je (Sensor, Monatsbeginn); Vergangenes aendert sich nicht
         self._pv_monate: dict[tuple[str, date], float] = {}
         self._pv_mittelwerte: dict[tuple[str, date], float] = {}
@@ -922,7 +929,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "ende": alt.get(CONF_ENDE) or heute.isoformat(),
             "arbeitspreis": _f(alt.get(CONF_ARBEITSPREIS)),
             "grundpreis": _f(alt.get(CONF_GRUNDPREIS)),
-            "abschlag": _f(alt.get(CONF_ABSCHLAG)),
+            # ohne Abschlag (monatliche Abrechnung) gab es keinen Abschlag, auch keine 0
+            "abschlag": (
+                None
+                if alt.get(CONF_OHNE_ABSCHLAG) and alt.get(CONF_SPARTE) == SPARTE_ELECTRICITY
+                else _f(alt.get(CONF_ABSCHLAG))
+            ),
             "kosten": _zahl(d.get("kredit_gezahlt") if kredit else d.get("kosten_bisher")),
             "abschlag_gezahlt": _zahl(d.get("abschlag_bisher_gezahlt")),
             "saldo": _zahl(d.get("guthaben_bisher")),
@@ -1659,6 +1671,125 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "naeherung": naeherung,
         }
 
+    async def _verbrauch_seit(self, sensor_id: str, tag: date) -> float | None:
+        """Verbrauch (kWh) eines Zaehlers seit Tagesbeginn von `tag`, aus den Langzeitstatistiken
+        wie der Verbrauch seit Vertragsbeginn (siehe _pick_verbrauch_delta()). Der Stand am
+        Monatsbeginn aendert sich nicht mehr und wird gecacht."""
+        key = (sensor_id, tag)
+        if key not in self._monat_offsets:
+            offset = await _get_historic_value(self.hass, sensor_id, tag)
+            if offset[0] is None:
+                return None
+            self._monat_offsets = {key: offset}  # nur der laufende Monat
+        offset_sum, offset_state = self._monat_offsets[key]
+        aktuell_sum, aktuell_state = await _get_latest_sum(self.hass, sensor_id)
+        live_state = self.hass.states.get(sensor_id)
+        live_val = _f(live_state.state) if live_state else None
+        if aktuell_sum is None:
+            aktuell_sum = live_val
+        if live_val is not None:
+            aktuell_state = live_val
+        return _pick_verbrauch_delta(
+            aktuell_sum, offset_sum, aktuell_state, offset_state,
+            await _einheit_faktor(self.hass, sensor_id),
+        )
+
+    async def _monatsrechnung(
+        self,
+        data: dict[str, Any],
+        beginn: date | None,
+        ende: date | None,
+        arbeitspreis: float | None,
+        grundpreis: float | None,
+        aufschlag: float,
+        verbrauch_gesamt: float | None = None,
+    ) -> dict[str, Any]:
+        """Kosten des laufenden Kalendermonats und Prognose der Monatsrechnung, fuer Strom ohne
+        Abschlag (der Anbieter rechnet jeden Monat den Verbrauch ab).
+
+        Kosten = Verbrauch seit Monatsbeginn x Preis des Monats + Grundpreis anteilig bis jetzt.
+        Prognose = Verbrauch auf den ganzen Monat hochgerechnet x Preis + voller Grundpreis.
+        Preis: aus der Kosten-Statistik des Anbieters, wenn eingetragen und genug Stunden da sind
+        ("abrechnung"); sonst beim dynamischen Tarif der verbrauchsgewichtete Preis dieses Monats
+        (sonst der Mittelwert dieses Monats, sonst der Arbeitspreis des Vertrags).
+        Beginnt oder endet der Vertrag in diesem Monat, zaehlt nur der Teil mit Vertrag."""
+        sensor_id = data.get(CONF_VERBRAUCH_SENSOR)
+        jetzt = dt_util.now()
+        heute = jetzt.date()
+        if not sensor_id or (beginn is not None and beginn > heute):
+            return {}
+        monatsanfang = heute.replace(day=1)
+        tage_im_monat = calendar.monthrange(heute.year, heute.month)[1]
+        monatsende = monatsanfang + timedelta(days=tage_im_monat)  # erster Tag des Folgemonats
+        start = max(monatsanfang, beginn) if beginn else monatsanfang
+        stop = min(monatsende, ende + timedelta(days=1)) if ende else monatsende
+        tz = dt_util.get_default_time_zone()
+        start_dt = datetime.combine(start, datetime.min.time()).replace(tzinfo=tz)
+        stop_dt = datetime.combine(stop, datetime.min.time()).replace(tzinfo=tz)
+        vergangen = (min(jetzt, stop_dt) - start_dt).total_seconds() / 86400
+        gesamt = (stop_dt - start_dt).total_seconds() / 86400
+        if vergangen <= 0 or gesamt <= 0:
+            return {}
+
+        verbrauch = await self._verbrauch_seit(sensor_id, start)
+        if verbrauch is None:
+            return {}
+        # Plausibilitaet (wie #126): der Monat kann nicht mehr verbraucht haben als die ganze
+        # Laufzeit. Sonst lieferte die Statistik einen falschen Startwert (z. B. 0 und damit den
+        # ganzen Zaehlerstand), und lieber "unbekannt" als eine riesige Monatsrechnung.
+        if verbrauch_gesamt is not None and verbrauch > verbrauch_gesamt + max(
+            MONAT_TOLERANZ_KWH, verbrauch_gesamt * MONAT_TOLERANZ_ANTEIL
+        ):
+            return {}
+
+        preis, methode = arbeitspreis, "vertrag"
+        preis_sensor = data.get(CONF_ARBEITSPREIS_SENSOR)
+        if preis_sensor:
+            einfach, gewichtet = await _get_price_stats(
+                self.hass, preis_sensor, sensor_id, start_dt, jetzt
+            )
+            if gewichtet is not None:
+                preis, methode = gewichtet + aufschlag, "verbrauchsgewichtet"
+            elif einfach is not None:
+                preis, methode = einfach + aufschlag, "mittelwert"
+        kosten_id = data.get(CONF_KOSTEN_STATISTIK)
+        if kosten_id:
+            # die echten Kosten des Anbieters fuer diesen Monat haben Vorrang (siehe
+            # _get_price_from_costs); erst ab genug abgedeckten Stunden, sonst wie oben
+            aus_kosten = await _get_price_from_costs(
+                self.hass, kosten_id, sensor_id, start_dt, jetzt
+            )
+            if aus_kosten is not None and aus_kosten[1] >= KOSTEN_MIN_ABDECKUNG:
+                preis, methode = aus_kosten[0], "abrechnung"
+        if preis is None:
+            return {}
+
+        grund_monat = (grundpreis or 0.0) * gesamt / tage_im_monat
+        grund_bisher = (grundpreis or 0.0) * vergangen / tage_im_monat
+        # in den ersten Stunden des Monats waere die Hochrechnung reiner Zufall
+        verbrauch_prognose = verbrauch * gesamt / vergangen if vergangen >= 0.5 else None
+        return {
+            "kosten": round(verbrauch * preis + grund_bisher, 2),
+            "prognose": (
+                round(verbrauch_prognose * preis + grund_monat, 2)
+                if verbrauch_prognose is not None
+                else None
+            ),
+            "details": {
+                "monat_ab": start.isoformat(),
+                "verbrauch_monat": round(verbrauch, 2),
+                "verbrauch_prognose": (
+                    round(verbrauch_prognose, 1) if verbrauch_prognose is not None else None
+                ),
+                "preis_monat": round(preis, 6),
+                "preis_methode": methode,
+                "grundpreis_bisher": round(grund_bisher, 2),
+                "grundpreis_monat": round(grund_monat, 2),
+                "tage_vergangen": round(vergangen, 2),
+                "tage_gesamt": round(gesamt, 2),
+            },
+        }
+
     async def _verbrauch_bisher_fuer_sensor(
         self,
         sensor_id: str | None,
@@ -1894,6 +2025,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         grundpreis = _f(data.get(CONF_GRUNDPREIS))
         abschlag = _f(data.get(CONF_ABSCHLAG))
+        # Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch, z. B. Tibber): ohne Abschlag
+        # gibt es kein Guthaben, keine Nachzahlung und keine Abschlag-Empfehlung. Ein Abschlag von
+        # 0 wuerde sonst jeden Monat die vollen Kosten als "Nachzahlung" zeigen.
+        ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG)) and data.get(CONF_SPARTE) == SPARTE_ELECTRICITY
+        if ohne_abschlag:
+            abschlag = None
         verbrauch = _f(data.get(CONF_JAHRESVERBRAUCH))
         brennwert = _f(data.get(CONF_BRENNWERT))
         zustandszahl = _f(data.get(CONF_ZUSTANDSZAHL))
@@ -2259,6 +2396,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             2,
                         )
 
+        monat: dict[str, Any] = {}
+        if ohne_abschlag:
+            monat = await self._monatsrechnung(
+                data, beginn, ende, arbeitspreis, grundpreis, arbeitspreis_aufschlag,
+                verbrauch_gesamt=verbrauch_bisher,
+            )
+
         # Tag/Nacht-Tarif (Economy 7 / TOU)
         arbeitspreis_nacht = _f(data.get(CONF_ARBEITSPREIS_NACHT))
         verbrauch_tag = _f(data.get(CONF_JAHRESVERBRAUCH_TAG))
@@ -2425,6 +2569,10 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "arbeitspreis_gewichtet": arbeitspreis_gewichtet,
             "arbeitspreis_abrechnung": arbeitspreis_abrechnung,
             CONF_KOSTEN_STATISTIK: data.get(CONF_KOSTEN_STATISTIK),
+            CONF_OHNE_ABSCHLAG: ohne_abschlag,
+            "kosten_monat": monat.get("kosten"),
+            "prognose_monat": monat.get("prognose"),
+            "monat_details": monat.get("details"),
             CONF_GRUNDPREIS: grundpreis,
             CONF_ABSCHLAG: abschlag,
             CONF_JAHRESVERBRAUCH: verbrauch,
@@ -2472,7 +2620,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             "abschlagsverlauf": [
                 {"ab": tag.isoformat(), "betrag": round(betrag, 6), "betrag_je_zahlung": round(betrag * ZAHLWEISE_MONATE[zahlweise], 2)}
-                for tag, betrag in abschlag_plan(data)
+                for tag, betrag in ([] if ohne_abschlag else abschlag_plan(data))
             ],
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,

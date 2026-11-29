@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.2-beta.4] - 2026-11-29
+
+Vierte Beta von 1.33.2. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Strom ohne Abschlag: Monatsrechnung (#130, Vorschlag von PXLJAKE).** Neuer Schalter **Kein Abschlag (monatliche Abrechnung nach Verbrauch)** bei Stromverträgen (ein Zähler), für Anbieter wie Tibber, Rabot oder Octopus, die jeden Monat genau den Verbrauch abbuchen. Bisher zeigte ein Abschlag von 0 die gesamten Kosten als wachsende „Nachzahlung“. Mit dem Schalter werden die Sensoren **Abschlag**, **Abschlag (Vertragslaufzeit)**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** nicht angelegt, dafür zwei neue: **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)** (brauchen einen Verbrauchssensor). Der Preis des Monats kommt aus der Kosten-Statistik des Anbieters, wenn eingetragen, sonst aus dem nach Verbrauch gewichteten Preis dieses Monats, sonst aus dem Arbeitspreis. Das Panel zeigt statt des Saldos die Monatsrechnung und blendet die gezahlten Abschläge aus. Der Schalter geht mit zum Folgevertrag (Haken **Kein Abschlag neu**, steht auf dem aktuellen Wert), die abgelaufene Laufzeit kommt ohne Abschlag und Saldo in die Historie, und die Sicherung nimmt ihn mit. **Bestehende Verträge ändern sich nicht**: Der Schalter ist standardmäßig aus, und ohne ihn wird alles genau wie bisher berechnet und angelegt. Bei einem **bestehenden** Vertrag eingeschaltet, werden die alten Abschlag-Sensoren nicht automatisch gelöscht (ihr Verlauf bleibt); sie erscheinen als „nicht mehr bereitgestellt“ und lassen sich unter Einstellungen → Entitäten von Hand entfernen, beim Ausschalten kommen sie wieder. Ist der Monatsverbrauch größer als der Verbrauch seit Vertragsbeginn (fehlender Zählerstand in der Statistik, siehe #126), zeigen beide Monats-Sensoren „unbekannt“.
+
 ## [1.33.2-beta.3] - 2026-11-29
 
 Dritte Beta von 1.33.2. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

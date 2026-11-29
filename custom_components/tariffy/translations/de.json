@@ -89,6 +89,7 @@
           "kosten_statistik": "Kosten-Statistik des Anbieters (optional)",
           "grundpreis": "Grundpreis (€/Monat)",
           "abschlag": "Monatlicher Abschlag (€/Monat)",
+          "ohne_abschlag": "Kein Abschlag (monatliche Abrechnung nach Verbrauch)",
           "jahresverbrauch": "Geschätzter Jahresverbrauch (kWh)",
           "verbrauch_sensor": "Verbrauchssensor (optional)",
           "verbrauch_start_wert": "Zählerstand bei Vertragsbeginn (optional)",
@@ -126,6 +127,7 @@
           "kosten_statistik": "Wenn die Integration deines Anbieters speichert, was jede Stunde wirklich gekostet hat (Tibber: \"Zuhause totalCost\", tibber:energy_totalcost_…), wähle sie hier. Mit Verbrauchssensor nimmt Tariffy dann den Arbeitspreis aus deiner echten Abrechnung (Summe der Kosten ÷ Summe der kWh deines Zählers) statt aus dem Preissensor. Das stimmt auch bei Viertelstundenpreisen und wenn der Preissensor gerade ausfällt. Bei Tibber sind die festen Gebühren schon in der Statistik: Grundpreis dann 0. Leer = wie bisher.",
           "grundpreis": "Monatlicher Festbetrag unabhängig vom Verbrauch",
           "abschlag": "Monatliche Vorauszahlung an den Anbieter",
+          "ohne_abschlag": "Einschalten, wenn Dein Anbieter jeden Monat genau Deinen Verbrauch abbucht, ohne festen Abschlag (zum Beispiel Tibber, Rabot, Octopus). Tariffy zeigt dann keinen Abschlag, kein Guthaben und keine Nachzahlung, sondern die Kosten des laufenden Monats und eine Prognose der Monatsrechnung.",
           "jahresverbrauch": "Geschätzter Jahresverbrauch in kWh — wird für die Kostenprognose verwendet",
           "verbrauch_sensor": "HA-Sensor deines Stromzählers — ermöglicht echte Verbrauchsmessung und Abrechnungsprognose",
           "verbrauch_start_wert": "Manueller Override/Fallback: trag den genauen Zählerstand am Vertragsbeginn ein, falls du ihn kennst (z.B. von der Abrechnung). Hat Vorrang vor der automatischen Erkennung — hilfreich, wenn Home Assistants Statistik-Historie für den Verbrauchssensor nicht so weit zurückreicht (z.B. nach einem Umbenennen/Neuanlegen des Sensors).",
@@ -150,6 +152,7 @@
           "kosten_statistik": "Kosten-Statistik des Anbieters (optional)",
           "grundpreis": "Grundpreis (€/Monat)",
           "abschlag": "Monatlicher Abschlag (€/Monat)",
+          "ohne_abschlag": "Kein Abschlag (monatliche Abrechnung nach Verbrauch)",
           "jahresverbrauch": "Geschätzter Jahresverbrauch (kWh)",
           "verbrauch_sensor": "Verbrauchssensor (optional)",
           "verbrauch_start_wert": "Zählerstand bei Vertragsbeginn (optional)",
@@ -187,6 +190,7 @@
           "kosten_statistik": "Wenn die Integration deines Anbieters speichert, was jede Stunde wirklich gekostet hat (Tibber: \"Zuhause totalCost\", tibber:energy_totalcost_…), wähle sie hier. Mit Verbrauchssensor nimmt Tariffy dann den Arbeitspreis aus deiner echten Abrechnung (Summe der Kosten ÷ Summe der kWh deines Zählers) statt aus dem Preissensor. Das stimmt auch bei Viertelstundenpreisen und wenn der Preissensor gerade ausfällt. Bei Tibber sind die festen Gebühren schon in der Statistik: Grundpreis dann 0. Leer = wie bisher.",
           "grundpreis": "Monatlicher Festbetrag unabhängig vom Verbrauch",
           "abschlag": "Monatliche Vorauszahlung an den Anbieter",
+          "ohne_abschlag": "Einschalten, wenn Dein Anbieter jeden Monat genau Deinen Verbrauch abbucht, ohne festen Abschlag (zum Beispiel Tibber, Rabot, Octopus). Tariffy zeigt dann keinen Abschlag, kein Guthaben und keine Nachzahlung, sondern die Kosten des laufenden Monats und eine Prognose der Monatsrechnung.",
           "jahresverbrauch": "Geschätzter Jahresverbrauch in kWh — wird für die Kostenprognose verwendet",
           "verbrauch_sensor": "HA-Sensor deines Stromzählers — ermöglicht echte Verbrauchsmessung und Abrechnungsprognose",
           "verbrauch_start_wert": "Manueller Override/Fallback: trag den genauen Zählerstand am Vertragsbeginn ein, falls du ihn kennst (z.B. von der Abrechnung). Hat Vorrang vor der automatischen Erkennung — hilfreich, wenn Home Assistants Statistik-Historie für den Verbrauchssensor nicht so weit zurückreicht (z.B. nach einem Umbenennen/Neuanlegen des Sensors).",
@@ -751,6 +755,7 @@
           "next_kosten_statistik": "Kosten-Statistik des Anbieters neu (optional)",
           "next_grundpreis": "Grundpreis neu (€/Monat)",
           "next_abschlag": "Abschlag neu (€/Monat)",
+          "next_ohne_abschlag": "Kein Abschlag neu (monatliche Abrechnung nach Verbrauch)",
           "next_jahresverbrauch": "Jahresverbrauch neu (kWh bzw. m³)",
           "next_gas_einheit": "Gas-Einheit neu",
           "next_brennwert": "Brennwert neu",
@@ -922,6 +927,12 @@
       },
       "kosten_bisher": {
         "name": "Kosten (Bisher)"
+      },
+      "kosten_monat": {
+        "name": "Kosten (Dieser Monat)"
+      },
+      "prognose_monat": {
+        "name": "Monatsrechnung (Prognose)"
       },
       "guthaben_bisher": {
         "name": "Guthaben/Nachzahlung (Bisher)"

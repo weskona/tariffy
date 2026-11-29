@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.2-beta.4] - 2026-11-29
+
+Fourth beta of 1.33.2. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Electricity without instalment: monthly bill (#130, suggested by PXLJAKE).** New switch **No instalment (billed monthly by consumption)** on electricity contracts (single register), for suppliers like Tibber, Rabot or Octopus that bill exactly what you used every month. Before, an instalment of 0 showed the whole cost as a growing "balance due". With the switch on, the sensors **Instalment**, **Installment total (contract term)**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are not created, and two new sensors are: **Cost (this month)** and **Monthly bill (forecast)** (need a consumption sensor). The price of the month comes from the supplier's cost statistic if set, otherwise from the consumption-weighted price of this month, otherwise from the unit price. The panel shows the monthly bill instead of the balance and hides the instalments paid. The switch is carried to the next contract (box **No instalment new**, starts with the current value), the finished term goes to the history without instalment and balance, and the backup keeps it. **Existing contracts are not changed**: the switch is off by default, and without it everything is calculated and created exactly as before. Turned on for an **existing** contract, the old instalment sensors are not deleted automatically (their history stays); they show as "no longer provided" and can be removed by hand under Settings → Entities, and they come back when the switch is turned off. If the month's consumption is larger than the consumption since the contract start (a missing reading in the statistics, see #126), both monthly sensors show "unknown".
+
 ## [1.33.2-beta.3] - 2026-11-29
 
 Third beta of 1.33.2. Please report problems with the bug report form and mention this exact version.

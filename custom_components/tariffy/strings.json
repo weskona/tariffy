@@ -89,6 +89,7 @@
           "kosten_statistik": "Supplier's cost statistic (optional)",
           "grundpreis": "Base price (€/month)",
           "abschlag": "Monthly instalment (€/month)",
+          "ohne_abschlag": "No instalment (billed monthly by consumption)",
           "jahresverbrauch": "Estimated annual usage (kWh)",
           "verbrauch_sensor": "Consumption sensor (optional)",
           "verbrauch_start_wert": "Meter reading at contract start (optional)",
@@ -126,6 +127,7 @@
           "kosten_statistik": "If your supplier's integration records what each hour really cost (Tibber: \"Home totalCost\", tibber:energy_totalcost_…), pick it here. With a consumption sensor, Tariffy then takes the unit price from your real bill (sum of the cost ÷ sum of the kWh of your meter) instead of the price sensor. That also covers quarter-hour prices and the times the price sensor is unavailable. Tibber's statistic already contains the fixed fees: then set the base price to 0. Empty = as before.",
           "grundpreis": "Fixed monthly charge regardless of consumption",
           "abschlag": "Monthly advance payment to your provider",
+          "ohne_abschlag": "Turn on if your supplier bills exactly what you used every month, without a fixed instalment (for example Tibber, Rabot, Octopus). Tariffy then shows no instalment, credit or balance due, but the cost of the current month and a forecast of the monthly bill.",
           "jahresverbrauch": "Estimated annual consumption in kWh — used for cost forecasting",
           "verbrauch_sensor": "HA sensor tracking your electricity meter — enables real consumption tracking and billing forecast",
           "verbrauch_start_wert": "Manual override/fallback: enter the exact meter reading on the contract start date if you know it (e.g. from your bill). Takes priority over automatic detection — useful if Home Assistant's statistics history for the consumption sensor doesn't reach back that far (e.g. after renaming or recreating the sensor).",
@@ -150,6 +152,7 @@
           "kosten_statistik": "Supplier's cost statistic (optional)",
           "grundpreis": "Base price (€/month)",
           "abschlag": "Monthly instalment (€/month)",
+          "ohne_abschlag": "No instalment (billed monthly by consumption)",
           "jahresverbrauch": "Estimated annual usage (kWh)",
           "verbrauch_sensor": "Consumption sensor (optional)",
           "verbrauch_start_wert": "Meter reading at contract start (optional)",
@@ -187,6 +190,7 @@
           "kosten_statistik": "If your supplier's integration records what each hour really cost (Tibber: \"Home totalCost\", tibber:energy_totalcost_…), pick it here. With a consumption sensor, Tariffy then takes the unit price from your real bill (sum of the cost ÷ sum of the kWh of your meter) instead of the price sensor. That also covers quarter-hour prices and the times the price sensor is unavailable. Tibber's statistic already contains the fixed fees: then set the base price to 0. Empty = as before.",
           "grundpreis": "Fixed monthly charge regardless of consumption",
           "abschlag": "Monthly advance payment to your provider",
+          "ohne_abschlag": "Turn on if your supplier bills exactly what you used every month, without a fixed instalment (for example Tibber, Rabot, Octopus). Tariffy then shows no instalment, credit or balance due, but the cost of the current month and a forecast of the monthly bill.",
           "jahresverbrauch": "Estimated annual consumption in kWh — used for cost forecasting",
           "verbrauch_sensor": "HA sensor tracking your electricity meter — enables real consumption tracking and billing forecast",
           "verbrauch_start_wert": "Manual override/fallback: enter the exact meter reading on the contract start date if you know it (e.g. from your bill). Takes priority over automatic detection — useful if Home Assistant's statistics history for the consumption sensor doesn't reach back that far (e.g. after renaming or recreating the sensor).",
@@ -751,6 +755,7 @@
           "next_kosten_statistik": "Supplier's cost statistic new (optional)",
           "next_grundpreis": "Base price new (€/month)",
           "next_abschlag": "Instalment new (€/month)",
+          "next_ohne_abschlag": "No instalment new (monthly billing by consumption)",
           "next_jahresverbrauch": "Annual usage new (kWh / m³)",
           "next_gas_einheit": "Gas unit new",
           "next_brennwert": "Calorific value new",
@@ -907,6 +912,12 @@
       },
       "kosten_bisher": {
         "name": "Cost (so far)"
+      },
+      "kosten_monat": {
+        "name": "Cost (this month)"
+      },
+      "prognose_monat": {
+        "name": "Monthly bill (forecast)"
       },
       "guthaben_bisher": {
         "name": "Refund/balance due (so far)"

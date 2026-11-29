@@ -104,6 +104,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 618.12,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -153,8 +154,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": -495.29,
       "restlaufzeit": 172,
@@ -257,6 +260,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 1794.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -306,8 +310,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": 427.1,
       "restlaufzeit": 50,
@@ -403,6 +409,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 408.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -452,8 +459,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": 15.11,
       "restlaufzeit": 172,
@@ -540,6 +549,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": 288.0,
       "kosten_jahr": 804.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": 126.0,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -589,8 +599,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": -421.8,
       "restlaufzeit": 203,
@@ -677,6 +689,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 479.88,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -726,8 +739,10 @@
       "mindestlaufzeit_bis": "2026-10-01",
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 80,
@@ -814,6 +829,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 215.88,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -863,8 +879,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 262,
@@ -951,6 +969,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 239.88,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1007,8 +1026,10 @@
         "ende": "2028-12-31",
         "tarif": "Flat 20 GB"
       },
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 172,
@@ -1127,6 +1148,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 540.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1176,8 +1198,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": -193,
@@ -1264,6 +1288,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": null,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": 3.66,
       "kredit_erste_zahlung": "2024-04-01",
@@ -1313,8 +1338,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": "2026-08-01",
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 6442,
@@ -1401,6 +1428,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 3468.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1450,8 +1478,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": 0.1,
       "preis_minderkm": 0.06,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 842,
@@ -1538,6 +1568,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 372.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1587,8 +1618,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": "2026-10-01",
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": null,
@@ -1903,6 +1936,15 @@
                 "mode": "box",
                 "step": 0.01
               }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
             }
           },
           {
@@ -2971,6 +3013,15 @@
           }
         },
         {
+          "default": false,
+          "name": "next_ohne_abschlag",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        {
           "name": "next_jahresverbrauch",
           "optional": true,
           "required": false,
@@ -3961,6 +4012,15 @@
           }
         },
         {
+          "default": false,
+          "name": "next_ohne_abschlag",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
+          }
+        },
+        {
           "name": "next_jahresverbrauch",
           "optional": true,
           "required": false,
@@ -4377,6 +4437,15 @@
                 "mode": "box",
                 "step": 0.01
               }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
             }
           },
           {
@@ -7742,6 +7811,15 @@
                 "mode": "box",
                 "step": 0.01
               }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
             }
           },
           {
