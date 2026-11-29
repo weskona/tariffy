@@ -1872,6 +1872,16 @@
             }
           },
           {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": 0.0,
             "name": "grundpreis",
             "required": true,
@@ -2927,6 +2937,16 @@
           }
         },
         {
+          "name": "next_kosten_statistik",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "statistic": {
+              "multiple": false
+            }
+          }
+        },
+        {
           "name": "next_grundpreis",
           "optional": true,
           "required": false,
@@ -3907,6 +3927,16 @@
           }
         },
         {
+          "name": "next_kosten_statistik",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "statistic": {
+              "multiple": false
+            }
+          }
+        },
+        {
           "name": "next_grundpreis",
           "optional": true,
           "required": false,
@@ -4312,6 +4342,16 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": "any"
+              }
+            }
+          },
+          {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
               }
             }
           },
@@ -7667,6 +7707,16 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": "any"
+              }
+            }
+          },
+          {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
               }
             }
           },

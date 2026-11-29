@@ -99,6 +99,18 @@ Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnitt des Preissensors 
 
 > **Gut zu wissen:** Hat der Vertrag einen **Verbrauchssensor**, ist der Durchschnitt **nach Deinem Verbrauch gewichtet**: Jede Stunde zählt so viel, wie Du in ihr verbraucht hast, wie bei der Rechnung eines dynamischen Tarifs (Σ Verbrauch × Preis ÷ Σ Verbrauch). Wer Verbrauch in günstige Stunden legt, bekommt dadurch einen niedrigeren Preis. Ohne Verbrauchsdaten (oder beim Zweizählertarif HT/NT) nimmt Tariffy den einfachen Mittelwert der Stundenwerte. Hat der Preissensor in den Statistiken keinen Mittelwert (zum Beispiel mit `state_class: total` oder ohne), nimmt Tariffy stattdessen den Stundenwert. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag.
 
+### Preis aus der Kosten-Statistik des Anbieters
+
+Manche Integrationen speichern, was jede Stunde **wirklich gekostet** hat. Die offizielle Tibber-Integration legt dafür die Statistik **„Zuhause totalCost“** (`tibber:energy_totalcost_…`) an. Wähle sie im Feld **Kosten-Statistik des Anbieters (optional)**. Es geht jede Statistik mit einer Summe in Deiner Währung, also auch die einer anderen Anbieter-Integration.
+
+Tariffy teilt dann die Kosten durch Deinen Verbrauch aus dem Verbrauchssensor: Σ Kosten ÷ Σ kWh, nur über die Stunden, für die der Anbieter schon Kosten geliefert hat (Tibber liefert einige Stunden verspätet). Das ist, was Dich eine kWh wirklich kostet, auch bei Viertelstundenpreisen, und es klappt auch, wenn der Preissensor gerade ausfällt. Ein Preissensor ist dafür nicht nötig, und der Aufschlag zählt nicht dazu (er steckt in den Kosten schon drin). Das Attribut `arbeitspreis_abrechnung` am Sensor **Arbeitspreis** zeigt diesen Preis.
+
+- Es braucht einen **Verbrauchssensor**, sonst lassen sich die Kosten nicht auf kWh umlegen. Beim Zweizählertarif (HT/NT) gibt es das Feld nicht.
+- Steht für weniger als 80 % der Kosten-Stunden ein Verbrauch in der Statistik (zum Beispiel weil der Zähler erst später eingerichtet wurde), nimmt Tariffy wie oben den Preissensor oder den eingetragenen Arbeitspreis.
+- Ohne das Feld ändert sich nichts.
+- **Grundpreis:** Die Tibber-Statistik enthält auch die festen Gebühren (Tibber-Gebühr, Netzentgelt, Messstelle), verteilt auf die Tage. Trage dann als **Grundpreis 0** ein, sonst zählen sie doppelt. Der Preis aus der Statistik liegt dadurch etwas über dem reinen Arbeitspreis auf der Rechnung. Enthält die Statistik eines anderen Anbieters keine Gebühren, bleibt der Grundpreis wie gewohnt.
+- Beim [Folgevertrag](Folgevertrag-oder-Verlaengern) bleibt die Statistik, wenn Du dort keine neue einträgst.
+
 ## Einspeisevergütung
 
 Das Feld **Einspeisevergütung (€/kWh, optional)** speichert die Vergütung für eingespeisten Strom (zum Beispiel bei Photovoltaik). Sie ist überall verfügbar und wird als Sensor **Einspeisevergütung** angezeigt. Tariffy rechnet damit **nichts**: Es gibt keine Erlös-Rechnung und die Kosten ändern sich nicht.

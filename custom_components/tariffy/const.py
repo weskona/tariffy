@@ -154,6 +154,8 @@ CONF_VERBRAUCH_START_WERT_NT = "verbrauch_start_wert_nt"
 # der den aktuellen Spotpreis liefert, plus ein optionaler fester Aufschlag.
 CONF_ARBEITSPREIS_SENSOR = "arbeitspreis_sensor"
 CONF_ARBEITSPREIS_AUFSCHLAG = "arbeitspreis_aufschlag"
+# Kosten-Statistik des Anbieters (z. B. Tibber: tibber:energy_totalcost_...), Summe in Waehrung je Stunde
+CONF_KOSTEN_STATISTIK = "kosten_statistik"
 
 ENERGIE_SPARTEN = ("electricity", "gas", SPARTE_ELECTRICITY_HT_NT)
 GAS_SPARTE = "gas"
@@ -280,6 +282,7 @@ BASIS_FELDER = [
     CONF_EINSPEISEVERGUETUNG,
     CONF_ARBEITSPREIS_SENSOR,
     CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_ARBEITSPREIS_NT,
     CONF_VERBRAUCH_SENSOR_NT,
     CONF_ZAEHLERNUMMER_NT,
