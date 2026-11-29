@@ -62,7 +62,7 @@ In addition to the sensors for all contracts:
 
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
-| Unit price | `arbeitspreis` | currency/kWh | price per kWh. For a dynamic tariff the statistics mean of the price sensor since the contract start plus the markup | `anbieter`, `tarif`, `kundennummer`, `sparte`, `jahresverbrauch`, `marktlokation`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (whether a price sensor is set), `arbeitspreis_aktuell` (current price of the price sensor plus markup) |
+| Unit price | `arbeitspreis` | currency/kWh | price per kWh. For a dynamic tariff the statistics mean of the price sensor since the contract start (weighted by your consumption when a consumption sensor exists) plus the markup | `anbieter`, `tarif`, `kundennummer`, `sparte`, `jahresverbrauch`, `marktlokation`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (whether a price sensor is set), `arbeitspreis_aktuell` (current price of the price sensor plus markup) |
 | Base price | `grundpreis` | currency/Monat | monthly base price | – |
 | Cost (so far) | `kosten_bisher` | currency | consumption so far × unit price + base price × months passed | `verbrauch_bisher`, `kosten_ht_bisher`, `kosten_nt_bisher` |
 | Refund/balance due (so far) | `guthaben_bisher` | currency | instalments paid minus cost so far, plus one-time items of the running term. Icon: thumb up or down | `tendenz` (`Guthaben` or `Nachzahlung`), `kosten_bisher` |

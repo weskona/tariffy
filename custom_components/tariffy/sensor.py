@@ -122,6 +122,8 @@ def _arbeitspreis_attrs(d: dict[str, Any]) -> dict[str, Any]:
         ),
         "dynamischer_tarif": bool(d.get(CONF_ARBEITSPREIS_SENSOR)),
         "arbeitspreis_aktuell": d.get("arbeitspreis_aktuell"),
+        "arbeitspreis_mittelwert": d.get("arbeitspreis_mittelwert"),
+        "arbeitspreis_gewichtet": d.get("arbeitspreis_gewichtet"),
     }
 
 
