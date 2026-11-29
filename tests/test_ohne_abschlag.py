@@ -267,3 +267,50 @@ async def test_the_next_contract_form_stores_the_switch_only_when_it_changes(
         result["flow_id"], {"next_beginn": "2026-09-01", "next_ohne_abschlag": ticked}
     )
     assert entry.options.get("next_ohne_abschlag") is stored
+
+
+async def test_a_month_above_the_whole_term_gives_no_figures(contract):
+    # like #126: the statistic gives 0 (or nothing) at the start of the month, so the month would
+    # show the whole meter reading. More than the whole term is impossible: rather "unknown".
+    from datetime import date
+
+    async def offset(_hass, _entity_id, at_date):
+        return (0.0, 0.0) if at_date == date(2026, 7, 1) else (1400.0, 1400.0)
+
+    with patch("custom_components.tariffy.coordinator._get_historic_value", offset):
+        _, d = await contract.setup(STROM, latest=(1500.0, 1500.0))
+    assert d["verbrauch_bisher"] == pytest.approx(100.0)
+    assert d["kosten_monat"] is None and d["prognose_monat"] is None
+
+
+async def test_a_month_equal_to_the_term_is_fine(contract):
+    # contract started this month: month and term are the same consumption
+    _, d = await contract.setup(
+        {**STROM, "beginn": "2026-07-01"}, latest=(1500.0, 1500.0), offset=(1400.0, 1400.0)
+    )
+    assert d["monat_details"]["verbrauch_monat"] == pytest.approx(100.0)
+    assert d["kosten_monat"] is not None
+
+
+async def test_switching_an_existing_contract_keeps_the_old_entities(hass: HomeAssistant, contract):
+    # the instalment sensors are no longer created, but not deleted (their history stays);
+    # switched off again they are back with the same entity
+    entry, _ = await contract.setup(
+        {**STROM, "ohne_abschlag": False, "abschlag": 40.0}, latest=(1500.0, 1500.0), offset=(1400.0, 1400.0)
+    )
+    registry = er.async_get(hass)
+    abschlag_id = registry.async_get_entity_id("sensor", "tariffy", f"{entry.entry_id}_abschlag")
+    assert abschlag_id
+
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "ohne_abschlag": True})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get(abschlag_id) is not None  # kept in the registry
+    assert hass.states.get(abschlag_id) is None or hass.states.get(abschlag_id).state == "unavailable"
+    assert registry.async_get_entity_id("sensor", "tariffy", f"{entry.entry_id}_kosten_monat")
+
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "ohne_abschlag": False})
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("sensor", "tariffy", f"{entry.entry_id}_abschlag") == abschlag_id
+    assert hass.states.get(abschlag_id).state not in (None, "unavailable")

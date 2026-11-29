@@ -128,6 +128,16 @@ Some suppliers (for example Tibber, Rabot or Octopus) take no instalment but bil
 - In the panel the card shows the monthly bill instead of a credit or balance due. The section **Instalments paid** is hidden; an instalment history entered earlier stays stored but does not count.
 - For the [next contract](EN-Next-Contract-or-Renew) the box **No instalment new** starts with the value of the running contract. Leave it and nothing changes; untick it and the new contract works with an instalment again. The finished term goes to the history with its cost, but without an instalment and without a balance.
 - The box is off by default. Existing contracts calculate exactly as before without it, and the backup keeps it.
+- If the consumption since the start of the month is larger than the consumption since the contract start (that cannot be right; usually the meter reading at the start of the month is missing in the statistics), both sensors show "unknown" instead of a huge monthly bill.
+
+### Turning it on for an existing contract
+
+You can also tick the box later, under **Edit** in the step with the prices. Then:
+
+- **Cost (this month)** and **Monthly bill (forecast)** are **created**.
+- **Instalment**, **Installment total (contract term)**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are no longer created. Home Assistant does **not** delete them on its own, so their history stays. They show as "No longer provided by the integration". You can remove them by hand under **Settings → Devices & services → Entities** or keep them.
+- An entered **instalment history** stays stored, but is neither shown nor counted.
+- **Back** to a contract with an instalment: untick the box and enter an instalment. The instalment sensors are created again (with their old history if you kept them), the two monthly sensors go away, and the instalment history counts again.
 
 ## Feed-in tariff
 

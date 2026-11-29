@@ -21,7 +21,6 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
     CONF_ABSCHLAG,
-    CONF_OHNE_ABSCHLAG,
     CONF_ANBIETER,
     CONF_ARBEITSPREIS,
     CONF_BEGINN,
@@ -40,6 +39,7 @@ from .const import (
     CONF_KUNDENNUMMER,
     CONF_MARKTLOKATION,
     CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,

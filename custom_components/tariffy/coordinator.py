@@ -80,6 +80,7 @@ from .const import (
     CONF_NOTIFY_GESENDET,
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -101,7 +102,6 @@ from .const import (
     CONF_ARBEITSPREIS_SENSOR,
     CONF_ARBEITSPREIS_AUFSCHLAG,
     CONF_KOSTEN_STATISTIK,
-    CONF_OHNE_ABSCHLAG,
     CONF_EINSPEISEVERGUETUNG,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_TAG,
@@ -737,6 +737,10 @@ async def _get_price_stats(
 # Mindestanteil der Kosten-Stunden des Anbieters, fuer die auch der Zaehler einen Wert hat.
 # Darunter (Zaehler erst spaeter eingerichtet, lange Recorder-Luecke) passt der Preis nicht.
 KOSTEN_MIN_ABDECKUNG = 0.8
+# Spielraum der Plausibilitaetspruefung Monatsverbrauch <= Verbrauch seit Vertragsbeginn
+# (beide kommen aus Statistiken mit leicht verschiedenen Zeitpunkten)
+MONAT_TOLERANZ_KWH = 0.5
+MONAT_TOLERANZ_ANTEIL = 0.01
 
 
 def _entry_ts(entry: dict[str, Any]) -> float | None:
@@ -1698,6 +1702,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         arbeitspreis: float | None,
         grundpreis: float | None,
         aufschlag: float,
+        verbrauch_gesamt: float | None = None,
     ) -> dict[str, Any]:
         """Kosten des laufenden Kalendermonats und Prognose der Monatsrechnung, fuer Strom ohne
         Abschlag (der Anbieter rechnet jeden Monat den Verbrauch ab).
@@ -1728,6 +1733,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         verbrauch = await self._verbrauch_seit(sensor_id, start)
         if verbrauch is None:
+            return {}
+        # Plausibilitaet (wie #126): der Monat kann nicht mehr verbraucht haben als die ganze
+        # Laufzeit. Sonst lieferte die Statistik einen falschen Startwert (z. B. 0 und damit den
+        # ganzen Zaehlerstand), und lieber "unbekannt" als eine riesige Monatsrechnung.
+        if verbrauch_gesamt is not None and verbrauch > verbrauch_gesamt + max(
+            MONAT_TOLERANZ_KWH, verbrauch_gesamt * MONAT_TOLERANZ_ANTEIL
+        ):
             return {}
 
         preis, methode = arbeitspreis, "vertrag"
@@ -2387,7 +2399,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         monat: dict[str, Any] = {}
         if ohne_abschlag:
             monat = await self._monatsrechnung(
-                data, beginn, ende, arbeitspreis, grundpreis, arbeitspreis_aufschlag
+                data, beginn, ende, arbeitspreis, grundpreis, arbeitspreis_aufschlag,
+                verbrauch_gesamt=verbrauch_bisher,
             )
 
         # Tag/Nacht-Tarif (Economy 7 / TOU)

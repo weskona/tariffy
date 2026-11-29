@@ -128,6 +128,16 @@ Manche Anbieter (zum Beispiel Tibber, Rabot oder Octopus) verlangen keinen Absch
 - Im Panel zeigt die Karte statt Guthaben oder Nachzahlung die Monatsrechnung. Der Bereich **Gezahlte Abschläge** ist ausgeblendet, ein früher eingetragener Abschlagsverlauf bleibt gespeichert, zählt aber nicht.
 - Beim [Folgevertrag](Folgevertrag-oder-Verlaengern) steht der Haken **Kein Abschlag neu** auf dem Wert des laufenden Vertrags. Lässt Du ihn so, bleibt es dabei; nimmst Du ihn heraus, rechnet der neue Vertrag wieder mit Abschlag. Die abgelaufene Laufzeit landet in der Historie mit ihren Kosten, aber ohne Abschlag und ohne Saldo.
 - Der Haken ist standardmäßig aus. Bestehende Verträge rechnen ohne ihn genau wie bisher, und die Sicherung nimmt ihn mit.
+- Ist der Verbrauch seit Monatsbeginn größer als der Verbrauch seit Vertragsbeginn (das kann nicht stimmen, meist fehlt dann der Zählerstand am Monatsanfang in der Statistik), zeigen beide Sensoren „unbekannt“ statt einer riesigen Monatsrechnung.
+
+### Bei einem bestehenden Vertrag einschalten
+
+Du kannst den Haken auch später setzen, unter **Bearbeiten** im Schritt mit den Preisen. Dann passiert Folgendes:
+
+- **Neu** angelegt werden **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**.
+- **Abschlag**, **Abschlag (Vertragslaufzeit)**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** werden nicht mehr angelegt. Home Assistant löscht sie aber **nicht** von selbst, damit ihr Verlauf erhalten bleibt. Sie erscheinen als „Nicht mehr von der Integration bereitgestellt“. Du kannst sie unter **Einstellungen → Geräte & Dienste → Entitäten** von Hand entfernen oder behalten.
+- Ein eingetragener **Abschlagsverlauf** bleibt gespeichert, wird aber nicht angezeigt und nicht gezählt.
+- **Zurück** auf einen Vertrag mit Abschlag: Haken herausnehmen und einen Abschlag eintragen. Die Abschlag-Sensoren werden wieder angelegt (mit ihrem alten Verlauf, falls Du sie behalten hast), die zwei Monats-Sensoren entfallen, und der Abschlagsverlauf zählt wieder.
 
 ## Einspeisevergütung
 
