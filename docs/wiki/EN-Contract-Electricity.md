@@ -12,6 +12,7 @@ This page explains all fields of an electricity contract (categories **Electrici
 - [Dual tariff HT/NT](#dual-tariff-htnt)
 - [Day and night tariff](#day-and-night-tariff)
 - [Dynamic tariff](#dynamic-tariff)
+- [No instalment (billed monthly)](#no-instalment-billed-monthly)
 - [Feed-in tariff](#feed-in-tariff)
 - [Tiered prices](#tiered-prices)
 - [Worked example](#worked-example)
@@ -41,6 +42,7 @@ The second form is called **Electricity details** ("Prices, usage and meter data
 | Dynamic tariff markup (€/kWh) | no | Fixed markup on the price of the price sensor. |
 | Base price (€/month) | yes | Fixed monthly charge regardless of consumption. |
 | Monthly instalment (€/month) | yes | Monthly advance payment to the provider. |
+| No instalment (billed monthly by consumption) | no | Category **Electricity** only. For suppliers that bill exactly what you used every month, see [No instalment](#no-instalment-billed-monthly). |
 | Estimated annual usage (kWh) | no | Estimate in kWh. It serves as input for the display with tiered prices and night rate and appears as an attribute of the sensor **Unit price**. Cost so far and forecast use the measured consumption, not this estimate. |
 | Consumption sensor (optional) | no | Sensor of your electricity meter; enables real consumption tracking. For the dual tariff this is the high-tariff register. |
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it (for example from your bill). Takes priority over automatic detection. Helps if the statistics of the sensor do not reach back to the contract start. |
@@ -110,6 +112,22 @@ Tariffy then divides the cost by your consumption from the consumption sensor: �
 - Without the field nothing changes.
 - **Base price:** Tibber's statistic also contains the fixed fees (Tibber fee, grid fee, metering), spread over the days. Then enter a **base price of 0**, otherwise they count twice. The price from the statistic is therefore a bit above the plain unit price on the bill. If another supplier's statistic has no fees in it, keep the base price as usual.
 - On a [next contract](EN-Next-Contract-or-Renew) the statistic stays unless you enter a new one there.
+
+## No instalment (billed monthly)
+
+Some suppliers (for example Tibber, Rabot or Octopus) take no instalment but bill exactly what you used every month. An instalment of 0 would then show the whole cost as a "balance due" every month. Turn on **No instalment (billed monthly by consumption)** instead:
+
+- The sensors **Instalment**, **Installment total (contract term)**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are left out, and the instalment warning stays quiet.
+- New are **Cost (this month)** and **Monthly bill (forecast)**. Both need a consumption sensor.
+  - Cost this month = consumption since the start of the month × price + base price pro rata until now.
+  - Monthly bill = consumption projected to the whole month × price + full base price. There is no forecast in the first twelve hours of a month.
+  - The price is the unit price for a fixed tariff. For a [dynamic tariff](#dynamic-tariff) it is the average price **of this month**, weighted by consumption. With a [supplier's cost statistic](#price-from-the-suppliers-cost-statistic) the price of the month comes from it (`preis_methode` = `abrechnung`) as soon as it covers enough hours of the month.
+  - If the contract starts or ends this month, only the days with a contract count.
+- The attributes of both sensors show the calculation: `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt`.
+- **Cost (so far)** and the yearly cost stay as before.
+- In the panel the card shows the monthly bill instead of a credit or balance due. The section **Instalments paid** is hidden; an instalment history entered earlier stays stored but does not count.
+- For the [next contract](EN-Next-Contract-or-Renew) the box **No instalment new** starts with the value of the running contract. Leave it and nothing changes; untick it and the new contract works with an instalment again. The finished term goes to the history with its cost, but without an instalment and without a balance.
+- The box is off by default. Existing contracts calculate exactly as before without it, and the backup keeps it.
 
 ## Feed-in tariff
 

@@ -798,10 +798,14 @@ class TariffyPanel extends HTMLElement {
       : c.erinnerung_aktiv ? "orange" : d.hasMetering ? "green" : "none";
 
     // flat-rate contracts lead with the monthly amount: it exists always, a total over the term only with an end date
-    const heroValue = flat ? c.abschlag : d.hasMetering ? c.prognose_real : c.jahreskosten;
-    const heroLabel = flat ? this._tc("instalment", c) : d.hasMetering ? this._t("forecastTotal") : this._t("endTotal");
-    const heroTone = !flat && d.hasMetering ? (heroValue < 0 ? "red-t" : "green-t") : "";
-    const heroSub = flat
+    // billed monthly by consumption (Tibber and co.): no instalment, the monthly bill leads
+    const monthly = !!c.ohne_abschlag;
+    const heroValue = monthly ? c.prognose_monat : flat ? c.abschlag : d.hasMetering ? c.prognose_real : c.jahreskosten;
+    const heroLabel = monthly ? this._t("monthBill") : flat ? this._tc("instalment", c) : d.hasMetering ? this._t("forecastTotal") : this._t("endTotal");
+    const heroTone = !monthly && !flat && d.hasMetering ? (heroValue < 0 ? "red-t" : "green-t") : "";
+    const heroSub = monthly
+      ? (isNum(c.kosten_monat) ? this._t("monthSoFar", { v: this._money(c.kosten_monat, c.currency, { digits: 2 }) }) : null)
+      : flat
       ? [
         c.zahlweise && c.zahlweise !== "monthly" && isNum(c.abschlag_je_zahlung)
           ? `${this._money(c.abschlag_je_zahlung, c.currency, { digits: 2 })} ${this._t("interval")[c.zahlweise] || c.zahlweise}` : null,
@@ -888,7 +892,7 @@ class TariffyPanel extends HTMLElement {
     const hero = h("div", { class: "hero" },
       h("div", {},
         h("div", { class: "label", text: heroLabel }),
-        h("div", { class: `big ${heroTone}`, text: this._money(heroValue, c.currency, { sign: !flat && d.hasMetering, digits: flat ? 2 : undefined }) }),
+        h("div", { class: `big ${heroTone}`, text: this._money(heroValue, c.currency, { sign: !monthly && !flat && d.hasMetering, digits: flat || monthly ? 2 : undefined }) }),
         heroSub ? h("div", { class: "note", text: heroSub }) : null,
         hint ? h("div", { class: "note", text: hint }) : null),
       flat ? null : this._ring(d.elapsed));
@@ -908,7 +912,7 @@ class TariffyPanel extends HTMLElement {
           this._who(c),
           h("div", { class: `end ${heroTone}`, text: flat
             ? `${this._money(heroValue, c.currency, { digits: 2 })} ${this._t("perMonth")}`
-            : this._money(heroValue, c.currency, { sign: d.hasMetering }) }),
+            : this._money(heroValue, c.currency, { sign: !monthly && d.hasMetering }) }),
           h("span", { class: "caret", "aria-hidden": "true" }, icon("chevron")),
           this._chips(d.chips)),
         h("div", { class: "body" }, body));
@@ -1947,7 +1951,8 @@ class TariffyPanel extends HTMLElement {
 
   /* the "instalments paid" block of a contract */
   _instalSection(c) {
-    if (c.sparte === "loan" || !isNum(c.abschlag)) return null;
+    // a contract billed monthly (no instalment) has no instalments to list
+    if (c.sparte === "loan" || c.ohne_abschlag || !isNum(c.abschlag)) return null;
     const items = c.abschlagsverlauf || [];
     if (!items.length && !this._isAdmin) return null;
     // monthly (the usual case) needs no word, another interval is named

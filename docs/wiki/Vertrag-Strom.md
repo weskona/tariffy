@@ -12,6 +12,7 @@ Diese Seite erklärt alle Felder eines Stromvertrags (Sparte **Strom** und **Str
 - [Zweizählertarif HT/NT](#zweizählertarif-htnt)
 - [Tag-/Nachttarif](#tag-nachttarif)
 - [Dynamischer Tarif](#dynamischer-tarif)
+- [Ohne Abschlag (monatliche Abrechnung)](#ohne-abschlag-monatliche-abrechnung)
 - [Einspeisevergütung](#einspeisevergütung)
 - [Staffelpreise](#staffelpreise)
 - [Rechenbeispiel](#rechenbeispiel)
@@ -41,6 +42,7 @@ Das zweite Formular heißt **Strom-Details** („Preise, Verbrauch und Zählerda
 | Aufschlag dynamischer Tarif (€/kWh) | nein | Fester Aufschlag auf den Preis des Preissensors. |
 | Grundpreis (€/Monat) | ja | Monatlicher Festbetrag unabhängig vom Verbrauch. |
 | Monatlicher Abschlag (€/Monat) | ja | Monatliche Vorauszahlung an den Anbieter. |
+| Kein Abschlag (monatliche Abrechnung nach Verbrauch) | nein | Nur Sparte **Strom**. Für Anbieter, die jeden Monat genau den Verbrauch abbuchen, siehe [Ohne Abschlag](#ohne-abschlag-monatliche-abrechnung). |
 | Geschätzter Jahresverbrauch (kWh) | nein | Schätzung in kWh. Sie dient als Eingabe für die Anzeige bei Staffelpreisen und Nachttarif und erscheint als Attribut am Sensor **Arbeitspreis**. Kosten bisher und Prognose rechnen mit dem gemessenen Verbrauch, nicht mit dieser Schätzung. |
 | Verbrauchssensor (optional) | nein | Sensor Deines Stromzählers; ermöglicht die echte Verbrauchsmessung. Beim Zweizählertarif ist das das Hochtarif-Register. |
 | Zählerstand bei Vertragsbeginn (optional) | nein | Dein genauer Zählerstand am Vertragsbeginn, falls Du ihn kennst (zum Beispiel von der Abrechnung). Hat Vorrang vor der automatischen Erkennung. Hilft, wenn die Statistik des Sensors nicht bis zum Vertragsbeginn reicht. |
@@ -110,6 +112,22 @@ Tariffy teilt dann die Kosten durch Deinen Verbrauch aus dem Verbrauchssensor: �
 - Ohne das Feld ändert sich nichts.
 - **Grundpreis:** Die Tibber-Statistik enthält auch die festen Gebühren (Tibber-Gebühr, Netzentgelt, Messstelle), verteilt auf die Tage. Trage dann als **Grundpreis 0** ein, sonst zählen sie doppelt. Der Preis aus der Statistik liegt dadurch etwas über dem reinen Arbeitspreis auf der Rechnung. Enthält die Statistik eines anderen Anbieters keine Gebühren, bleibt der Grundpreis wie gewohnt.
 - Beim [Folgevertrag](Folgevertrag-oder-Verlaengern) bleibt die Statistik, wenn Du dort keine neue einträgst.
+
+## Ohne Abschlag (monatliche Abrechnung)
+
+Manche Anbieter (zum Beispiel Tibber, Rabot oder Octopus) verlangen keinen Abschlag, sondern buchen jeden Monat genau das ab, was Du verbraucht hast. Ein Abschlag von 0 würde dann jeden Monat die vollen Kosten als „Nachzahlung“ zeigen. Schalte deshalb **Kein Abschlag (monatliche Abrechnung nach Verbrauch)** ein:
+
+- Die Sensoren **Abschlag**, **Abschlag (Vertragslaufzeit)**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** entfallen, die Abschlag-Warnung bleibt still.
+- Neu sind **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**. Beide brauchen einen Verbrauchssensor.
+  - Kosten diesen Monat = Verbrauch seit Monatsbeginn × Preis + Grundpreis anteilig bis jetzt.
+  - Monatsrechnung = Verbrauch auf den ganzen Monat hochgerechnet × Preis + voller Grundpreis. In den ersten zwölf Stunden des Monats gibt es noch keine Prognose.
+  - Der Preis ist beim festen Tarif der Arbeitspreis. Beim [dynamischen Tarif](#dynamischer-tarif) ist es der Durchschnittspreis **dieses Monats**, nach Verbrauch gewichtet. Ist eine [Kosten-Statistik des Anbieters](#preis-aus-der-kosten-statistik-des-anbieters) eingetragen, kommt der Preis des Monats aus ihr (`preis_methode` = `abrechnung`), sobald sie genug Stunden des Monats abdeckt.
+  - Beginnt oder endet der Vertrag im laufenden Monat, zählen nur die Tage mit Vertrag.
+- Die Attribute beider Sensoren zeigen die Rechnung: `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt`.
+- **Kosten (Bisher)** und die Jahreskosten bleiben wie bisher.
+- Im Panel zeigt die Karte statt Guthaben oder Nachzahlung die Monatsrechnung. Der Bereich **Gezahlte Abschläge** ist ausgeblendet, ein früher eingetragener Abschlagsverlauf bleibt gespeichert, zählt aber nicht.
+- Beim [Folgevertrag](Folgevertrag-oder-Verlaengern) steht der Haken **Kein Abschlag neu** auf dem Wert des laufenden Vertrags. Lässt Du ihn so, bleibt es dabei; nimmst Du ihn heraus, rechnet der neue Vertrag wieder mit Abschlag. Die abgelaufene Laufzeit landet in der Historie mit ihren Kosten, aber ohne Abschlag und ohne Saldo.
+- Der Haken ist standardmäßig aus. Bestehende Verträge rechnen ohne ihn genau wie bisher, und die Sicherung nimmt ihn mit.
 
 ## Einspeisevergütung
 

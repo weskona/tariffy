@@ -21,6 +21,7 @@ from . import autarkie as pv
 from .backup import BackupError, sanitize_contract
 from .const import (
     CONF_ABSCHLAG,
+    CONF_OHNE_ABSCHLAG,
     CONF_AUTARKIE_MANUELL,
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
@@ -588,6 +589,9 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             vol.Required(
                 CONF_ABSCHLAG, default=d.get(CONF_ABSCHLAG, 0.0)
             ): _preis(0.01),
+            vol.Optional(
+                CONF_OHNE_ABSCHLAG, default=bool(d.get(CONF_OHNE_ABSCHLAG, False))
+            ): selector.BooleanSelector(),
             _opt(CONF_JAHRESVERBRAUCH, d.get(CONF_JAHRESVERBRAUCH)): _verbrauch(),
             _opt(CONF_VERBRAUCH_SENSOR, d.get(CONF_VERBRAUCH_SENSOR)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")
@@ -919,7 +923,9 @@ def _wasser_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schem
     )
 
 
-def _next_schema(d: dict[str, Any], *, energie: bool, gas: bool = False, ht_nt: bool = False) -> vol.Schema:
+def _next_schema(
+    d: dict[str, Any], *, energie: bool, gas: bool = False, ht_nt: bool = False, ohne_abschlag: bool = False
+) -> vol.Schema:
     def k(b: str) -> str:
         return NEXT_PREFIX + b
 
@@ -954,6 +960,12 @@ def _next_schema(d: dict[str, Any], *, energie: bool, gas: bool = False, ht_nt: 
                 )
         fields[_opt(k(CONF_GRUNDPREIS), d.get(k(CONF_GRUNDPREIS)))] = _preis(0.01)
         fields[_opt(k(CONF_ABSCHLAG), d.get(k(CONF_ABSCHLAG)))] = _preis(0.01)
+        if not gas and not ht_nt:
+            # Strom ohne Abschlag: startet mit dem Wert des laufenden Vertrags, damit der Wechsel
+            # ihn nicht stillschweigend abschaltet (ein Haken ist nie "leer")
+            fields[
+                vol.Optional(k(CONF_OHNE_ABSCHLAG), default=bool(d.get(k(CONF_OHNE_ABSCHLAG), ohne_abschlag)))
+            ] = selector.BooleanSelector()
         fields[_opt(k(CONF_JAHRESVERBRAUCH), d.get(k(CONF_JAHRESVERBRAUCH)))] = (
             _verbrauch()
         )
@@ -1434,13 +1446,21 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
                 cleaned = {
                     key: val for key, val in user_input.items() if val not in (None, "")
                 }
+                # der Haken "ohne Abschlag" wird nur gespeichert, wenn er sich aendert; sonst
+                # behaelt der Wechsel den Wert des laufenden Vertrags (bestehende Vertraege
+                # bekommen so keine neue Option)
+                if cleaned.get(NEXT_PREFIX + CONF_OHNE_ABSCHLAG) is not None and bool(
+                    cleaned[NEXT_PREFIX + CONF_OHNE_ABSCHLAG]
+                ) == bool(self.config_entry.data.get(CONF_OHNE_ABSCHLAG)):
+                    cleaned.pop(NEXT_PREFIX + CONF_OHNE_ABSCHLAG)
                 return self.async_create_entry(title="", data=cleaned)
         energie = self.config_entry.data.get(CONF_SPARTE) in ENERGIE_SPARTEN
         ht_nt = self.config_entry.data.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT
         return self.async_show_form(
             step_id="init",
             data_schema=_next_schema(
-                user_input or dict(self.config_entry.options), energie=energie, gas=gas, ht_nt=ht_nt
+                user_input or dict(self.config_entry.options), energie=energie, gas=gas, ht_nt=ht_nt,
+                ohne_abschlag=bool(self.config_entry.data.get(CONF_OHNE_ABSCHLAG)),
             ),
             errors=errors,
         )
