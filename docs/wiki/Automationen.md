@@ -20,7 +20,7 @@ Tariffy erinnert und warnt schon selbst mit Benachrichtigungen. Mit Automationen
 
 | Sensor | Beispiel-ID | Was die Beispiele nutzen |
 |--------|-------------|--------------------------|
-| Kündigungs-Erinnerung | `sensor.strom_haus_kundigungs_erinnerung` | Wert: Erinnerungsdatum als Text (TT.MM.JJJJ); Attribute `aktiv`, `bestaetigt`, `monate_vorher`, `kuendigungsfrist_monate`, `kuendigung_bis` |
+| Kündigungs-Erinnerung | `sensor.strom_haus_kundigungs_erinnerung` | Wert: Erinnerungsdatum als Text (TT.MM.JJJJ); Attribute `aktiv`, `bestaetigt`, `monate_vorher`, `kuendigungsfrist_monate`, `kuendigungsfrist_tage`, `uhrzeit`, `kuendigung_bis` |
 | Guthaben/Nachzahlung (Vertragsende) | `sensor.strom_haus_guthaben_nachzahlung_vertragsende` | Wert: Prognose in €, negativ ist Nachzahlung; Attribut `abschlag_warnung_aktiv` |
 | Abschlag (Anpassung empfohlen) | `sensor.strom_haus_abschlag_anpassung_empfohlen` | Wert: empfohlener Abschlag pro Monat; Attribute `aktueller_abschlag`, `differenz` |
 | Kilometer bei Rückgabe (Hochrechnung) | `sensor.auto_leasing_kilometer_bei_ruckgabe_hochrechnung` | Attribute `mehr_km`, `minder_km`, `abweichung_ende` |
@@ -32,7 +32,7 @@ Die Beispiele nutzen die Schreibweise ab Home Assistant 2024.10 (`triggers`, `ac
 
 ## Kündigungs-Erinnerung
 
-Die eingebaute Erinnerung meldet sich einmal per Dauerbenachrichtigung und einmal per Push an das Benachrichtigungs-Ziel des Vertrags. Diese Automation wiederholt die Meldung **jeden Morgen um 9 Uhr**, solange die Erinnerung aktiv ist, und meldet sie zusätzlich sofort, wenn sie beginnt. Sie hört von selbst auf, sobald Du **Kündigung bestätigen** drückst, denn das Attribut `aktiv` wird dann `false`, und sobald das Vertragsende vorbei ist.
+Die eingebaute Erinnerung meldet sich einmal per Dauerbenachrichtigung und einmal per Push an das Benachrichtigungs-Ziel des Vertrags. Uhrzeit, Titel und Text der Meldung stellst Du im Vertragsformular ein (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#uhrzeit-titel-und-text-der-meldung)). Diese Automation wiederholt die Meldung **jeden Morgen um 9 Uhr**, solange die Erinnerung aktiv ist, und meldet sie zusätzlich sofort, wenn sie beginnt. Sie hört von selbst auf, sobald Du **Kündigung bestätigen** drückst, denn das Attribut `aktiv` wird dann `false`, und sobald das Vertragsende vorbei ist.
 
 ```yaml
 alias: Tariffy Strom Haus - Kündigung erinnern

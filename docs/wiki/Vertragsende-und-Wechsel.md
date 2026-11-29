@@ -65,11 +65,21 @@ Quittieren kannst Du an drei Stellen, sie bewirken dasselbe:
 Beide Felder sind freiwillig und stehen im Vertragsformular (Anlegen und **Vertrag bearbeiten**).
 
 - **Kündigungsfrist (Monate):** Wie viele Monate vor dem Vertragsende die Kündigung vorliegen muss. Ist sie eingetragen, bezieht sich die Erinnerung auf den **letzten Kündigungstag** (Vertragsende minus Frist) statt auf das Vertragsende. Die Meldung nennt diesen Tag. Der Sensor „Kündigungs-Erinnerung" hat dazu die Attribute `kuendigungsfrist_monate` und `kuendigung_bis`.
+- **Kündigungsfrist (Tage):** Zusätzlich oder statt der Monate kannst Du die Frist in Tagen eintragen, zum Beispiel 14 Tage zum Monatsende. Monate und Tage werden zusammengezählt: Vertragsende minus die Monate, davon dann die Tage. Der Sensor hat dazu das Attribut `kuendigungsfrist_tage`, das Panel zeigt die Frist in Monaten und/oder Tagen.
 - **Mindestlaufzeit (Monate):** Das Panel zeigt „bis <Beginn + Mindestlaufzeit>". Sie beeinflusst keine Erinnerung.
 
-Rechenregel für das Erinnerungsdatum: Vertragsende minus (Erinnerungsmonate plus Kündigungsfrist). Steht die Erinnerung auf „Keine Erinnerung", gibt es auch mit Kündigungsfrist keine Erinnerung; der letzte Kündigungstag wird aber weiter angezeigt.
+Rechenregel für das Erinnerungsdatum: Vertragsende minus (Erinnerungsmonate plus Kündigungsfrist in Monaten), davon noch die Tage der Kündigungsfrist. Steht die Erinnerung auf „Keine Erinnerung", gibt es auch mit Kündigungsfrist keine Erinnerung; der letzte Kündigungstag wird aber weiter angezeigt.
 
-> **Gut zu wissen:** Bei einem Tarifwechsel bleibt die Kündigungsfrist erhalten, die Mindestlaufzeit nicht.
+> **Gut zu wissen:** Bei einem Tarifwechsel bleiben die Kündigungsfrist (Monate und Tage) und die Einstellungen der Meldung (Uhrzeit, eigener Titel und Text) erhalten, die Mindestlaufzeit nicht.
+
+### Uhrzeit, Titel und Text der Meldung
+
+Drei weitere freiwillige Felder im Vertragsformular steuern die Meldung der Erinnerung (Dauerbenachrichtigung und Push an das Benachrichtigungs-Ziel):
+
+- **Uhrzeit der Erinnerung:** Die Meldung kommt am fälligen Tag erst ab dieser Uhrzeit, zum Beispiel 09:00. Ohne Angabe kommt sie bei der ersten Aktualisierung des Tages. Der Sensor „Kündigungs-Erinnerung" zeigt `aktiv` unabhängig davon ab dem fälligen Tag; er hat dazu das Attribut `uhrzeit`.
+- **Titel der Erinnerung (eigener)** und **Text der Erinnerung (eigener):** Ersetzen den Standardtitel („Kündigung: <Vertragsname>") und den Standardtext. In beiden kannst Du diese Platzhalter in eckigen Klammern nutzen: `[vertrag]` (Name des Vertrags), `[ende]` (Vertragsende) und `[kuendigung_bis]` (letzter Kündigungstag). Beispiel: Titel „Vertrag endet", Text „Mobilfunk Kind prüfen, kündigen bis [kuendigung_bis]". Leer = Standard.
+
+Ändern sich Titel, Text oder Uhrzeit, bleiben Bestätigung und „Push schon gesendet" erhalten. Wer die Meldung öfter (zum Beispiel täglich) braucht, nimmt die Automation unter [Automationen](Automationen).
 
 ## Folgevertrag planen
 
@@ -123,7 +133,7 @@ Tariffy prüft den Wechsel täglich um 00:00:01 Uhr, außerdem bei jeder regulä
 3. Die **Vertragsdaten werden durch den Folgevertrag ersetzt**. Felder, die Du im Folgevertrag leer gelassen hast, behalten ihren bisherigen Wert.
 4. Die Integration lädt den Vertrag neu, weil je nach neuem Vertrag andere Sensoren nötig sind (zum Beispiel für Staffelpreise).
 
-Mitgenommen werden außerdem Erinnerungszeitraum, Kündigungsfrist, Benachrichtigungs-Ziel, Einmalposten, eigenes Icon, die PV-Autarkie-Einstellungen, die Außenzähler eines Wasservertrags (ohne Startwert) und bei Leasing Fahrzeug und Kilometerregeln. Nicht mitgenommen werden der Abschlagsverlauf, die Mindestlaufzeit, ein manueller Zählerstand bei Vertragsbeginn, Kilometerstand bei Beginn und von Hand eingetragener Kilometerstand. Bestätigungen und „Push gesendet"-Merker der alten Laufzeit fallen ebenfalls weg, die Erinnerung beginnt also zum neuen Vertragsende von vorn.
+Mitgenommen werden außerdem Erinnerungszeitraum, Kündigungsfrist (Monate und Tage), Uhrzeit, Titel und Text der Erinnerung, Benachrichtigungs-Ziel, Einmalposten, eigenes Icon, die PV-Autarkie-Einstellungen, die Außenzähler eines Wasservertrags (ohne Startwert) und bei Leasing Fahrzeug und Kilometerregeln. Nicht mitgenommen werden der Abschlagsverlauf, die Mindestlaufzeit, ein manueller Zählerstand bei Vertragsbeginn, Kilometerstand bei Beginn und von Hand eingetragener Kilometerstand. Bestätigungen und „Push gesendet"-Merker der alten Laufzeit fallen ebenfalls weg, die Erinnerung beginnt also zum neuen Vertragsende von vorn.
 
 > **Gut zu wissen:** Die Option „Warnen, wenn Abschlag zu niedrig ist" mit ihrer Warnschwelle gehört nicht zu den mitgenommenen Werten. Prüfe sie nach einem Wechsel unter **Vertrag bearbeiten**.
 

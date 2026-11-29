@@ -65,11 +65,21 @@ You can acknowledge in three places, they do the same:
 Both fields are optional and are in the contract form (creating and **Edit contract**).
 
 - **Notice period (months):** how many months before the contract end the cancellation must be received. If it is set, the reminder refers to the **last day to cancel** (contract end minus notice period) instead of the contract end. The message names that day. The sensor "Cancellation reminder" has the attributes `kuendigungsfrist_monate` and `kuendigung_bis` for it.
+- **Notice period (days):** in addition to or instead of the months you can enter the notice period in days, for example 14 days to the end of a month. Months and days add up: contract end minus the months, then minus the days. The sensor has the attribute `kuendigungsfrist_tage` for it, and the panel shows the notice period in months and/or days.
 - **Minimum term (months):** the panel shows "until <start + minimum term>". It does not affect any reminder.
 
-Rule for the reminder date: contract end minus (reminder months plus notice period). If the reminder is set to "No reminder", there is no reminder even with a notice period; the last day to cancel is still shown.
+Rule for the reminder date: contract end minus (reminder months plus notice period in months), then minus the days of the notice period. If the reminder is set to "No reminder", there is no reminder even with a notice period; the last day to cancel is still shown.
 
-> **Good to know:** A tariff switch keeps the notice period, not the minimum term.
+> **Good to know:** A tariff switch keeps the notice period (months and days) and the message settings (time, own title and text), not the minimum term.
+
+### Time, title and text of the message
+
+Three more optional fields in the contract form control the message of the reminder (persistent notification and push to the notification target):
+
+- **Reminder time:** on the day it is due the message comes only from this time on, for example 09:00. Without it the message comes at the first update of the day. The sensor "Cancellation reminder" shows `aktiv` from the due day regardless; it has the attribute `uhrzeit` for the time.
+- **Reminder title (own)** and **Reminder text (own)**: replace the standard title ("Kündigung: <contract name>") and the standard text. In both you can use these placeholders in square brackets: `[vertrag]` (name of the contract), `[ende]` (contract end) and `[kuendigung_bis]` (last day to cancel). Example: title "Contract ends", text "Check mobile kid, cancel by [kuendigung_bis]". Empty = standard.
+
+If title, text or time change, the acknowledgement and the "push already sent" marker are kept. If you need the message more often (for example daily), use the automation at [Automations](EN-Automations).
 
 ## Planning the next contract
 
@@ -123,7 +133,7 @@ Tariffy checks the switch every day at 00:00:01, also on every regular update (e
 3. The **contract data is replaced by the next contract**. Fields you left empty in the next contract keep their previous value.
 4. The integration reloads the contract, because the new contract may need other sensors (for example for tiered prices).
 
-Also kept are the reminder lead time, notice period, notification target, one-off items, own icon, the PV self-sufficiency settings, the outdoor meters of a water contract (without their start value) and, for leasing, the vehicle and the kilometre rules. Not kept are the payment history, the minimum term, a manual meter reading at contract start, the odometer at start and a manually entered odometer. Acknowledgements and "push sent" markers of the old term are dropped too, so the reminder starts over for the new contract end.
+Also kept are the reminder lead time, notice period (months and days), reminder time, title and text, notification target, one-off items, own icon, the PV self-sufficiency settings, the outdoor meters of a water contract (without their start value) and, for leasing, the vehicle and the kilometre rules. Not kept are the payment history, the minimum term, a manual meter reading at contract start, the odometer at start and a manually entered odometer. Acknowledgements and "push sent" markers of the old term are dropped too, so the reminder starts over for the new contract end.
 
 > **Good to know:** The option "Warn if instalment is too low" with its warning threshold is not among the values that are kept. Check it under **Edit contract** after a switch.
 

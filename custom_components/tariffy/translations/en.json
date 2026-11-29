@@ -15,7 +15,11 @@
           "ende": "Contract end / valid until",
           "mindestlaufzeit": "Minimum term (months)",
           "kuendigungsfrist": "Notice period (months)",
+          "kuendigungsfrist_tage": "Notice period (days)",
           "erinnerung_monate": "Cancellation reminder",
+          "erinnerung_uhrzeit": "Reminder time",
+          "erinnerung_titel": "Reminder title (own)",
+          "erinnerung_text": "Reminder text (own)",
           "notify_target": "Notification target (notify service)"
         },
         "data_description": {
@@ -28,7 +32,11 @@
           "ende": "Last day of the contract term",
           "mindestlaufzeit": "Optional. The panel shows until when the contract runs at least (start + minimum term).",
           "kuendigungsfrist": "Optional. Months before contract end by which the cancellation must be received. If set, the reminder refers to this deadline instead of the contract end.",
+          "kuendigungsfrist_tage": "Optional. Days before contract end by which the cancellation must be received, added to the months above (for example 14 days to the end of a month).",
           "erinnerung_monate": "How many months before the cancellation deadline to show a reminder (before contract end, if no notice period is entered)",
+          "erinnerung_uhrzeit": "Optional. The reminder is only sent from this time on the day it is due (for example 09:00). Empty = at the first update of the day.",
+          "erinnerung_titel": "Optional. Own title of the reminder. Placeholders: [vertrag] (name), [ende] (contract end), [kuendigung_bis] (last cancellation day). Empty = standard title.",
+          "erinnerung_text": "Optional. Own text of the reminder, same placeholders as the title. Empty = standard text.",
           "notify_target": "Home Assistant notification service for the cancellation reminder"
         }
       },
@@ -46,7 +54,11 @@
           "ende": "Contract end / valid until",
           "mindestlaufzeit": "Minimum term (months)",
           "kuendigungsfrist": "Notice period (months)",
+          "kuendigungsfrist_tage": "Notice period (days)",
           "erinnerung_monate": "Cancellation reminder",
+          "erinnerung_uhrzeit": "Reminder time",
+          "erinnerung_titel": "Reminder title (own)",
+          "erinnerung_text": "Reminder text (own)",
           "notify_target": "Notification target (notify service)"
         },
         "data_description": {
@@ -59,7 +71,11 @@
           "ende": "Last day of the contract term",
           "mindestlaufzeit": "Optional. The panel shows until when the contract runs at least (start + minimum term).",
           "kuendigungsfrist": "Optional. Months before contract end by which the cancellation must be received. If set, the reminder refers to this deadline instead of the contract end.",
+          "kuendigungsfrist_tage": "Optional. Days before contract end by which the cancellation must be received, added to the months above (for example 14 days to the end of a month).",
           "erinnerung_monate": "How many months before the cancellation deadline to show a reminder (before contract end, if no notice period is entered)",
+          "erinnerung_uhrzeit": "Optional. The reminder is only sent from this time on the day it is due (for example 09:00). Empty = at the first update of the day.",
+          "erinnerung_titel": "Optional. Own title of the reminder. Placeholders: [vertrag] (name), [ende] (contract end), [kuendigung_bis] (last cancellation day). Empty = standard title.",
+          "erinnerung_text": "Optional. Own text of the reminder, same placeholders as the title. Empty = standard text.",
           "notify_target": "Home Assistant notification service for the cancellation reminder"
         }
       },
