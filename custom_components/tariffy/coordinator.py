@@ -99,9 +99,9 @@ from .const import (
     CONF_ARBEITSPREIS_ABWASSER,
     CONF_ARBEITSPREIS_NACHT,
     CONF_ARBEITSPREIS_SENSOR,
+    CONF_ARBEITSPREIS_AUFSCHLAG,
     CONF_KOSTEN_STATISTIK,
     CONF_OHNE_ABSCHLAG,
-    CONF_ARBEITSPREIS_AUFSCHLAG,
     CONF_EINSPEISEVERGUETUNG,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_TAG,
@@ -116,6 +116,7 @@ from .const import (
     NOTIFY_ID_PREFIX,
     SPARTEN_MIGRATION,
     ZAHLWEISE_MONATE,
+    SPARTE_ELECTRICITY,
     SPARTE_ELECTRICITY_HT_NT,
     CONF_ARBEITSPREIS_NT,
     CONF_VERBRAUCH_SENSOR_NT,
@@ -778,7 +779,9 @@ def _preis_aus_kosten(
             continue
         summe_kosten += kosten_je_stunde[ts]
         menge += kwh
-    if menge <= 0 or summe_kosten < 0:
+    # Kosten 0 (der Anbieter hat noch nichts geliefert, die Statistik steht auf Nullen) waeren
+    # ein Preis von 0: dann lieber Preissensor oder Vertragspreis
+    if menge <= 0 or summe_kosten <= 0:
         return None
     return summe_kosten / menge, stunden / len(kosten_je_stunde)
 
@@ -925,7 +928,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             # ohne Abschlag (monatliche Abrechnung) gab es keinen Abschlag, auch keine 0
             "abschlag": (
                 None
-                if alt.get(CONF_OHNE_ABSCHLAG) and alt.get(CONF_SPARTE) == "electricity"
+                if alt.get(CONF_OHNE_ABSCHLAG) and alt.get(CONF_SPARTE) == SPARTE_ELECTRICITY
                 else _f(alt.get(CONF_ABSCHLAG))
             ),
             "kosten": _zahl(d.get("kredit_gezahlt") if kredit else d.get("kosten_bisher")),
@@ -1998,7 +2001,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         arbeitspreis_abrechnung: float | None = None
         kosten_id = data.get(CONF_KOSTEN_STATISTIK)
         verbrauch_id = data.get(CONF_VERBRAUCH_SENSOR)
-        if kosten_id and verbrauch_id and beginn is not None and data.get(CONF_SPARTE) == "electricity":
+        if kosten_id and verbrauch_id and beginn is not None and data.get(CONF_SPARTE) == SPARTE_ELECTRICITY:
             tz = dt_util.get_default_time_zone()
             start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
             aus_kosten = await _get_price_from_costs(
@@ -2013,7 +2016,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         # Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch, z. B. Tibber): ohne Abschlag
         # gibt es kein Guthaben, keine Nachzahlung und keine Abschlag-Empfehlung. Ein Abschlag von
         # 0 wuerde sonst jeden Monat die vollen Kosten als "Nachzahlung" zeigen.
-        ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG)) and data.get(CONF_SPARTE) == "electricity"
+        ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG)) and data.get(CONF_SPARTE) == SPARTE_ELECTRICITY
         if ohne_abschlag:
             abschlag = None
         verbrauch = _f(data.get(CONF_JAHRESVERBRAUCH))
