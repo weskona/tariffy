@@ -99,8 +99,8 @@ from .const import (
     CONF_ARBEITSPREIS_ABWASSER,
     CONF_ARBEITSPREIS_NACHT,
     CONF_ARBEITSPREIS_SENSOR,
-    CONF_KOSTEN_STATISTIK,
     CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_EINSPEISEVERGUETUNG,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_TAG,
@@ -115,6 +115,7 @@ from .const import (
     NOTIFY_ID_PREFIX,
     SPARTEN_MIGRATION,
     ZAHLWEISE_MONATE,
+    SPARTE_ELECTRICITY,
     SPARTE_ELECTRICITY_HT_NT,
     CONF_ARBEITSPREIS_NT,
     CONF_VERBRAUCH_SENSOR_NT,
@@ -777,7 +778,9 @@ def _preis_aus_kosten(
             continue
         summe_kosten += kosten_je_stunde[ts]
         menge += kwh
-    if menge <= 0 or summe_kosten < 0:
+    # Kosten 0 (der Anbieter hat noch nichts geliefert, die Statistik steht auf Nullen) waeren
+    # ein Preis von 0: dann lieber Preissensor oder Vertragspreis
+    if menge <= 0 or summe_kosten <= 0:
         return None
     return summe_kosten / menge, stunden / len(kosten_je_stunde)
 
@@ -1879,7 +1882,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         arbeitspreis_abrechnung: float | None = None
         kosten_id = data.get(CONF_KOSTEN_STATISTIK)
         verbrauch_id = data.get(CONF_VERBRAUCH_SENSOR)
-        if kosten_id and verbrauch_id and beginn is not None and data.get(CONF_SPARTE) == "electricity":
+        if kosten_id and verbrauch_id and beginn is not None and data.get(CONF_SPARTE) == SPARTE_ELECTRICITY:
             tz = dt_util.get_default_time_zone()
             start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
             aus_kosten = await _get_price_from_costs(

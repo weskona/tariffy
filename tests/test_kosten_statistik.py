@@ -60,7 +60,14 @@ class TestPreisAusKosten:
 
     @pytest.mark.parametrize(
         ("kosten", "verbrauch"),
-        [([], _rows(1.0)), (_rows(1.0), []), (_rows(1.0), _rows(0.0)), (_rows(None), _rows(1.0))],
+        [
+            ([], _rows(1.0)),
+            (_rows(1.0), []),
+            (_rows(1.0), _rows(0.0)),
+            (_rows(None), _rows(1.0)),
+            (_rows(0.0, 0.0), _rows(1.0, 2.0)),  # the supplier has not delivered yet: all zeros
+            (_rows(-1.0), _rows(1.0)),
+        ],
     )
     def test_nothing_to_divide(self, kosten, verbrauch):
         assert _preis_aus_kosten(kosten, verbrauch) is None
@@ -189,3 +196,14 @@ def test_the_statistic_survives_a_backup():
     )
     assert clean["data"]["kosten_statistik"] == KOSTEN
     assert clean["options"]["next_kosten_statistik"] == "neu:energy_cost"
+
+
+async def test_a_statistic_of_zeros_keeps_the_contract_price(setup_contract):
+    # a cost of 0 must not become a unit price of 0 (cost, forecast and instalment advice would be wrong)
+    async def zeros(*_args, **_kwargs):
+        return _preis_aus_kosten(_rows(0.0, 0.0, 0.0), _rows(1.0, 2.0, 3.0))
+
+    with patch("custom_components.tariffy.coordinator._get_price_from_costs", zeros):
+        _, d = await setup_contract(STROM, latest=(1000.0, 1000.0), offset=(0.0, 0.0))
+    assert d["arbeitspreis_abrechnung"] is None
+    assert d["arbeitspreis"] == pytest.approx(0.30)
