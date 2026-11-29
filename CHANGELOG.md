@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.2-beta.1] - 2026-11-29
+
+First beta of 1.33.2. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Dynamic tariff: consumption-weighted unit price (#130, suggested by PXLJAKE).** With a price sensor (Tibber, aWATTar, ...) **and** a consumption sensor, the unit price is now the average of the hourly prices **weighted by your consumption** (every hour counts as much as you used in it), like the bill of a dynamic tariff. Cost so far, forecast and the recommended instalment use this more precise price. Without consumption data (and with the dual tariff HT/NT) nothing changes: the simple mean is used. The sensor **Unit price** gets the attributes `arbeitspreis_mittelwert` and `arbeitspreis_gewichtet` for comparison. **Note:** for existing dynamic tariffs with a consumption sensor the unit price and the values derived from it can change slightly.
+- **Dynamic tariff: price sensors without a mean.** Many price sensors have no mean in the statistics (for example `state_class: total` or none). Before, Tariffy silently kept the fixed unit price; now it uses the hourly state instead.
+
 ## [1.33.1] - 2026-11-28
 
 This release brings together everything that was tested in the beta `1.33.1-beta.1`. **Existing contracts keep working without any change**; the sensor values and the calculation are the same.

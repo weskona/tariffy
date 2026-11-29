@@ -95,9 +95,9 @@ With a dynamic tariff (Tibber, aWATTar, Nordpool and similar) you enter a price 
 2. In **Dynamic tariff markup (€/kWh)** enter your fixed markup (for example the margin of the provider).
 3. Leave the **Unit price** as a fallback value.
 
-Tariffy then replaces the unit price with the **average of the price sensor since contract start** (from the long-term statistics, hourly means) **plus the markup**. If no statistics exist yet, the entered unit price stays. The sensor **Unit price** shows this average price, gets the icon `mdi:chart-line` and has two attributes: `arbeitspreis_aktuell` (current live price plus markup) and `dynamischer_tarif`.
+Tariffy then replaces the unit price with the **average of the price sensor since contract start** (from the long-term statistics, hourly values) **plus the markup**. If no statistics exist yet, the entered unit price stays. The sensor **Unit price** shows this average price, gets the icon `mdi:chart-line` and has these attributes: `arbeitspreis_aktuell` (current live price plus markup), `dynamischer_tarif`, `arbeitspreis_mittelwert` (simple mean plus markup) and `arbeitspreis_gewichtet` (consumption-weighted price plus markup).
 
-> **Good to know:** The average is a simple mean of the hourly values, not weighted by your consumption. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
+> **Good to know:** If your contract has a **consumption sensor**, the average is **weighted by your consumption**: every hour counts as much as you used in it, like the bill of a dynamic tariff (Σ consumption × price ÷ Σ consumption). Whoever shifts consumption into cheap hours therefore gets a lower price. Without consumption data (or with the dual tariff HT/NT) Tariffy uses the simple mean of the hourly values. If the price sensor has no mean in its statistics (for example a sensor with `state_class: total` or none), Tariffy uses the hourly state instead. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
 
 ## Feed-in tariff
 

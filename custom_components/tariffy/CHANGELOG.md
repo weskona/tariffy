@@ -7,6 +7,15 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.2-beta.1] - 2026-11-29
+
+Erste Beta von 1.33.2. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Dynamischer Tarif: nach Verbrauch gewichteter Arbeitspreis (#130, Vorschlag von PXLJAKE).** Mit Preissensor (Tibber, aWATTar, ...) **und** Verbrauchssensor ist der Arbeitspreis jetzt der Durchschnitt der Stundenpreise, **gewichtet mit deinem Verbrauch** (jede Stunde zählt so viel, wie du in ihr verbraucht hast), wie bei der Rechnung eines dynamischen Tarifs. Kosten bisher, Prognose und empfohlener Abschlag nutzen diesen genaueren Preis. Ohne Verbrauchsdaten (und beim Zweizählertarif HT/NT) ändert sich nichts: Es gilt der einfache Mittelwert. Der Sensor **Arbeitspreis** bekommt die Attribute `arbeitspreis_mittelwert` und `arbeitspreis_gewichtet` zum Vergleich. **Hinweis:** Bei bestehenden dynamischen Tarifen mit Verbrauchssensor können sich der Arbeitspreis und die daraus abgeleiteten Werte leicht ändern.
+- **Dynamischer Tarif: Preissensoren ohne Mittelwert.** Viele Preissensoren haben keinen Mittelwert in den Statistiken (zum Beispiel `state_class: total` oder keine). Bisher blieb Tariffy dann still beim festen Arbeitspreis, jetzt nimmt es stattdessen den Stundenwert.
+
 ## [1.33.1] - 2026-11-28
 
 Diese Version fasst alles zusammen, was in der Beta `1.33.1-beta.1` getestet wurde. **Bestehende Verträge funktionieren ohne jede Änderung weiter**; die Sensorwerte und die Rechnung sind dieselben.
