@@ -1278,6 +1278,24 @@ class TariffyPanel extends HTMLElement {
       return [h("select", { ...common, onchange: (ev) => { dlg.values[f.name] = ev.target.value; } },
         f.options.map((o) => h("option", { value: o.value, text: o.label })))];
     }
+    if (f.kind === "select" && f.custom && !f.labelled) { // a real drop-down, with "other value" for something typed in
+      const cur = String(dlg.values[f.name] ?? "").trim();
+      const known = new Set(f.options.map((o) => o.value));
+      const opts = [{ value: "", label: this._t("selNone") }, ...f.options];
+      if (cur && !known.has(cur)) opts.push({ value: cur, label: cur }); // a value from before that is not offered any more
+      opts.push({ value: "__custom", label: this._t("selOther") });
+      const own = h("input", { type: "text", name: `${f.name}__custom`, "aria-label": f.label, autocomplete: "off", spellcheck: "false",
+        hidden: "", oninput: (ev) => { dlg.values[f.name] = ev.target.value; forget(ev.target); } });
+      const select = h("select", { id: common.id, name: f.name, "aria-invalid": common["aria-invalid"],
+        onchange: (ev) => {
+          const custom = ev.target.value === "__custom";
+          own.hidden = !custom;
+          dlg.values[f.name] = custom ? own.value : ev.target.value;
+          if (custom) own.focus();
+          forget(ev.target);
+        } }, opts.map((o) => h("option", { value: o.value, text: o.label })));
+      return [select, own];
+    }
     if (f.kind === "statistic") { // free text, suggesting the recorder's statistics with a sum
       const list = `dl-${f.name}`;
       const datalist = h("datalist", { id: list }, (this._statIds || []).map((id) => h("option", { value: id })));

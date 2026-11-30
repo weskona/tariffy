@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.1] - 2026-11-30
+
+Erste Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Panel: Das Benachrichtigungs-Ziel ist ein richtiges Dropdown.** Im Vertragsformular war das Feld **Benachrichtigungs-Ziel (notify-Dienst)** ein Textfeld, das die Dienste erst als Vorschlag zeigte, wenn man es leerte. Jetzt ist es ein Dropdown mit allen notify-Diensten von Home Assistant, „- keine Auswahl -" und „Anderer Wert (eintippen) ...", das ein Textfeld für einen nicht aufgeführten Dienst einblendet. Gespeicherte Werte und die Art, wie sie gesendet werden, bleiben gleich.
+
 ## [1.33.2] - 2026-11-30
 
 Diese Version fasst alles zusammen, was in den Betas `1.33.2-beta.1` bis `1.33.2-beta.4` getestet wurde. **Bestehende Verträge funktionieren ohne Änderung weiter**: Die neuen Felder und der neue Schalter sind freiwillig und standardmäßig leer bzw. aus. Der einzige automatische Unterschied: Der Arbeitspreis eines dynamischen Tarifs mit Verbrauchssensor wird jetzt nach Verbrauch gewichtet und kann sich leicht ändern (siehe unten).

@@ -314,6 +314,10 @@ const configFlow = "config/config_entries/flow";
   check((await page.locator(".dialog [name=erinnerung_monate] option:checked").innerText()) === "3 Monate vorher", "the reminder lead time is readable, not a bare number");
   check((await page.locator(".dialog [name=ende]").inputValue()) === "2026-12-31", "stored end date is filled in");
   check((await page.locator(".dialog [name=notify_target]").count()) === 1, "the notification target field is offered");
+  check((await page.locator(".dialog [name=notify_target]").evaluate((el) => el.tagName)) === "SELECT", "the notification target is a drop-down of the notify services");
+  await page.locator(".dialog [name=notify_target]").selectOption("__custom");
+  check(await page.locator(".dialog [name=notify_target__custom]").isVisible(), "'other value' shows a field to type a service name");
+  await page.locator(".dialog [name=notify_target]").selectOption({ index: 0 });
   check((await page.locator(".dialog .check").count()) === 0, "no cancellation box when editing the contract itself");
 
   await page.locator(".dialog [name=anbieter]").fill("");
