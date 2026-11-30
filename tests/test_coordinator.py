@@ -8,6 +8,7 @@ coordinator data that the sensors are built from.
 from __future__ import annotations
 
 from datetime import date
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import HomeAssistant
@@ -431,6 +432,31 @@ class TestPricing:
             data, average_price=None, sensor_states={"sensor.spot": "0.31"}
         )
         assert d["arbeitspreis"] == pytest.approx(0.2977)
+
+    async def test_dynamic_tariff_prefers_consumption_weighted_price(self, setup_contract):
+        data = {**STROM, "arbeitspreis_sensor": "sensor.spot", "arbeitspreis_aufschlag": 0.05}
+        with patch(
+            "custom_components.tariffy.coordinator._get_price_stats",
+            AsyncMock(return_value=(0.20, 0.16)),
+        ):
+            _, d = await setup_contract(
+                data, average_price=0.20, sensor_states={"sensor.spot": "0.31"}
+            )
+        assert d["arbeitspreis"] == pytest.approx(0.21)
+        assert d["arbeitspreis_gewichtet"] == pytest.approx(0.21)
+        assert d["arbeitspreis_mittelwert"] == pytest.approx(0.25)
+
+    async def test_dynamic_tariff_state_replaces_missing_mean(self, setup_contract):
+        data = {**STROM, "arbeitspreis_sensor": "sensor.spot", "arbeitspreis_aufschlag": 0.05}
+        with patch(
+            "custom_components.tariffy.coordinator._get_price_stats",
+            AsyncMock(return_value=(0.30, None)),
+        ):
+            _, d = await setup_contract(
+                data, average_price=None, sensor_states={"sensor.spot": "0.31"}
+            )
+        assert d["arbeitspreis"] == pytest.approx(0.35)
+        assert d["arbeitspreis_gewichtet"] is None
 
     async def test_tiered_pricing(self, setup_contract):
         data = {

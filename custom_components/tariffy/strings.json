@@ -15,7 +15,11 @@
           "ende": "Contract end / valid until",
           "mindestlaufzeit": "Minimum term (months)",
           "kuendigungsfrist": "Notice period (months)",
+          "kuendigungsfrist_tage": "Notice period (days)",
           "erinnerung_monate": "Cancellation reminder",
+          "erinnerung_uhrzeit": "Reminder time",
+          "erinnerung_titel": "Reminder title (own)",
+          "erinnerung_text": "Reminder text (own)",
           "notify_target": "Notification target (notify service)"
         },
         "data_description": {
@@ -28,7 +32,11 @@
           "ende": "Last day of the contract term",
           "mindestlaufzeit": "Optional. The panel shows until when the contract runs at least (start + minimum term).",
           "kuendigungsfrist": "Optional. Months before contract end by which the cancellation must be received. If set, the reminder refers to this deadline instead of the contract end.",
+          "kuendigungsfrist_tage": "Optional. Days before contract end by which the cancellation must be received, added to the months above (for example 14 days to the end of a month).",
           "erinnerung_monate": "How many months before the cancellation deadline to show a reminder (before contract end, if no notice period is entered)",
+          "erinnerung_uhrzeit": "Optional. The reminder is only sent from this time on the day it is due (for example 09:00). Empty = at the first update of the day.",
+          "erinnerung_titel": "Optional. Own title of the reminder. Placeholders: [vertrag] (name), [ende] (contract end), [kuendigung_bis] (last cancellation day). Empty = standard title.",
+          "erinnerung_text": "Optional. Own text of the reminder, same placeholders as the title. Empty = standard text.",
           "notify_target": "Home Assistant notification service for the cancellation reminder"
         }
       },
@@ -46,7 +54,11 @@
           "ende": "Contract end / valid until",
           "mindestlaufzeit": "Minimum term (months)",
           "kuendigungsfrist": "Notice period (months)",
+          "kuendigungsfrist_tage": "Notice period (days)",
           "erinnerung_monate": "Cancellation reminder",
+          "erinnerung_uhrzeit": "Reminder time",
+          "erinnerung_titel": "Reminder title (own)",
+          "erinnerung_text": "Reminder text (own)",
           "notify_target": "Notification target (notify service)"
         },
         "data_description": {
@@ -59,7 +71,11 @@
           "ende": "Last day of the contract term",
           "mindestlaufzeit": "Optional. The panel shows until when the contract runs at least (start + minimum term).",
           "kuendigungsfrist": "Optional. Months before contract end by which the cancellation must be received. If set, the reminder refers to this deadline instead of the contract end.",
+          "kuendigungsfrist_tage": "Optional. Days before contract end by which the cancellation must be received, added to the months above (for example 14 days to the end of a month).",
           "erinnerung_monate": "How many months before the cancellation deadline to show a reminder (before contract end, if no notice period is entered)",
+          "erinnerung_uhrzeit": "Optional. The reminder is only sent from this time on the day it is due (for example 09:00). Empty = at the first update of the day.",
+          "erinnerung_titel": "Optional. Own title of the reminder. Placeholders: [vertrag] (name), [ende] (contract end), [kuendigung_bis] (last cancellation day). Empty = standard title.",
+          "erinnerung_text": "Optional. Own text of the reminder, same placeholders as the title. Empty = standard text.",
           "notify_target": "Home Assistant notification service for the cancellation reminder"
         }
       },
@@ -70,8 +86,10 @@
           "arbeitspreis": "Unit price (€/kWh)",
           "arbeitspreis_sensor": "Dynamic tariff price sensor (optional)",
           "arbeitspreis_aufschlag": "Dynamic tariff markup (€/kWh)",
+          "kosten_statistik": "Supplier's cost statistic (optional)",
           "grundpreis": "Base price (€/month)",
           "abschlag": "Monthly instalment (€/month)",
+          "ohne_abschlag": "No instalment (billed monthly by consumption)",
           "jahresverbrauch": "Estimated annual usage (kWh)",
           "verbrauch_sensor": "Consumption sensor (optional)",
           "verbrauch_start_wert": "Meter reading at contract start (optional)",
@@ -106,8 +124,10 @@
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
           "arbeitspreis_sensor": "HA sensor providing a live spot-market price (e.g. Tibber, aWATTar, Nordpool) — when set, the unit price is calculated from this sensor's average instead of the fixed value above",
           "arbeitspreis_aufschlag": "Fixed markup added on top of the dynamic tariff sensor's price (e.g. the provider's ct/kWh margin)",
+          "kosten_statistik": "If your supplier's integration records what each hour really cost (Tibber: \"Home totalCost\", tibber:energy_totalcost_…), pick it here. With a consumption sensor, Tariffy then takes the unit price from your real bill (sum of the cost ÷ sum of the kWh of your meter) instead of the price sensor. That also covers quarter-hour prices and the times the price sensor is unavailable. Tibber's statistic already contains the fixed fees: then set the base price to 0. Empty = as before.",
           "grundpreis": "Fixed monthly charge regardless of consumption",
           "abschlag": "Monthly advance payment to your provider",
+          "ohne_abschlag": "Turn on if your supplier bills exactly what you used every month, without a fixed instalment (for example Tibber, Rabot, Octopus). Tariffy then shows no instalment, credit or balance due, but the cost of the current month and a forecast of the monthly bill.",
           "jahresverbrauch": "Estimated annual consumption in kWh — used for cost forecasting",
           "verbrauch_sensor": "HA sensor tracking your electricity meter — enables real consumption tracking and billing forecast",
           "verbrauch_start_wert": "Manual override/fallback: enter the exact meter reading on the contract start date if you know it (e.g. from your bill). Takes priority over automatic detection — useful if Home Assistant's statistics history for the consumption sensor doesn't reach back that far (e.g. after renaming or recreating the sensor).",
@@ -129,8 +149,10 @@
           "arbeitspreis": "Unit price (€/kWh)",
           "arbeitspreis_sensor": "Dynamic tariff price sensor (optional)",
           "arbeitspreis_aufschlag": "Dynamic tariff markup (€/kWh)",
+          "kosten_statistik": "Supplier's cost statistic (optional)",
           "grundpreis": "Base price (€/month)",
           "abschlag": "Monthly instalment (€/month)",
+          "ohne_abschlag": "No instalment (billed monthly by consumption)",
           "jahresverbrauch": "Estimated annual usage (kWh)",
           "verbrauch_sensor": "Consumption sensor (optional)",
           "verbrauch_start_wert": "Meter reading at contract start (optional)",
@@ -165,8 +187,10 @@
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
           "arbeitspreis_sensor": "HA sensor providing a live spot-market price (e.g. Tibber, aWATTar, Nordpool) — when set, the unit price is calculated from this sensor's average instead of the fixed value above",
           "arbeitspreis_aufschlag": "Fixed markup added on top of the dynamic tariff sensor's price (e.g. the provider's ct/kWh margin)",
+          "kosten_statistik": "If your supplier's integration records what each hour really cost (Tibber: \"Home totalCost\", tibber:energy_totalcost_…), pick it here. With a consumption sensor, Tariffy then takes the unit price from your real bill (sum of the cost ÷ sum of the kWh of your meter) instead of the price sensor. That also covers quarter-hour prices and the times the price sensor is unavailable. Tibber's statistic already contains the fixed fees: then set the base price to 0. Empty = as before.",
           "grundpreis": "Fixed monthly charge regardless of consumption",
           "abschlag": "Monthly advance payment to your provider",
+          "ohne_abschlag": "Turn on if your supplier bills exactly what you used every month, without a fixed instalment (for example Tibber, Rabot, Octopus). Tariffy then shows no instalment, credit or balance due, but the cost of the current month and a forecast of the monthly bill.",
           "jahresverbrauch": "Estimated annual consumption in kWh — used for cost forecasting",
           "verbrauch_sensor": "HA sensor tracking your electricity meter — enables real consumption tracking and billing forecast",
           "verbrauch_start_wert": "Manual override/fallback: enter the exact meter reading on the contract start date if you know it (e.g. from your bill). Takes priority over automatic detection — useful if Home Assistant's statistics history for the consumption sensor doesn't reach back that far (e.g. after renaming or recreating the sensor).",
@@ -728,8 +752,10 @@
           "next_zaehlernummer_nt": "Meter number new, low tariff / NT",
           "next_arbeitspreis_sensor": "Dynamic tariff price sensor new (optional)",
           "next_arbeitspreis_aufschlag": "Dynamic tariff markup new (€/kWh)",
+          "next_kosten_statistik": "Supplier's cost statistic new (optional)",
           "next_grundpreis": "Base price new (€/month)",
           "next_abschlag": "Instalment new (€/month)",
+          "next_ohne_abschlag": "No instalment new (monthly billing by consumption)",
           "next_jahresverbrauch": "Annual usage new (kWh / m³)",
           "next_gas_einheit": "Gas unit new",
           "next_brennwert": "Calorific value new",
@@ -886,6 +912,12 @@
       },
       "kosten_bisher": {
         "name": "Cost (so far)"
+      },
+      "kosten_monat": {
+        "name": "Cost (this month)"
+      },
+      "prognose_monat": {
+        "name": "Monthly bill (forecast)"
       },
       "guthaben_bisher": {
         "name": "Refund/balance due (so far)"

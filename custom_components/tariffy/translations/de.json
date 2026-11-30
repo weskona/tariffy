@@ -15,7 +15,11 @@
           "ende": "Vertragsende / Laufzeit bis",
           "mindestlaufzeit": "Mindestlaufzeit (Monate)",
           "kuendigungsfrist": "Kündigungsfrist (Monate)",
+          "kuendigungsfrist_tage": "Kündigungsfrist (Tage)",
           "erinnerung_monate": "Kündigung erinnern",
+          "erinnerung_uhrzeit": "Uhrzeit der Erinnerung",
+          "erinnerung_titel": "Titel der Erinnerung (eigener)",
+          "erinnerung_text": "Text der Erinnerung (eigener)",
           "notify_target": "Benachrichtigungs-Ziel (notify-Dienst)"
         },
         "data_description": {
@@ -28,7 +32,11 @@
           "ende": "Letzter Gültigkeitstag des Vertrags",
           "mindestlaufzeit": "Optional. Das Panel zeigt, bis wann der Vertrag mindestens läuft (Beginn + Mindestlaufzeit).",
           "kuendigungsfrist": "Optional. Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende.",
+          "kuendigungsfrist_tage": "Optional. Tage vor Vertragsende, bis zu denen die Kündigung vorliegen muss, zu den Monaten oben addiert (zum Beispiel 14 Tage zum Monatsende).",
           "erinnerung_monate": "Wie viele Monate vor Ablauf der Kündigungsfrist soll erinnert werden (ohne eingetragene Frist: vor Vertragsende)?",
+          "erinnerung_uhrzeit": "Optional. Die Erinnerung kommt am fälligen Tag erst ab dieser Uhrzeit (zum Beispiel 09:00). Leer = bei der ersten Aktualisierung des Tages.",
+          "erinnerung_titel": "Optional. Eigener Titel der Erinnerung. Platzhalter: [vertrag] (Name), [ende] (Vertragsende), [kuendigung_bis] (letzter Kündigungstag). Leer = Standardtitel.",
+          "erinnerung_text": "Optional. Eigener Text der Erinnerung, gleiche Platzhalter wie beim Titel. Leer = Standardtext.",
           "notify_target": "HA-Benachrichtigungsdienst für die Kündigungs-Erinnerung (z. B. notify.mobile_app)"
         }
       },
@@ -46,7 +54,11 @@
           "ende": "Vertragsende / Laufzeit bis",
           "mindestlaufzeit": "Mindestlaufzeit (Monate)",
           "kuendigungsfrist": "Kündigungsfrist (Monate)",
+          "kuendigungsfrist_tage": "Kündigungsfrist (Tage)",
           "erinnerung_monate": "Kündigung erinnern",
+          "erinnerung_uhrzeit": "Uhrzeit der Erinnerung",
+          "erinnerung_titel": "Titel der Erinnerung (eigener)",
+          "erinnerung_text": "Text der Erinnerung (eigener)",
           "notify_target": "Benachrichtigungs-Ziel (notify-Dienst)"
         },
         "data_description": {
@@ -59,7 +71,11 @@
           "ende": "Letzter Gültigkeitstag des Vertrags",
           "mindestlaufzeit": "Optional. Das Panel zeigt, bis wann der Vertrag mindestens läuft (Beginn + Mindestlaufzeit).",
           "kuendigungsfrist": "Optional. Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende.",
+          "kuendigungsfrist_tage": "Optional. Tage vor Vertragsende, bis zu denen die Kündigung vorliegen muss, zu den Monaten oben addiert (zum Beispiel 14 Tage zum Monatsende).",
           "erinnerung_monate": "Wie viele Monate vor Ablauf der Kündigungsfrist soll erinnert werden (ohne eingetragene Frist: vor Vertragsende)?",
+          "erinnerung_uhrzeit": "Optional. Die Erinnerung kommt am fälligen Tag erst ab dieser Uhrzeit (zum Beispiel 09:00). Leer = bei der ersten Aktualisierung des Tages.",
+          "erinnerung_titel": "Optional. Eigener Titel der Erinnerung. Platzhalter: [vertrag] (Name), [ende] (Vertragsende), [kuendigung_bis] (letzter Kündigungstag). Leer = Standardtitel.",
+          "erinnerung_text": "Optional. Eigener Text der Erinnerung, gleiche Platzhalter wie beim Titel. Leer = Standardtext.",
           "notify_target": "HA-Benachrichtigungsdienst für die Kündigungs-Erinnerung (z. B. notify.mobile_app)"
         }
       },
@@ -70,8 +86,10 @@
           "arbeitspreis": "Arbeitspreis (€/kWh)",
           "arbeitspreis_sensor": "Preissensor für dynamischen Tarif (optional)",
           "arbeitspreis_aufschlag": "Aufschlag dynamischer Tarif (€/kWh)",
+          "kosten_statistik": "Kosten-Statistik des Anbieters (optional)",
           "grundpreis": "Grundpreis (€/Monat)",
           "abschlag": "Monatlicher Abschlag (€/Monat)",
+          "ohne_abschlag": "Kein Abschlag (monatliche Abrechnung nach Verbrauch)",
           "jahresverbrauch": "Geschätzter Jahresverbrauch (kWh)",
           "verbrauch_sensor": "Verbrauchssensor (optional)",
           "verbrauch_start_wert": "Zählerstand bei Vertragsbeginn (optional)",
@@ -106,8 +124,10 @@
           "arbeitspreis": "Preis pro verbrauchter kWh — steht auf deiner Stromrechnung. Dient außerdem als Fallback, solange für den Preissensor unten noch keine Statistik vorliegt",
           "arbeitspreis_sensor": "HA-Sensor mit einem live Börsen-/Spotpreis (z.B. Tibber, aWATTar, Nordpool) — wenn gesetzt, wird der Arbeitspreis aus dem Durchschnitt dieses Sensors berechnet statt aus dem festen Wert oben",
           "arbeitspreis_aufschlag": "Fester Aufschlag, der auf den Preis des dynamischen Tarif-Sensors aufgeschlagen wird (z.B. die Marge des Anbieters in ct/kWh)",
+          "kosten_statistik": "Wenn die Integration deines Anbieters speichert, was jede Stunde wirklich gekostet hat (Tibber: \"Zuhause totalCost\", tibber:energy_totalcost_…), wähle sie hier. Mit Verbrauchssensor nimmt Tariffy dann den Arbeitspreis aus deiner echten Abrechnung (Summe der Kosten ÷ Summe der kWh deines Zählers) statt aus dem Preissensor. Das stimmt auch bei Viertelstundenpreisen und wenn der Preissensor gerade ausfällt. Bei Tibber sind die festen Gebühren schon in der Statistik: Grundpreis dann 0. Leer = wie bisher.",
           "grundpreis": "Monatlicher Festbetrag unabhängig vom Verbrauch",
           "abschlag": "Monatliche Vorauszahlung an den Anbieter",
+          "ohne_abschlag": "Einschalten, wenn Dein Anbieter jeden Monat genau Deinen Verbrauch abbucht, ohne festen Abschlag (zum Beispiel Tibber, Rabot, Octopus). Tariffy zeigt dann keinen Abschlag, kein Guthaben und keine Nachzahlung, sondern die Kosten des laufenden Monats und eine Prognose der Monatsrechnung.",
           "jahresverbrauch": "Geschätzter Jahresverbrauch in kWh — wird für die Kostenprognose verwendet",
           "verbrauch_sensor": "HA-Sensor deines Stromzählers — ermöglicht echte Verbrauchsmessung und Abrechnungsprognose",
           "verbrauch_start_wert": "Manueller Override/Fallback: trag den genauen Zählerstand am Vertragsbeginn ein, falls du ihn kennst (z.B. von der Abrechnung). Hat Vorrang vor der automatischen Erkennung — hilfreich, wenn Home Assistants Statistik-Historie für den Verbrauchssensor nicht so weit zurückreicht (z.B. nach einem Umbenennen/Neuanlegen des Sensors).",
@@ -129,8 +149,10 @@
           "arbeitspreis": "Arbeitspreis (€/kWh)",
           "arbeitspreis_sensor": "Preissensor für dynamischen Tarif (optional)",
           "arbeitspreis_aufschlag": "Aufschlag dynamischer Tarif (€/kWh)",
+          "kosten_statistik": "Kosten-Statistik des Anbieters (optional)",
           "grundpreis": "Grundpreis (€/Monat)",
           "abschlag": "Monatlicher Abschlag (€/Monat)",
+          "ohne_abschlag": "Kein Abschlag (monatliche Abrechnung nach Verbrauch)",
           "jahresverbrauch": "Geschätzter Jahresverbrauch (kWh)",
           "verbrauch_sensor": "Verbrauchssensor (optional)",
           "verbrauch_start_wert": "Zählerstand bei Vertragsbeginn (optional)",
@@ -165,8 +187,10 @@
           "arbeitspreis": "Preis pro verbrauchter kWh — steht auf deiner Stromrechnung. Dient außerdem als Fallback, solange für den Preissensor unten noch keine Statistik vorliegt",
           "arbeitspreis_sensor": "HA-Sensor mit einem live Börsen-/Spotpreis (z.B. Tibber, aWATTar, Nordpool) — wenn gesetzt, wird der Arbeitspreis aus dem Durchschnitt dieses Sensors berechnet statt aus dem festen Wert oben",
           "arbeitspreis_aufschlag": "Fester Aufschlag, der auf den Preis des dynamischen Tarif-Sensors aufgeschlagen wird (z.B. die Marge des Anbieters in ct/kWh)",
+          "kosten_statistik": "Wenn die Integration deines Anbieters speichert, was jede Stunde wirklich gekostet hat (Tibber: \"Zuhause totalCost\", tibber:energy_totalcost_…), wähle sie hier. Mit Verbrauchssensor nimmt Tariffy dann den Arbeitspreis aus deiner echten Abrechnung (Summe der Kosten ÷ Summe der kWh deines Zählers) statt aus dem Preissensor. Das stimmt auch bei Viertelstundenpreisen und wenn der Preissensor gerade ausfällt. Bei Tibber sind die festen Gebühren schon in der Statistik: Grundpreis dann 0. Leer = wie bisher.",
           "grundpreis": "Monatlicher Festbetrag unabhängig vom Verbrauch",
           "abschlag": "Monatliche Vorauszahlung an den Anbieter",
+          "ohne_abschlag": "Einschalten, wenn Dein Anbieter jeden Monat genau Deinen Verbrauch abbucht, ohne festen Abschlag (zum Beispiel Tibber, Rabot, Octopus). Tariffy zeigt dann keinen Abschlag, kein Guthaben und keine Nachzahlung, sondern die Kosten des laufenden Monats und eine Prognose der Monatsrechnung.",
           "jahresverbrauch": "Geschätzter Jahresverbrauch in kWh — wird für die Kostenprognose verwendet",
           "verbrauch_sensor": "HA-Sensor deines Stromzählers — ermöglicht echte Verbrauchsmessung und Abrechnungsprognose",
           "verbrauch_start_wert": "Manueller Override/Fallback: trag den genauen Zählerstand am Vertragsbeginn ein, falls du ihn kennst (z.B. von der Abrechnung). Hat Vorrang vor der automatischen Erkennung — hilfreich, wenn Home Assistants Statistik-Historie für den Verbrauchssensor nicht so weit zurückreicht (z.B. nach einem Umbenennen/Neuanlegen des Sensors).",
@@ -728,8 +752,10 @@
           "next_zaehlernummer_nt": "Zählernummer neu, Niedertarif / NT",
           "next_arbeitspreis_sensor": "Preissensor dynamischer Tarif neu (optional)",
           "next_arbeitspreis_aufschlag": "Aufschlag dynamischer Tarif neu (€/kWh)",
+          "next_kosten_statistik": "Kosten-Statistik des Anbieters neu (optional)",
           "next_grundpreis": "Grundpreis neu (€/Monat)",
           "next_abschlag": "Abschlag neu (€/Monat)",
+          "next_ohne_abschlag": "Kein Abschlag neu (monatliche Abrechnung nach Verbrauch)",
           "next_jahresverbrauch": "Jahresverbrauch neu (kWh bzw. m³)",
           "next_gas_einheit": "Gas-Einheit neu",
           "next_brennwert": "Brennwert neu",
@@ -901,6 +927,12 @@
       },
       "kosten_bisher": {
         "name": "Kosten (Bisher)"
+      },
+      "kosten_monat": {
+        "name": "Kosten (Dieser Monat)"
+      },
+      "prognose_monat": {
+        "name": "Monatsrechnung (Prognose)"
       },
       "guthaben_bisher": {
         "name": "Guthaben/Nachzahlung (Bisher)"

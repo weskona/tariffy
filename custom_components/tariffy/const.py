@@ -19,6 +19,10 @@ CONF_ENDE = "ende"
 CONF_ARBEITSPREIS = "arbeitspreis"
 CONF_GRUNDPREIS = "grundpreis"
 CONF_ABSCHLAG = "abschlag"
+# Strom ohne Abschlag: der Anbieter bucht jeden Monat genau den Verbrauch ab (z. B. Tibber,
+# Rabot, Octopus). Dann gibt es weder Abschlag noch Guthaben/Nachzahlung, dafuer die Kosten
+# des laufenden Monats und eine Prognose der Monatsrechnung.
+CONF_OHNE_ABSCHLAG = "ohne_abschlag"
 
 # Energie-spezifisch (Strom/Gas)
 CONF_JAHRESVERBRAUCH = "jahresverbrauch"
@@ -139,6 +143,7 @@ CONF_EINSPEISEVERGUETUNG = "einspeiseverguetung"
 # eigener Kosten-Aufschluesselung eigene Sensoren braucht (siehe sensor.py).
 # Die vorhandenen CONF_ARBEITSPREIS/CONF_VERBRAUCH_SENSOR/CONF_ZAEHLERNUMMER
 # werden dabei implizit als Hochtarif-Register weiterverwendet.
+SPARTE_ELECTRICITY = "electricity"
 SPARTE_ELECTRICITY_HT_NT = "electricity_ht_nt"
 CONF_ARBEITSPREIS_NT = "arbeitspreis_nt"
 CONF_VERBRAUCH_SENSOR_NT = "verbrauch_sensor_nt"
@@ -154,6 +159,8 @@ CONF_VERBRAUCH_START_WERT_NT = "verbrauch_start_wert_nt"
 # der den aktuellen Spotpreis liefert, plus ein optionaler fester Aufschlag.
 CONF_ARBEITSPREIS_SENSOR = "arbeitspreis_sensor"
 CONF_ARBEITSPREIS_AUFSCHLAG = "arbeitspreis_aufschlag"
+# Kosten-Statistik des Anbieters (z. B. Tibber: tibber:energy_totalcost_...), Summe in Waehrung je Stunde
+CONF_KOSTEN_STATISTIK = "kosten_statistik"
 
 ENERGIE_SPARTEN = ("electricity", "gas", SPARTE_ELECTRICITY_HT_NT)
 GAS_SPARTE = "gas"
@@ -165,6 +172,12 @@ CONF_ERINNERUNG_MONATE = "erinnerung_monate"
 # Optional, in Monaten: Kuendigungsfrist (die Erinnerung bezieht sich dann auf den letzten
 # Kuendigungstag statt auf das Vertragsende) und Mindestvertragslaufzeit (nur Anzeige).
 CONF_KUENDIGUNGSFRIST = "kuendigungsfrist"
+# Optional: Kuendigungsfrist zusaetzlich in Tagen (zu den Monaten addiert), eigener Titel/Text der
+# Erinnerung (Platzhalter [vertrag], [ende], [kuendigung_bis]) und Uhrzeit, ab der sie kommt.
+CONF_KUENDIGUNGSFRIST_TAGE = "kuendigungsfrist_tage"
+CONF_ERINNERUNG_TITEL = "erinnerung_titel"
+CONF_ERINNERUNG_TEXT = "erinnerung_text"
+CONF_ERINNERUNG_UHRZEIT = "erinnerung_uhrzeit"
 
 # PV-Autarkie in der Prognose (nur Strom, optional, standardmaessig aus): der Gesamtverbrauch des Hauses
 # (und beim Zweizaehlertarif der des Niedertarifs) ergibt mit dem Bezugssensor des Vertrags die Autarkie je Monat.
@@ -250,6 +263,7 @@ BASIS_FELDER = [
     CONF_ARBEITSPREIS,
     CONF_GRUNDPREIS,
     CONF_ABSCHLAG,
+    CONF_OHNE_ABSCHLAG,
     CONF_JAHRESVERBRAUCH,
     CONF_GAS_EINHEIT,
     CONF_BRENNWERT,
@@ -274,6 +288,7 @@ BASIS_FELDER = [
     CONF_EINSPEISEVERGUETUNG,
     CONF_ARBEITSPREIS_SENSOR,
     CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_ARBEITSPREIS_NT,
     CONF_VERBRAUCH_SENSOR_NT,
     CONF_ZAEHLERNUMMER_NT,

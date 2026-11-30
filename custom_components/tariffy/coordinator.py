@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import calendar
 from collections.abc import Callable
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
 
@@ -48,7 +48,11 @@ from .const import (
     CONF_BRENNWERT,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
+    CONF_ERINNERUNG_TEXT,
+    CONF_ERINNERUNG_TITEL,
+    CONF_ERINNERUNG_UHRZEIT,
     CONF_KUENDIGUNGSFRIST,
+    CONF_KUENDIGUNGSFRIST_TAGE,
     CONF_MINDESTLAUFZEIT,
     CONF_ERSTE_ZAHLUNG,
     CONF_ARCHIVIERT,
@@ -76,6 +80,7 @@ from .const import (
     CONF_NOTIFY_GESENDET,
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -96,6 +101,7 @@ from .const import (
     CONF_ARBEITSPREIS_NACHT,
     CONF_ARBEITSPREIS_SENSOR,
     CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_KOSTEN_STATISTIK,
     CONF_EINSPEISEVERGUETUNG,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_TAG,
@@ -110,6 +116,7 @@ from .const import (
     NOTIFY_ID_PREFIX,
     SPARTEN_MIGRATION,
     ZAHLWEISE_MONATE,
+    SPARTE_ELECTRICITY,
     SPARTE_ELECTRICITY_HT_NT,
     CONF_ARBEITSPREIS_NT,
     CONF_VERBRAUCH_SENSOR_NT,
@@ -291,6 +298,38 @@ def _monate_wert(value: Any) -> int:
     """Monate aus einer optionalen Eingabe (leer, 0 oder ungueltig = 0)."""
     zahl = _f(value)
     return int(zahl) if zahl is not None and zahl > 0 else 0
+
+
+def _tage_wert(value: Any) -> int:
+    """Tage aus einer optionalen Eingabe (leer, 0 oder ungueltig = 0)."""
+    return _monate_wert(value)
+
+
+def _uhrzeit_wert(value: Any) -> time | None:
+    """Uhrzeit "HH:MM" oder "HH:MM:SS" aus der Eingabe; leer oder ungueltig = None."""
+    if not value:
+        return None
+    try:
+        teile = [int(teil) for teil in str(value).split(":")[:2]]
+        return time(teile[0], teile[1])
+    except (ValueError, IndexError):
+        return None
+
+
+def _erinnerungstext(vorlage: str, **werte: str) -> str:
+    """Setzt die Platzhalter [vertrag], [ende] und [kuendigung_bis] in einen eigenen
+    Text ein; alles andere bleibt unveraendert stehen."""
+    for name, wert in werte.items():
+        vorlage = vorlage.replace("[" + name + "]", wert)
+    return vorlage
+
+
+def _kuendigung_bis(ende: date | None, monate: int, tage: int) -> date | None:
+    """Letzter Tag, an dem noch gekuendigt werden kann: Vertragsende minus Frist
+    (erst die Monate, dann die Tage); None ohne Ende oder ohne Frist."""
+    if ende is None or not (monate or tage):
+        return None
+    return _minus_months(ende, monate) - timedelta(days=tage)
 
 
 def _minus_months(d: date, months: int) -> date:
@@ -636,6 +675,159 @@ async def _get_average_price(
     return None
 
 
+async def _get_price_stats(
+    hass: HomeAssistant,
+    price_id: str,
+    consumption_id: str | None,
+    start: datetime,
+    end: datetime,
+) -> tuple[float | None, float | None]:
+    """Preis eines dynamischen Tarifs aus den stuendlichen Statistiken, als
+    (einfacher Mittelwert, verbrauchsgewichteter Mittelwert).
+
+    Der Preis je Stunde ist der Statistik-'mean'; fehlt er (viele Preissensoren
+    haben keine state_class 'measurement'), der Stunden-'state'. Gewichtet wird
+    mit dem 'change' der Statistik des Verbrauchssensors; ohne Verbrauchsdaten
+    ist der zweite Wert None und der Aufrufer nimmt den einfachen Mittelwert."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        ids = {price_id} | ({consumption_id} if consumption_id else set())
+        stats = await get_instance(hass).async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start, end,
+                statistic_ids=ids,
+                period="hour",
+                units={},
+                types={"mean", "state", "change"},
+            )
+        )
+        preise: dict[Any, float] = {}
+        for entry in stats.get(price_id, []):
+            wert = entry.get("mean")
+            if wert is None:
+                wert = entry.get("state")
+            if wert is not None and entry.get("start") is not None:
+                preise[entry["start"]] = float(wert)
+        if not preise:
+            return None, None
+        einfach = sum(preise.values()) / len(preise)
+        gewichtet: float | None = None
+        if consumption_id:
+            summe = 0.0
+            kosten = 0.0
+            for entry in stats.get(consumption_id, []):
+                menge = entry.get("change")
+                preis = preise.get(entry.get("start"))
+                if menge is None or preis is None or menge <= 0:
+                    continue
+                summe += menge
+                kosten += menge * preis
+            if summe > 0:
+                gewichtet = kosten / summe
+        return einfach, gewichtet
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning(
+            "Tariffy: Preis-Statistik für %s fehlgeschlagen: %s", price_id, err
+        )
+    return None, None
+
+
+# Mindestanteil der Kosten-Stunden des Anbieters, fuer die auch der Zaehler einen Wert hat.
+# Darunter (Zaehler erst spaeter eingerichtet, lange Recorder-Luecke) passt der Preis nicht.
+KOSTEN_MIN_ABDECKUNG = 0.8
+# Spielraum der Plausibilitaetspruefung Monatsverbrauch <= Verbrauch seit Vertragsbeginn
+# (beide kommen aus Statistiken mit leicht verschiedenen Zeitpunkten)
+MONAT_TOLERANZ_KWH = 0.5
+MONAT_TOLERANZ_ANTEIL = 0.01
+
+
+def _entry_ts(entry: dict[str, Any]) -> float | None:
+    """Beginn eines Statistik-Eintrags als Unix-Zeitstempel (HA 2026+: float, aelter: datetime)."""
+    start = entry.get("start")
+    if start is None:
+        return None
+    if isinstance(start, (int, float)):
+        return float(start)
+    return start.timestamp()
+
+
+def _preis_aus_kosten(
+    kosten: list[dict[str, Any]], verbrauch: list[dict[str, Any]]
+) -> tuple[float, float] | None:
+    """Preis je kWh aus der Kosten-Statistik des Anbieters (z. B. Tibber: was jede Stunde
+    wirklich gekostet hat) und dem eigenen Zaehler: Summe(Kosten) / Summe(kWh), nur ueber
+    die Stunden, fuer die der Anbieter schon Kosten geliefert hat (Tibber liefert mit
+    einigen Stunden Verzoegerung). Das ist genau der Preis der Rechnung, auch bei
+    Viertelstundenpreisen. Gibt (Preis, Abdeckung 0..1) zurueck oder None.
+    Abdeckung = Anteil der Kosten-Stunden, fuer die auch der Zaehler einen Wert hat."""
+    kosten_je_stunde: dict[float, float] = {}
+    for entry in kosten:
+        ts = _entry_ts(entry)
+        change = entry.get("change")
+        if ts is not None and change is not None:
+            kosten_je_stunde[ts] = float(change)
+    if not kosten_je_stunde:
+        return None
+    summe_kosten = menge = 0.0
+    stunden = 0
+    for entry in verbrauch:
+        ts = _entry_ts(entry)
+        change = entry.get("change")
+        if ts is None or change is None or ts not in kosten_je_stunde:
+            continue
+        stunden += 1
+        kwh = float(change)
+        if kwh <= 0:
+            continue
+        summe_kosten += kosten_je_stunde[ts]
+        menge += kwh
+    # Kosten 0 (der Anbieter hat noch nichts geliefert, die Statistik steht auf Nullen) waeren
+    # ein Preis von 0: dann lieber Preissensor oder Vertragspreis
+    if menge <= 0 or summe_kosten <= 0:
+        return None
+    return summe_kosten / menge, stunden / len(kosten_je_stunde)
+
+
+async def _get_price_from_costs(
+    hass: HomeAssistant,
+    kosten_id: str,
+    verbrauch_id: str,
+    start: datetime,
+    end: datetime,
+) -> tuple[float, float] | None:
+    """Liest die Kosten-Statistik des Anbieters und den Zaehler stundenweise ('change')
+    und bildet daraus den echten Preis je kWh, siehe _preis_aus_kosten(). Gibt None
+    zurueck, wenn das nicht geht -- der Aufrufer nimmt dann Preissensor oder Vertragspreis."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        instance = get_instance(hass)
+        stats = await instance.async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start, end,
+                statistic_ids={kosten_id, verbrauch_id},
+                period="hour",
+                units={},
+                types={"change"},
+            )
+        )
+        faktor = await _einheit_faktor(hass, verbrauch_id)
+        verbrauch = [
+            {**entry, "change": entry["change"] * faktor}
+            for entry in stats.get(verbrauch_id, [])
+            if entry.get("change") is not None
+        ]
+        return _preis_aus_kosten(stats.get(kosten_id, []), verbrauch)
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.warning(
+            "Tariffy: Preis aus Kosten-Statistik %s fehlgeschlagen: %s", kosten_id, err,
+        )
+    return None
+
+
 class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Hält Vertragsdaten aktuell, schaltet Tarife und erinnert an Kündigungen."""
 
@@ -658,6 +850,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_date_nt: date | None = None
         # Aussenzaehler eines Wasservertrags: Offset je Sensor (Datum, sum, state)
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
+        # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
+        self._monat_offsets: dict[tuple[str, date], tuple[float | None, float | None]] = {}
         # PV-Autarkie: Monatsverbraeuche des Vorjahres je (Sensor, Monatsbeginn); Vergangenes aendert sich nicht
         self._pv_monate: dict[tuple[str, date], float] = {}
         self._pv_mittelwerte: dict[tuple[str, date], float] = {}
@@ -695,6 +889,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             async_track_time_change(hass, _midnight_refresh, hour=0, minute=0, second=1)
         )
 
+        # Eigene Uhrzeit der Kuendigungs-Erinnerung: zu dieser Minute neu rechnen, damit
+        # sie puenktlich kommt und nicht erst beim naechsten 6h-Poll.
+        uhrzeit = _uhrzeit_wert(entry.data.get(CONF_ERINNERUNG_UHRZEIT))
+        if uhrzeit is not None:
+            entry.async_on_unload(
+                async_track_time_change(
+                    hass, _midnight_refresh, hour=uhrzeit.hour, minute=uhrzeit.minute, second=5
+                )
+            )
+
     @property
     def _notification_id(self) -> str:
         return f"{NOTIFY_ID_PREFIX}{self.entry.entry_id}"
@@ -725,7 +929,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "ende": alt.get(CONF_ENDE) or heute.isoformat(),
             "arbeitspreis": _f(alt.get(CONF_ARBEITSPREIS)),
             "grundpreis": _f(alt.get(CONF_GRUNDPREIS)),
-            "abschlag": _f(alt.get(CONF_ABSCHLAG)),
+            # ohne Abschlag (monatliche Abrechnung) gab es keinen Abschlag, auch keine 0
+            "abschlag": (
+                None
+                if alt.get(CONF_OHNE_ABSCHLAG) and alt.get(CONF_SPARTE) == SPARTE_ELECTRICITY
+                else _f(alt.get(CONF_ABSCHLAG))
+            ),
             "kosten": _zahl(d.get("kredit_gezahlt") if kredit else d.get("kosten_bisher")),
             "abschlag_gezahlt": _zahl(d.get("abschlag_bisher_gezahlt")),
             "saldo": _zahl(d.get("guthaben_bisher")),
@@ -895,11 +1104,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 else {}
             ),
             # die Erinnerung haengt an der Kuendigungsfrist: sie bleibt beim Wechsel erhalten
-            **(
-                {CONF_KUENDIGUNGSFRIST: self.entry.data[CONF_KUENDIGUNGSFRIST]}
-                if self.entry.data.get(CONF_KUENDIGUNGSFRIST) not in (None, "")
-                else {}
-            ),
+            **{
+                key: self.entry.data[key]
+                for key in (
+                    CONF_KUENDIGUNGSFRIST,
+                    CONF_KUENDIGUNGSFRIST_TAGE,
+                    CONF_ERINNERUNG_TITEL,
+                    CONF_ERINNERUNG_TEXT,
+                    CONF_ERINNERUNG_UHRZEIT,
+                )
+                if self.entry.data.get(key) not in (None, "")
+            },
             CONF_NOTIFY_TARGET: self.entry.data.get(CONF_NOTIFY_TARGET),
         }
         for feld in BASIS_FELDER:
@@ -980,23 +1195,47 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     ) -> None:
         if not aktiv:
             return
+        # Eigene Uhrzeit: vorher bleibt die Erinnerung stumm (und wird zu dieser Zeit
+        # durch eine Aktualisierung ausgeloest, siehe __init__).
+        uhrzeit = _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT))
+        if uhrzeit is not None and dt_util.now().time() < uhrzeit:
+            return
         frist = _monate_wert(data.get(CONF_KUENDIGUNGSFRIST))
-        kuendigung_bis = _minus_months(ende, frist) if (ende is not None and frist) else None
-        title = f"Kündigung: {self.entry.title}"
+        tage = _tage_wert(data.get(CONF_KUENDIGUNGSFRIST_TAGE))
+        kuendigung_bis = _kuendigung_bis(ende, frist, tage)
         ende_str = ende.isoformat() if ende else "?"
-        message = (
-            f"Vertrag **{data.get(CONF_ANBIETER) or ''}** "
-            f"({data.get(CONF_TARIF) or ''}) läuft am **{ende_str}** aus.\n\n"
-            + (
-                f"Kündigungsfrist {frist} Monat(e): Die Kündigung muss **bis {kuendigung_bis.isoformat()}** "
-                f"vorliegen. Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
-                if frist and kuendigung_bis
-                else f"Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
+        bis_str = kuendigung_bis.isoformat() if kuendigung_bis else ""
+        title = f"Kündigung: {self.entry.title}"
+        eigener_titel = str(data.get(CONF_ERINNERUNG_TITEL) or "").strip()
+        eigener_text = str(data.get(CONF_ERINNERUNG_TEXT) or "").strip()
+        if eigener_titel:
+            title = _erinnerungstext(
+                eigener_titel, vertrag=self.entry.title, ende=ende_str, kuendigung_bis=bis_str
             )
-            + "Bitte rechtzeitig kündigen oder den Folgevertrag eintragen.\n\n"
-            "_Diese Meldung bleibt bestehen, bis du sie über den Button "
-            "'Kündigung bestätigen' quittierst._"
-        )
+        if eigener_text:
+            message = _erinnerungstext(
+                eigener_text, vertrag=self.entry.title, ende=ende_str, kuendigung_bis=bis_str
+            )
+        else:
+            if frist and tage:
+                frist_str = f"{frist} Monat(e) und {tage} Tag(e)"
+            elif tage:
+                frist_str = f"{tage} Tag(e)"
+            else:
+                frist_str = f"{frist} Monat(e)"
+            message = (
+                f"Vertrag **{data.get(CONF_ANBIETER) or ''}** "
+                f"({data.get(CONF_TARIF) or ''}) läuft am **{ende_str}** aus.\n\n"
+                + (
+                    f"Kündigungsfrist {frist_str}: Die Kündigung muss **bis {bis_str}** "
+                    f"vorliegen. Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
+                    if (frist or tage) and kuendigung_bis
+                    else f"Erinnerung {data.get(CONF_ERINNERUNG_MONATE)} Monat(e) vorher. "
+                )
+                + "Bitte rechtzeitig kündigen oder den Folgevertrag eintragen.\n\n"
+                "_Diese Meldung bleibt bestehen, bis du sie über den Button "
+                "'Kündigung bestätigen' quittierst._"
+            )
         await self.hass.services.async_call(
             "persistent_notification",
             "create",
@@ -1432,6 +1671,125 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "naeherung": naeherung,
         }
 
+    async def _verbrauch_seit(self, sensor_id: str, tag: date) -> float | None:
+        """Verbrauch (kWh) eines Zaehlers seit Tagesbeginn von `tag`, aus den Langzeitstatistiken
+        wie der Verbrauch seit Vertragsbeginn (siehe _pick_verbrauch_delta()). Der Stand am
+        Monatsbeginn aendert sich nicht mehr und wird gecacht."""
+        key = (sensor_id, tag)
+        if key not in self._monat_offsets:
+            offset = await _get_historic_value(self.hass, sensor_id, tag)
+            if offset[0] is None:
+                return None
+            self._monat_offsets = {key: offset}  # nur der laufende Monat
+        offset_sum, offset_state = self._monat_offsets[key]
+        aktuell_sum, aktuell_state = await _get_latest_sum(self.hass, sensor_id)
+        live_state = self.hass.states.get(sensor_id)
+        live_val = _f(live_state.state) if live_state else None
+        if aktuell_sum is None:
+            aktuell_sum = live_val
+        if live_val is not None:
+            aktuell_state = live_val
+        return _pick_verbrauch_delta(
+            aktuell_sum, offset_sum, aktuell_state, offset_state,
+            await _einheit_faktor(self.hass, sensor_id),
+        )
+
+    async def _monatsrechnung(
+        self,
+        data: dict[str, Any],
+        beginn: date | None,
+        ende: date | None,
+        arbeitspreis: float | None,
+        grundpreis: float | None,
+        aufschlag: float,
+        verbrauch_gesamt: float | None = None,
+    ) -> dict[str, Any]:
+        """Kosten des laufenden Kalendermonats und Prognose der Monatsrechnung, fuer Strom ohne
+        Abschlag (der Anbieter rechnet jeden Monat den Verbrauch ab).
+
+        Kosten = Verbrauch seit Monatsbeginn x Preis des Monats + Grundpreis anteilig bis jetzt.
+        Prognose = Verbrauch auf den ganzen Monat hochgerechnet x Preis + voller Grundpreis.
+        Preis: aus der Kosten-Statistik des Anbieters, wenn eingetragen und genug Stunden da sind
+        ("abrechnung"); sonst beim dynamischen Tarif der verbrauchsgewichtete Preis dieses Monats
+        (sonst der Mittelwert dieses Monats, sonst der Arbeitspreis des Vertrags).
+        Beginnt oder endet der Vertrag in diesem Monat, zaehlt nur der Teil mit Vertrag."""
+        sensor_id = data.get(CONF_VERBRAUCH_SENSOR)
+        jetzt = dt_util.now()
+        heute = jetzt.date()
+        if not sensor_id or (beginn is not None and beginn > heute):
+            return {}
+        monatsanfang = heute.replace(day=1)
+        tage_im_monat = calendar.monthrange(heute.year, heute.month)[1]
+        monatsende = monatsanfang + timedelta(days=tage_im_monat)  # erster Tag des Folgemonats
+        start = max(monatsanfang, beginn) if beginn else monatsanfang
+        stop = min(monatsende, ende + timedelta(days=1)) if ende else monatsende
+        tz = dt_util.get_default_time_zone()
+        start_dt = datetime.combine(start, datetime.min.time()).replace(tzinfo=tz)
+        stop_dt = datetime.combine(stop, datetime.min.time()).replace(tzinfo=tz)
+        vergangen = (min(jetzt, stop_dt) - start_dt).total_seconds() / 86400
+        gesamt = (stop_dt - start_dt).total_seconds() / 86400
+        if vergangen <= 0 or gesamt <= 0:
+            return {}
+
+        verbrauch = await self._verbrauch_seit(sensor_id, start)
+        if verbrauch is None:
+            return {}
+        # Plausibilitaet (wie #126): der Monat kann nicht mehr verbraucht haben als die ganze
+        # Laufzeit. Sonst lieferte die Statistik einen falschen Startwert (z. B. 0 und damit den
+        # ganzen Zaehlerstand), und lieber "unbekannt" als eine riesige Monatsrechnung.
+        if verbrauch_gesamt is not None and verbrauch > verbrauch_gesamt + max(
+            MONAT_TOLERANZ_KWH, verbrauch_gesamt * MONAT_TOLERANZ_ANTEIL
+        ):
+            return {}
+
+        preis, methode = arbeitspreis, "vertrag"
+        preis_sensor = data.get(CONF_ARBEITSPREIS_SENSOR)
+        if preis_sensor:
+            einfach, gewichtet = await _get_price_stats(
+                self.hass, preis_sensor, sensor_id, start_dt, jetzt
+            )
+            if gewichtet is not None:
+                preis, methode = gewichtet + aufschlag, "verbrauchsgewichtet"
+            elif einfach is not None:
+                preis, methode = einfach + aufschlag, "mittelwert"
+        kosten_id = data.get(CONF_KOSTEN_STATISTIK)
+        if kosten_id:
+            # die echten Kosten des Anbieters fuer diesen Monat haben Vorrang (siehe
+            # _get_price_from_costs); erst ab genug abgedeckten Stunden, sonst wie oben
+            aus_kosten = await _get_price_from_costs(
+                self.hass, kosten_id, sensor_id, start_dt, jetzt
+            )
+            if aus_kosten is not None and aus_kosten[1] >= KOSTEN_MIN_ABDECKUNG:
+                preis, methode = aus_kosten[0], "abrechnung"
+        if preis is None:
+            return {}
+
+        grund_monat = (grundpreis or 0.0) * gesamt / tage_im_monat
+        grund_bisher = (grundpreis or 0.0) * vergangen / tage_im_monat
+        # in den ersten Stunden des Monats waere die Hochrechnung reiner Zufall
+        verbrauch_prognose = verbrauch * gesamt / vergangen if vergangen >= 0.5 else None
+        return {
+            "kosten": round(verbrauch * preis + grund_bisher, 2),
+            "prognose": (
+                round(verbrauch_prognose * preis + grund_monat, 2)
+                if verbrauch_prognose is not None
+                else None
+            ),
+            "details": {
+                "monat_ab": start.isoformat(),
+                "verbrauch_monat": round(verbrauch, 2),
+                "verbrauch_prognose": (
+                    round(verbrauch_prognose, 1) if verbrauch_prognose is not None else None
+                ),
+                "preis_monat": round(preis, 6),
+                "preis_methode": methode,
+                "grundpreis_bisher": round(grund_bisher, 2),
+                "grundpreis_monat": round(grund_monat, 2),
+                "tage_vergangen": round(vergangen, 2),
+                "tage_gesamt": round(gesamt, 2),
+            },
+        }
+
     async def _verbrauch_bisher_fuer_sensor(
         self,
         sensor_id: str | None,
@@ -1610,6 +1968,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         arbeitspreis_sensor = data.get(CONF_ARBEITSPREIS_SENSOR)
         arbeitspreis_aufschlag = _f(data.get(CONF_ARBEITSPREIS_AUFSCHLAG)) or 0.0
         arbeitspreis_aktuell: float | None = None
+        arbeitspreis_mittelwert: float | None = None
+        arbeitspreis_gewichtet: float | None = None
         if arbeitspreis_sensor:
             state = self.hass.states.get(arbeitspreis_sensor)
             live = _f(state.state) if state else None
@@ -1618,14 +1978,59 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if beginn is not None:
                 tz = dt_util.get_default_time_zone()
                 start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
+                jetzt = dt_util.now()
                 avg = await _get_average_price(
-                    self.hass, arbeitspreis_sensor, start_dt, dt_util.now()
+                    self.hass, arbeitspreis_sensor, start_dt, jetzt
                 )
+                # Verbrauchsgewichtet (#130): jede Stunde zaehlt so viel, wie in ihr
+                # verbraucht wurde -- wie die Abrechnung eines dynamischen Tarifs.
+                # Ohne Verbrauchsdaten (und beim Zweizaehlertarif) bleibt es beim
+                # einfachen Mittelwert; fehlt der 'mean' des Preissensors, dient
+                # der Stunden-'state' als Ersatz.
+                verbrauch_id = (
+                    data.get(CONF_VERBRAUCH_SENSOR)
+                    if data.get(CONF_SPARTE) != SPARTE_ELECTRICITY_HT_NT
+                    else None
+                )
+                einfach, gewichtet = await _get_price_stats(
+                    self.hass, arbeitspreis_sensor, verbrauch_id, start_dt, jetzt
+                )
+                if avg is None:
+                    avg = einfach
                 if avg is not None:
-                    arbeitspreis = round(avg + arbeitspreis_aufschlag, 6)
+                    arbeitspreis_mittelwert = round(avg + arbeitspreis_aufschlag, 6)
+                    if gewichtet is not None:
+                        arbeitspreis_gewichtet = round(gewichtet + arbeitspreis_aufschlag, 6)
+                    arbeitspreis = (
+                        arbeitspreis_gewichtet
+                        if arbeitspreis_gewichtet is not None
+                        else arbeitspreis_mittelwert
+                    )
+
+        # Kosten-Statistik des Anbieters (z. B. Tibber): der echte Preis der Abrechnung schlaegt
+        # jeden Preissensor. Braucht den Zaehler, um die Kosten auf kWh umzulegen. Ohne das
+        # Feld (Standard) aendert sich nichts.
+        arbeitspreis_abrechnung: float | None = None
+        kosten_id = data.get(CONF_KOSTEN_STATISTIK)
+        verbrauch_id = data.get(CONF_VERBRAUCH_SENSOR)
+        if kosten_id and verbrauch_id and beginn is not None and data.get(CONF_SPARTE) == SPARTE_ELECTRICITY:
+            tz = dt_util.get_default_time_zone()
+            start_dt = datetime.combine(beginn, datetime.min.time()).replace(tzinfo=tz)
+            aus_kosten = await _get_price_from_costs(
+                self.hass, kosten_id, verbrauch_id, start_dt, dt_util.now()
+            )
+            if aus_kosten is not None and aus_kosten[1] >= KOSTEN_MIN_ABDECKUNG:
+                arbeitspreis_abrechnung = round(aus_kosten[0], 6)
+                arbeitspreis = arbeitspreis_abrechnung
 
         grundpreis = _f(data.get(CONF_GRUNDPREIS))
         abschlag = _f(data.get(CONF_ABSCHLAG))
+        # Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch, z. B. Tibber): ohne Abschlag
+        # gibt es kein Guthaben, keine Nachzahlung und keine Abschlag-Empfehlung. Ein Abschlag von
+        # 0 wuerde sonst jeden Monat die vollen Kosten als "Nachzahlung" zeigen.
+        ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG)) and data.get(CONF_SPARTE) == SPARTE_ELECTRICITY
+        if ohne_abschlag:
+            abschlag = None
         verbrauch = _f(data.get(CONF_JAHRESVERBRAUCH))
         brennwert = _f(data.get(CONF_BRENNWERT))
         zustandszahl = _f(data.get(CONF_ZUSTANDSZAHL))
@@ -1991,6 +2396,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             2,
                         )
 
+        monat: dict[str, Any] = {}
+        if ohne_abschlag:
+            monat = await self._monatsrechnung(
+                data, beginn, ende, arbeitspreis, grundpreis, arbeitspreis_aufschlag,
+                verbrauch_gesamt=verbrauch_bisher,
+            )
+
         # Tag/Nacht-Tarif (Economy 7 / TOU)
         arbeitspreis_nacht = _f(data.get(CONF_ARBEITSPREIS_NACHT))
         verbrauch_tag = _f(data.get(CONF_JAHRESVERBRAUCH_TAG))
@@ -2064,11 +2476,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         monate = int(data.get(CONF_ERINNERUNG_MONATE) or 0)
         bestaetigt = bool(data.get(CONF_KUENDIGUNG_BESTAETIGT))
         frist = _monate_wert(data.get(CONF_KUENDIGUNGSFRIST))
+        frist_tage = _tage_wert(data.get(CONF_KUENDIGUNGSFRIST_TAGE))
         mindest = _monate_wert(data.get(CONF_MINDESTLAUFZEIT))
         # letzter Tag, an dem noch gekuendigt werden kann; die Erinnerung kommt `monate` davor
-        kuendigung_bis = _minus_months(ende, frist) if (ende is not None and frist) else None
+        kuendigung_bis = _kuendigung_bis(ende, frist, frist_tage)
         erinnerung_datum = (
-            _minus_months(ende, monate + frist) if (ende is not None and monate) else None
+            _minus_months(ende, monate + frist) - timedelta(days=frist_tage)
+            if (ende is not None and monate)
+            else None
         )
         mindestlaufzeit_bis = _plus_months(beginn, mindest) if (beginn is not None and mindest) else None
         archiviert_am = _parse_date(data.get(CONF_ARCHIVIERT))
@@ -2150,6 +2565,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_ARBEITSPREIS_SENSOR: arbeitspreis_sensor,
             CONF_ARBEITSPREIS_AUFSCHLAG: arbeitspreis_aufschlag,
             "arbeitspreis_aktuell": arbeitspreis_aktuell,
+            "arbeitspreis_mittelwert": arbeitspreis_mittelwert,
+            "arbeitspreis_gewichtet": arbeitspreis_gewichtet,
+            "arbeitspreis_abrechnung": arbeitspreis_abrechnung,
+            CONF_KOSTEN_STATISTIK: data.get(CONF_KOSTEN_STATISTIK),
+            CONF_OHNE_ABSCHLAG: ohne_abschlag,
+            "kosten_monat": monat.get("kosten"),
+            "prognose_monat": monat.get("prognose"),
+            "monat_details": monat.get("details"),
             CONF_GRUNDPREIS: grundpreis,
             CONF_ABSCHLAG: abschlag,
             CONF_JAHRESVERBRAUCH: verbrauch,
@@ -2197,7 +2620,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             "abschlagsverlauf": [
                 {"ab": tag.isoformat(), "betrag": round(betrag, 6), "betrag_je_zahlung": round(betrag * ZAHLWEISE_MONATE[zahlweise], 2)}
-                for tag, betrag in abschlag_plan(data)
+                for tag, betrag in ([] if ohne_abschlag else abschlag_plan(data))
             ],
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
@@ -2209,6 +2632,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "erinnerung_bestaetigt": bestaetigt,
             "erinnerung_monate": monate,
             "kuendigungsfrist": frist or None,
+            "kuendigungsfrist_tage": frist_tage or None,
+            "erinnerung_uhrzeit": (
+                _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)).strftime("%H:%M")
+                if _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)) is not None
+                else None
+            ),
             "kuendigung_bis": kuendigung_bis,
             "mindestlaufzeit": mindest or None,
             "mindestlaufzeit_bis": mindestlaufzeit_bis,

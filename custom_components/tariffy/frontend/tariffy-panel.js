@@ -798,10 +798,14 @@ class TariffyPanel extends HTMLElement {
       : c.erinnerung_aktiv ? "orange" : d.hasMetering ? "green" : "none";
 
     // flat-rate contracts lead with the monthly amount: it exists always, a total over the term only with an end date
-    const heroValue = flat ? c.abschlag : d.hasMetering ? c.prognose_real : c.jahreskosten;
-    const heroLabel = flat ? this._tc("instalment", c) : d.hasMetering ? this._t("forecastTotal") : this._t("endTotal");
-    const heroTone = !flat && d.hasMetering ? (heroValue < 0 ? "red-t" : "green-t") : "";
-    const heroSub = flat
+    // billed monthly by consumption (Tibber and co.): no instalment, the monthly bill leads
+    const monthly = !!c.ohne_abschlag;
+    const heroValue = monthly ? c.prognose_monat : flat ? c.abschlag : d.hasMetering ? c.prognose_real : c.jahreskosten;
+    const heroLabel = monthly ? this._t("monthBill") : flat ? this._tc("instalment", c) : d.hasMetering ? this._t("forecastTotal") : this._t("endTotal");
+    const heroTone = !monthly && !flat && d.hasMetering ? (heroValue < 0 ? "red-t" : "green-t") : "";
+    const heroSub = monthly
+      ? (isNum(c.kosten_monat) ? this._t("monthSoFar", { v: this._money(c.kosten_monat, c.currency, { digits: 2 }) }) : null)
+      : flat
       ? [
         c.zahlweise && c.zahlweise !== "monthly" && isNum(c.abschlag_je_zahlung)
           ? `${this._money(c.abschlag_je_zahlung, c.currency, { digits: 2 })} ${this._t("interval")[c.zahlweise] || c.zahlweise}` : null,
@@ -888,7 +892,7 @@ class TariffyPanel extends HTMLElement {
     const hero = h("div", { class: "hero" },
       h("div", {},
         h("div", { class: "label", text: heroLabel }),
-        h("div", { class: `big ${heroTone}`, text: this._money(heroValue, c.currency, { sign: !flat && d.hasMetering, digits: flat ? 2 : undefined }) }),
+        h("div", { class: `big ${heroTone}`, text: this._money(heroValue, c.currency, { sign: !monthly && !flat && d.hasMetering, digits: flat || monthly ? 2 : undefined }) }),
         heroSub ? h("div", { class: "note", text: heroSub }) : null,
         hint ? h("div", { class: "note", text: hint }) : null),
       flat ? null : this._ring(d.elapsed));
@@ -908,7 +912,7 @@ class TariffyPanel extends HTMLElement {
           this._who(c),
           h("div", { class: `end ${heroTone}`, text: flat
             ? `${this._money(heroValue, c.currency, { digits: 2 })} ${this._t("perMonth")}`
-            : this._money(heroValue, c.currency, { sign: d.hasMetering }) }),
+            : this._money(heroValue, c.currency, { sign: !monthly && d.hasMetering }) }),
           h("span", { class: "caret", "aria-hidden": "true" }, icon("chevron")),
           this._chips(d.chips)),
         h("div", { class: "body" }, body));
@@ -1010,7 +1014,7 @@ class TariffyPanel extends HTMLElement {
   }
 
   _fieldSpec(raw, dlg, step) {
-    const kind = ["date", "text", "number", "select", "entity", "boolean", "icon"].find((k) => raw.selector && k in raw.selector) || null;
+    const kind = ["date", "time", "text", "number", "select", "entity", "statistic", "boolean", "icon"].find((k) => raw.selector && k in raw.selector) || null;
     const sel = kind === "select" ? raw.selector.select : {};
     const suggested = raw.description && raw.description.suggested_value;
     const initial = suggested !== undefined && suggested !== null ? suggested : raw.default;
@@ -1274,6 +1278,17 @@ class TariffyPanel extends HTMLElement {
       return [h("select", { ...common, onchange: (ev) => { dlg.values[f.name] = ev.target.value; } },
         f.options.map((o) => h("option", { value: o.value, text: o.label })))];
     }
+    if (f.kind === "statistic") { // free text, suggesting the recorder's statistics with a sum
+      const list = `dl-${f.name}`;
+      const datalist = h("datalist", { id: list }, (this._statIds || []).map((id) => h("option", { value: id })));
+      if (!this._statIds && this._hass && this._hass.callWS) {
+        this._hass.callWS({ type: "recorder/list_statistic_ids", statistic_type: "sum" }).then((rows) => {
+          this._statIds = rows.map((r) => r.statistic_id).sort();
+          datalist.replaceChildren(...this._statIds.map((id) => h("option", { value: id })));
+        }).catch(() => { this._statIds = []; });
+      }
+      return [h("input", { ...common, type: "text", list, autocomplete: "off", spellcheck: "false" }), datalist];
+    }
     if (f.kind === "entity" || f.kind === "select") { // free text with suggestions
       const list = `dl-${f.name}`;
       const ids = f.kind === "select" ? f.options.map((o) => (f.labelled ? o.label : o.value))
@@ -1284,7 +1299,7 @@ class TariffyPanel extends HTMLElement {
         h("datalist", { id: list }, ids.map((id) => h("option", { value: id }))),
       ];
     }
-    const type = f.kind === "date" ? "date" : "text";
+    const type = f.kind === "date" ? "date" : f.kind === "time" ? "time" : "text";
     return [h("input", { ...common, type, inputmode: f.kind === "number" ? "decimal" : null, autocomplete: "off" })];
   }
 
@@ -1936,7 +1951,8 @@ class TariffyPanel extends HTMLElement {
 
   /* the "instalments paid" block of a contract */
   _instalSection(c) {
-    if (c.sparte === "loan" || !isNum(c.abschlag)) return null;
+    // a contract billed monthly (no instalment) has no instalments to list
+    if (c.sparte === "loan" || c.ohne_abschlag || !isNum(c.abschlag)) return null;
     const items = c.abschlagsverlauf || [];
     if (!items.length && !this._isAdmin) return null;
     // monthly (the usual case) needs no word, another interval is named
@@ -2656,7 +2672,9 @@ class TariffyPanel extends HTMLElement {
         row(this._t("remaining"), isNum(c.restlaufzeit) ? this._t("daysLeft", { n: c.restlaufzeit }) : null),
         row(this._t("minTerm"), isNum(c.mindestlaufzeit)
           ? `${this._t("months", { n: c.mindestlaufzeit })}${c.mindestlaufzeit_bis ? ` · ${this._t("untilDate", { d: this._date(c.mindestlaufzeit_bis) })}` : ""}` : null),
-        row(this._t("noticePeriod"), isNum(c.kuendigungsfrist) ? this._t("months", { n: c.kuendigungsfrist }) : null),
+        row(this._t("noticePeriod"), (isNum(c.kuendigungsfrist) || isNum(c.kuendigungsfrist_tage))
+          ? [isNum(c.kuendigungsfrist) ? this._t("months", { n: c.kuendigungsfrist }) : null,
+            isNum(c.kuendigungsfrist_tage) ? this._t("daysN", { n: c.kuendigungsfrist_tage }) : null].filter(Boolean).join(" + ") : null),
         row(this._t("cancelBy"), c.kuendigung_bis ? this._date(c.kuendigung_bis) : null),
         row(this._t("reminderDate"), c.erinnerung_datum
           ? `${this._date(c.erinnerung_datum)} · ${c.erinnerung_bestaetigt ? this._t("reminderDone") : c.erinnerung_aktiv ? this._t("reminderActive") : this._t("months", { n: c.erinnerung_monate })}`

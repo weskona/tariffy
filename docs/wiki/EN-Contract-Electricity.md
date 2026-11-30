@@ -12,6 +12,7 @@ This page explains all fields of an electricity contract (categories **Electrici
 - [Dual tariff HT/NT](#dual-tariff-htnt)
 - [Day and night tariff](#day-and-night-tariff)
 - [Dynamic tariff](#dynamic-tariff)
+- [No instalment (billed monthly)](#no-instalment-billed-monthly)
 - [Feed-in tariff](#feed-in-tariff)
 - [Tiered prices](#tiered-prices)
 - [Worked example](#worked-example)
@@ -41,6 +42,7 @@ The second form is called **Electricity details** ("Prices, usage and meter data
 | Dynamic tariff markup (€/kWh) | no | Fixed markup on the price of the price sensor. |
 | Base price (€/month) | yes | Fixed monthly charge regardless of consumption. |
 | Monthly instalment (€/month) | yes | Monthly advance payment to the provider. |
+| No instalment (billed monthly by consumption) | no | Category **Electricity** only. For suppliers that bill exactly what you used every month, see [No instalment](#no-instalment-billed-monthly). |
 | Estimated annual usage (kWh) | no | Estimate in kWh. It serves as input for the display with tiered prices and night rate and appears as an attribute of the sensor **Unit price**. Cost so far and forecast use the measured consumption, not this estimate. |
 | Consumption sensor (optional) | no | Sensor of your electricity meter; enables real consumption tracking. For the dual tariff this is the high-tariff register. |
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it (for example from your bill). Takes priority over automatic detection. Helps if the statistics of the sensor do not reach back to the contract start. |
@@ -95,9 +97,47 @@ With a dynamic tariff (Tibber, aWATTar, Nordpool and similar) you enter a price 
 2. In **Dynamic tariff markup (€/kWh)** enter your fixed markup (for example the margin of the provider).
 3. Leave the **Unit price** as a fallback value.
 
-Tariffy then replaces the unit price with the **average of the price sensor since contract start** (from the long-term statistics, hourly means) **plus the markup**. If no statistics exist yet, the entered unit price stays. The sensor **Unit price** shows this average price, gets the icon `mdi:chart-line` and has two attributes: `arbeitspreis_aktuell` (current live price plus markup) and `dynamischer_tarif`.
+Tariffy then replaces the unit price with the **average of the price sensor since contract start** (from the long-term statistics, hourly values) **plus the markup**. If no statistics exist yet, the entered unit price stays. The sensor **Unit price** shows this average price, gets the icon `mdi:chart-line` and has these attributes: `arbeitspreis_aktuell` (current live price plus markup), `dynamischer_tarif`, `arbeitspreis_mittelwert` (simple mean plus markup) and `arbeitspreis_gewichtet` (consumption-weighted price plus markup).
 
-> **Good to know:** The average is a simple mean of the hourly values, not weighted by your consumption. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
+> **Good to know:** If your contract has a **consumption sensor**, the average is **weighted by your consumption**: every hour counts as much as you used in it, like the bill of a dynamic tariff (Σ consumption × price ÷ Σ consumption). Whoever shifts consumption into cheap hours therefore gets a lower price. Without consumption data (or with the dual tariff HT/NT) Tariffy uses the simple mean of the hourly values. If the price sensor has no mean in its statistics (for example a sensor with `state_class: total` or none), Tariffy uses the hourly state instead. Tariffy does not convert the sensor value; it has to deliver the price in the currency per kWh, like the markup.
+
+### Price from the supplier's cost statistic
+
+Some integrations record what each hour **really cost**. The official Tibber integration keeps the statistic **"Home totalCost"** (`tibber:energy_totalcost_…`). Pick it in **Supplier's cost statistic (optional)**. Any statistic with a sum in your currency works, so the one of another supplier integration does too.
+
+Tariffy then divides the cost by your consumption from the consumption sensor: Σ cost ÷ Σ kWh, only over the hours the supplier has already reported (Tibber reports a few hours late). That is what a kWh really costs you, also with quarter-hour prices, and it keeps working while the price sensor is unavailable. No price sensor is needed for it, and the markup is not added (the cost already contains it). The attribute `arbeitspreis_abrechnung` on the sensor **Unit price** shows this price.
+
+- It needs a **consumption sensor**, otherwise the cost cannot be split into kWh. The dual tariff (HT/NT) does not have the field.
+- If consumption is in the statistics for less than 80 % of the cost hours (for example because the meter was set up later), Tariffy falls back to the price sensor or the entered unit price as above.
+- Without the field nothing changes.
+- **Base price:** Tibber's statistic also contains the fixed fees (Tibber fee, grid fee, metering), spread over the days. Then enter a **base price of 0**, otherwise they count twice. The price from the statistic is therefore a bit above the plain unit price on the bill. If another supplier's statistic has no fees in it, keep the base price as usual.
+- On a [next contract](EN-Next-Contract-or-Renew) the statistic stays unless you enter a new one there.
+
+## No instalment (billed monthly)
+
+Some suppliers (for example Tibber, Rabot or Octopus) take no instalment but bill exactly what you used every month. An instalment of 0 would then show the whole cost as a "balance due" every month. Turn on **No instalment (billed monthly by consumption)** instead:
+
+- The sensors **Instalment**, **Installment total (contract term)**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are left out, and the instalment warning stays quiet.
+- New are **Cost (this month)** and **Monthly bill (forecast)**. Both need a consumption sensor.
+  - Cost this month = consumption since the start of the month × price + base price pro rata until now.
+  - Monthly bill = consumption projected to the whole month × price + full base price. There is no forecast in the first twelve hours of a month.
+  - The price is the unit price for a fixed tariff. For a [dynamic tariff](#dynamic-tariff) it is the average price **of this month**, weighted by consumption. With a [supplier's cost statistic](#price-from-the-suppliers-cost-statistic) the price of the month comes from it (`preis_methode` = `abrechnung`) as soon as it covers enough hours of the month.
+  - If the contract starts or ends this month, only the days with a contract count.
+- The attributes of both sensors show the calculation: `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt`.
+- **Cost (so far)** and the yearly cost stay as before.
+- In the panel the card shows the monthly bill instead of a credit or balance due. The section **Instalments paid** is hidden; an instalment history entered earlier stays stored but does not count.
+- For the [next contract](EN-Next-Contract-or-Renew) the box **No instalment new** starts with the value of the running contract. Leave it and nothing changes; untick it and the new contract works with an instalment again. The finished term goes to the history with its cost, but without an instalment and without a balance.
+- The box is off by default. Existing contracts calculate exactly as before without it, and the backup keeps it.
+- If the consumption since the start of the month is larger than the consumption since the contract start (that cannot be right; usually the meter reading at the start of the month is missing in the statistics), both sensors show "unknown" instead of a huge monthly bill.
+
+### Turning it on for an existing contract
+
+You can also tick the box later, under **Edit** in the step with the prices. Then:
+
+- **Cost (this month)** and **Monthly bill (forecast)** are **created**.
+- **Instalment**, **Installment total (contract term)**, **Refund/balance due**, **Instalment (recommended)** and **Instalment adjustment** are no longer created. Home Assistant does **not** delete them on its own, so their history stays. They show as "No longer provided by the integration". You can remove them by hand under **Settings → Devices & services → Entities** or keep them.
+- An entered **instalment history** stays stored, but is neither shown nor counted.
+- **Back** to a contract with an instalment: untick the box and enter an instalment. The instalment sensors are created again (with their old history if you kept them), the two monthly sensors go away, and the instalment history counts again.
 
 ## Feed-in tariff
 

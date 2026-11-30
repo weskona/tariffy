@@ -51,6 +51,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": "2026-09-30",
       "erinnerung_monate": 3,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -103,6 +104,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 618.12,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -129,6 +131,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 3,
       "leasing_gutschrift": null,
@@ -151,8 +154,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": -495.29,
       "restlaufzeit": 172,
@@ -233,6 +238,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -254,6 +260,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 1794.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -280,6 +287,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -302,8 +310,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": 427.1,
       "restlaufzeit": 50,
@@ -377,6 +387,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": 23.4,
       "garten_verbrauch": 12.0,
@@ -398,6 +409,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 408.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -424,6 +436,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -446,8 +459,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": 15.11,
       "restlaufzeit": 172,
@@ -512,6 +527,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -533,6 +549,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": 288.0,
       "kosten_jahr": 804.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": 126.0,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -559,6 +576,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -581,8 +599,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": -421.8,
       "restlaufzeit": 203,
@@ -647,6 +667,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": "2026-03-30",
       "erinnerung_monate": 3,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -668,6 +689,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 479.88,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -694,6 +716,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": "2026-06-30",
       "kuendigungsfrist": 3,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -716,8 +739,10 @@
       "mindestlaufzeit_bis": "2026-10-01",
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 80,
@@ -782,6 +807,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -803,6 +829,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 215.88,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -829,6 +856,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -851,8 +879,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 262,
@@ -917,6 +947,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -938,6 +969,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 239.88,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -964,6 +996,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -993,8 +1026,10 @@
         "ende": "2028-12-31",
         "tarif": "Flat 20 GB"
       },
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 172,
@@ -1059,6 +1094,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1112,6 +1148,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 540.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1138,6 +1175,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 2,
       "leasing_gutschrift": null,
@@ -1160,8 +1198,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": -193,
@@ -1226,6 +1266,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": "2024-04-01",
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1247,6 +1288,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": null,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": 3.66,
       "kredit_erste_zahlung": "2024-04-01",
@@ -1273,6 +1315,7 @@
       "kredit_zinsen_gesamt": 101066.88,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": 240.0,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -1295,8 +1338,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": "2026-08-01",
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 6442,
@@ -1361,6 +1406,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1382,6 +1428,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 3468.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1408,6 +1455,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": 0.0,
@@ -1430,8 +1478,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": 0.1,
       "preis_minderkm": 0.06,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 842,
@@ -1496,6 +1546,7 @@
       "erinnerung_bestaetigt": false,
       "erinnerung_datum": null,
       "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
       "erste_zahlung": null,
       "garten_kosten": null,
       "garten_verbrauch": null,
@@ -1517,6 +1568,7 @@
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 372.0,
+      "kosten_monat": null,
       "kosten_nt_bisher": null,
       "kredit_effektivzins": null,
       "kredit_erste_zahlung": null,
@@ -1543,6 +1595,7 @@
       "kredit_zinsen_gesamt": null,
       "kuendigung_bis": null,
       "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
       "laufzeit_monate": null,
       "laufzeiten_anzahl": 1,
       "leasing_gutschrift": null,
@@ -1565,8 +1618,10 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": "2026-10-01",
       "next": null,
+      "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
+      "prognose_monat": null,
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": null,
@@ -1716,6 +1771,19 @@
           }
         },
         {
+          "name": "kuendigungsfrist_tage",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "number": {
+              "max": 365.0,
+              "min": 0.0,
+              "mode": "box",
+              "step": 1.0
+            }
+          }
+        },
+        {
           "default": "3",
           "name": "erinnerung_monate",
           "required": true,
@@ -1733,6 +1801,36 @@
               ],
               "sort": false,
               "translation_key": "erinnerung"
+            }
+          }
+        },
+        {
+          "name": "erinnerung_uhrzeit",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "time": {}
+          }
+        },
+        {
+          "name": "erinnerung_titel",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        {
+          "name": "erinnerung_text",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": true,
+              "multiple": false
             }
           }
         },
@@ -1807,6 +1905,16 @@
             }
           },
           {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": 0.0,
             "name": "grundpreis",
             "required": true,
@@ -1828,6 +1936,15 @@
                 "mode": "box",
                 "step": 0.01
               }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
             }
           },
           {
@@ -2862,6 +2979,16 @@
           }
         },
         {
+          "name": "next_kosten_statistik",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "statistic": {
+              "multiple": false
+            }
+          }
+        },
+        {
           "name": "next_grundpreis",
           "optional": true,
           "required": false,
@@ -2883,6 +3010,15 @@
               "mode": "box",
               "step": 0.01
             }
+          }
+        },
+        {
+          "default": false,
+          "name": "next_ohne_abschlag",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
           }
         },
         {
@@ -3842,6 +3978,16 @@
           }
         },
         {
+          "name": "next_kosten_statistik",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "statistic": {
+              "multiple": false
+            }
+          }
+        },
+        {
           "name": "next_grundpreis",
           "optional": true,
           "required": false,
@@ -3863,6 +4009,15 @@
               "mode": "box",
               "step": 0.01
             }
+          }
+        },
+        {
+          "default": false,
+          "name": "next_ohne_abschlag",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
           }
         },
         {
@@ -4118,6 +4273,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "3",
             "name": "erinnerung_monate",
             "required": true,
@@ -4135,6 +4303,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -4208,6 +4406,16 @@
             }
           },
           {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": 11.51,
             "name": "grundpreis",
             "required": true,
@@ -4229,6 +4437,15 @@
                 "mode": "box",
                 "step": 0.01
               }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
             }
           },
           {
@@ -4553,6 +4770,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -4570,6 +4800,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -4898,6 +5158,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -4915,6 +5188,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -5121,6 +5424,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -5138,6 +5454,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -5511,6 +5857,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -5528,6 +5887,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -5871,6 +6260,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -5888,6 +6290,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -6375,6 +6807,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "3",
             "name": "erinnerung_monate",
             "required": true,
@@ -6392,6 +6837,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -6612,6 +7087,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -6629,6 +7117,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -6849,6 +7367,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -6866,6 +7397,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -7086,6 +7647,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -7103,6 +7677,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },
@@ -7176,6 +7780,16 @@
             }
           },
           {
+            "name": "kosten_statistik",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "statistic": {
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": 10.0,
             "name": "grundpreis",
             "required": true,
@@ -7197,6 +7811,15 @@
                 "mode": "box",
                 "step": 0.01
               }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
             }
           },
           {
@@ -7512,6 +8135,19 @@
             }
           },
           {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
             "default": "0",
             "name": "erinnerung_monate",
             "required": true,
@@ -7529,6 +8165,36 @@
                 ],
                 "sort": false,
                 "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
               }
             }
           },

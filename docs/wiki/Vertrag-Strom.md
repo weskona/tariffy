@@ -12,6 +12,7 @@ Diese Seite erklärt alle Felder eines Stromvertrags (Sparte **Strom** und **Str
 - [Zweizählertarif HT/NT](#zweizählertarif-htnt)
 - [Tag-/Nachttarif](#tag-nachttarif)
 - [Dynamischer Tarif](#dynamischer-tarif)
+- [Ohne Abschlag (monatliche Abrechnung)](#ohne-abschlag-monatliche-abrechnung)
 - [Einspeisevergütung](#einspeisevergütung)
 - [Staffelpreise](#staffelpreise)
 - [Rechenbeispiel](#rechenbeispiel)
@@ -41,6 +42,7 @@ Das zweite Formular heißt **Strom-Details** („Preise, Verbrauch und Zählerda
 | Aufschlag dynamischer Tarif (€/kWh) | nein | Fester Aufschlag auf den Preis des Preissensors. |
 | Grundpreis (€/Monat) | ja | Monatlicher Festbetrag unabhängig vom Verbrauch. |
 | Monatlicher Abschlag (€/Monat) | ja | Monatliche Vorauszahlung an den Anbieter. |
+| Kein Abschlag (monatliche Abrechnung nach Verbrauch) | nein | Nur Sparte **Strom**. Für Anbieter, die jeden Monat genau den Verbrauch abbuchen, siehe [Ohne Abschlag](#ohne-abschlag-monatliche-abrechnung). |
 | Geschätzter Jahresverbrauch (kWh) | nein | Schätzung in kWh. Sie dient als Eingabe für die Anzeige bei Staffelpreisen und Nachttarif und erscheint als Attribut am Sensor **Arbeitspreis**. Kosten bisher und Prognose rechnen mit dem gemessenen Verbrauch, nicht mit dieser Schätzung. |
 | Verbrauchssensor (optional) | nein | Sensor Deines Stromzählers; ermöglicht die echte Verbrauchsmessung. Beim Zweizählertarif ist das das Hochtarif-Register. |
 | Zählerstand bei Vertragsbeginn (optional) | nein | Dein genauer Zählerstand am Vertragsbeginn, falls Du ihn kennst (zum Beispiel von der Abrechnung). Hat Vorrang vor der automatischen Erkennung. Hilft, wenn die Statistik des Sensors nicht bis zum Vertragsbeginn reicht. |
@@ -95,9 +97,47 @@ Bei einem dynamischen Tarif (Tibber, aWATTar, Nordpool und ähnliche) trägst Du
 2. Trage bei **Aufschlag dynamischer Tarif (€/kWh)** Deinen festen Aufschlag ein (zum Beispiel die Marge des Anbieters).
 3. Lass den **Arbeitspreis** als Ersatzwert stehen.
 
-Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnitt des Preissensors seit Vertragsbeginn** (aus den Langzeitstatistiken, Mittelwerte je Stunde) **plus Aufschlag**. Liegt noch keine Statistik vor, bleibt der eingetragene Arbeitspreis. Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis, bekommt das Symbol `mdi:chart-line` und hat zwei Attribute: `arbeitspreis_aktuell` (aktueller Live-Preis plus Aufschlag) und `dynamischer_tarif`.
+Tariffy ersetzt dann den Arbeitspreis durch den **Durchschnitt des Preissensors seit Vertragsbeginn** (aus den Langzeitstatistiken, Werte je Stunde) **plus Aufschlag**. Liegt noch keine Statistik vor, bleibt der eingetragene Arbeitspreis. Der Sensor **Arbeitspreis** zeigt diesen Durchschnittspreis, bekommt das Symbol `mdi:chart-line` und hat diese Attribute: `arbeitspreis_aktuell` (aktueller Live-Preis plus Aufschlag), `dynamischer_tarif`, `arbeitspreis_mittelwert` (einfacher Mittelwert plus Aufschlag) und `arbeitspreis_gewichtet` (nach Verbrauch gewichteter Preis plus Aufschlag).
 
-> **Gut zu wissen:** Der Durchschnitt ist ein einfacher Mittelwert der Stundenwerte, nicht nach Deinem Verbrauch gewichtet. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag.
+> **Gut zu wissen:** Hat der Vertrag einen **Verbrauchssensor**, ist der Durchschnitt **nach Deinem Verbrauch gewichtet**: Jede Stunde zählt so viel, wie Du in ihr verbraucht hast, wie bei der Rechnung eines dynamischen Tarifs (Σ Verbrauch × Preis ÷ Σ Verbrauch). Wer Verbrauch in günstige Stunden legt, bekommt dadurch einen niedrigeren Preis. Ohne Verbrauchsdaten (oder beim Zweizählertarif HT/NT) nimmt Tariffy den einfachen Mittelwert der Stundenwerte. Hat der Preissensor in den Statistiken keinen Mittelwert (zum Beispiel mit `state_class: total` oder ohne), nimmt Tariffy stattdessen den Stundenwert. Tariffy rechnet den Sensorwert nicht um; er muss den Preis in der Währung je kWh liefern, wie der Aufschlag.
+
+### Preis aus der Kosten-Statistik des Anbieters
+
+Manche Integrationen speichern, was jede Stunde **wirklich gekostet** hat. Die offizielle Tibber-Integration legt dafür die Statistik **„Zuhause totalCost“** (`tibber:energy_totalcost_…`) an. Wähle sie im Feld **Kosten-Statistik des Anbieters (optional)**. Es geht jede Statistik mit einer Summe in Deiner Währung, also auch die einer anderen Anbieter-Integration.
+
+Tariffy teilt dann die Kosten durch Deinen Verbrauch aus dem Verbrauchssensor: Σ Kosten ÷ Σ kWh, nur über die Stunden, für die der Anbieter schon Kosten geliefert hat (Tibber liefert einige Stunden verspätet). Das ist, was Dich eine kWh wirklich kostet, auch bei Viertelstundenpreisen, und es klappt auch, wenn der Preissensor gerade ausfällt. Ein Preissensor ist dafür nicht nötig, und der Aufschlag zählt nicht dazu (er steckt in den Kosten schon drin). Das Attribut `arbeitspreis_abrechnung` am Sensor **Arbeitspreis** zeigt diesen Preis.
+
+- Es braucht einen **Verbrauchssensor**, sonst lassen sich die Kosten nicht auf kWh umlegen. Beim Zweizählertarif (HT/NT) gibt es das Feld nicht.
+- Steht für weniger als 80 % der Kosten-Stunden ein Verbrauch in der Statistik (zum Beispiel weil der Zähler erst später eingerichtet wurde), nimmt Tariffy wie oben den Preissensor oder den eingetragenen Arbeitspreis.
+- Ohne das Feld ändert sich nichts.
+- **Grundpreis:** Die Tibber-Statistik enthält auch die festen Gebühren (Tibber-Gebühr, Netzentgelt, Messstelle), verteilt auf die Tage. Trage dann als **Grundpreis 0** ein, sonst zählen sie doppelt. Der Preis aus der Statistik liegt dadurch etwas über dem reinen Arbeitspreis auf der Rechnung. Enthält die Statistik eines anderen Anbieters keine Gebühren, bleibt der Grundpreis wie gewohnt.
+- Beim [Folgevertrag](Folgevertrag-oder-Verlaengern) bleibt die Statistik, wenn Du dort keine neue einträgst.
+
+## Ohne Abschlag (monatliche Abrechnung)
+
+Manche Anbieter (zum Beispiel Tibber, Rabot oder Octopus) verlangen keinen Abschlag, sondern buchen jeden Monat genau das ab, was Du verbraucht hast. Ein Abschlag von 0 würde dann jeden Monat die vollen Kosten als „Nachzahlung“ zeigen. Schalte deshalb **Kein Abschlag (monatliche Abrechnung nach Verbrauch)** ein:
+
+- Die Sensoren **Abschlag**, **Abschlag (Vertragslaufzeit)**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** entfallen, die Abschlag-Warnung bleibt still.
+- Neu sind **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**. Beide brauchen einen Verbrauchssensor.
+  - Kosten diesen Monat = Verbrauch seit Monatsbeginn × Preis + Grundpreis anteilig bis jetzt.
+  - Monatsrechnung = Verbrauch auf den ganzen Monat hochgerechnet × Preis + voller Grundpreis. In den ersten zwölf Stunden des Monats gibt es noch keine Prognose.
+  - Der Preis ist beim festen Tarif der Arbeitspreis. Beim [dynamischen Tarif](#dynamischer-tarif) ist es der Durchschnittspreis **dieses Monats**, nach Verbrauch gewichtet. Ist eine [Kosten-Statistik des Anbieters](#preis-aus-der-kosten-statistik-des-anbieters) eingetragen, kommt der Preis des Monats aus ihr (`preis_methode` = `abrechnung`), sobald sie genug Stunden des Monats abdeckt.
+  - Beginnt oder endet der Vertrag im laufenden Monat, zählen nur die Tage mit Vertrag.
+- Die Attribute beider Sensoren zeigen die Rechnung: `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt`.
+- **Kosten (Bisher)** und die Jahreskosten bleiben wie bisher.
+- Im Panel zeigt die Karte statt Guthaben oder Nachzahlung die Monatsrechnung. Der Bereich **Gezahlte Abschläge** ist ausgeblendet, ein früher eingetragener Abschlagsverlauf bleibt gespeichert, zählt aber nicht.
+- Beim [Folgevertrag](Folgevertrag-oder-Verlaengern) steht der Haken **Kein Abschlag neu** auf dem Wert des laufenden Vertrags. Lässt Du ihn so, bleibt es dabei; nimmst Du ihn heraus, rechnet der neue Vertrag wieder mit Abschlag. Die abgelaufene Laufzeit landet in der Historie mit ihren Kosten, aber ohne Abschlag und ohne Saldo.
+- Der Haken ist standardmäßig aus. Bestehende Verträge rechnen ohne ihn genau wie bisher, und die Sicherung nimmt ihn mit.
+- Ist der Verbrauch seit Monatsbeginn größer als der Verbrauch seit Vertragsbeginn (das kann nicht stimmen, meist fehlt dann der Zählerstand am Monatsanfang in der Statistik), zeigen beide Sensoren „unbekannt“ statt einer riesigen Monatsrechnung.
+
+### Bei einem bestehenden Vertrag einschalten
+
+Du kannst den Haken auch später setzen, unter **Bearbeiten** im Schritt mit den Preisen. Dann passiert Folgendes:
+
+- **Neu** angelegt werden **Kosten (Dieser Monat)** und **Monatsrechnung (Prognose)**.
+- **Abschlag**, **Abschlag (Vertragslaufzeit)**, **Guthaben/Nachzahlung**, **Abschlag (empfohlen)** und **Abschlag-Anpassung** werden nicht mehr angelegt. Home Assistant löscht sie aber **nicht** von selbst, damit ihr Verlauf erhalten bleibt. Sie erscheinen als „Nicht mehr von der Integration bereitgestellt“. Du kannst sie unter **Einstellungen → Geräte & Dienste → Entitäten** von Hand entfernen oder behalten.
+- Ein eingetragener **Abschlagsverlauf** bleibt gespeichert, wird aber nicht angezeigt und nicht gezählt.
+- **Zurück** auf einen Vertrag mit Abschlag: Haken herausnehmen und einen Abschlag eintragen. Die Abschlag-Sensoren werden wieder angelegt (mit ihrem alten Verlauf, falls Du sie behalten hast), die zwei Monats-Sensoren entfallen, und der Abschlagsverlauf zählt wieder.
 
 ## Einspeisevergütung
 
