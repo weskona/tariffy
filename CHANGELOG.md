@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.1] - 2026-11-30
+
+First beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Panel: the notification target is a real drop-down.** In the contract form the field **Notification target (notify service)** was a text field that only offered the services as suggestions once you cleared it. It is now a drop-down with all notify services of Home Assistant, "- none -" and "Other value (type it in) ...", which shows a text field for a service that is not listed. Stored values and the way they are sent stay the same.
+
 ## [1.33.2] - 2026-11-30
 
 This release brings together everything that was tested in the betas `1.33.2-beta.1` to `1.33.2-beta.4`. **Existing contracts keep working without any change**: the new fields and the new switch are optional and empty or off by default. The only automatic difference: the unit price of a dynamic tariff with a consumption sensor is now weighted by consumption and can change slightly (see below).

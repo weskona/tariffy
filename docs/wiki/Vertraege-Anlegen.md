@@ -64,7 +64,7 @@ Die Auswahl **Sparte** bietet diese Einträge in dieser Reihenfolge an:
 | Mindestlaufzeit (Monate) | nein | Das Panel zeigt, bis wann der Vertrag mindestens läuft (Beginn plus Mindestlaufzeit). |
 | Kündigungsfrist (Monate) | nein | Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende. |
 | Kündigung erinnern | ja | **Keine Erinnerung**, **1 Monat vorher** bis **4 Monate vorher** (Voreinstellung: 3 Monate). Bezieht sich auf das Vertragsende, mit eingetragener Kündigungsfrist auf deren Ablauf. |
-| Benachrichtigungs-Ziel (notify-Dienst) | nein | Home-Assistant-Benachrichtigungsdienst für die Erinnerung, zum Beispiel `mobile_app_iphone`. Das Feld erscheint nur, wenn Home Assistant mindestens einen notify-Dienst kennt; eigene Werte sind möglich. |
+| Benachrichtigungs-Ziel (notify-Dienst) | nein | Home-Assistant-Benachrichtigungsdienst für die Erinnerung, zum Beispiel `mobile_app_iphone`. Das Feld erscheint nur, wenn Home Assistant mindestens einen notify-Dienst kennt; im Panel ist es ein Dropdown mit den vorhandenen Diensten, über „Anderer Wert (eintippen) ..." geht auch ein eigener Name. |
 
 Ein Datumsfeld ist ein normaler Datumswähler, die Felder für Monate sind Zahlenfelder. Wie die Erinnerung genau abläuft, beschreibt [Vertragsende und Wechsel](Vertragsende-und-Wechsel).
 
