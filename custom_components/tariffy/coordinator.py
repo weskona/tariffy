@@ -81,6 +81,8 @@ from .const import (
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
     CONF_OHNE_ABSCHLAG,
+    CONF_SALDO_UEBERNEHMEN,
+    UEBERTRAG_KENNZEICHEN,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -367,9 +369,14 @@ def _einmal_summen(
                 "datum": tag.isoformat() if tag else None,
             }
         )
+        if item.get(UEBERTRAG_KENNZEICHEN):
+            posten[-1][UEBERTRAG_KENNZEICHEN] = True
         if tag is not None and tag > heute:
             continue
-        gesamt += betrag
+        # ein Uebertrag aus der Vorlaufzeit ist kein Bonus und keine Rechnung: er zaehlt nur im Saldo der
+        # laufenden Laufzeit, nicht in den Kosten ueber alle Laufzeiten
+        if not item.get(UEBERTRAG_KENNZEICHEN):
+            gesamt += betrag
         if tag is None or beginn is None or tag >= beginn:
             laufend += betrag
     return posten, round(gesamt, 2), round(laufend, 2)
@@ -1122,6 +1129,23 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             new_data[feld] = wert if wert not in (None, "") else self.entry.data.get(feld)
         if new_data.get(CONF_ZAHLWEISE) is None:  # Verbrauchsvertraege haben keine Zahlweise
             new_data.pop(CONF_ZAHLWEISE, None)
+        # Auf Wunsch den Saldo (Guthaben/Nachzahlung) der Vorlaufzeit mitnehmen: ein Einmalposten "Uebertrag"
+        # mit Datum des neuen Beginns. Es ist derselbe Wert, der in der Historie als Saldo steht. Der Posten
+        # gleicht sich aus, wenn die Jahres- oder Endrechnung als Einmalposten erfasst wird.
+        if nxt.get(NEXT_PREFIX + CONF_SALDO_UEBERNEHMEN):
+            saldo = _f((self.data or {}).get("guthaben_bisher"))
+            neuer_beginn = _parse_date(new_data.get(CONF_BEGINN))
+            if saldo is not None and abs(saldo) >= 0.005 and neuer_beginn is not None:
+                englisch = str(getattr(self.hass.config, "language", "") or "").lower().startswith("en")
+                new_data[CONF_EINMALPOSTEN] = [
+                    *(new_data.get(CONF_EINMALPOSTEN) or []),
+                    {
+                        "bezeichnung": "Carry-over from the previous term" if englisch else "Übertrag aus der Vorlaufzeit",
+                        "betrag": round(saldo, 2),
+                        "datum": neuer_beginn.isoformat(),
+                        UEBERTRAG_KENNZEICHEN: True,
+                    },
+                ]
         # Verbrauch der letzten Laufzeit einfrieren — inkl. ihrer tatsächlichen
         # Dauer in Monaten, damit empfohlener_abschlag nicht von einem festen
         # 12-Monats-Jahr ausgehen muss.

@@ -106,7 +106,17 @@ The fields of the form (for electricity, gas and water, unit price, consumption 
 | Provider (new), Customer number (new), Tariff name (new) | New master data |
 | Instalment new (€/month), Base price new (€/month) | New amounts |
 | Contract end new / valid until | End of the new term |
+| Carry over the balance (credit / amount due) of the previous term | Electricity and gas only, off by default. See [Carrying over a credit or amount due](#carrying-over-a-credit-or-amount-due). |
 | Mark the cancellation as done | Only in the panel and only while the reminder is active. Ticked by default: after saving, the reminder is acknowledged. |
+
+### Carrying over a credit or amount due
+
+At a switch the new contract normally starts at zero: the credit or amount due of the old term is then only in the history. If the provider stays the same (for example a price rise with a new contract) you can take the balance along: tick **Carry over the balance (credit / amount due) of the previous term** in the **Next contract** dialog (electricity and gas only, off by default).
+
+- On the switch date Tariffy then creates a one-off item **"Carry-over from the previous term"**, dated at the start of the new term, with the balance of the old term (the same value that is shown as the balance in the history). A credit is positive, an amount due negative.
+- The carry-over counts in the **balance of the current term** ("Refund/balance due so far"). It does **not** count in the cost over all terms, because it is neither a bonus nor a bill.
+- **Settling it:** when the annual or final bill arrives, enter it as a one-off item and settle the carry-over with it. If you get a credit of 100 € paid out, the item is **−100**; if you pay an amount due of 80 € afterwards, it is **+80**. The balance is then back at what the new contract itself results in. In the panel you can also change or delete the carry-over under **One-off items**.
+- The tick applies to this switch only and is used up with it. At the next switch you tick it again if you want it.
 
 With **Remove planned contract** (asks first) you take the plan back; the running contract stays unchanged. A planned contract shows as a note "Next contract from <date>: <name>" and on the sensor "Next switch" (value: the switch date, attributes: the new values).
 

@@ -760,7 +760,8 @@
           "next_gas_einheit": "Gas unit new",
           "next_brennwert": "Calorific value new",
           "next_zustandszahl": "State number new",
-          "next_ende": "Contract end new / valid until"
+          "next_ende": "Contract end new / valid until",
+          "next_saldo_uebernehmen": "Carry over the balance (credit / amount due) of the previous term"
         }
       },
       "init_streaming": {

@@ -220,6 +220,10 @@ HISTORIE_MAX = 50
 # Einmalposten pro Vertrag (interner Schluessel, kein neuer Sensor): Liste aus
 # {bezeichnung, betrag, datum}; positiv = Gutschrift/Bonus, negativ = Rechnung/Honorar.
 CONF_EINMALPOSTEN = "_einmalposten"
+# Folgevertrag: den Saldo (Guthaben/Nachzahlung) der Vorlaufzeit als Einmalposten "Uebertrag" mitnehmen.
+# Gespeichert wird nur die Option next_saldo_uebernehmen; der Posten traegt das Kennzeichen "uebertrag".
+CONF_SALDO_UEBERNEHMEN = "saldo_uebernehmen"
+UEBERTRAG_KENNZEICHEN = "uebertrag"
 EINMALPOSTEN_MAX = 50
 
 # Abschlagsverlauf: hat der Versorger den Abschlag selbst geaendert, traegt man hier ein, was wann gezahlt

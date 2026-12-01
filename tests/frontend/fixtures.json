@@ -3041,6 +3041,15 @@
           "selector": {
             "date": {}
           }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
+          }
         }
       ],
       "description_placeholders": null,
@@ -3367,6 +3376,15 @@
           "selector": {
             "date": {}
           }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
+          }
         }
       ],
       "description_placeholders": null,
@@ -3624,6 +3642,15 @@
           "required": false,
           "selector": {
             "date": {}
+          }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
           }
         }
       ],
@@ -4039,6 +4066,15 @@
           "required": false,
           "selector": {
             "date": {}
+          }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
           }
         }
       ],
