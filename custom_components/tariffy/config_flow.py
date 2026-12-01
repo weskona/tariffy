@@ -82,6 +82,7 @@ from .const import (
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
     CONF_OHNE_ABSCHLAG,
+    CONF_SALDO_UEBERNEHMEN,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -992,6 +993,11 @@ def _next_schema(
         fields[_opt(k(CONF_ABSCHLAG), d.get(k(CONF_ABSCHLAG)))] = _preis(0.01)
         fields[_opt(k(CONF_GRUNDPREIS), d.get(k(CONF_GRUNDPREIS)))] = _preis(0.01)
     fields[_opt(k(CONF_ENDE), d.get(k(CONF_ENDE)))] = selector.DateSelector()
+    if energie:
+        # Saldo (Guthaben/Nachzahlung) der Vorlaufzeit als Einmalposten "Uebertrag" mitnehmen; standardmaessig aus
+        fields[
+            vol.Optional(k(CONF_SALDO_UEBERNEHMEN), default=bool(d.get(k(CONF_SALDO_UEBERNEHMEN), False)))
+        ] = selector.BooleanSelector()
     return vol.Schema(fields)
 
 
@@ -1453,6 +1459,9 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
                     cleaned[NEXT_PREFIX + CONF_OHNE_ABSCHLAG]
                 ) == bool(self.config_entry.data.get(CONF_OHNE_ABSCHLAG)):
                     cleaned.pop(NEXT_PREFIX + CONF_OHNE_ABSCHLAG)
+                # der Haken "Saldo uebernehmen" wird nur gespeichert, wenn er gesetzt ist
+                if not cleaned.get(NEXT_PREFIX + CONF_SALDO_UEBERNEHMEN):
+                    cleaned.pop(NEXT_PREFIX + CONF_SALDO_UEBERNEHMEN, None)
                 return self.async_create_entry(title="", data=cleaned)
         energie = self.config_entry.data.get(CONF_SPARTE) in ENERGIE_SPARTEN
         ht_nt = self.config_entry.data.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT

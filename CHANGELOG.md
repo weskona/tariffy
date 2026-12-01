@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.2] - 2026-12-01
+
+Second beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Carry over the balance to the next contract (#141, requested by tejay4haos).** New optional box **Carry over the balance (credit / amount due) of the previous term** in the **Next contract** dialog (electricity and gas, off by default). At the switch Tariffy then creates a one-off item "Carry-over from the previous term" with the balance of the old term, dated at the new start. It counts in the balance of the new term, not in the total cost, and is settled by entering the annual or final bill as a one-off item. **Existing contracts are not changed**: without the box nothing is carried over.
+
 ## [1.33.3-beta.1] - 2026-11-30
 
 First beta of 1.33.3. Please report problems with the bug report form and mention this exact version.

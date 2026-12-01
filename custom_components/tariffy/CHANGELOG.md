@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.2] - 2026-12-01
+
+Zweite Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Saldo in den Folgevertrag mitnehmen (#141, Wunsch von tejay4haos).** Neues freiwilliges Feld **Guthaben / Nachzahlung der Vorlaufzeit übernehmen** im Dialog **Folgevertrag** (Strom und Gas, standardmäßig aus). Beim Wechsel legt Tariffy dann einen Einmalposten „Übertrag aus der Vorlaufzeit" mit dem Saldo der alten Laufzeit an, datiert auf den neuen Beginn. Er zählt im Saldo der neuen Laufzeit, nicht in den Gesamtkosten, und wird ausgeglichen, indem die Jahres- oder Endrechnung als Einmalposten erfasst wird. **Bestehende Verträge bleiben unverändert**: ohne Haken wird nichts mitgenommen.
+
 ## [1.33.3-beta.1] - 2026-11-30
 
 Erste Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

@@ -760,7 +760,8 @@
           "next_gas_einheit": "Gas-Einheit neu",
           "next_brennwert": "Brennwert neu",
           "next_zustandszahl": "Zustandszahl neu",
-          "next_ende": "Vertragsende neu / Laufzeit bis"
+          "next_ende": "Vertragsende neu / Laufzeit bis",
+          "next_saldo_uebernehmen": "Guthaben / Nachzahlung der Vorlaufzeit übernehmen"
         }
       },
       "init_streaming": {
