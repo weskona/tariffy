@@ -90,3 +90,62 @@ def test_the_box_is_kept_in_a_backup():
 
     raw = {"title": "Gas", "data": {"sparte": "gas"}, "options": {"next_beginn": "2026-12-01", "next_saldo_uebernehmen": True}}
     assert sanitize_contract(raw)["options"]["next_saldo_uebernehmen"] is True
+
+
+async def test_the_carry_over_moves_the_forecast_and_the_instalment_advice(contract):
+    # the carry-over writes the balance forward: it counts in the forecast at the contract end (#141)
+    item = {"bezeichnung": "Übertrag", "betrag": 200.0, "datum": "2026-01-01", "uebertrag": True}
+    await contract.setup(
+        {**STROM, "_einmalposten": [item]},
+        today="2026-07-12",
+        latest=(2481.17, 2481.17),
+        offset=(1000.0, 1000.0),
+        sensor_states={SENSOR: "2481.17"},
+    )
+    entry = contract.entry
+    with_carry = dict(entry.runtime_data.data)
+    contract.hass.config_entries.async_update_entry(entry, data={k: v for k, v in entry.data.items() if k != "_einmalposten"})
+    await entry.runtime_data.async_refresh()
+    without = entry.runtime_data.data
+    assert with_carry["prognose_real"] == pytest.approx(without["prognose_real"] + 200.0, abs=0.02)
+    # a credit of 200 EUR lowers the instalment needed for the rest of the term
+    assert with_carry["abschlag_anpassung_empfohlen"] < without["abschlag_anpassung_empfohlen"]
+
+
+async def test_other_one_off_items_stay_out_of_the_forecast(contract):
+    item = {"bezeichnung": "Bonus", "betrag": 200.0, "datum": "2026-01-01"}  # no carry-over mark
+    await contract.setup(
+        {**STROM, "_einmalposten": [item]},
+        today="2026-07-12",
+        latest=(2481.17, 2481.17),
+        offset=(1000.0, 1000.0),
+        sensor_states={SENSOR: "2481.17"},
+    )
+    entry = contract.entry
+    with_bonus = dict(entry.runtime_data.data)
+    contract.hass.config_entries.async_update_entry(entry, data={k: v for k, v in entry.data.items() if k != "_einmalposten"})
+    await entry.runtime_data.async_refresh()
+    assert with_bonus["prognose_real"] == entry.runtime_data.data["prognose_real"]
+    assert with_bonus["abschlag_anpassung_empfohlen"] == entry.runtime_data.data["abschlag_anpassung_empfohlen"]
+
+
+async def test_the_old_term_ends_the_day_before_the_switch(contract):
+    # the old contract is entered until 31 Dec, the next one starts on 1 Dec (#140)
+    await contract.setup(
+        STROM,
+        today="2026-12-01",
+        options={**TestTariffSwitch.OPTIONS, "next_beginn": "2026-12-01", "next_ende": "2026-12-31"},
+    )
+    (term,) = contract.entry.data["_historie"]
+    assert term["ende"] == "2026-11-30"
+    assert contract.entry.data["ende"] == "2026-12-31"  # the new contract keeps its own end
+
+
+async def test_an_old_term_that_ended_before_the_switch_keeps_its_end(contract):
+    await contract.setup(
+        {**STROM, "ende": "2026-11-15"},
+        today="2026-12-01",
+        options={**TestTariffSwitch.OPTIONS, "next_beginn": "2026-12-01"},
+    )
+    (term,) = contract.entry.data["_historie"]
+    assert term["ende"] == "2026-11-15"

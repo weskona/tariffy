@@ -348,6 +348,23 @@ def _plus_months(d: date, months: int) -> date:
     return _minus_months(d, -months)
 
 
+def _uebertrag_summe(data: dict[str, Any], beginn: date | None, heute: date) -> float:
+    """Summe der Uebertraege aus der Vorlaufzeit (Einmalposten mit Kennzeichen "uebertrag") in der
+    laufenden Laufzeit. Sie gehen in die Prognose zum Vertragsende ein, weil sie den Stand der
+    Abrechnung fortschreiben; andere Einmalposten (Bonus, Rechnung) bleiben aussen vor."""
+    summe = 0.0
+    for item in data.get(CONF_EINMALPOSTEN) or []:
+        if not isinstance(item, dict) or not item.get(UEBERTRAG_KENNZEICHEN):
+            continue
+        betrag = _f(item.get("betrag"))
+        tag = _parse_date(item.get("datum"))
+        if betrag is None or (tag is not None and tag > heute):
+            continue
+        if tag is None or beginn is None or tag >= beginn:
+            summe += betrag
+    return round(summe, 2)
+
+
 def _einmal_summen(
     data: dict[str, Any], beginn: date | None, heute: date
 ) -> tuple[list[dict[str, Any]], float, float]:
@@ -1055,7 +1072,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return
         historie = list(self.entry.data.get(CONF_HISTORIE) or [])
         if not self.entry.data.get(CONF_ARCHIVIERT):  # sonst steht die Laufzeit schon drin
-            historie.append(self._historie_eintrag(dt_util.now().date()))
+            eintrag = self._historie_eintrag(dt_util.now().date())
+            # Die alte Laufzeit endet am Tag vor dem Wechsel, auch wenn ihr eingetragenes Vertragsende
+            # spaeter liegt (zum Beispiel weil der Folgevertrag frueher beginnt, #140)
+            neuer_beginn = _parse_date(nxt.get(NEXT_PREFIX + CONF_BEGINN))
+            alt_ende = _parse_date(self.entry.data.get(CONF_ENDE))  # ohne Ende bleibt es beim Wechseltag
+            alt_beginn = _parse_date(eintrag.get("beginn"))
+            if neuer_beginn is not None and alt_ende is not None and alt_ende >= neuer_beginn:
+                gekappt = neuer_beginn - timedelta(days=1)
+                if alt_beginn is None or gekappt >= alt_beginn:
+                    eintrag["ende"] = gekappt.isoformat()
+            historie.append(eintrag)
         new_data: dict[str, Any] = {
             CONF_HISTORIE: historie[-HISTORIE_MAX:],
             CONF_SPARTE: self.entry.data.get(CONF_SPARTE),
@@ -2357,12 +2384,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             + abschlag * (laufzeit_monate - _monate_bisher),
                             2,
                         )
+                        # ein Uebertrag aus der Vorlaufzeit (Saldo mitgenommen) schreibt den Stand fort
+                        uebertrag = _uebertrag_summe(data, beginn, heute)
                         prognose_real = round(
-                            abschlag_gesamt - geschaetzte_kosten_real, 2
+                            abschlag_gesamt - geschaetzte_kosten_real + uebertrag, 2
                         )
                         if autark is not None and ap_linear is not None:
                             prognose_ohne_autarkie = round(
-                                abschlag_gesamt - (verbrauch_linear * ap_linear + (grundpreis or 0) * laufzeit_monate), 2
+                                abschlag_gesamt - (verbrauch_linear * ap_linear + (grundpreis or 0) * laufzeit_monate) + uebertrag, 2
                             )
                     # Abschlags-Anpassung fuer den REST des laufenden
                     # Vertrags: was muesste der Abschlag ab jetzt sein,
@@ -2376,7 +2405,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                 abschlag, vergangene_monate_hier, beginn, data
                             )
                             abschlag_anpassung_empfohlen = round(
-                                (geschaetzte_kosten_real - abschlag_bisher_gezahlt)
+                                (geschaetzte_kosten_real - abschlag_bisher_gezahlt - _uebertrag_summe(data, beginn, heute))
                                 / restlaufzeit_monate,
                                 2,
                             )
