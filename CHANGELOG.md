@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.3] - 2026-12-02
+
+Third beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **The old term ends the day before the switch (#140).** At a switch to a next contract the old term was put into the history with the contract end that was entered, for example 31 Dec, even when the next contract started on 1 Dec, so the terms overlapped. The old term now ends the day before the switch. A contract without an end date still ends on the switch day, as before.
+- **A carried-over balance counts in the forecast (#141).** The carry-over item (box "Carry over the balance of the previous term") now also enters the forecast at the contract end and the recommended instalment adjustment, not only the balance so far. Other one-off items (bonus, bill) stay out of the forecast as before. Contracts without a carry-over are not changed.
+
 ## [1.33.3-beta.2] - 2026-12-01
 
 Second beta of 1.33.3. Please report problems with the bug report form and mention this exact version.

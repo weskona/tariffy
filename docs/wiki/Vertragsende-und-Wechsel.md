@@ -114,7 +114,7 @@ Die Felder im Formular (bei Strom, Gas und Wasser kommen je nach Vertrag Arbeits
 Beim Wechsel beginnt der neue Vertrag normalerweise bei null: Das Guthaben oder die Nachzahlung der alten Laufzeit steht danach nur noch in der Historie. Bleibt der Anbieter gleich (zum Beispiel bei einer Preiserhöhung mit neuem Vertrag), kannst Du den Stand mitnehmen: Hake im Dialog **Folgevertrag** das Feld **Guthaben / Nachzahlung der Vorlaufzeit übernehmen** an (nur bei Strom und Gas, standardmäßig aus).
 
 - Am Wechseldatum legt Tariffy dann einen Einmalposten **„Übertrag aus der Vorlaufzeit"** an, mit dem Datum des neuen Beginns und dem Saldo der alten Laufzeit (derselbe Wert, der in der Historie als Saldo steht). Ein Guthaben ist positiv, eine Nachzahlung negativ.
-- Der Übertrag zählt im **Saldo der laufenden Laufzeit** („Guthaben / Nachzahlung bisher"). Er zählt **nicht** in die Kosten über alle Laufzeiten, denn er ist weder ein Bonus noch eine Rechnung.
+- Der Übertrag zählt im **Saldo der laufenden Laufzeit** („Guthaben / Nachzahlung bisher") und in der **Prognose zum Vertragsende** samt Abschlag-Anpassung, denn er schreibt den Stand der Abrechnung fort. Er zählt **nicht** in die Kosten über alle Laufzeiten, denn er ist weder ein Bonus noch eine Rechnung.
 - **Ausgleich:** Kommt die Jahres- oder Endrechnung, trägst Du sie als Einmalposten ein und gleichst den Übertrag damit aus. Bekommst Du ein Guthaben von 100 € ausgezahlt, ist der Posten **−100**; zahlst Du eine Nachzahlung von 80 € nach, ist er **+80**. Danach steht der Saldo wieder bei dem, was der neue Vertrag selbst ergibt. Den Übertrag kannst Du im Panel unter **Einmalposten** auch ändern oder löschen.
 - Der Haken gilt nur für diesen Wechsel und wird danach verbraucht. Beim nächsten Wechsel setzt Du ihn bei Bedarf neu.
 
@@ -139,7 +139,7 @@ Anbieter, Kundennummer und Grundpreis zeigt das Formular nur, wenn ein bereits g
 Tariffy prüft den Wechsel täglich um 00:00:01 Uhr, außerdem bei jeder regulären Aktualisierung (alle 6 Stunden) und nach dem Start von Home Assistant. Ist das Wechseldatum erreicht oder überschritten, geschieht Folgendes:
 
 1. Bei Strom, Gas und Wasser wird der **Verbrauch der endenden Laufzeit eingefroren** (Sensor „Verbrauch (Letzte Laufzeit)") samt ihrer tatsächlichen Dauer in Monaten. Daraus rechnet der Sensor „Abschlag (Empfohlen)" für den neuen Vertrag. Details und ein Rechenbeispiel stehen unter [Folgevertrag-oder-Verlaengern](Folgevertrag-oder-Verlaengern).
-2. Die **alte Laufzeit kommt in die Historie** (Zeitraum, Anbieter, Tarif, Preise, Abschlag, Kosten, Verbrauch, Saldo; keine Kunden- und Zählernummern), siehe [Archiv-und-Historie](Archiv-und-Historie). Pro Vertrag bleiben höchstens 50 Laufzeiten, die ältesten fallen heraus.
+2. Die **alte Laufzeit kommt in die Historie**. Ihr Ende ist der **Tag vor dem Wechsel**, auch wenn als Vertragsende ein späterer Tag eingetragen war (zum Beispiel weil der Folgevertrag früher beginnt). Sie enthält (Zeitraum, Anbieter, Tarif, Preise, Abschlag, Kosten, Verbrauch, Saldo; keine Kunden- und Zählernummern), siehe [Archiv-und-Historie](Archiv-und-Historie). Pro Vertrag bleiben höchstens 50 Laufzeiten, die ältesten fallen heraus.
 3. Die **Vertragsdaten werden durch den Folgevertrag ersetzt**. Felder, die Du im Folgevertrag leer gelassen hast, behalten ihren bisherigen Wert.
 4. Die Integration lädt den Vertrag neu, weil je nach neuem Vertrag andere Sensoren nötig sind (zum Beispiel für Staffelpreise).
 

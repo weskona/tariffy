@@ -7,6 +7,15 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.3] - 2026-12-02
+
+Dritte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Die alte Laufzeit endet am Tag vor dem Wechsel (#140).** Beim Wechsel auf einen Folgevertrag kam die alte Laufzeit mit dem eingetragenen Vertragsende in die Historie, zum Beispiel dem 31.12., auch wenn der Folgevertrag schon am 1.12. begann, sodass sich die Laufzeiten überlappten. Jetzt endet die alte Laufzeit am Tag vor dem Wechsel. Ein Vertrag ohne Ende endet wie bisher am Wechseltag.
+- **Ein mitgenommener Saldo zählt in der Prognose (#141).** Der Übertrag (Feld „Guthaben / Nachzahlung der Vorlaufzeit übernehmen") geht jetzt auch in die Prognose zum Vertragsende und die empfohlene Abschlag-Anpassung ein, nicht nur in den Saldo bisher. Andere Einmalposten (Bonus, Rechnung) bleiben wie bisher aus der Prognose. Verträge ohne Übertrag bleiben unverändert.
+
 ## [1.33.3-beta.2] - 2026-12-01
 
 Zweite Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

@@ -114,7 +114,7 @@ The fields of the form (for electricity, gas and water, unit price, consumption 
 At a switch the new contract normally starts at zero: the credit or amount due of the old term is then only in the history. If the provider stays the same (for example a price rise with a new contract) you can take the balance along: tick **Carry over the balance (credit / amount due) of the previous term** in the **Next contract** dialog (electricity and gas only, off by default).
 
 - On the switch date Tariffy then creates a one-off item **"Carry-over from the previous term"**, dated at the start of the new term, with the balance of the old term (the same value that is shown as the balance in the history). A credit is positive, an amount due negative.
-- The carry-over counts in the **balance of the current term** ("Refund/balance due so far"). It does **not** count in the cost over all terms, because it is neither a bonus nor a bill.
+- The carry-over counts in the **balance of the current term** ("Refund/balance due so far") and in the **forecast at the contract end** including the instalment adjustment, because it writes the state of the billing forward. It does **not** count in the cost over all terms, because it is neither a bonus nor a bill.
 - **Settling it:** when the annual or final bill arrives, enter it as a one-off item and settle the carry-over with it. If you get a credit of 100 € paid out, the item is **−100**; if you pay an amount due of 80 € afterwards, it is **+80**. The balance is then back at what the new contract itself results in. In the panel you can also change or delete the carry-over under **One-off items**.
 - The tick applies to this switch only and is used up with it. At the next switch you tick it again if you want it.
 
