@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.4] - 2026-12-03
+
+Vierte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Die Prognose in den ersten Tagen einer Laufzeit (#141).** Die Hochrechnung des Verbrauchs (und damit die Prognose zum Vertragsende, die Nachzahlung und der empfohlene Abschlag) teilte den Verbrauch bisher, der bis jetzt reicht, nur durch ganze vergangene Tage. In den ersten Tagen einer Laufzeit überschätzte das die Prognose bis zum Doppelten und ließ sie im Lauf des Tages ansteigen und um Mitternacht wieder fallen (ein Vertrag zeigte morgens 731 € Nachzahlung und abends 1.053 €). In den **ersten 14 Tagen** einer Laufzeit zählt jetzt der laufende Tag anteilig mit. Danach wird alles genau wie bisher gerechnet, die Zahlen laufender Verträge ändern sich also nicht.
+
 ## [1.33.3-beta.3] - 2026-12-02
 
 Dritte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
