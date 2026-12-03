@@ -29,7 +29,7 @@ Refund/balance due (so far)   = instalments due until today − Cost (so far)
 Consumption projected         = consumption so far ÷ days elapsed × days of the contract term
 ```
 
-The contract term is contract end minus contract start in days (365 days if no contract end is entered). The forecast at contract end sets the projected cost against the instalments of the whole term. **Plus is credit, minus is balance due.** The four cost sensors are explained in the [Sensor reference](EN-Sensor-Reference), the measuring itself in [Measuring consumption](EN-Measuring-Consumption), the instalment in [Payments and costs](EN-Payments-and-Costs).
+The contract term is contract end minus contract start in days (365 days if no contract end is entered). In the **first 14 days** of a term the running day counts in part (the consumption reaches up to now); otherwise the forecast would be far too high there and rise during the day. After that the whole elapsed days count as usual. The forecast at contract end sets the projected cost against the instalments of the whole term. **Plus is credit, minus is balance due.** The four cost sensors are explained in the [Sensor reference](EN-Sensor-Reference), the measuring itself in [Measuring consumption](EN-Measuring-Consumption), the instalment in [Payments and costs](EN-Payments-and-Costs).
 
 ## The form fields
 

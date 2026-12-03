@@ -758,6 +758,9 @@ async def _get_price_stats(
     return None, None
 
 
+# Die ersten Tage einer Laufzeit, in denen die Hochrechnung den laufenden Tag anteilig mitzaehlt.
+HOCHRECHNUNG_ANFANG_TAGE = 14
+
 # Mindestanteil der Kosten-Stunden des Anbieters, fuer die auch der Zaehler einen Wert hat.
 # Darunter (Zaehler erst spaeter eingerichtet, lange Recorder-Luecke) passt der Preis nicht.
 KOSTEN_MIN_ABDECKUNG = 0.8
@@ -2324,8 +2327,18 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 # nicht auf ein festes Kalenderjahr — ein Vertrag kann
                 # auch mitten im Jahr beginnen/enden.
                 vertrag_gesamttage = (ende - beginn).days if ende is not None else 365
+                # Der Verbrauch reicht bis jetzt. In den ersten Tagen einer Laufzeit zaehlt deshalb der
+                # laufende Tag anteilig mit: nur ganze Tage zu teilen ueberschaetzt die Hochrechnung dort
+                # stark und laesst sie im Lauf des Tages ansteigen (#141). Danach bleibt es bei den ganzen
+                # Tagen wie bisher, die Zahlen laufender Vertraege aendern sich also nicht.
+                tage_zaehler = float(vergangene_tage)
+                if vergangene_tage <= HOCHRECHNUNG_ANFANG_TAGE:
+                    jetzt_lokal = dt_util.now()
+                    tage_zaehler += (
+                        jetzt_lokal.hour * 3600 + jetzt_lokal.minute * 60 + jetzt_lokal.second
+                    ) / 86400
                 verbrauch_hochgerechnet = round(
-                    verbrauch_bisher / vergangene_tage * vertrag_gesamttage, 1
+                    verbrauch_bisher / tage_zaehler * vertrag_gesamttage, 1
                 )
                 # PV-Autarkie (optional, nur Strom): den Netzbezug der Restlaufzeit saisonal normalisieren
                 verbrauch_linear = verbrauch_hochgerechnet

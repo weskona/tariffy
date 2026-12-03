@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.4] - 2026-12-03
+
+Fourth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **The forecast in the first days of a term (#141).** The projected consumption (and with it the forecast at the contract end, the balance due and the recommended instalment) divided the consumption so far, which reaches up to now, by whole elapsed days only. In the first days of a term this overestimated the forecast by up to a factor of two and made it rise during the day and fall back at midnight (one contract showed a balance due of 731 € in the morning and 1,053 € in the evening). In the **first 14 days** of a term the running day now counts in part. After that everything is calculated exactly as before, so the figures of running contracts do not change.
+
 ## [1.33.3-beta.3] - 2026-12-02
 
 Third beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
