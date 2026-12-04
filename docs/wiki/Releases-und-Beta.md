@@ -70,6 +70,7 @@ Der Workflow `Release` läuft bei Pushes auf `main` und `beta` und liest die Ver
 - `main` wird nur nach einem Stable-Release in `beta` gemergt (oder wenn ein Fix aus `main` in der Beta gebraucht wird), nicht nach jedem Hotfix.
 - Hotfixes für Stable-Nutzer gehen nach `main` und werden von dort veröffentlicht. Sie enthalten nie unfertigen Beta-Code. Danach `main` in `beta` mergen.
 - Eine Beta wird zur Stable-Version, indem man `beta` per Pull Request in `main` mergt, dort die Stable-Version und den Changelog-Abschnitt setzt und mergt. Dann veröffentlicht der Workflow das Stable-Release.
+- Das Release entsteht erst, **nachdem die Prüfungen des Commits bestanden sind** (HACS-Action, Hassfest, Tests, ruff, Tests der Release-Skripte). Der Workflow `Release` wartet darauf bis zu 30 Minuten; schlägt eine Prüfung fehl, entsteht kein Release. Ein von Hand gesetzter Tag wird nicht aufgehalten.
 - Der Workflow `Release` lässt sich von Hand mit `dry_run` starten: Er baut dann Zip und Release-Notes, veröffentlicht aber nichts.
 - Pro Version gibt es zwei Changelogs, `CHANGELOG.md` im Hauptverzeichnis und `custom_components/tariffy/CHANGELOG.md`.
 

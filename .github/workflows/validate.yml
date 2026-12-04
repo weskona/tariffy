@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate HACS
@@ -29,6 +32,9 @@ jobs:
 
       - name: Test release planning (stable vs. beta)
         run: .github/scripts/test-release-plan.sh
+
+      - name: Test the validation check before a release
+        run: .github/scripts/test-validation-status.sh
 
   hassfest:
     name: Hassfest
