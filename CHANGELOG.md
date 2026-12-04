@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.5] - 2026-12-04
+
+Fifth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **One-off items: tick box "Count in the forecast" (#141, requested by tejay4haos).** In the dialog **Add one-off item** / **Edit one-off item** an item can be marked to count in the forecast at the contract end and in the instalment adjustment, for example a credit taken along from an earlier contract that was booked by hand. Like the automatic carry-over it does not count in the total cost. Without the tick box nothing changes: all existing items stay as they are.
+
 ### Changed
 
 - **A release is only created after its checks passed.** The release workflow now waits until the validation of the commit (HACS action, hassfest, tests, ruff, release script tests) has passed. Before, the release could be created while the checks were still running. This is what the HACS checklist asks for. A tag pushed by hand is not held back.

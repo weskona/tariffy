@@ -57,6 +57,7 @@ from .const import (
     METERED_SPARTEN,
     WASSER_SPARTE,
     ZAHLWEISE_MONATE,
+    UEBERTRAG_KENNZEICHEN,
 )
 
 METERED = METERED_SPARTEN
@@ -467,7 +468,12 @@ def _einmal_posten(values: dict[str, Any]) -> dict[str, Any]:
             datum = date.fromisoformat(str(datum)).isoformat()
         except ValueError as err:
             raise HistoryError("invalid_dates") from err
-    return {"bezeichnung": bezeichnung, "betrag": round(betrag, 2), "datum": datum}
+    posten = {"bezeichnung": bezeichnung, "betrag": round(betrag, 2), "datum": datum}
+    if values.get("uebertrag"):
+        # ein Uebertrag (z. B. ein Guthaben aus dem Vorvertrag) zaehlt in der Prognose zum Vertragsende mit
+        # und nicht in den Gesamtkosten, siehe coordinator._einmal_summen()
+        posten[UEBERTRAG_KENNZEICHEN] = True
+    return posten
 
 
 def save_einmal(

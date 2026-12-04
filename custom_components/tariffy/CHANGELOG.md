@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.5] - 2026-12-04
+
+Fünfte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Einmalposten: Häkchen „In die Prognose einrechnen" (#141, Wunsch von tejay4haos).** Im Dialog **Einmalposten hinzufügen** bzw. **bearbeiten** lässt sich ein Posten so kennzeichnen, dass er in der Prognose zum Vertragsende und in der Abschlag-Anpassung mitzählt, zum Beispiel ein von Hand gebuchtes, aus einem früheren Vertrag mitgenommenes Guthaben. Wie der automatische Übertrag zählt er nicht in die Gesamtkosten. Ohne Häkchen ändert sich nichts: Alle vorhandenen Posten bleiben wie sie sind.
+
 ### Changed
 
 - **Ein Release entsteht erst, wenn seine Prüfungen bestanden sind.** Der Release-Workflow wartet jetzt, bis die Validierung des Commits (HACS-Action, Hassfest, Tests, ruff, Tests der Release-Skripte) bestanden ist. Vorher konnte das Release angelegt werden, während die Prüfungen noch liefen. Das verlangt auch die HACS-Checkliste. Ein von Hand gesetzter Tag wird nicht aufgehalten.

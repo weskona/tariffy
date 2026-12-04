@@ -80,3 +80,33 @@ async def test_the_items_stay_after_a_tariff_switch(contract, hass):
     entry, _ = await contract.setup({**STROM, "_einmalposten": posten}, options=options, **GOLDEN)
     assert entry.data["anbieter"] == "Neu"
     assert entry.data["_einmalposten"] == posten  # the items belong to the contract, not to one term
+
+
+async def test_an_item_marked_for_the_forecast_moves_it_but_not_the_total_cost(frontend_env, contract, hass, hass_ws_client):  # noqa: F811
+    # #141: a credit carried over by hand counts in the forecast like the automatic carry-over
+    client = await hass_ws_client()
+    entry, base = await contract.setup(STROM, **GOLDEN)
+    reply = await _call(client, "einmal_save", entry_id=entry.entry_id,
+                        values={"bezeichnung": "Übertrag Vorvertrag", "betrag": 200, "datum": "2026-01-01", "uebertrag": True})
+    assert reply["success"] is True
+    await hass.async_block_till_done()
+    now = entry.runtime_data.data
+    assert now["einmalposten"][0]["uebertrag"] is True
+    assert now["prognose_real"] == pytest.approx(base["prognose_real"] + 200.0, abs=0.02)
+    assert now["guthaben_bisher"] == pytest.approx(base["guthaben_bisher"] + 200.0, abs=0.01)
+    assert now["einmal_summe"] == 0.0  # no bonus, no bill
+    assert now["kosten_gesamt"] == base["kosten_gesamt"]
+
+
+async def test_the_mark_can_be_taken_off_again(frontend_env, contract, hass, hass_ws_client):  # noqa: F811
+    client = await hass_ws_client()
+    entry, base = await contract.setup(STROM, **GOLDEN)
+    await _call(client, "einmal_save", entry_id=entry.entry_id,
+                values={"bezeichnung": "Übertrag", "betrag": 200, "datum": "2026-01-01", "uebertrag": True})
+    await _call(client, "einmal_save", entry_id=entry.entry_id, index=0,
+                values={"bezeichnung": "Übertrag", "betrag": 200, "datum": "2026-01-01", "uebertrag": False})
+    await hass.async_block_till_done()
+    now = entry.runtime_data.data
+    assert "uebertrag" not in now["einmalposten"][0]
+    assert now["prognose_real"] == base["prognose_real"]  # a normal item stays out of the forecast
+    assert now["einmal_summe"] == 200.0

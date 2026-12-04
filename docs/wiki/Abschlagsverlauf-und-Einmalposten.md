@@ -80,7 +80,8 @@ Ein **Einmalposten** ist ein Betrag, der nicht zum monatlichen Abschlag gehört:
 3. Im Dialog **Einmalposten hinzufügen** füllst Du aus:
    - **Bezeichnung** (höchstens 100 Zeichen),
    - **Betrag (+ Gutschrift, − Rechnung)**: positiv für eine Gutschrift, negativ für eine Rechnung, nicht null,
-   - **Datum** (freiwillig).
+   - **Datum** (freiwillig),
+   - **In die Prognose einrechnen (zum Beispiel ein übertragenes Guthaben)** (Häkchen, freiwillig), siehe unten.
 4. Klicke auf **Speichern**.
 
 Mit dem Stift in der Zeile (**Posten bearbeiten**) änderst Du einen Posten, im Dialog gibt es dazu **Posten löschen** mit der Rückfrage **Diesen Posten löschen?** und **Ja, löschen**. Pro Vertrag sind bis zu 50 Posten möglich.
@@ -103,7 +104,9 @@ Was ein Einmalposten verändert:
 | **Guthaben/Nachzahlung (Bisher)** (Saldo heute) | plus die Summe der Posten der laufenden Laufzeit |
 | **Kosten gesamt** (im Panel) | minus die Summe aller Posten: ein Bonus senkt, eine Rechnung erhöht die Gesamtkosten |
 | **Kosten (Bisher)** | unverändert |
-| **Guthaben/Nachzahlung (Vertragsende)** und Abschlag-Warnung | unverändert: Sie bleiben reine Verbrauchsrechnung |
+| **Guthaben/Nachzahlung (Vertragsende)** und Abschlag-Warnung | unverändert: Sie bleiben reine Verbrauchsrechnung. **Ausnahme:** ein Posten mit dem Häkchen **In die Prognose einrechnen** |
+
+**Das Häkchen „In die Prognose einrechnen"** ist für ein Guthaben oder eine Nachzahlung gedacht, die Du aus einem früheren Vertrag mitnimmst (zum Beispiel, wenn Du nur den Preis ändern musstest und dafür einen Folgevertrag angelegt hast). Ein so gekennzeichneter Posten zählt zusätzlich in der **Prognose zum Vertragsende** und in der **Abschlag-Anpassung**, damit dort keine Nachzahlung steht, die Dein Guthaben nicht kennt. Er zählt **nicht** in die Kosten gesamt, denn er ist weder Bonus noch Rechnung. Genau so einen Posten legt auch der Haken **Guthaben / Nachzahlung der Vorlaufzeit übernehmen** beim Wechsel an, siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen).
 
 Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifwechsel bleiben sie erhalten. Bei mehr als einem Posten zeigt der Block eine Zeile **Saldo** mit der Summe. Ein Streaming-Vertrag zeigt den Block erst, wenn er schon Posten hat.
 

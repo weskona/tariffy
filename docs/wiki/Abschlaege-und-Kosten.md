@@ -104,7 +104,7 @@ Guthaben/Nachzahlung (Vertragsende) = Abschläge über Laufzeit − Geschätzte 
 - Die Tage der Vertragslaufzeit sind Vertragsende minus Vertragsbeginn, ohne Vertragsende 365.
 - In den **ersten 14 Tagen** einer Laufzeit zählt der laufende Tag anteilig mit (der Verbrauch reicht ja bis jetzt). Sonst wäre die Hochrechnung dort viel zu hoch und würde im Lauf des Tages ansteigen. Danach zählen wie gewohnt die ganzen vergangenen Tage.
 - Ist die [PV-Autarkie](PV-Autarkie) eingeschaltet und berechenbar, ersetzt der angepasste Netzbezug die lineare Hochrechnung. Das Attribut `prognose_ohne_autarkie` am Sensor zeigt die Prognose ohne diese Anpassung.
-- **Einmalposten** gehen **nicht** in die Prognose ein. Sie ist reine Verbrauchsrechnung. Eine Ausnahme ist der **Übertrag aus der Vorlaufzeit** (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen)): Er schreibt den Stand der Abrechnung fort und zählt in der Prognose mit.
+- **Einmalposten** gehen **nicht** in die Prognose ein. Sie ist reine Verbrauchsrechnung. Eine Ausnahme ist der **Übertrag aus der Vorlaufzeit** (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen)): Er schreibt den Stand der Abrechnung fort und zählt in der Prognose mit. Dasselbe erreichst Du bei einem von Hand gebuchten Posten mit dem Häkchen **In die Prognose einrechnen**.
 - Die Hochrechnung gibt es erst ab dem zweiten Vertragstag und mit einem Verbrauch über null.
 
 ## Empfohlener Abschlag

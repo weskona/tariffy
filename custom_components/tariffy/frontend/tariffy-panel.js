@@ -1719,8 +1719,9 @@ class TariffyPanel extends HTMLElement {
         spec("bezeichnung", "text", this._t("onceName"), { required: true }),
         spec("betrag", "number", this._t("onceAmount"), { required: true }),
         spec("datum", "date", this._t("onceDate")),
+        spec("uebertrag", "boolean", this._t("onceCarry")),
       ],
-      values: { bezeichnung: item.bezeichnung || "", betrag: isNum(item.betrag) ? String(item.betrag) : "", datum: item.datum || "" },
+      values: { bezeichnung: item.bezeichnung || "", betrag: isNum(item.betrag) ? String(item.betrag) : "", datum: item.datum || "", uebertrag: Boolean(item.uebertrag) },
       fieldErrors: {}, message: null,
     };
     this._renderOnceDialog();

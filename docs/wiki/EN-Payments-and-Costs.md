@@ -103,7 +103,7 @@ Refund/balance due (contract end) = instalments over term − estimated cost
 
 - The days of the contract term are contract end minus contract start, 365 without a contract end.
 - If [PV-Self-Sufficiency](EN-PV-Self-Sufficiency) is switched on and calculable, the adjusted grid draw replaces the linear projection. The attribute `prognose_ohne_autarkie` on the sensor shows the forecast without this adjustment.
-- **One-off items** do **not** enter the forecast. It is a pure consumption calculation. The exception is the **carry-over from the previous term** (see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due)): it writes the state of the billing forward and counts in the forecast.
+- **One-off items** do **not** enter the forecast. It is a pure consumption calculation. The exception is the **carry-over from the previous term** (see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due)): it writes the state of the billing forward and counts in the forecast. You get the same for an item you book by hand with the tick box **Count in the forecast**.
 - The projection exists from the second day of the contract and with a consumption above zero.
 
 ## Recommended instalment
