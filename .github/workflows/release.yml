@@ -6,6 +6,7 @@ name: Release
 #   - beta:  pre-releases, e.g. 1.27.0-beta.1 (published as GitHub pre-release,
 #            so HACS only offers them to users who enabled beta versions)
 # A version on the other branch is skipped (see .github/scripts/release-plan.sh).
+# The release waits until the validation of the commit has passed (wait-for-validation.sh).
 # Pushing a "v*" tag by hand still works. Run manually with dry_run to test.
 
 on:
@@ -24,6 +25,7 @@ on:
 
 permissions:
   contents: write
+  checks: read  # to wait for the validation of the commit before it is released
 
 concurrency:
   group: release
@@ -67,6 +69,7 @@ jobs:
         run: |
           .github/scripts/test-release-plan.sh
           .github/scripts/test-release-notes.sh
+          .github/scripts/test-validation-status.sh
 
       - name: Extract changelog section
         if: steps.version.outputs.action == 'release' && (steps.exists.outputs.exists == 'false' || env.DRY_RUN == 'true')
@@ -85,6 +88,12 @@ jobs:
           unzip -l tariffy.zip | tail -15
           echo "----- release notes -----"
           cat release_notes.md
+
+      # A release is only created after the checks of its commit (HACS action, hassfest, tests, ruff)
+      # passed. A tag pushed by hand is the maintainer's own decision and is not held back.
+      - name: Wait for the validation of this commit
+        if: steps.version.outputs.action == 'release' && steps.exists.outputs.exists == 'false' && env.DRY_RUN != 'true' && github.ref_type == 'branch'
+        run: .github/scripts/wait-for-validation.sh "${GITHUB_SHA}"
 
       - name: Create tag and GitHub Release
         if: steps.version.outputs.action == 'release' && steps.exists.outputs.exists == 'false' && env.DRY_RUN != 'true'

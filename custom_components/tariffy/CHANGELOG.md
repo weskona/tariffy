@@ -7,6 +7,12 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Ein Release entsteht erst, wenn seine Prüfungen bestanden sind.** Der Release-Workflow wartet jetzt, bis die Validierung des Commits (HACS-Action, Hassfest, Tests, ruff, Tests der Release-Skripte) bestanden ist. Vorher konnte das Release angelegt werden, während die Prüfungen noch liefen. Das verlangt auch die HACS-Checkliste. Ein von Hand gesetzter Tag wird nicht aufgehalten.
+- **Mindestversion von Home Assistant in `hacs.json` ist 2026.6.0.** README und Wiki sagen seit Langem „Home Assistant 2026.6 oder neuer", `hacs.json` sagte 2025.8.0. Jetzt steht überall 2026.6. HACS bietet Installationen mit älterem Home Assistant keine neuen Versionen mehr an, installierte Versionen laufen weiter.
+- Der Validierungs-Workflow läuft mit reinen Leserechten für das Repository.
+
 ## [1.33.3-beta.4] - 2026-12-03
 
 Vierte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
