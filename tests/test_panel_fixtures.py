@@ -74,7 +74,7 @@ CONTRACTS = [
     (
         "Wasser",
         {
-            "sparte": "water", "anbieter": "Stadtwerke Nord", "tarif": "Trinkwasser",
+            "sparte": "water", "anbieter": "Stadtwerke Nord", "tarif": "Trinkwasser", "gruppe": "Stadt Musterstadt",
             "arbeitspreis": 1.95, "grundpreis": 6.0, "abschlag": 28.0,
             "abwasser_typ": "percentage", "arbeitspreis_abwasser": 90.0,
             "beginn": "2026-01-01", "ende": "2026-12-31", "erinnerung_monate": "0",
@@ -186,7 +186,7 @@ CONTRACTS = [
         "Abfallgebühren",
         {
             "sparte": "hauskosten", "hauskostenart": "waste", "anbieter": "Stadt Musterstadt",
-            "tarif": "Restmüll und Biotonne", "abschlag": 31.0, "zahlweise": "quarterly",
+            "tarif": "Restmüll und Biotonne", "abschlag": 31.0, "zahlweise": "quarterly", "gruppe": "Stadt Musterstadt",
             "beginn": "2026-01-01", "erinnerung_monate": "0",
         },
         {},

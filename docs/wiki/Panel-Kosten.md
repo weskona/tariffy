@@ -7,6 +7,7 @@ Der Tab **Kosten** zeigt oben, wie sich Deine Kosten auf Sparten und Verträge v
 **Inhalt:**
 - [Kostenaufteilung](#kostenaufteilung)
 - [Die Tabellen](#die-tabellen)
+- [Gruppen](#gruppen)
 - [Kredite](#kredite)
 - [Beispiel: Anteil von Gas](#beispiel-anteil-von-gas)
 - [Auf dem Handy](#auf-dem-handy)
@@ -62,6 +63,12 @@ Bei einem Zweitarifzähler (Strom HT/NT) stehen unter dem Vertrag zwei Zeilen, *
 Jede Tabelle hat eine Zeile **Summe**, darunter steht die Zeile **Gesamt** mit der Gesamtsumme. Unter den Tabellen erinnert ein Hinweis an die Vorzeichen: „Positiv = Guthaben, negativ = Nachzahlung. „Zum Vertragsende" ist aus dem bisherigen Verbrauch hochgerechnet. Bei Pauschalverträgen sind die Kosten bisher die bis heute fälligen Abschläge."
 
 > **Gut zu wissen:** Wie die Kosten bei Pauschalverträgen mit Zahlung im Voraus (vierteljährlich, halbjährlich, jährlich) gezählt werden, steht in [Abschlaege-und-Kosten](Abschlaege-und-Kosten). Einmalposten fließen in die Kosten gesamt ein, nicht in die Prognose ([Abschlagsverlauf-und-Einmalposten](Abschlagsverlauf-und-Einmalposten)).
+
+## Gruppen
+
+Gibt Du mehreren Verträgen im Formular (Feld **Gruppe**) denselben Gruppennamen, erscheint unter den Tabellen zusätzlich eine Tabelle **Gruppe: <Name>** mit diesen Verträgen und einer **Summe** für **Kosten bisher**, **Saldo heute**, **Zum Vertragsende** und **Abschlag**. Das ist nur eine gemeinsame Ansicht: Die Verträge bleiben eigenständig und stehen weiter in den Tabellen oben, die Gesamtsumme zählt sie deshalb nur einmal. Eine Gruppe erscheint ab zwei Verträgen. Pauschalverträge und Hauskosten haben keinen Saldo und keine Prognose, dort steht ein Strich.
+
+Ein Beispiel ist eine städtische Wasserrechnung aus mehreren Teilen: ein Wasservertrag für Frischwasser und Schmutzwasser, ein zweiter nur für das Zisternenwasser (siehe [Vertrag-Wasser](Vertrag-Wasser#beispiel-zisternenwasser-nur-schmutzwasser)) und ein Hauskosten-Vertrag für das Niederschlagswasser. Eine gemeinsame Vorauszahlung gibt es nicht: Trage den Gesamtabschlag bei einem Vertrag ein und bei den anderen 0 (ein Abschlag von 0 ist möglich), dann stimmt die Summe.
 
 ## Kredite
 

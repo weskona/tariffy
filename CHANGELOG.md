@@ -14,6 +14,8 @@ Fifth beta of 1.33.3. Please report problems with the bug report form and mentio
 ### Added
 
 - **One-off items: tick box "Count in the forecast" (#141, requested by tejay4haos).** In the dialog **Add one-off item** / **Edit one-off item** an item can be marked to count in the forecast at the contract end and in the instalment adjustment, for example a credit taken along from an earlier contract that was booked by hand. Like the automatic carry-over it does not count in the total cost. Without the tick box nothing changes: all existing items stay as they are.
+- **Group contracts and see their costs together (#147, requested by torstenettl82-afk).** New optional field **Group** in the contract form (a free name). Contracts with the same group name are added up in a table of their own in the **Costs** tab of the panel (cost so far, balance today, forecast, instalment, with a total), for example the parts of one water bill. The contracts stay independent, the grand total counts them once. The group stays at a switch to the next contract. **Existing contracts are not changed**: without a group nothing appears.
+- **Wiki: example for cistern water** (wastewater only) on the page Contract water.
 
 ### Changed
 

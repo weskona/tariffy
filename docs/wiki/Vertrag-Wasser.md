@@ -97,6 +97,17 @@ Löschen kannst Du einen Zähler im Bearbeiten-Dialog mit **Zähler löschen** (
 
 > **Gut zu wissen:** Bei einem automatischen Wechsel zum Folgevertrag bleiben die Außenzähler verbunden; ihre Startwerte entfallen, weil sie zur alten Laufzeit gehörten. Außenzähler sind auch in der [Sicherung](Panel-Sicherung) enthalten.
 
+## Beispiel: Zisternenwasser (nur Schmutzwasser)
+
+Wird Regenwasser aus einer Zisterne oder einem Hauswasserwerk (zum Beispiel für Waschmaschine und Toilettenspülung) mit eigenem Zähler erfasst und die Stadt berechnet dafür nur Schmutzwasser, passt der [Außenzähler](#außenzähler) nicht: Er rechnet Wasser ab, das schon im Hauptzähler steckt, und zwar nur zum Frischwasserpreis. Lege stattdessen einen **eigenen Wasservertrag** an:
+
+- **Frischwasserpreis:** 0
+- **Grundpreis:** 0 (gibt es später eine Grundgebühr, trägst Du sie hier ein)
+- **Abwasserart:** fester Preis je Einheit, **Abwassergebühr** = Deine Schmutzwassergebühr in €/m³
+- **Verbrauchssensor:** der Zähler des Hauswasserwerks
+
+Tariffy rechnet dann Verbrauch × Schmutzwassergebühr, zum Beispiel 50 m³ × 3,50 €/m³ = 175 €. Mit dem Feld **Gruppe** lässt sich dieser Vertrag mit dem Hauptwasservertrag und dem Niederschlagswasser zusammen betrachten, siehe [Panel-Kosten](Panel-Kosten#gruppen).
+
 ## Rechenbeispiel
 
 Ein Wasservertrag mit Frischwasserpreis 2,00 €/m³, Abwasser als fester Preis 3,00 €/m³ (Wasserpreis (Gesamt) also 5,00 €/m³), Grundpreis 5,00 €/Monat, Abschlag 30 €/Monat. Laufzeit 01.01. bis 31.12.2026, heute der 12.07.2026 (6,3075 Monate). Der Hauptzähler zeigt seit Beginn 150 m³ Verbrauch. Die Zahlen stammen aus den Tests (`tests/test_coordinator.py` und `tests/test_aussen.py`); es sind Beispielwerte.

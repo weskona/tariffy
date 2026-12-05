@@ -8,9 +8,10 @@ import pytest
 
 from custom_components.tariffy.coordinator import _einmal_summen
 
-from .test_coordinator import SENSOR, STROM, TestTariffSwitch
+from . import test_coordinator
+from .test_coordinator import SENSOR, STROM
 
-OPTIONS = {**TestTariffSwitch.OPTIONS, "next_beginn": "2026-07-01"}
+OPTIONS = {**test_coordinator.TestTariffSwitch.OPTIONS, "next_beginn": "2026-07-01"}
 
 
 async def _switch(contract, options):
@@ -134,7 +135,7 @@ async def test_the_old_term_ends_the_day_before_the_switch(contract):
     await contract.setup(
         STROM,
         today="2026-12-01",
-        options={**TestTariffSwitch.OPTIONS, "next_beginn": "2026-12-01", "next_ende": "2026-12-31"},
+        options={**test_coordinator.TestTariffSwitch.OPTIONS, "next_beginn": "2026-12-01", "next_ende": "2026-12-31"},
     )
     (term,) = contract.entry.data["_historie"]
     assert term["ende"] == "2026-11-30"
@@ -145,7 +146,7 @@ async def test_an_old_term_that_ended_before_the_switch_keeps_its_end(contract):
     await contract.setup(
         {**STROM, "ende": "2026-11-15"},
         today="2026-12-01",
-        options={**TestTariffSwitch.OPTIONS, "next_beginn": "2026-12-01"},
+        options={**test_coordinator.TestTariffSwitch.OPTIONS, "next_beginn": "2026-12-01"},
     )
     (term,) = contract.entry.data["_historie"]
     assert term["ende"] == "2026-11-15"

@@ -97,6 +97,17 @@ You can delete a meter in the edit dialog with **Delete meter** (with the questi
 
 > **Good to know:** At an automatic switch to the next contract the outdoor meters stay connected; their start values are dropped because they belonged to the old term. Outdoor meters are part of the [backup](EN-Panel-Backup) too.
 
+## Example: cistern water (wastewater only)
+
+If rain water from a cistern or a house water pump (for example for the washing machine and toilet flushing) is metered on its own and the city only charges wastewater for it, the [outdoor meter](#outdoor-meters) does not fit: it bills water that is already in the main meter, and only at the fresh-water price. Create a **water contract of its own** instead:
+
+- **Fresh water price:** 0
+- **Base price:** 0 (if there is a base charge later, enter it here)
+- **Wastewater billing type:** fixed price per unit, **wastewater charge** = your wastewater charge in €/m³
+- **Consumption sensor:** the meter of the house water pump
+
+Tariffy then works out consumption × wastewater charge, for example 50 m³ × 3.50 €/m³ = 175 €. With the field **Group** this contract can be viewed together with the main water contract and the rain water fee, see [Panel costs](EN-Panel-Costs#groups).
+
 ## Worked example
 
 A water contract with fresh water price 2.00 €/m³, wastewater as a fixed price of 3.00 €/m³ (so water price (combined) 5.00 €/m³), base price 5.00 €/month, instalment 30 €/month. Term 01.01. to 31.12.2026, today is 12 July 2026 (6.3075 months). The main meter shows 150 m³ consumption since the start. The numbers come from the tests (`tests/test_coordinator.py` and `tests/test_aussen.py`); they are example values.
