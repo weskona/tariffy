@@ -7,6 +7,7 @@ The **Costs** tab shows at the top how your costs split between categories and c
 **Contents:**
 - [Cost split](#cost-split)
 - [The tables](#the-tables)
+- [Groups](#groups)
 - [Loans](#loans)
 - [Example: the share of gas](#example-the-share-of-gas)
 - [On a phone](#on-a-phone)
@@ -62,6 +63,12 @@ With a dual-tariff meter (electricity HT/NT) two rows appear below the contract,
 Each table has a **Total** row; below them the row **Overall** shows the overall total. A note under the tables reminds you of the signs: "Positive = credit, negative = balance due. "At contract end" is projected from the consumption so far. For flat-rate contracts the cost so far is the instalments due until today."
 
 > **Good to know:** How the cost is counted for flat-rate contracts paid in advance (quarterly, half-yearly, yearly) is in [Payments and costs](EN-Payments-and-Costs). One-off items go into the total cost, not into the forecast ([Payment history and one-off items](EN-Payment-History-and-One-off-Items)).
+
+## Groups
+
+If you give several contracts the same group name in the form (field **Group**), a table **Group: <name>** appears below the tables, with these contracts and a **total** for **Cost so far**, **Balance today**, **To contract end** and **Instalment**. It is only a shared view: the contracts stay independent and are still in the tables above, so the grand total counts them only once. A group appears from two contracts on. Flat-rate contracts and house costs have no balance and no forecast, they show a dash.
+
+An example is a municipal water bill with several parts: one water contract for fresh water and wastewater, a second one only for the cistern water (see [Contract water](EN-Contract-Water#example-cistern-water-wastewater-only)) and a house costs contract for the rain water fee. There is no shared prepayment: enter the total instalment at one contract and 0 at the others (an instalment of 0 is possible), then the total is right.
 
 ## Loans
 

@@ -120,6 +120,8 @@ VERSICHERUNGSARTEN = [
 
 # Eigenes Icon eines Vertrags (mdi:...): gilt im Panel und fuer die Sensoren des Vertrags
 CONF_ICON = "icon"
+# Optional: Name einer Gruppe; Vertraege mit demselben Namen werden im Panel (Tab Kosten) zusammengerechnet.
+CONF_GRUPPE = "gruppe"
 
 # Leasing (Sparte "leasing"): ein Pauschalvertrag (Rate, Beginn, Ende) mit Kilometern. Der Kilometerstand
 # kommt aus einem Sensor oder wird von Hand eingetragen; die erlaubten Kilometer ergeben sich aus

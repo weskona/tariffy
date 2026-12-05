@@ -139,6 +139,7 @@ CONTRACT_FIELDS = (
     "erinnerung_aktiv",
     "erinnerung_bestaetigt",
     "erinnerung_monate",
+    "gruppe",
     "kuendigungsfrist",
     "kuendigungsfrist_tage",
     "erinnerung_uhrzeit",

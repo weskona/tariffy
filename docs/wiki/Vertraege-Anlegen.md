@@ -58,6 +58,7 @@ Die Auswahl **Sparte** bietet diese Einträge in dieser Reihenfolge an:
 | Anbieter | ja | Name des Energieversorgers oder Anbieters. |
 | Kundennummer | nein | Deine Kundennummer aus den Vertragsunterlagen. |
 | Tarifname | nein | Bezeichnung des Tarifs, zum Beispiel „Ökostrom Plus“. |
+| Gruppe | nein | Freier Name (bis 60 Zeichen). Verträge mit demselben Gruppennamen werden im Tab **Kosten** des Panels in einer eigenen Tabelle zusammengerechnet, zum Beispiel die Teile einer Wasserrechnung. Die Verträge bleiben eigenständig. Leer = keine Gruppe. |
 | Icon | nein | Eigenes Icon des Vertrags, zum Beispiel `mdi:car`. Gilt im Panel und für die Sensoren des Vertrags (Sensoren mit Statussymbol wie Guthaben/Nachzahlung behalten ihres). Leer = das Icon der Sparte. |
 | Vertragsbeginn | nein | Datum, ab dem der Vertrag gilt. Ohne Beginn gibt es keine Verbrauchsmessung. |
 | Vertragsende / Laufzeit bis | nein | Letzter Gültigkeitstag des Vertrags. |

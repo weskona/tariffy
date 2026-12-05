@@ -80,7 +80,8 @@ A **one-time item** is an amount that does not belong to the monthly instalment:
 3. In the dialog **Add a one-time item** fill in:
    - **Description** (at most 100 characters),
    - **Amount (+ credit, − bill)**: positive for a credit, negative for a bill, not zero,
-   - **Date** (optional).
+   - **Date** (optional),
+   - **Count in the forecast (for example a carry-over of a credit)** (tick box, optional), see below.
 4. Click **Save**.
 
 With the pencil in the row (**Edit item**) you change an item, and the dialog also has **Delete item** with the question **Delete this item?** and **Yes, delete**. Up to 50 items are possible per contract.
@@ -103,7 +104,9 @@ What a one-time item changes:
 | **Refund/balance due (so far)** (balance today) | plus the sum of the items of the running term |
 | **Total cost** (in the panel) | minus the sum of all items: a bonus lowers, a bill raises the total cost |
 | **Cost (so far)** | unchanged |
-| **Refund/balance due (contract end)** and the low-instalment warning | unchanged: they stay a pure consumption calculation |
+| **Refund/balance due (contract end)** and the low-instalment warning | unchanged: they stay a pure consumption calculation. **Exception:** an item with the tick box **Count in the forecast** |
+
+**The tick box "Count in the forecast"** is meant for a credit or an amount due that you take along from an earlier contract (for example when you only had to change the price and created a next contract for it). An item marked like this also counts in the **forecast at the contract end** and in the **instalment adjustment**, so the forecast does not show an amount due that does not know your credit. It does **not** count in the total cost, because it is neither a bonus nor a bill. The tick box **Carry over the balance (credit / amount due) of the previous term** creates exactly such an item at the switch, see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due).
 
 One-time items belong to the **contract**, not to a term. They stay at a tariff switch. With more than one item the block shows a row **Net** with the sum. A streaming contract only shows the block once it has items.
 

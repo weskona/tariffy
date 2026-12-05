@@ -58,6 +58,7 @@ The **Category** selection offers these entries in this order:
 | Provider | yes | Name of the energy provider or supplier. |
 | Customer number | no | Your customer number from the provider's documents. |
 | Tariff name | no | Name of the tariff, for example "Eco Power Plus". |
+| Group | no | Free name (up to 60 characters). Contracts with the same group name are added up in a table of their own in the **Costs** tab of the panel, for example the parts of one water bill. The contracts stay independent. Empty = no group. |
 | Icon | no | Own icon of the contract, for example `mdi:car`. Used in the panel and for the sensors of the contract (sensors with a status icon such as refund/balance due keep theirs). Empty = the icon of the category. |
 | Contract start | no | Date from which the contract is valid. Without a start there is no consumption tracking. |
 | Contract end / valid until | no | Last day of the contract term. |

@@ -56,6 +56,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 11.51,
+      "gruppe": null,
       "guthaben_bisher": -206.24,
       "hauskostenart": null,
       "historie": [
@@ -243,6 +244,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 9.5,
+      "gruppe": null,
       "guthaben_bisher": 355.07,
       "hauskostenart": null,
       "historie": [],
@@ -392,6 +394,7 @@
       "garten_kosten": 23.4,
       "garten_verbrauch": 12.0,
       "grundpreis": 6.0,
+      "gruppe": "Stadt Musterstadt",
       "guthaben_bisher": 7.92,
       "hauskostenart": null,
       "historie": [],
@@ -532,6 +535,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 12.0,
+      "gruppe": null,
       "guthaben_bisher": -186.57,
       "hauskostenart": null,
       "historie": [],
@@ -672,6 +676,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -812,6 +817,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -952,6 +958,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -1099,6 +1106,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 10.0,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [
@@ -1271,6 +1279,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -1411,6 +1420,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -1551,6 +1561,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": "Stadt Musterstadt",
       "guthaben_bisher": null,
       "hauskostenart": "waste",
       "historie": [],
@@ -1726,6 +1737,17 @@
           "required": false,
           "selector": {
             "icon": {}
+          }
+        },
+        {
+          "name": "gruppe",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
           }
         },
         {
@@ -4261,6 +4283,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2026-01-01"
             },
@@ -4758,6 +4791,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2025-11-01"
             },
@@ -5150,6 +5194,20 @@
           },
           {
             "description": {
+              "suggested_value": "Stadt Musterstadt"
+            },
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "description": {
               "suggested_value": "2026-01-01"
             },
             "name": "beginn",
@@ -5409,6 +5467,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -5846,6 +5915,20 @@
           },
           {
             "description": {
+              "suggested_value": "Stadt Musterstadt"
+            },
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "description": {
               "suggested_value": "2026-01-01"
             },
             "name": "beginn",
@@ -6245,6 +6328,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -6789,6 +6883,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2025-10-01"
             },
@@ -7075,6 +7180,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2026-04-01"
             },
@@ -7355,6 +7471,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2025-08-01"
             },
@@ -7632,6 +7759,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -8123,6 +8261,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {

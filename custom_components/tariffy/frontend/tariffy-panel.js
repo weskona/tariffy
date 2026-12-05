@@ -1719,8 +1719,9 @@ class TariffyPanel extends HTMLElement {
         spec("bezeichnung", "text", this._t("onceName"), { required: true }),
         spec("betrag", "number", this._t("onceAmount"), { required: true }),
         spec("datum", "date", this._t("onceDate")),
+        spec("uebertrag", "boolean", this._t("onceCarry")),
       ],
-      values: { bezeichnung: item.bezeichnung || "", betrag: isNum(item.betrag) ? String(item.betrag) : "", datum: item.datum || "" },
+      values: { bezeichnung: item.bezeichnung || "", betrag: isNum(item.betrag) ? String(item.betrag) : "", datum: item.datum || "", uebertrag: Boolean(item.uebertrag) },
       fieldErrors: {}, message: null,
     };
     this._renderOnceDialog();
@@ -2519,6 +2520,34 @@ class TariffyPanel extends HTMLElement {
         h("thead", {}, h("tr", {}, heads.map((label) => h("th", { text: label })))),
         h("tbody", {}, rows))) : null);
 
+    // contracts with the same group name (field "Group" of the contract) are added up in one table each,
+    // for example the parts of one water bill; the contracts stay independent
+    const grouped = {};
+    for (const c of contracts) if (c.gruppe) (grouped[c.gruppe] = grouped[c.gruppe] || []).push(c);
+    const groupTables = Object.keys(grouped).sort((a, b) => a.localeCompare(b)).filter((key) => grouped[key].length > 1).map((key) => {
+      const list = grouped[key];
+      const rows = list.map((c) => h("tr", {},
+        name(c),
+        cell(this._t("colCost"), this._money(this._costSoFar(c), c.currency, { digits: 2 })),
+        cell(this._t("colBalance"), this._money(c.guthaben_bisher, c.currency, { sign: true, digits: 2 }), tone(c.guthaben_bisher)),
+        cell(this._t("colForecast"), this._money(c.prognose_real, c.currency, { sign: true }), tone(c.prognose_real)),
+        cell(this._t("colInstalment"), this._money(c.abschlag, c.currency, { digits: 2 })),
+        h("td", { class: "empty" })));
+      rows.push(h("tr", { class: "total" },
+        h("td", { text: this._t("total") }),
+        cell(this._t("colCost"), money(sumCost(list))),
+        cell(this._t("colBalance"), money(sum(list, "guthaben_bisher"), 2, { sign: true }), tone(sum(list, "guthaben_bisher"))),
+        cell(this._t("colForecast"), money(sum(list, "prognose_real"), 0, { sign: true }), tone(sum(list, "prognose_real"))),
+        cell(this._t("colInstalment"), money(sum(list, "abschlag"))),
+        h("td", { text: "" })));
+      return h("section", { class: "group" },
+        h("h3", { class: "group-title" }, h("span", { text: this._t("groupNamed", { n: key }) }), h("span", { class: "count", text: String(list.length) })),
+        h("table", {},
+          h("colgroup", {}, GRID.map((width) => h("col", { style: `width:${width}` }))),
+          h("thead", {}, h("tr", {}, [this._t("colContract"), this._t("colCost"), this._t("colBalance"), this._t("colForecast"), this._t("colInstalment"), ""].map((label) => h("th", { text: label })))),
+          h("tbody", {}, rows)));
+    });
+
     return h(
       "div", {},
       contracts.length ? this._costChart(contracts) : null,
@@ -2537,6 +2566,7 @@ class TariffyPanel extends HTMLElement {
           h("td", { text: "" }), h("td", { text: "" }),
           cell(this._t("colInstalment"), money(sum(contracts, "abschlag"))),
           h("td", { text: "" })))) : null,
+      groupTables,
       contracts.length ? h("div", { class: "hint", text: this._t("costsHint") }) : null,
       this._loanTable(loans)
     );
@@ -2677,7 +2707,7 @@ class TariffyPanel extends HTMLElement {
 
     const sections = [
       section(this._t("secContract"), [
-        row(this._t("provider"), c.anbieter), row(this._t("tariff"), c.tarif),
+        row(this._t("provider"), c.anbieter), row(this._t("tariff"), c.tarif), row(this._t("groupRow"), c.gruppe),
         copyRow(this._t("customerNo"), c.kundennummer),
         copyRow(this._t("meterNo"), c.zaehlernummer), copyRow(this._t("meterNoLow"), c.zaehlernummer_nt),
         copyRow(this._t("maloId"), c.marktlokation),

@@ -65,6 +65,7 @@ from .const import (
     CONF_KUENDIGUNG_BESTAETIGT,
     CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
+    CONF_GRUPPE,
     CONF_ICON,
     CONF_KM_AKTUELL,
     CONF_KM_GESAMT,
@@ -1123,6 +1124,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             # das eigene Icon gehoert zum Vertrag
             **({CONF_ICON: self.entry.data[CONF_ICON]} if self.entry.data.get(CONF_ICON) else {}),
+            # die Gruppe (gemeinsame Kostenuebersicht im Panel) gehoert zum Vertrag und bleibt beim Wechsel
+            **({CONF_GRUPPE: self.entry.data[CONF_GRUPPE]} if self.entry.data.get(CONF_GRUPPE) else {}),
             # Einmalposten gehoeren zum Vertrag (auch in die Gesamtkosten ueber alle Laufzeiten)
             **(
                 {CONF_EINMALPOSTEN: self.entry.data[CONF_EINMALPOSTEN]}
@@ -2627,6 +2630,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_KUNDENNUMMER: data.get(CONF_KUNDENNUMMER),
             CONF_TARIF: data.get(CONF_TARIF),
             CONF_ICON: data.get(CONF_ICON) or None,
+            CONF_GRUPPE: str(data.get(CONF_GRUPPE) or "").strip()[:60] or None,
             CONF_ARBEITSPREIS: arbeitspreis,
             CONF_ARBEITSPREIS_SENSOR: arbeitspreis_sensor,
             CONF_ARBEITSPREIS_AUFSCHLAG: arbeitspreis_aufschlag,
