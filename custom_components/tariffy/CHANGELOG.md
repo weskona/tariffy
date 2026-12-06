@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.6] - 2026-12-06
+
+Sechste Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Preisentwicklung bei Verbrauchsverträgen (#149, Wunsch von torstenettl82-afk).** Im Tab Historie zeigt jeder Vertrag mit Zähler (Strom, Strom HT/NT, Gas, Wasser) jetzt den **Preis je Einheit** jeder Laufzeit, mit der laufenden Laufzeit als oberster Zeile, und einen Umschalter **Je Laufzeit | Je Kalenderjahr**. Die Jahresansicht verteilt eine Laufzeit über den Jahreswechsel anteilig nach Tagen (wie die Kostenaufteilung) und zeigt den nach Verbrauch gewichteten Durchschnittspreis, den Verbrauch und die Kosten. Für Laufzeiten, die ab jetzt in die Historie kommen, speichert Tariffy zusätzlich den **Abwasserpreis** (Wasser) und den **Niedertarif-Preis** (HT/NT); ältere Laufzeiten lassen diese Werte leer. Es ist nur eine Ansicht: Bestehende Daten und Sensoren bleiben unverändert.
+
 ## [1.33.3-beta.5] - 2026-12-04
 
 Fünfte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

@@ -949,6 +949,10 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             zahl = _f(wert)
             return round(zahl, 2) if zahl is not None else None
 
+        def _zahl6(wert: Any) -> float | None:
+            zahl = _f(wert)
+            return round(zahl, 6) if zahl is not None else None
+
         return {
             "sparte": alt.get(CONF_SPARTE),
             "anbieter": alt.get(CONF_ANBIETER),
@@ -968,6 +972,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "saldo": _zahl(d.get("guthaben_bisher")),
             "verbrauch": _zahl(d.get("verbrauch_bisher")),
             "abgeschlossen": heute.isoformat(),
+            # weitere Preise je Einheit fuer die Preisentwicklung im Panel (#149): bei Wasser der Abwasserpreis,
+            # beim Zweizaehlertarif der Niedertarif-Preis; nur wenn es sie gibt
+            **{
+                key: preis
+                for key, preis in (
+                    ("arbeitspreis_abwasser", _zahl6(d.get("arbeitspreis_abwasser")) if alt.get(CONF_SPARTE) == WASSER_SPARTE else None),
+                    ("arbeitspreis_nt", _f(alt.get(CONF_ARBEITSPREIS_NT)) if alt.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT else None),
+                )
+                if preis is not None
+            },
             **(
                 {
                     "kredit_summe": _zahl(alt.get(CONF_KREDIT_SUMME)),

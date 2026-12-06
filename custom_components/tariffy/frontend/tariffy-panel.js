@@ -2573,6 +2573,118 @@ class TariffyPanel extends HTMLElement {
   }
 
 
+  /* Price development of a metered contract: every term (earlier ones and the running one) with its unit price. */
+  _priceTerms(c) {
+    const terms = (c.historie || []).map((t) => ({ ...t, running: false }));
+    if (!c.archiviert && c.beginn) {
+      terms.push({
+        running: true, beginn: c.beginn, ende: c.ende || null, arbeitspreis: c.arbeitspreis, arbeitspreis_nt: c.arbeitspreis_nt,
+        arbeitspreis_abwasser: c.sparte === "water" ? c.arbeitspreis_abwasser : null, grundpreis: c.grundpreis,
+        abschlag: c.abschlag, kosten: this._costSoFar(c), verbrauch: c.verbrauch_bisher, saldo: c.guthaben_bisher,
+      });
+    }
+    return terms;
+  }
+
+  /* the unit price(s) of one term as text: water adds the wastewater price, the dual tariff shows high and low */
+  _termPrice(c, t) {
+    if (!isNum(t.arbeitspreis)) return "–";
+    const unit = this._priceUnit(c);
+    if (c.sparte === "electricity_ht_nt" && isNum(t.arbeitspreis_nt)) {
+      return `${this._price(t.arbeitspreis, c.currency, unit)} · ${this._t("lowTariff")} ${this._price(t.arbeitspreis_nt, c.currency, unit)}`;
+    }
+    return this._price(t.arbeitspreis, c.currency, unit);
+  }
+
+  /* by calendar year: every term counts for the days it has in a year (as in the cost split), so a term over
+   * New Year is spread over both years; the price is the average weighted by consumption */
+  _priceYears(c) {
+    const day = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86400000;
+    const today = new Date().toISOString().slice(0, 10);
+    const terms = this._priceTerms(c).map((t) => ({
+      from: t.beginn, to: t.running ? (t.ende && t.ende < today ? t.ende : today) : t.ende,
+      cost: isNum(t.kosten) ? t.kosten : (t.running ? null : t.abschlag_gezahlt),
+      usage: isNum(t.verbrauch) ? t.verbrauch : null,
+      price: isNum(t.arbeitspreis) ? t.arbeitspreis : null,
+      waste: isNum(t.arbeitspreis_abwasser) ? t.arbeitspreis_abwasser : null,
+    })).filter((t) => t.from && t.to && t.to >= t.from);
+    const years = new Map();
+    for (const t of terms) {
+      const from = day(t.from);
+      const to = day(t.to);
+      for (let y = Number(t.from.slice(0, 4)); y <= Number(t.to.slice(0, 4)); y += 1) {
+        const overlap = Math.min(to, Date.UTC(y, 11, 31) / 86400000) - Math.max(from, Date.UTC(y, 0, 1) / 86400000) + 1;
+        if (overlap <= 0) continue;
+        const share = overlap / (to - from + 1);
+        const row = years.get(y) || { year: y, usage: 0, cost: 0, hasUsage: false, hasCost: false, approx: false, pu: 0, pw: 0, ww: 0, wu: 0, pd: 0, dd: 0, wd: 0, wdd: 0 };
+        if (isNum(t.usage)) { row.usage += t.usage * share; row.hasUsage = true; }
+        if (isNum(t.cost)) { row.cost += t.cost * share; row.hasCost = true; }
+        if (share < 0.999) row.approx = true;
+        if (isNum(t.price)) {
+          if (isNum(t.usage)) { row.pu += t.price * t.usage * share; row.pw += t.usage * share; }
+          row.pd += t.price * overlap; row.dd += overlap;
+          if (isNum(t.waste)) {
+            if (isNum(t.usage)) { row.ww += t.waste * t.usage * share; row.wu += t.usage * share; }
+            row.wd += t.waste * overlap; row.wdd += overlap;
+          }
+        }
+        years.set(y, row);
+      }
+    }
+    return [...years.values()].sort((a, b) => b.year - a.year).map((r) => ({
+      year: r.year, approx: r.approx,
+      usage: r.hasUsage ? r.usage : null, cost: r.hasCost ? r.cost : null,
+      price: r.pw > 0 ? r.pu / r.pw : (r.dd > 0 ? r.pd / r.dd : null),
+      waste: r.wu > 0 ? r.ww / r.wu : (r.wdd > 0 ? r.wd / r.wdd : null),
+    }));
+  }
+
+  /* the history of a metered contract: the terms with their unit price, or the same by calendar year (switch) */
+  _priceTable(c, cell, tone) {
+    const view = this._histView === "year" ? "year" : "term";
+    const toggle = h("div", { class: "seg", role: "group" }, [["term", "histByTerm"], ["year", "histByYear"]].map(([key, label]) => h("button", {
+      class: view === key ? "on" : "", type: "button", "aria-pressed": String(view === key), text: this._t(label),
+      onclick: () => { this._histView = key; this._render(); },
+    })));
+    const unit = this._unit(c);
+    if (view === "year") {
+      const rows = this._priceYears(c).map((r) => h("tr", {},
+        h("td", { text: `${r.approx ? "≈ " : ""}${r.year}` }),
+        h("td", { "data-label": this._t("colAvgPrice") }, isNum(r.price) ? this._price(r.price, c.currency, this._priceUnit(c)) : "–",
+          isNum(r.waste) ? h("span", { class: "t2", text: this._t("plusWaste", { v: this._price(r.waste, c.currency, this._priceUnit(c)) }) }) : null),
+        cell(this._t("colUsage"), isNum(r.usage) ? `${this._num(r.usage, 0)} ${unit}` : "–"),
+        cell(this._t("colTermCost"), this._money(r.cost, c.currency, { digits: 2 }))));
+      return h("div", {}, h("div", { class: "chart-ctl" }, toggle),
+        h("table", {},
+          h("thead", {}, h("tr", {}, [this._t("colYear"), this._t("colAvgPrice"), this._t("colUsage"), this._t("colTermCost")].map((label) => h("th", { text: label })))),
+          h("tbody", {}, rows)),
+        h("p", { class: "hint", text: this._t("histYearHint") }));
+    }
+    const row = (t, index) => h("tr", {},
+      h("td", {}, `${this._date(t.beginn)} – ${t.ende ? this._date(t.ende) : "–"}`,
+        h("span", { class: "t2", text: t.running ? this._t("running") : ([t.anbieter, t.tarif].filter(Boolean).join(" · ") || "–") })),
+      h("td", { "data-label": this._t("colPrice") }, this._termPrice(c, t),
+        [isNum(t.arbeitspreis_abwasser) ? this._t("plusWaste", { v: this._price(t.arbeitspreis_abwasser, c.currency, this._priceUnit(c)) }) : null,
+          isNum(t.grundpreis) ? `${this._t("basePrice")} ${this._money(t.grundpreis, c.currency, { digits: 2 })} ${this._t("perMonth")}` : null]
+          .filter(Boolean).map((text) => h("span", { class: "t2", text }))),
+      cell(this._t("colTermCost"), this._money(isNum(t.kosten) ? t.kosten : t.abschlag_gezahlt, c.currency, { digits: 2 })),
+      cell(this._t("colUsage"), isNum(t.verbrauch) ? `${this._num(t.verbrauch, 0)} ${unit}` : "–"),
+      cell(this._t("colInstalment"), isNum(t.abschlag) ? this._money(t.abschlag, c.currency, { digits: 2 }) : "–"),
+      cell(this._t("colTermBalance"), isNum(t.saldo) ? this._money(t.saldo, c.currency, { sign: true, digits: 2 }) : "–", tone(t.saldo)),
+      this._isAdmin ? h("td", { class: "act" }, t.running ? null : h("button", {
+        class: "icon-btn", type: "button", title: this._t("termEdit"), "aria-label": this._t("termEdit"),
+        onclick: () => this._openTerm(c, index),
+      }, icon("edit"))) : null);
+    // newest first, the running term on top; `index` is the position in the stored list (oldest first), needed to edit a term
+    const terms = (c.historie || []).map((t, index) => [t, index]).reverse().map(([t, index]) => [{ ...t, running: false }, index]);
+    const running = this._priceTerms(c).filter((t) => t.running).map((t) => [t, null]);
+    return h("div", {}, h("div", { class: "chart-ctl" }, toggle),
+      h("table", {},
+        h("thead", {}, h("tr", {}, [this._t("colTerm"), this._t("colPrice"), this._t("colTermCost"), this._t("colUsage"), this._t("colInstalment"), this._t("colTermBalance")]
+          .concat(this._isAdmin ? [""] : []).map((label) => h("th", { text: label })))),
+        h("tbody", {}, running.concat(terms).map(([t, index]) => row(t, index)))));
+  }
+
   /* History: archived contracts and the earlier terms of every contract. */
   _history() {
     const archived = this._contracts.filter((c) => c.archiviert).sort((a, b) => a.title.localeCompare(b.title));
@@ -2604,7 +2716,7 @@ class TariffyPanel extends HTMLElement {
         h("div", { class: `badge ${c.sparte}` }, this._icon(c)),
         this._who(c),
         c.archiviert ? h("span", { class: "chip", text: this._t("archived") }) : null),
-      h("table", {},
+      METERED.has(c.sparte) ? this._priceTable(c, cell, tone) : h("table", {},
         h("thead", {}, h("tr", {}, [this._t("colTerm"), this._t("colInstalment"), this._t("colTermCost"), this._t("colUsage"), this._t("colTermBalance")]
           .concat(this._isAdmin ? [""] : []).map((label) => h("th", { text: label })))),
         // newest first; `index` is the position in the stored list (oldest first), needed to edit a term
