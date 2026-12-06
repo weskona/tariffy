@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.6] - 2026-12-06
+
+Sixth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Price development of metered contracts (#149, requested by torstenettl82-afk).** In the History tab every contract with a meter (electricity, electricity HT/NT, gas, water) now shows the **price per unit** of each term, with the running term as the top row, and a switch **By term | By calendar year**. The year view counts a term over New Year in part by days (as in the cost split) and shows the average price weighted by consumption, the consumption and the cost. For terms that enter the history from now on, Tariffy also stores the **wastewater price** (water) and the **low-tariff price** (HT/NT); older terms keep these values empty. It is only a view: existing data and sensors are not changed.
+
 ## [1.33.3-beta.5] - 2026-12-04
 
 Fifth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.

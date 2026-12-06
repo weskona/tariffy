@@ -106,6 +106,7 @@ CONTRACT_FIELDS = (
     "arbeitspreis_nacht",
     "effektiver_arbeitspreis",
     "arbeitspreis_gesamt_wasser",
+    "arbeitspreis_abwasser",
     "wasserpreis_voll",
     "grundpreis",
     "abschlag",
