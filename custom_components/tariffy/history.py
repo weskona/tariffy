@@ -257,6 +257,9 @@ async def async_save_term(
         old = historie[index]
         if old.get("archiviert"):  # die Markierung des Archivierens bleibt erhalten
             term["archiviert"] = True
+        for key in ("arbeitspreis_abwasser", "arbeitspreis_nt"):  # Preise, die der Dialog nicht kennt, bleiben
+            if old.get(key) is not None and key not in term:
+                term[key] = old[key]
         historie[index] = term
     else:
         if len(historie) >= HISTORIE_MAX:
