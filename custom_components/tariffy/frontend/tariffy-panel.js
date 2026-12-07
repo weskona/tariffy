@@ -1798,13 +1798,19 @@ class TariffyPanel extends HTMLElement {
     }
   }
 
+  /* " (01.10.–30.11.2026)": the dates of the last finished term, when the history has them */
+  _lastTermRange(c) {
+    const last = Array.isArray(c.historie) && c.historie.length ? c.historie[c.historie.length - 1] : null;
+    return last && last.beginn && last.ende ? ` (${this._date(last.beginn)}–${this._date(last.ende)})` : "";
+  }
+
   /* the "one-time items" block of a contract */
   _onceSection(c) {
     const items = c.einmalposten || [];
     if (!items.length && !this._isAdmin) return null;
     if (!items.length && c.sparte === "streaming") return null; // a streaming subscription has none; one that already has items keeps the block
     const rows = items.map((item, index) => h("div", { class: "row once-row" },
-      h("span", {}, item.bezeichnung, item.datum ? h("span", { class: "t2", text: this._date(item.datum) }) : null),
+      h("span", {}, item.bezeichnung, item.datum ? h("span", { class: "t2", text: this._date(item.datum) + (c.beginn && item.datum < c.beginn ? " · " + this._t("onceEarlier") : "") }) : null),
       h("span", { class: item.betrag < 0 ? "red-t" : "green-t", text: this._money(item.betrag, c.currency, { sign: true, digits: 2 }) }),
       this._isAdmin ? h("button", {
         class: "icon-btn", type: "button", title: this._t("onceEdit"), "aria-label": this._t("onceEdit"),
@@ -2874,7 +2880,7 @@ class TariffyPanel extends HTMLElement {
         row(this._t("soFarHigh"), amount(c.verbrauch_bisher_ht)),
         row(this._t("soFarLow"), amount(c.verbrauch_bisher_nt)),
         usageGrid ? null : row(this._t("projectedTerm"), amount(c.verbrauch_hochgerechnet)),
-        row(this._t("lastPeriod"), amount(c.verbrauch_letzte_laufzeit)),
+        row(this._t("lastPeriod") + this._lastTermRange(c), amount(c.verbrauch_letzte_laufzeit)),
         row(this._t("costSoFar"), money(c.kosten_bisher)),
         row(this._t("gardenCost"), money(c.garten_kosten)),
         row(this._t("wwCost"), money(c.abwasser_kosten)),
