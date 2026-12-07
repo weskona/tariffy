@@ -1,0 +1,30 @@
+name: Glow card check
+
+# Makes sure the vendored card is byte-identical to the pinned upstream tag.
+
+on:
+  push:
+    paths:
+      - "custom_components/tariffy/frontend/tariffy-glow.js"
+      - "custom_components/tariffy/frontend/GLOW_VERSION"
+  pull_request:
+    paths:
+      - "custom_components/tariffy/frontend/tariffy-glow.js"
+      - "custom_components/tariffy/frontend/GLOW_VERSION"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with pinned tag
+        run: |
+          set -euo pipefail
+          F=custom_components/tariffy/frontend
+          tag=$(tr -d '[:space:]' < "$F/GLOW_VERSION")
+          curl -fsSL "https://raw.githubusercontent.com/deepblue120/glow-dashboard-tariffy/${tag}/dist/tariffy-glow.js" -o /tmp/upstream.js
+          cmp /tmp/upstream.js "$F/tariffy-glow.js"
+          grep -q "VERSION = \"${tag#v}\"" "$F/tariffy-glow.js"

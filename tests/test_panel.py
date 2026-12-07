@@ -55,6 +55,16 @@ class TestPanelRegistration:
         assert config["name"] == "tariffy-panel"
         assert config["module_url"].startswith("/tariffy_static/tariffy-panel.js?v=")
 
+    async def test_the_glow_panel_is_registered_next_to_it(self, frontend_env, contract, hass):
+        await contract.setup(STROM, **GOLDEN)
+        registered = hass.data["frontend_panels"]["tariffy-glow"]
+        assert registered.sidebar_title == "Tariffy Glow"
+        assert registered.require_admin is False
+        config = registered.config["_panel_custom"]
+        assert config["name"] == "tariffy-glow-panel"
+        assert config["module_url"].startswith("/tariffy_static/tariffy-glow-panel.js?v=")
+        assert "tariffy" in hass.data["frontend_panels"]  # the classic panel stays
+
     async def test_registered_once_for_several_contracts(self, frontend_env, contract, hass):
         await contract.setup(STROM, **GOLDEN)
         with patch.object(panel.panel_custom, "async_register_panel") as register:
@@ -93,10 +103,12 @@ class TestPanelRegistration:
         assert await hass.config_entries.async_unload(entry.entry_id)
         await hass.async_block_till_done()
         assert "tariffy" not in hass.data["frontend_panels"]
-        # and it comes back when the contract is loaded again
+        assert "tariffy-glow" not in hass.data["frontend_panels"]
+        # and both come back when the contract is loaded again
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         assert "tariffy" in hass.data["frontend_panels"]
+        assert "tariffy-glow" in hass.data["frontend_panels"]
 
 
 class TestPanelNeverBreaksTheIntegration:
@@ -114,6 +126,21 @@ class TestPanelNeverBreaksTheIntegration:
         assert entry.state is ConfigEntryState.LOADED
         assert data["kosten_bisher"] is not None
         assert "panel could not be set up (boom)" in caplog.text
+
+    async def test_a_failing_glow_panel_leaves_the_classic_one(self, frontend_env, contract, hass, caplog):
+        real = panel.panel_custom.async_register_panel
+
+        async def register(hass_, **kwargs):
+            if kwargs.get("frontend_url_path") == "tariffy-glow":
+                raise RuntimeError("glow boom")
+            return await real(hass_, **kwargs)
+
+        with patch.object(panel.panel_custom, "async_register_panel", side_effect=register):
+            entry, _ = await contract.setup(STROM, **GOLDEN)
+        assert entry.state is ConfigEntryState.LOADED
+        assert "tariffy" in hass.data["frontend_panels"]
+        assert "tariffy-glow" not in hass.data["frontend_panels"]
+        assert "Glow panel could not be set up (glow boom)" in caplog.text
 
     async def test_failing_static_registration_only_logs(self, frontend_env, contract, hass, caplog):
         with patch.object(

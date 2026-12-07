@@ -139,3 +139,9 @@ More help: [Troubleshooting](EN-Troubleshooting). Report a problem with the [bug
 - [Panel backup](EN-Panel-Backup): backup and deleted contracts.
 - [Panel permissions and design](EN-Panel-Permissions-and-Design): administrators, light and dark theme.
 - [Sensor reference](EN-Sensor-Reference): the same values as sensors.
+
+## Second panel: Tariffy Glow
+
+Since version 1.33.3-beta.7 Tariffy ships a second panel: **Tariffy Glow**, a community interface ([glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) by deepblue120). It appears as an additional entry in the sidebar and reads the data through the same websocket interface as the classic panel. The classic panel stays unchanged, your contracts and sensors do not change.
+
+The Glow card is delivered with Tariffy, a separate installation is not needed. The bundled version is in the file `custom_components/tariffy/frontend/GLOW_VERSION` and is checked automatically against new versions of the community project. If something is missing in the Glow panel, keep using the classic panel and report it as an issue.
