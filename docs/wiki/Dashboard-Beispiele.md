@@ -150,6 +150,10 @@ Die Nachzahlung wächst von −206 EUR heute auf −495 EUR zum Vertragsende. De
 
 > **Gut zu wissen:** Die Attribute `kundennummer` und `marktlokation` am Sensor **Arbeitspreis** sind persönliche Daten. Zeige sie auf einem Dashboard nur, wenn Du es willst, und denke daran, wenn Du Dashboards teilst.
 
+## Community-Karte: Tariffy Glow
+
+Wer statt einzelner Karten eine komplette Oberfläche möchte, findet im Community-Projekt [glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) eine eigene Lovelace-Karte (`tariffy-glow`). Sie liest die Daten über die Websocket-Schnittstelle von Tariffy und zeigt Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen. Verträge lassen sich dort auch anlegen und bearbeiten. Die Karte ist kein Teil von Tariffy und wird getrennt gepflegt (Installation über HACS als eigenes Frontend-Repository, siehe README dort).
+
 ## Siehe auch
 
 - [Sensoren-Referenz](Sensoren-Referenz): alle Sensoren, Buttons und Attribute

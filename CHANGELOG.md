@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Wiki: link to the community card Tariffy Glow** on the pages Dashboard-Beispiele / Dashboard examples.
+
 ## [1.33.3-beta.6] - 2026-12-06
 
 Sixth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.

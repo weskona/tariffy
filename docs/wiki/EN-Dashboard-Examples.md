@@ -150,6 +150,10 @@ The balance due grows from −206 EUR today to −495 EUR at the contract end. T
 
 > **Good to know:** The attributes `kundennummer` and `marktlokation` on the sensor **Unit price** are personal data. Only show them on a dashboard if you want to, and keep it in mind when you share dashboards.
 
+## Community card: Tariffy Glow
+
+If you want a complete interface instead of single cards, the community project [glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) provides its own Lovelace card (`tariffy-glow`). It reads the data through Tariffy's websocket interface and shows overview, contracts, costs, forecast, history and settings. Contracts can also be created and edited there. The card is not part of Tariffy and is maintained separately (install it through HACS as its own frontend repository, see the README there).
+
 ## See also
 
 - [Sensor-Reference](EN-Sensor-Reference): all sensors, buttons and attributes
