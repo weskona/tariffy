@@ -7,6 +7,15 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.9] - 2026-12-07
+
+Neunte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Einmalposten: klarere Summenzeile (#141, Hinweis von tejay4haos).** Die Zeile unter den Posten hieß „Saldo“. Sie ist die Summe aller Posten über alle Laufzeiten ohne den automatischen Übertrag und stimmte deshalb nicht mit dem Saldo des laufenden Vertrags überein. Sie heißt jetzt **Summe über alle Laufzeiten**. Ein Posten mit Datum vor dem Beginn der laufenden Laufzeit trägt den Zusatz **frühere Laufzeit** (er zählt nur in den Kosten über alle Laufzeiten, nicht im Saldo des laufenden Vertrags). Es ändern sich nur Beschriftungen, keine Berechnung.
+- **Verbrauch „Letzte Laufzeit“ zeigt den Zeitraum.** Im Block Verbrauch nennt die Zeile jetzt die zugehörige Laufzeit, zum Beispiel „Letzte Laufzeit (01.10.–30.11.2026)“, aus der letzten Laufzeit der Historie. Wert und empfohlener Abschlag bleiben unverändert.
+
 ## [1.33.3-beta.8] - 2026-12-07
 
 Achte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

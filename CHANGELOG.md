@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.9] - 2026-12-07
+
+Ninth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **One-off items: clearer total row (#141, noted by tejay4haos).** The row under the items was called "Balance". It is the sum of all items over all terms without the automatic carry-over, so it did not match the balance of the running contract. It is now called **Total over all terms**. An item dated before the start of the running term carries the note **earlier term** (it only counts in the total cost, not in the balance of the running contract). Only labels change, no calculation.
+- **Consumption "Last period" shows its dates.** In the consumption block the row now names the term it belongs to, for example "Last period (01.10.–30.11.2026)", taken from the last term in the history. The value and the recommended instalment are unchanged.
+
 ## [1.33.3-beta.8] - 2026-12-07
 
 Eighth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
