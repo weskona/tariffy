@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.8] - 2026-12-07
+
+Eighth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Glow panel updated to v0.17.0** (community interface by deepblue120). New in the Glow panel: group tables in the Costs tab, price per unit per term and per calendar year in the history, the "Count in the forecast" tick box for one-off items, and the monthly bill for electricity without instalment. The licence of the card (MIT) is now bundled as well. The classic panel is unchanged.
+
 ## [1.33.3-beta.7] - 2026-12-07
 
 Seventh beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
