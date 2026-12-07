@@ -54,6 +54,7 @@ jobs:
           base="https://raw.githubusercontent.com/${GLOW_REPO}/${{ steps.glow.outputs.tag }}/dist"
           curl -fsSL "$base/tariffy-glow.js" -o "${FRONTEND}/tariffy-glow.js"
           curl -fsSL "$base/OFL-Outfit.txt" -o "${FRONTEND}/OFL-Outfit.txt"
+          curl -fsSL "https://raw.githubusercontent.com/${GLOW_REPO}/${{ steps.glow.outputs.tag }}/LICENSE" -o "${FRONTEND}/LICENSE-tariffy-glow.txt"
           printf '%s\n' "${{ steps.glow.outputs.tag }}" > "${FRONTEND}/GLOW_VERSION"
           grep -q 'customElements' "${FRONTEND}/tariffy-glow.js"
 

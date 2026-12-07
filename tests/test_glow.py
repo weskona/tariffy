@@ -29,6 +29,7 @@ def test_the_card_defines_its_element_only_once_and_reads_tariffy():
 
 def test_the_font_license_ships_with_the_card():
     assert "SIL OPEN FONT LICENSE" in (FRONTEND / "OFL-Outfit.txt").read_text(encoding="utf-8").upper()
+    assert "MIT License" in (FRONTEND / "LICENSE-tariffy-glow.txt").read_text(encoding="utf-8")
 
 
 def test_the_wrapper_embeds_the_card_from_its_own_folder():

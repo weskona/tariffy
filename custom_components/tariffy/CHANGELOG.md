@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.8] - 2026-12-07
+
+Achte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Glow-Panel auf v0.17.0 aktualisiert** (Community-Oberfläche von deepblue120). Neu im Glow-Panel: Gruppentabellen im Tab Kosten, Preis je Einheit je Laufzeit und je Kalenderjahr in der Historie, das Häkchen „In der Prognose berücksichtigen“ bei Einmalposten und die Monatsrechnung für Strom ohne Abschlag. Die Lizenz der Karte (MIT) wird jetzt ebenfalls mitgeliefert. Das klassische Panel bleibt unverändert.
+
 ## [1.33.3-beta.7] - 2026-12-07
 
 Siebte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
