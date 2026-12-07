@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-beta.7] - 2026-12-07
+
+Siebte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Zweites Seitenleisten-Panel: Tariffy Glow.** Die Community-Oberfläche von deepblue120 (v0.16.1) ist jetzt eingebaut und wird als zusätzliches Panel neben dem klassischen registriert. Das klassische Panel bleibt unverändert; bestehende Installationen funktionieren weiter und bekommen nur einen zusätzlichen Eintrag in der Seitenleiste. Ein täglicher Workflow schlägt Updates der Karte als Pull Request vor; es wird nichts automatisch veröffentlicht.
+
 ## [1.33.3-beta.6] - 2026-12-06
 
 Sechste Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

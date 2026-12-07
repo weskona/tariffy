@@ -41,6 +41,13 @@ PANEL_TITLE = "Tariffy"
 PANEL_ICON = "mdi:cash-multiple"
 STATIC_URL = "/tariffy_static"
 PANEL_FILE = "tariffy-panel.js"
+# Zweites Sidebar-Panel: die Glow-Karte (frontend/tariffy-glow.js, Kopie aus deepblue120/glow-dashboard-tariffy
+# auf dem Stand von frontend/GLOW_VERSION), eingebettet ueber einen kleinen Wrapper. Das bisherige Panel bleibt.
+GLOW_URL_PATH = "tariffy-glow"
+GLOW_ELEMENT = "tariffy-glow-panel"
+GLOW_TITLE = "Tariffy Glow"
+GLOW_ICON = "mdi:view-dashboard-variant"
+GLOW_FILE = "tariffy-glow-panel.js"
 SIGNAL_CONTRACTS = f"{DOMAIN}_contracts_updated"
 
 # Actions of the panel. Same coordinator methods and same preconditions as the
@@ -673,7 +680,7 @@ async def ws_deleted_discard(hass: HomeAssistant, connection, msg: dict[str, Any
 async def async_setup_panel(hass: HomeAssistant) -> None:
     """Register the panel once per Home Assistant. Never raises."""
     state = hass.data.setdefault(
-        DATA_KEY, {"commands": False, "static": False, "panel": False}
+        DATA_KEY, {"commands": False, "static": False, "panel": False, "glow": False}
     )
     try:
         if getattr(hass, "http", None) is None or "frontend" not in hass.config.components:
@@ -727,6 +734,23 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
                 require_admin=False,
             )
             state["panel"] = True
+
+        if not state.get("glow"):
+            try:
+                version = (await async_get_integration(hass, DOMAIN)).version
+                await panel_custom.async_register_panel(
+                    hass,
+                    frontend_url_path=GLOW_URL_PATH,
+                    webcomponent_name=GLOW_ELEMENT,
+                    sidebar_title=GLOW_TITLE,
+                    sidebar_icon=GLOW_ICON,
+                    module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
+                    embed_iframe=False,
+                    require_admin=False,
+                )
+                state["glow"] = True
+            except Exception as err:  # noqa: BLE001 - the second panel must not take the first one down
+                _LOGGER.warning("Tariffy: Glow panel could not be set up (%s)", err)
     except Exception as err:  # noqa: BLE001 - the panel must never break the integration
         _LOGGER.warning("Tariffy: panel could not be set up (%s)", err)
 
@@ -734,7 +758,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
 async def async_unload_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove the panel when the last contract is unloaded. Never raises."""
     state = hass.data.get(DATA_KEY)
-    if not state or not state["panel"]:
+    if not state or not (state["panel"] or state.get("glow")):
         return
     try:
         others_loaded = [
@@ -744,7 +768,9 @@ async def async_unload_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
         ]
         if not others_loaded:
             frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+            frontend.async_remove_panel(hass, GLOW_URL_PATH, warn_if_unknown=False)
             state["panel"] = False
+            state["glow"] = False
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Tariffy: panel could not be removed (%s)", err)
 

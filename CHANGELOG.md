@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-beta.7] - 2026-12-07
+
+Seventh beta of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Second sidebar panel: Tariffy Glow.** The community interface by deepblue120 (v0.16.1) is now bundled and registered as an additional panel next to the classic one. The classic panel is unchanged; existing installations keep working and gain only one extra sidebar entry. A daily workflow proposes updates of the bundled card as a pull request; nothing is released automatically.
+
 ## [1.33.3-beta.6] - 2026-12-06
 
 Sixth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.

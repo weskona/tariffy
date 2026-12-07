@@ -15,6 +15,9 @@ SOURCE = (FRONTEND / PANEL_FILE).read_text(encoding="utf-8")
 TEXTS = (FRONTEND / "tariffy-i18n.js").read_text(encoding="utf-8")
 STYLE = (FRONTEND / "tariffy-style.js").read_text(encoding="utf-8")
 FILES = sorted(FRONTEND.glob("*.js"))
+# the Glow card (a copy of deepblue120/glow-dashboard-tariffy) and its wrapper are not part of the panel's own code:
+# they get the checks for HTML sinks and size, but not the ones for the parts of the panel
+GLOW_FILES = {"tariffy-glow.js", "tariffy-glow-panel.js"}
 
 # Contract names, providers and tariffs are typed in by the user. They must only
 # ever reach the page as text, never as HTML.
@@ -36,7 +39,7 @@ def test_registers_the_element_the_backend_announces():
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
 def test_every_file_is_small_enough_to_ship(path):
-    assert len(path.read_bytes()) < 190_000
+    assert len(path.read_bytes()) < (400_000 if path.name == "tariffy-glow.js" else 190_000)
 
 
 def test_the_element_is_defined_without_waiting_for_its_parts():
@@ -62,7 +65,7 @@ def test_the_panel_loads_its_parts_with_its_own_version():
     assert not re.search(r"import\(\"", SOURCE)
 
 
-@pytest.mark.parametrize("path", [p for p in FILES if p.name != PANEL_FILE], ids=lambda p: p.name)
+@pytest.mark.parametrize("path", [p for p in FILES if p.name != PANEL_FILE and p.name not in GLOW_FILES], ids=lambda p: p.name)
 def test_the_parts_export_what_the_panel_imports(path):
     text = path.read_text(encoding="utf-8")
     name = {"tariffy-i18n.js": "I18N", "tariffy-icons.js": "ICONS", "tariffy-style.js": "STYLE"}[path.name]
