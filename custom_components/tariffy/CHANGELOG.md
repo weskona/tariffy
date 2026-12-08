@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.2] - 2026-12-08
+
+Zweiter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Prognose aus der Zähler-Historie für Strom und Gas (#155, Wunsch von Uhl23haos).** Neues freiwilliges Feld **Prognose-Methode** im Vertragsformular (auch beim Bearbeiten; es bleibt beim Wechsel zum Folgevertrag erhalten). **Linear** ist die Voreinstellung und rechnet wie bisher. **Aus der Zähler-Historie des Vorjahres** nimmt den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, angepasst daran, wie viel Du jetzt gegenüber damals verbrauchst (am Anfang einer Laufzeit gedämpft, wenn erst wenig vom Jahr bekannt ist). Kosten-Prognose, Saldo zum Vertragsende und die Abschlag-Anpassung nutzen diesen Wert. Sie braucht die Langzeitstatistik des Verbrauchssensors für das Vorjahr und fällt sonst von selbst auf linear zurück. **Ohne die Option ändert sich nichts**, bei bestehenden wie bei neuen Verträgen. Der Sensor „Guthaben/Nachzahlung zum Vertragsende“ zeigt die Attribute `prognose_methode_verwendet`, `prognose_linear` und `prognose_historie` nur, wenn die Option gewählt ist. Noch nicht für Wasser und für Strom mit Hoch-/Niedertarif; mit PV-Autarkie gilt die PV-Autarkie. Siehe die Wiki-Seite Abschläge und Kosten.
+
 ## [1.33.3-rc.1] - 2026-12-08
 
 Erster Release Candidate von 1.33.3, nach beta.9 (die Beta-Nummer bleibt bei 9 oder darunter). Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

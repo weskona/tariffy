@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.2] - 2026-12-08
+
+Second release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Forecast from the meter's own history for electricity and gas (#155, requested by Uhl23haos).** New optional field **Forecast method** in the contract form (also when you edit a contract and it is kept at a switch to the next contract). **Linear** is the default and works as before. **From last year's meter history** takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then (damped at the start of a term, when little of the year has been seen). Cost forecast, balance at contract end and the instalment adjustment use this value. It needs the long-term statistics of the consumption sensor for last year and otherwise falls back to linear on its own. **Without the option nothing changes**, for existing contracts as well as new ones. The sensor "Refund / balance due at contract end" shows the attributes `prognose_methode_verwendet`, `prognose_linear` and `prognose_historie` only when the option is chosen. Not available yet for water and for electricity with high/low tariff; with PV self-sufficiency, the PV self-sufficiency applies. See the wiki page Instalments and costs.
+
 ## [1.33.3-rc.1] - 2026-12-08
 
 First release candidate of 1.33.3, after beta.9 (the beta number stays at 9 or below). Please report problems with the bug report form and mention this exact version.

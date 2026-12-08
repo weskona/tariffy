@@ -184,6 +184,11 @@ CONF_ERINNERUNG_UHRZEIT = "erinnerung_uhrzeit"
 # PV-Autarkie in der Prognose (nur Strom, optional, standardmaessig aus): der Gesamtverbrauch des Hauses
 # (und beim Zweizaehlertarif der des Niedertarifs) ergibt mit dem Bezugssensor des Vertrags die Autarkie je Monat.
 CONF_PV_AUTARKIE = "pv_autarkie"
+# Prognose-Methode (Issue 155, Strom und Gas, optional): "linear" (wie bisher, Standard) oder "historie" (der Rest der
+# Laufzeit aus demselben Zeitraum des Vorjahres, siehe forecast.py). Fehlt der Schluessel, gilt linear.
+CONF_PROGNOSE_METHODE = "prognose_methode"
+PROGNOSE_LINEAR = "linear"
+PROGNOSE_HISTORIE = "historie"
 CONF_GESAMTVERBRAUCH_SENSOR = "gesamtverbrauch_sensor"
 CONF_GESAMTVERBRAUCH_SENSOR_NT = "gesamtverbrauch_sensor_nt"
 # Variante 2: Sensor mit dem Autarkiegrad in % (Monatsmittel der Statistik); Variante 3: manuelle Werte in %

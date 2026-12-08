@@ -106,6 +106,25 @@ Refund/balance due (contract end) = instalments over term − estimated cost
 - **One-off items** do **not** enter the forecast. It is a pure consumption calculation. The exception is the **carry-over from the previous term** (see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due)): it writes the state of the billing forward and counts in the forecast. You get the same for an item you book by hand with the tick box **Count in the forecast**.
 - The projection exists from the second day of the contract and with a consumption above zero.
 
+### Forecast from the meter history (optional)
+
+By default the forecast is **linear**. For **electricity** and **gas** with a consumption sensor you can choose **From last year's meter history** at **Forecast method** in the contract form. Tariffy then takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then:
+
+```
+reference so far = consumption from (start − 1 year) to (today − 1 year)
+reference rest   = consumption from (today − 1 year) to (end − 1 year)
+k                = consumption so far ÷ reference so far
+weight w         = reference so far ÷ (reference so far + reference rest)
+k_eff            = 1 + (k − 1) × w          (limited to 0.5 to 2.0)
+forecast         = consumption so far + reference rest × k_eff
+```
+
+The weight damps the factor: at the start of a term Tariffy has seen only a small part of the yearly consumption, so last year counts more. The more of the year is known, the more the current consumption counts. Everything that is based on the forecast (cost at contract end, balance, **Instalment adjustment (recommended)**) then uses this value. Cost so far and consumption so far do not change.
+
+**Requirements and fallback:** Tariffy needs the long-term statistics of your consumption sensor for the reference period (start, middle and end of the window last year). If they are missing, the meter is younger than a year, it counted nothing last year, the term is longer than a year or has no end and is older than a year, it **automatically stays with the linear forecast**. Together with **PV self-sufficiency**, the PV self-sufficiency applies. For electricity with high/low tariff and for water the option has no effect yet.
+
+With the option, the sensor **Refund / balance due at contract end** gets the attributes `prognose_methode_verwendet` (`historie`, or `linear` after a fallback), `prognose_linear` (the linear forecast for comparison) and `prognose_historie` (factor `k`, damped factor `k_eff`, reference values and reference period). Without the option nothing changes. The default is **Linear**, existing contracts stay as they are.
+
 ## Recommended instalment
 
 There are two recommendations that are easily confused.
@@ -130,7 +149,7 @@ Monthly payment (recommended) = (consumption last term × unit price + base pric
 
 If a contract has both, the column **Recommended** in the panel shows the **Monthly payment (recommended)**.
 
-**Why the two recommendations can differ:** The two sensors have different bases. **Monthly payment (recommended)** uses the **frozen consumption of the last term** and the prices of the new contract. **Instalment adjustment (recommended)** uses the **projection of the running term**, that is the consumption so far extrapolated to the whole term, and subtracts the instalments already paid. The projection is **linear**: it assumes the consumption is spread evenly over the term. For consumption that depends strongly on the season (heating gas, electricity in winter, water with a garden meter) it is therefore often far off at the start of a term. The more days have passed, the closer it gets to reality. A seasonal forecast from the consumption of the same period of the previous year is planned (issue 155); until then the linear calculation stays.
+**Why the two recommendations can differ:** The two sensors have different bases. **Monthly payment (recommended)** uses the **frozen consumption of the last term** and the prices of the new contract. **Instalment adjustment (recommended)** uses the **projection of the running term**, that is the consumption so far extrapolated to the whole term, and subtracts the instalments already paid. The projection is **linear**: it assumes the consumption is spread evenly over the term. For consumption that depends strongly on the season (heating gas, electricity in winter, water with a garden meter) it is therefore often far off at the start of a term. The more days have passed, the closer it gets to reality. A seasonal forecast from the consumption of the same period of the previous year is available as an option for electricity and gas, see [Forecast from the meter history](#forecast-from-the-meter-history-optional); without it the linear calculation stays.
 
 ## Warning for a low instalment
 

@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
+from . import forecast
 from . import leasing, loan
 from .const import (
     BASIS_FELDER,
@@ -22,6 +23,7 @@ from .const import (
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
+    CONF_PROGNOSE_METHODE,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
     CONF_KREDIT_SUMME,
@@ -114,6 +116,8 @@ from .const import (
     CONF_WASSER_EINHEIT,
     MAX_TIERS,
     GAS_SPARTE,
+    PROGNOSE_HISTORIE,
+    PROGNOSE_LINEAR,
     WASSER_SPARTE,
     NEXT_PREFIX,
     NOTIFY_ID_PREFIX,
@@ -574,6 +578,33 @@ async def _get_historic_value(
     return None, None
 
 
+async def _get_summe_am_tag(hass: HomeAssistant, entity_id: str, tag: date) -> float | None:
+    """'sum' der Langzeitstatistik am Anfang von `tag` (erster Stundeneintrag dieses Tages).
+
+    Strikt: gibt es an diesem Tag keinen Eintrag, kommt None zurueck. Anders als _get_historic_value() wird
+    nicht auf einen spaeteren Tag ausgewichen, denn die Prognose aus dem Vorjahr braucht genau diese Tage.
+    Wirft nie."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        tz = dt_util.get_default_time_zone()
+        start_dt = datetime.combine(tag, datetime.min.time()).replace(tzinfo=tz)
+        end_dt = datetime.combine(tag + timedelta(days=1), datetime.min.time()).replace(tzinfo=tz)
+        stats = await get_instance(hass).async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start_dt, end_dt, statistic_ids={entity_id}, period="hour", units={}, types={"sum"}
+            )
+        )
+        for entry in stats.get(entity_id, []):
+            wert = _entry_sum_state(entry)[0]
+            if wert is not None:
+                return wert
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Tariffy: Statistik-Summe fuer %s am %s nicht lesbar: %s", entity_id, tag, err)
+    return None
+
+
 async def _get_latest_sum(hass: HomeAssistant, entity_id: str) -> tuple[float | None, float | None]:
     """Liest den neuesten verfügbaren kumulierten 'sum'-Wert UND den dazu
     gehörigen rohen 'state' aus den Long-Term Statistics, als (sum, state)-
@@ -880,6 +911,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
         # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
         self._monat_offsets: dict[tuple[str, date], tuple[float | None, float | None]] = {}
+        # Statistik-Summen vergangener Tage (aendern sich nicht mehr) fuer die Prognose aus der Historie
+        self._summen_vorjahr: dict[tuple[str, date], float] = {}
         # PV-Autarkie: Monatsverbraeuche des Vorjahres je (Sensor, Monatsbeginn); Vergangenes aendert sich nicht
         self._pv_monate: dict[tuple[str, date], float] = {}
         self._pv_mittelwerte: dict[tuple[str, date], float] = {}
@@ -1110,6 +1143,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 key: self.entry.data[key]
                 for key in (
                     CONF_PV_AUTARKIE,
+                    CONF_PROGNOSE_METHODE,
                     CONF_GESAMTVERBRAUCH_SENSOR,
                     CONF_GESAMTVERBRAUCH_SENSOR_NT,
                     CONF_AUTARKIE_SENSOR,
@@ -1742,6 +1776,48 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "naeherung": naeherung,
         }
 
+    async def _prognose_historie(
+        self,
+        sensor_id: str,
+        beginn: date,
+        heute: date,
+        ende: date | None,
+        bisher: float,
+    ) -> dict[str, Any] | None:
+        """Prognose des Verbrauchs der ganzen Laufzeit aus demselben Zeitraum des Vorjahres (forecast.py).
+
+        None, wenn sie sich nicht rechnen laesst (kein Ende, Fenster nicht vollstaendig in der
+        Vergangenheit, fehlende Statistik); der Aufrufer bleibt dann bei der linearen Hochrechnung."""
+        ende_eff = ende if ende is not None else beginn + timedelta(days=365)
+        fenster = forecast.referenzfenster(beginn, heute, ende_eff)
+        if fenster is None:
+            return None
+        (von, mitte), (_, bis) = fenster
+        if bis >= heute:  # die Referenz muss ganz in der Vergangenheit liegen
+            return None
+        summen: dict[date, float] = {}
+        for tag in (von, mitte, bis):
+            schluessel = (sensor_id, tag)
+            if schluessel not in self._summen_vorjahr:
+                wert = await _get_summe_am_tag(self.hass, sensor_id, tag)
+                if wert is None:
+                    return None
+                self._summen_vorjahr[schluessel] = wert
+            summen[tag] = self._summen_vorjahr[schluessel]
+        faktor = await _einheit_faktor(self.hass, sensor_id)
+        ref_bisher = (summen[mitte] - summen[von]) * faktor
+        ref_rest = (summen[bis] - summen[mitte]) * faktor
+        ergebnis = forecast.historie(bisher, ref_bisher, ref_rest)
+        if ergebnis is None:
+            return None
+        return {
+            **ergebnis,
+            "ref_bisher": round(ref_bisher, 1),
+            "ref_rest": round(ref_rest, 1),
+            "referenz_von": von.isoformat(),
+            "referenz_bis": bis.isoformat(),
+        }
+
     async def _verbrauch_seit(self, sensor_id: str, tag: date) -> float | None:
         """Verbrauch (kWh) eines Zaehlers seit Tagesbeginn von `tag`, aus den Langzeitstatistiken
         wie der Verbrauch seit Vertragsbeginn (siehe _pick_verbrauch_delta()). Der Stand am
@@ -2207,6 +2283,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         prognose_real: float | None = None
         prognose_ohne_autarkie: float | None = None
         autark: dict[str, Any] | None = None
+        prognose_linear: float | None = None  # die lineare Hochrechnung, wenn eine andere Methode gilt
+        prognose_historie: dict[str, Any] | None = None
+        prognose_verwendet = PROGNOSE_LINEAR
         abschlag_anpassung_empfohlen: float | None = None
         abschlag_kurz_vor_ende = False  # unter ABSCHLAG_SPAET_MONATE Restmonaten: keine Anpassung des Monatsbetrags mehr
         abschlag_naechste_laufzeit: float | None = None  # was ein Abschlag fuer eine ganze Laufzeit kosten muesste
@@ -2374,6 +2453,21 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         autark = await self._pv_autarkie(data, beginn, heute, vergangene_tage, vertrag_gesamttage, register)
                 if autark is not None:
                     verbrauch_hochgerechnet = autark["verbrauch_hochgerechnet"]
+                # Prognose aus der Historie (optional, nur Strom und Gas ohne PV-Autarkie): der Rest der Laufzeit
+                # aus demselben Zeitraum des Vorjahres. Ohne die Option bleibt es bei der linearen Hochrechnung.
+                elif (
+                    data.get(CONF_PROGNOSE_METHODE) == PROGNOSE_HISTORIE
+                    and not data.get(CONF_PV_AUTARKIE)  # die PV-Autarkie hat Vorrang, auch ohne nutzbare Daten
+                    and sparte in (SPARTE_ELECTRICITY, GAS_SPARTE)
+                    and verbrauch_sensor
+                ):
+                    prognose_historie = await self._prognose_historie(
+                        verbrauch_sensor, beginn, heute, ende, verbrauch_bisher
+                    )
+                    if prognose_historie is not None:
+                        prognose_linear = verbrauch_hochgerechnet
+                        verbrauch_hochgerechnet = prognose_historie["verbrauch"]
+                        prognose_verwendet = PROGNOSE_HISTORIE
                 # Bei Gas: m³ hochgerechnet → kWh
                 if sparte == GAS_SPARTE and brennwert and zustandszahl:
                     verbrauch_kwh_real = round(
@@ -2623,6 +2717,11 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "verbrauch_pv_gedeckt_bisher": autark["pv_bisher"] if autark is not None else None,
             "verbrauch_pv_gedeckt_hochgerechnet": autark["pv_hochgerechnet"] if autark is not None else None,
             "prognose_ohne_autarkie": prognose_ohne_autarkie,
+            # Prognose-Methode: die gewaehlte, die tatsaechlich verwendete (Rueckfall auf linear) und was dazu gehoert
+            "prognose_methode": data.get(CONF_PROGNOSE_METHODE) or PROGNOSE_LINEAR,
+            "prognose_methode_verwendet": prognose_verwendet,
+            "prognose_linear": prognose_linear,
+            "prognose_historie": prognose_historie,
             "aussenzaehler": aussen.get("liste") or [],
             "garten_verbrauch": aussen.get("garten_verbrauch"),
             "garten_kosten": aussen.get("garten_kosten"),

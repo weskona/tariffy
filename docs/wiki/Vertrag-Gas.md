@@ -40,6 +40,7 @@ Das zweite Formular heißt **Gas-Details** („Preise, Verbrauch (m³) und Umrec
 | Zählerstand bei Vertragsbeginn (optional) | nein | Dein genauer Zählerstand am Vertragsbeginn, falls Du ihn kennst. Hat Vorrang vor der automatischen Erkennung. |
 | Brennwert (kWh/m³) | ja | Brennwert Hs in kWh pro Einheit, steht auf der Gasrechnung (Voreinstellung 11,0). |
 | Zustandszahl | ja | Zustandszahl Z für die Gasvolumenumrechnung, steht auf der Gasrechnung (meist 0,9 bis 1,0; Voreinstellung 0,95). |
+| Prognose-Methode | nein | Voreinstellung **Linear**. **Aus der Zähler-Historie des Vorjahres** nimmt den Rest der Laufzeit aus demselben Zeitraum des Vorjahres und braucht die Langzeitstatistik des Verbrauchssensors, siehe [Prognose aus der Zähler-Historie](Abschlaege-und-Kosten#prognose-aus-der-zähler-historie-optional). |
 | Warnen, wenn Abschlag zu niedrig ist | nein | Aus nach der Voreinstellung. Wirkt wie bei [Vertrag Strom](Vertrag-Strom#die-formularfelder) beschrieben. |
 | Warnschwelle (€ Nachzahlung) | nein | Voreinstellung 50. |
 | Neukundenbonus / Sofortbonus (€) | nein | Wird gespeichert, fließt aber nicht in die Kosten ein. Für einen Bonus im Saldo nutzt Du einen Einmalposten. |
