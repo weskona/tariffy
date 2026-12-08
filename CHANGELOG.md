@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.9] - 2026-12-08
+
+Ninth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Successor contract that starts on the day of a debit: that payment was counted twice.** A monthly flat contract (for example a streaming subscription paid on the 12th) whose successor contract begins on the 12th counted the debit of that day in the old term and again as the first payment of the new one. The old term now counts only up to the day before the successor contract begins. Debits on earlier days, contracts without a successor and all other contracts stay exactly as they are.
+
 ## [1.33.3-rc.8] - 2026-12-08
 
 Eighth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
