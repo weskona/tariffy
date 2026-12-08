@@ -108,3 +108,30 @@ async def test_the_panel_gets_the_flag_only_for_a_rolling_year(frontend_env, con
     await client.send_json_auto_id({"type": "tariffy/contracts"})
     contracts = (await client.receive_json())["result"]["contracts"]
     assert contracts and all(("verbrauch_rollierend" in c) is erwartet for c in contracts)
+
+
+# ---------------------------------------------------------------- the instalment advice after the first year
+async def test_after_the_first_year_the_advice_fits_one_year(contract):
+    _, d = await _setup(contract, OFFEN)
+    jahr = 5000.0 * 0.30 + 10.0 * 12  # the last 365 days at the price, plus the base price for twelve months
+    assert d["abschlag_naechste_laufzeit"] == pytest.approx(jahr / 12, abs=0.01)
+    assert d["abschlag_anpassung_empfohlen"] == d["abschlag_naechste_laufzeit"]
+    assert d["abschlag_kurz_vor_ende"] is False  # no end in sight: no "year is almost over" wording
+
+
+async def test_without_statistics_the_advice_uses_the_linear_value(contract):
+    _, d = await _setup(contract, OFFEN, {})
+    assert d["abschlag_anpassung_empfohlen"] == pytest.approx((ALT * 0.30 + 10.0 * 12) / 12, abs=0.05)
+
+
+async def test_no_advice_without_an_instalment(contract):
+    _, d = await _setup(contract, {k: v for k, v in OFFEN.items() if k != "abschlag"})
+    assert d["abschlag_anpassung_empfohlen"] is None
+
+
+async def test_contracts_with_an_end_or_in_their_first_year_keep_their_advice(contract):
+    _, mit_ende = await _setup(contract, {**OFFEN, "beginn": "2026-01-01", "ende": "2027-12-31"})
+    _, erstes = await _setup(contract, {**OFFEN, "beginn": "2026-03-01"})  # 282 days: still in the first year
+    for d in (mit_ende, erstes):  # worked out over the rest of the term, as before
+        assert d["abschlag_anpassung_empfohlen"] is not None
+    assert mit_ende["abschlag_anpassung_empfohlen"] != mit_ende["abschlag_naechste_laufzeit"]

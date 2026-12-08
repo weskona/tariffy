@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.4-rc.3] - 2026-12-08
+
+Dritter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Vertrag ohne Ende, älter als ein Jahr: keine Abschlagsempfehlung mehr (#141).** Nach dem ersten Jahr hat ein solcher Vertrag keine Restlaufzeit, auf die sich der Unterschied verteilen ließe, deshalb verschwand die Empfehlung („Abschlag-Anpassung (empfohlen)“). Jetzt empfiehlt Tariffy den Abschlag, der zu den Kosten eines Jahres passt (Verbrauch der letzten 365 Tage zu den aktuellen Preisen plus zwölf Monate Grundpreis, geteilt durch 12), im Panel und am Sensor. Verträge mit Ende und Verträge im ersten Jahr bleiben unverändert. Wer die Abschlagswarnung eingeschaltet hat, kann diesen Betrag jetzt in der Meldung lesen.
+
 ## [1.33.4-rc.2] - 2026-12-08
 
 Zweiter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

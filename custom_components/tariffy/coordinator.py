@@ -2932,6 +2932,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             abschlag_kurz_vor_ende = restlaufzeit_monate < ABSCHLAG_SPAET_MONATE
                     if laufzeit_monate and laufzeit_monate > 0 and geschaetzte_kosten_real is not None:
                         abschlag_naechste_laufzeit = round(max(0.0, geschaetzte_kosten_real / laufzeit_monate), 2)
+                    # Vertrag ohne Ende, das erste Jahr ist vorbei: es gibt keine Restlaufzeit mehr, auf die sich der
+                    # Abschlag verteilen liesse, der Vertrag laeuft aber weiter. Empfohlen wird dann der Abschlag,
+                    # der zu den Kosten eines Jahres passt (rollierendes Jahr).
+                    if (
+                        abschlag is not None
+                        and ende is None
+                        and abschlag_anpassung_empfohlen is None
+                        and abschlag_naechste_laufzeit is not None
+                        and vergangene_tage / 30.44 >= laufzeit_monate
+                    ):
+                        abschlag_anpassung_empfohlen = abschlag_naechste_laufzeit
 
         einmal_liste, einmal_gesamt, einmal_laufend = _einmal_summen(data, beginn, heute)
 
