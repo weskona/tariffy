@@ -129,6 +129,21 @@ The weight damps the factor: at the start of a term Tariffy has seen only a smal
 
 With the option, the sensor **Refund / balance due at contract end** gets the attributes `prognose_methode_verwendet` (`historie`, or `linear` after a fallback), `prognose_linear` (the linear forecast for comparison) and `prognose_historie` (factor `k`, damped factor `k_eff`, reference values and reference period). Without the option nothing changes. The default is **Linear**, existing contracts stay as they are.
 
+#### Average of two or three years
+
+With **Average of the last two years** or **Average of the last three years** Tariffy calculates the same reference windows for each of the previous years and takes the average of **so far** and **rest**. This smooths a single outlier year. Only years with complete statistics and counted consumption are used; at least one year must be usable, otherwise the forecast stays linear. The attribute `prognose_historie.jahre` shows how many years went in. With only one usable year the result equals the simple history method.
+
+#### Annual usage with monthly profile (no statistics)
+
+For contracts without long-term statistics (new meter, no recorder history) there is **Annual usage with monthly profile**. Tariffy distributes the **Annual usage** you entered over the twelve months by a profile. The references for "so far" and "rest" then come from the profile instead of the statistics; the damped calculation is the same:
+
+```
+reference so far = annual usage × profile share (contract start to today)
+reference rest   = annual usage × profile share (today to contract end)
+```
+
+Within a month every day counts the same. Without own values a **standard profile** applies: electricity as a household (slightly more in winter), gas as heating gas (strongly in winter) and water without garden (almost even). In **Own monthly shares (%)** you can enter twelve own values for January to December, for example `17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5`; they do not have to add up to 100. Without **Annual usage** the forecast stays linear. The monthly profile works for electricity, gas and water without outdoor meters; with high/low tariff, with water and outdoor meters, and with PV self-sufficiency it stays linear. The attribute `prognose_profil` on the sensor **Refund / balance due at contract end** shows the references and whether the own or the standard profile applied.
+
 ## Recommended instalment
 
 There are two recommendations that are easily confused.

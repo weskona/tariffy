@@ -18,6 +18,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
+from . import forecast
 from .backup import BackupError, sanitize_contract
 from .const import (
     CONF_ABSCHLAG,
@@ -26,6 +27,7 @@ from .const import (
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
     CONF_PROGNOSE_METHODE,
+    CONF_PROGNOSE_PROFIL,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
     CONF_KREDIT_RATE,
@@ -126,7 +128,10 @@ from .const import (
     ERINNERUNG_OPTIONS,
     GAS_EINHEITEN,
     PROGNOSE_HISTORIE,
+    PROGNOSE_HISTORIE_2,
+    PROGNOSE_HISTORIE_3,
     PROGNOSE_LINEAR,
+    PROGNOSE_PROFIL,
     GAS_SPARTE,
     NEXT_PREFIX,
     SPARTEN,
@@ -563,8 +568,18 @@ def _prognose_methode_field(d: dict[str, Any]) -> dict[Any, Any]:
     return {
         vol.Optional(
             CONF_PROGNOSE_METHODE, default=d.get(CONF_PROGNOSE_METHODE) or PROGNOSE_LINEAR
-        ): _select([PROGNOSE_LINEAR, PROGNOSE_HISTORIE], translation_key="prognose_methode"),
+        ): _select(
+            [PROGNOSE_LINEAR, PROGNOSE_HISTORIE, PROGNOSE_HISTORIE_2, PROGNOSE_HISTORIE_3, PROGNOSE_PROFIL],
+            translation_key="prognose_methode",
+        ),
+        _opt(CONF_PROGNOSE_PROFIL, d.get(CONF_PROGNOSE_PROFIL)): selector.TextSelector(),
     }
+
+
+def _profil_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Die eigenen Monatsanteile muessen leer oder zwoelf Zahlen sein (Summe groesser 0)."""
+    _werte, fehler = forecast.parse_profil(user_input.get(CONF_PROGNOSE_PROFIL))
+    return {CONF_PROGNOSE_PROFIL: "prognose_profil"} if fehler else {}
 
 
 def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
@@ -572,6 +587,9 @@ def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
 
     Sind sie die einzige Quelle und alle gleich, aendern sie die Prognose nie (der Saison-Faktor ist
     dann immer 1): das Formular verlangt dann unterschiedliche Monatswerte oder einen Sensor."""
+    fehler_profil = _profil_fehler(user_input)
+    if fehler_profil:
+        return fehler_profil
     werte, fehler = pv.parse_manuell(user_input.get(CONF_AUTARKIE_MANUELL))
     if fehler:
         return {CONF_AUTARKIE_MANUELL: "pv_manuell"}
@@ -1200,7 +1218,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validiere_dezimal_felder(user_input)
+            errors = _validiere_dezimal_felder(user_input) or _profil_fehler(user_input)
             if not errors:
                 data = {**self._data, **user_input}
                 return self.async_create_entry(title=self._entry_title, data=data)
@@ -1213,12 +1231,14 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_wasser(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        if user_input is not None:
+        errors = _profil_fehler(user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
             data = {**self._data, **user_input}
             return self.async_create_entry(title=self._entry_title, data=data)
         return self.async_show_form(
             step_id="wasser",
-            data_schema=_wasser_schema({}, _country_features(self.hass))
+            data_schema=_wasser_schema(dict(user_input or {}), _country_features(self.hass)),
+            errors=errors,
         )
 
     # ---- Reconfigure (gleiche Zwei-Schritt-Logik) ----
@@ -1384,7 +1404,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validiere_dezimal_felder(user_input)
+            errors = _validiere_dezimal_felder(user_input) or _profil_fehler(user_input)
             if not errors:
                 neu = _keep_internal_state(
                 entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
@@ -1402,7 +1422,8 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        if user_input is not None:
+        errors = _profil_fehler(user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
             neu = _keep_internal_state(
                 entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
             )
@@ -1411,7 +1432,8 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         return self.async_show_form(
             step_id="reconfigure_wasser",
-            data_schema=_wasser_schema(dict(entry.data), _country_features(self.hass)),
+            data_schema=_wasser_schema(user_input or dict(entry.data), _country_features(self.hass)),
+            errors=errors,
         )
 
     @staticmethod

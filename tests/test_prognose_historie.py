@@ -168,7 +168,11 @@ async def test_the_form_offers_the_option_and_is_translated(hass, sparte, step):
         for name in (step, f"reconfigure_{step}"):
             assert texts["config"]["step"][name]["data"]["prognose_methode"], (language, name)
             assert texts["config"]["step"][name]["data_description"]["prognose_methode"], (language, name)
-        assert set(texts["selector"]["prognose_methode"]["options"]) == {"linear", "historie"}
+        assert set(texts["selector"]["prognose_methode"]["options"]) == {
+            "linear", "historie", "historie_2", "historie_3", "profil",
+        }
+        assert texts["config"]["step"][step]["data"]["prognose_profil"]
+        assert texts["config"]["error"]["prognose_profil"]
 
 
 @pytest.mark.parametrize("sparte", ["internet", "mobile", "insurance"])
@@ -326,3 +330,120 @@ async def test_water_without_the_option_is_unchanged(contract, hass):
     _, d = await _setup_wasser(contract, hass, data, {MAIN: MAIN_TAB, GARDEN: GARTEN_TAB})
     assert d["prognose_methode"] == "linear" and d["prognose_historie"] is None
     assert d["verbrauch_hochgerechnet"] == pytest.approx(150 / 192 * 364, abs=0.2)
+
+
+# ------------------------------------------------------------------- Stufe 4: Mittel mehrerer Jahre und Monatsprofil
+# 2024: bis zum 1.7. 1000, danach 600 (2025: 1200 und 800)
+SUMMEN_2J = {
+    **SUMMEN, date(2024, 1, 1): 0.0, date(2024, 7, 1): 1000.0, date(2024, 12, 31): 1600.0,
+}
+HIST_2 = {"prognose_methode": "historie_2"}
+HIST_3 = {"prognose_methode": "historie_3"}
+
+
+def _erwartet(ref_bisher, ref_rest):
+    from custom_components.tariffy import forecast
+    return forecast.historie(BISHER, ref_bisher, ref_rest)["verbrauch"]
+
+
+async def test_two_years_are_averaged(contract):
+    _, d = await _setup(contract, {**STROM, **HIST_2}, SUMMEN_2J)
+    assert d["prognose_methode_verwendet"] == "historie"
+    assert d["prognose_historie"]["jahre"] == 2
+    assert d["prognose_historie"]["ref_bisher"] == pytest.approx(1100.0) and d["prognose_historie"]["ref_rest"] == pytest.approx(700.0)
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(_erwartet(1100, 700), abs=0.1)
+
+
+async def test_three_years_use_the_years_with_statistics(contract):
+    # 2023 fehlt: gemittelt wird ueber 2025 und 2024
+    _, d = await _setup(contract, {**STROM, **HIST_3}, SUMMEN_2J)
+    assert d["prognose_historie"]["jahre"] == 2
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(_erwartet(1100, 700), abs=0.1)
+
+
+async def test_the_average_needs_at_least_one_year(contract):
+    _, d = await _setup(contract, {**STROM, **HIST_2}, {date(2024, 1, 1): 0.0})
+    assert d["prognose_methode_verwendet"] == "linear" and d["prognose_historie"] is None
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(LINEAR, abs=0.1)
+
+
+async def test_the_average_with_only_the_last_year_equals_the_single_year_method(contract):
+    _, d = await _setup(contract, {**STROM, **HIST_2}, SUMMEN)
+    assert d["prognose_historie"]["jahre"] == 1
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(HISTORIE, abs=0.1)
+
+
+async def test_a_year_without_consumption_is_skipped(contract):
+    flat = {**SUMMEN, date(2024, 1, 1): 5.0, date(2024, 7, 1): 5.0, date(2024, 12, 31): 5.0}
+    _, d = await _setup(contract, {**STROM, **HIST_2}, flat)
+    assert d["prognose_historie"]["jahre"] == 1
+
+
+# Profil: Gewichte nach Tagen im Monat ergeben genau Tage/365 (2026: 181 Tage bis zum 1.7., 183 danach)
+TAGE_PROFIL = "31 28 31 30 31 30 31 31 30 31 30 31"
+PROFIL = {**STROM, "prognose_methode": "profil", "jahresverbrauch": 3650.0, "prognose_profil": TAGE_PROFIL}
+
+
+def test_the_profile_share_of_a_whole_year_is_one():
+    from custom_components.tariffy import forecast
+    for profil in forecast.STANDARDPROFILE.values():
+        assert forecast.profil_anteil(profil, date(2026, 1, 1), date(2027, 1, 1)) == pytest.approx(1.0)
+    gleich = [1.0] * 12
+    assert forecast.profil_anteil(gleich, date(2026, 1, 1), date(2026, 2, 1)) == pytest.approx(1 / 12)
+
+
+@pytest.mark.parametrize(
+    ("text", "ok"),
+    [("", True), (None, True), (TAGE_PROFIL, True), ("1;2;3;4;5;6;7;8;9;10;11;12", True), ("1,5 " + "1 " * 11, True),
+     ("1 2 3", False), ("a " * 12, False), ("-1 " + "1 " * 11, False), ("0 " * 12, False)],
+)
+def test_the_own_profile_is_validated(text, ok):
+    from custom_components.tariffy import forecast
+    _werte, fehler = forecast.parse_profil(text)
+    assert fehler is (not ok)
+
+
+async def test_the_profile_forecast_needs_no_statistics(contract):
+    _, d = await _setup(contract, PROFIL, {})
+    ref_b, ref_r = 3650 * 181 / 365, 3650 * 183 / 365
+    assert d["prognose_methode_verwendet"] == "profil"
+    assert d["prognose_profil"]["ref_bisher"] == pytest.approx(ref_b, abs=0.1)
+    assert d["prognose_profil"]["ref_rest"] == pytest.approx(ref_r, abs=0.1)
+    assert d["prognose_profil"]["profil"] == "eigen"
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(_erwartet(ref_b, ref_r), abs=0.1)
+    assert d["prognose_linear"] == pytest.approx(LINEAR, abs=0.1)
+
+
+async def test_the_profile_falls_back_to_a_standard_profile(contract):
+    _, d = await _setup(contract, {**PROFIL, "prognose_profil": ""}, {})
+    assert d["prognose_methode_verwendet"] == "profil" and d["prognose_profil"]["profil"] == "standard"
+
+
+async def test_the_profile_needs_the_annual_usage(contract):
+    for fehlt in ({"jahresverbrauch": None}, {"jahresverbrauch": 0.0}):
+        _, d = await _setup(contract, {**PROFIL, **fehlt}, {})
+        assert d["prognose_methode_verwendet"] == "linear" and d["prognose_profil"] is None
+        assert d["verbrauch_hochgerechnet"] == pytest.approx(LINEAR, abs=0.1)
+
+
+async def test_the_profile_is_not_used_with_pv_self_sufficiency(contract):
+    _, d = await _setup(contract, {**PROFIL, "pv_autarkie": True}, {})
+    assert d["prognose_methode_verwendet"] != "profil"
+
+
+async def test_the_profile_is_not_used_for_the_dual_tariff(contract):
+    _, d = await _setup(contract, {**PROFIL, "sparte": "electricity_ht_nt"}, {})
+    assert d["prognose_methode_verwendet"] == "linear"
+
+
+async def test_the_sensor_shows_the_profile_attribute_only_with_the_option(contract, hass):
+    await _setup(contract, PROFIL, {})
+    assert _prognose_sensor(hass).attributes["prognose_methode_verwendet"] == "profil"
+    assert _prognose_sensor(hass).attributes["prognose_profil"]["profil"] == "eigen"
+
+
+async def test_a_bad_own_profile_is_rejected_by_the_form(hass):
+    from custom_components.tariffy.config_flow import _profil_fehler
+    assert _profil_fehler({"prognose_profil": "1 2 3"}) == {"prognose_profil": "prognose_profil"}
+    assert _profil_fehler({"prognose_profil": TAGE_PROFIL}) == {}
+    assert _profil_fehler({}) == {}

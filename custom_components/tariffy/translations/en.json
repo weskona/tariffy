@@ -123,7 +123,8 @@
           "gesamtverbrauch_sensor": "Total consumption of the house (sensor)",
           "autarkie_sensor": "Self-sufficiency sensor (%)",
           "autarkie_manuell": "Self-sufficiency, own values (%)",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
@@ -145,7 +146,8 @@
           "gesamtverbrauch_sensor": "Total consumption in kWh as a sensor with a long-term statistic (total_increasing), for example the house consumption of the Energy dashboard. The consumption sensor of the contract must measure the grid draw.",
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
           "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "reconfigure_energie": {
@@ -188,7 +190,8 @@
           "gesamtverbrauch_sensor": "Total consumption of the house (sensor)",
           "autarkie_sensor": "Self-sufficiency sensor (%)",
           "autarkie_manuell": "Self-sufficiency, own values (%)",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
@@ -210,7 +213,8 @@
           "gesamtverbrauch_sensor": "Total consumption in kWh as a sensor with a long-term statistic (total_increasing), for example the house consumption of the Energy dashboard. The consumption sensor of the contract must measure the grid draw.",
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
           "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "gas": {
@@ -247,7 +251,8 @@
           "arbeitspreis_nacht": "Night rate (e.g. Economy 7, TOU off-peak)",
           "jahresverbrauch_tag": "Annual daytime usage",
           "jahresverbrauch_nacht": "Annual night-time usage",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "gas_einheit": "Unit used on your gas bill",
@@ -263,7 +268,8 @@
           "zaehlernummer": "Meter number from your gas bill",
           "marktlokation": "Market location ID from your gas bill",
           "preisgarantie": "Date until which the unit price is guaranteed",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "reconfigure_gas": {
@@ -300,7 +306,8 @@
           "arbeitspreis_nacht": "Night rate (e.g. Economy 7, TOU off-peak)",
           "jahresverbrauch_tag": "Annual daytime usage",
           "jahresverbrauch_nacht": "Annual night-time usage",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "gas_einheit": "Unit used on your gas bill",
@@ -316,7 +323,8 @@
           "zaehlernummer": "Meter number from your gas bill",
           "marktlokation": "Market location ID from your gas bill",
           "preisgarantie": "Date until which the unit price is guaranteed",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "pauschal": {
@@ -425,7 +433,8 @@
           "tier_price_3": "Block 4 price",
           "tier_limit_4": "Block 5 limit",
           "tier_price_4": "Block 5 price",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "wasser_einheit": "Unit used on your water bill",
@@ -438,7 +447,8 @@
           "abwasser_typ": "How wastewater is billed: fixed price per unit, % of fresh water, or flat monthly rate",
           "arbeitspreis_abwasser": "Price per unit / percentage / flat monthly rate depending on billing type above",
           "zaehlernummer": "Meter number from your water bill",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "reconfigure_wasser": {
@@ -467,7 +477,8 @@
           "tier_price_3": "Block 4 price",
           "tier_limit_4": "Block 5 limit",
           "tier_price_4": "Block 5 price",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "wasser_einheit": "Unit used on your water bill",
@@ -480,7 +491,8 @@
           "abwasser_typ": "How wastewater is billed: fixed price per unit, % of fresh water, or flat monthly rate",
           "arbeitspreis_abwasser": "Price per unit / percentage / flat monthly rate depending on billing type above",
           "zaehlernummer": "Meter number from your water bill",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "energie_ht_nt": {
@@ -523,7 +535,8 @@
           "gesamtverbrauch_sensor_nt": "Total consumption, low-tariff period (sensor)",
           "autarkie_sensor": "Self-sufficiency sensor (%)",
           "autarkie_manuell": "Self-sufficiency, own values (%)",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below This is the HIGH tariff (HT) price.",
@@ -548,7 +561,8 @@
           "gesamtverbrauch_sensor_nt": "Optional, for a dual-tariff meter: the total consumption in the low-tariff period. Without it, the self-sufficiency is calculated over both tariffs together and applied to both (an approximation).",
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
           "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "reconfigure_energie_ht_nt": {
@@ -591,7 +605,8 @@
           "gesamtverbrauch_sensor_nt": "Total consumption, low-tariff period (sensor)",
           "autarkie_sensor": "Self-sufficiency sensor (%)",
           "autarkie_manuell": "Self-sufficiency, own values (%)",
-          "prognose_methode": "Forecast method"
+          "prognose_methode": "Forecast method",
+          "prognose_profil": "Own monthly shares (%)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below This is the HIGH tariff (HT) price.",
@@ -616,7 +631,8 @@
           "gesamtverbrauch_sensor_nt": "Optional, for a dual-tariff meter: the total consumption in the low-tariff period. Without it, the self-sufficiency is calculated over both tariffs together and applied to both (an approximation).",
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
           "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
-          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
         }
       },
       "kredit": {
@@ -753,7 +769,8 @@
       "kredit_summe": "Enter a loan amount above zero.",
       "kredit_zins": "Enter the nominal or the effective interest rate.",
       "pv_manuell": "Enter one value or twelve values between 0 and 100, separated by spaces or semicolons.",
-      "pv_manuell_gleich": "Without a sensor, all values being equal changes nothing in the forecast: enter twelve different monthly values (January to December) or a sensor."
+      "pv_manuell_gleich": "Without a sensor, all values being equal changes nothing in the forecast: enter twelve different monthly values (January to December) or a sensor.",
+      "prognose_profil": "Enter twelve values for January to December (numbers of zero or more, at least one above zero), separated by spaces or semicolons."
     }
   },
   "options": {
@@ -871,7 +888,10 @@
     "prognose_methode": {
       "options": {
         "linear": "Linear (as before)",
-        "historie": "From last year's meter history"
+        "historie": "From last year's meter history",
+        "historie_2": "Average of the last two years of the meter history",
+        "historie_3": "Average of the last three years of the meter history",
+        "profil": "Annual usage with monthly profile"
       }
     }
   },

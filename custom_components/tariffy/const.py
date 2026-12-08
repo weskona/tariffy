@@ -189,6 +189,10 @@ CONF_PV_AUTARKIE = "pv_autarkie"
 CONF_PROGNOSE_METHODE = "prognose_methode"
 PROGNOSE_LINEAR = "linear"
 PROGNOSE_HISTORIE = "historie"
+PROGNOSE_HISTORIE_2 = "historie_2"  # Mittel der letzten zwei Jahre
+PROGNOSE_HISTORIE_3 = "historie_3"  # Mittel der letzten drei Jahre
+PROGNOSE_PROFIL = "profil"  # Jahresverbrauch verteilt auf zwoelf Monatsanteile
+CONF_PROGNOSE_PROFIL = "prognose_profil"  # eigene zwoelf Monatsanteile (Text)
 CONF_GESAMTVERBRAUCH_SENSOR = "gesamtverbrauch_sensor"
 CONF_GESAMTVERBRAUCH_SENSOR_NT = "gesamtverbrauch_sensor_nt"
 # Variante 2: Sensor mit dem Autarkiegrad in % (Monatsmittel der Statistik); Variante 3: manuelle Werte in %

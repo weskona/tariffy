@@ -584,8 +584,9 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
                     "prognose_methode_verwendet": d.get("prognose_methode_verwendet"),
                     "prognose_linear": d.get("prognose_linear"),
                     "prognose_historie": d.get("prognose_historie"),
+                    "prognose_profil": d.get("prognose_profil"),
                 }
-                if d.get("prognose_methode") == "historie"
+                if d.get("prognose_methode") not in (None, "linear")
                 else {}
             ),
             # PV-Autarkie (optional): nur wenn sie die Prognose bestimmt, bleiben die Attribute sonst wie bisher

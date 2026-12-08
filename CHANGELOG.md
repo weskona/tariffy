@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.4] - 2026-12-08
+
+Fourth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **More forecast methods (#155).** The **Forecast method** field has three new choices: **Average of the last two years** and **Average of the last three years** of the meter history (years with complete statistics only, a single outlier year is smoothed) and **Annual usage with monthly profile** for contracts without statistics: your **Annual usage** is distributed over the twelve months by a standard profile (household electricity, heating gas, water without garden) or by your own twelve values in the new field **Own monthly shares (%)**. The new attribute `prognose_profil` and the number of years in `prognose_historie.jahre` show what was used. Everything falls back to linear when data is missing. **Without the option nothing changes**, for existing contracts as well as new ones. See the wiki page Instalments and costs.
+
 ## [1.33.3-rc.3] - 2026-12-08
 
 Third release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.

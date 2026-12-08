@@ -130,6 +130,21 @@ Das Gewicht dämpft den Faktor: Am Anfang einer Laufzeit hat Tariffy erst einen 
 
 Am Sensor **Guthaben/Nachzahlung zum Vertragsende** erscheinen mit der Option die Attribute `prognose_methode_verwendet` (`historie` oder `linear` bei Rückfall), `prognose_linear` (die lineare Prognose zum Vergleich) und `prognose_historie` (Faktor `k`, gedämpfter Faktor `k_eff`, Referenzwerte und Referenzzeitraum). Ohne die Option ändert sich nichts. Die Standardeinstellung ist **Linear**, bestehende Verträge bleiben unverändert.
 
+#### Mittel aus zwei oder drei Jahren
+
+Bei **Mittel der letzten zwei Jahre** oder **Mittel der letzten drei Jahre** rechnet Tariffy dieselben Referenzzeiträume für jedes der Vorjahre und nimmt aus **bisher** und **Rest** den Durchschnitt. Das glättet ein einzelnes Ausreißerjahr. Es zählen nur Jahre mit vollständiger Statistik und gezähltem Verbrauch; mindestens ein Jahr muss brauchbar sein, sonst bleibt es bei der linearen Prognose. Wie viele Jahre eingeflossen sind, steht im Attribut `prognose_historie.jahre`. Mit nur einem brauchbaren Jahr entspricht das Ergebnis der einfachen Historien-Methode.
+
+#### Jahresverbrauch mit Monatsprofil (ohne Statistik)
+
+Für Verträge ohne Langzeitstatistik (neuer Zähler, kein Recorder-Verlauf) gibt es **Jahresverbrauch mit Monatsprofil**. Tariffy verteilt den eingetragenen **Jahresverbrauch** nach einem Profil auf die zwölf Monate. Die Referenzen für „bisher“ und „Rest“ kommen dann aus dem Profil statt aus der Statistik; die gedämpfte Rechnung ist dieselbe:
+
+```
+Referenz bisher = Jahresverbrauch × Profil-Anteil (Vertragsbeginn bis heute)
+Referenz Rest   = Jahresverbrauch × Profil-Anteil (heute bis Vertragsende)
+```
+
+Innerhalb eines Monats zählt jeder Tag gleich. Ohne eigene Werte gilt ein **Standardprofil**: Strom als Haushalt (leicht mehr im Winter), Gas als Heizgas (stark im Winter) und Wasser ohne Garten (fast gleichmäßig). Im Feld **Eigene Monatsanteile (%)** kannst Du zwölf eigene Werte für Januar bis Dezember eintragen, zum Beispiel `17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5`; sie müssen nicht 100 ergeben. Ohne **Jahresverbrauch** bleibt es bei der linearen Prognose. Das Monatsprofil gilt für Strom, Gas und Wasser ohne Außenzähler; bei Hoch-/Niedertarif und bei Wasser mit Außenzählern bleibt es bei linear, ebenso mit PV-Autarkie. Das Attribut `prognose_profil` am Sensor **Guthaben/Nachzahlung zum Vertragsende** zeigt die Referenzen und ob das eigene oder das Standardprofil galt.
+
 ## Empfohlener Abschlag
 
 Es gibt zwei Empfehlungen, die sich leicht verwechseln lassen.
