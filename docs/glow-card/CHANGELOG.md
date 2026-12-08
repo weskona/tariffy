@@ -2,6 +2,16 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## [0.18.0]
+
+### Hinzugefügt
+- **Helles Design (#2):** Zusätzlich zum dunklen Design. Auto folgt `hass.themes.darkMode` und wechselt sofort mit Home Assistant. Feste Wahl „Auto | Hell | Dunkel“ in den Einstellungen (im Benutzerkonto gespeichert) oder mit `theme: auto|light|dark` in der Kartenkonfiguration. Alle Farben stehen als Variablen, die Akzentfarben sind für hellen Grund abgedunkelt.
+- **Historie von Hand pflegen (#3, nur Admins):** Laufzeiten ergänzen („Alten Vertrag hinzufügen“), bearbeiten und löschen, mit Live-Berechnung (`tariffy/history_calc`, `history_save`, `history_delete`), grau hinterlegten Vorschlägen für Verbrauch, Kosten, Gezahlt und Saldo und optionalen Abschlägen je Zahlung.
+
+### Geändert
+- **Einmalposten (#4):** Die Summenzeile heißt „Summe über alle Laufzeiten“, Posten vor dem Beginn des laufenden Vertrags tragen den Zusatz „frühere Laufzeit“.
+- **Letzte Laufzeit (#4):** Der Verbrauch zeigt den Zeitraum, z. B. „Letzte Laufzeit (01.10.–30.11.2026)“.
+
 ## [0.17.0]
 
 ### Hinzugefügt
