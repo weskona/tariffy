@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.3] - 2026-12-08
+
+Dritter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Prognose aus der Zähler-Historie jetzt auch für Strom mit Hoch-/Niedertarif und für Wasser (#155).** Das Feld **Prognose-Methode** erscheint im Vertragsformular nun auch bei diesen beiden Sparten. Bei Hoch-/Niedertarif wird jedes Register für sich prognostiziert, der Mischpreis folgt dem prognostizierten Verhältnis von Hoch- zu Niedertarif. Bei Wasser werden Hauptzähler und jeder Außenzähler aus ihrer eigenen Vorjahres-Historie prognostiziert (Liter-Zähler werden umgerechnet); ein Außenzähler ohne Statistik wird linear hochgerechnet. Fehlt Statistik, bleibt es immer bei der linearen Prognose. **Ohne die Option ändert sich nichts**, weder bei bestehenden noch bei neuen Verträgen. Siehe Wiki-Seite Abschläge und Kosten.
+
 ## [1.33.3-rc.2] - 2026-12-08
 
 Zweiter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

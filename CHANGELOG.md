@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.3] - 2026-12-08
+
+Third release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Forecast from the meter history also for electricity with high/low tariff and for water (#155).** The **Forecast method** field now appears in the contract form for these two kinds as well. For high/low tariff each register is forecast on its own and the mixed price follows the forecast ratio of high to low tariff. For water the main meter and every outdoor meter are forecast from their own history of the previous year (litre meters are converted); an outdoor meter without statistics is extrapolated linearly. Missing statistics always mean a fallback to linear. **Without the option nothing changes**, for existing contracts as well as new ones. See the wiki page Instalments and costs.
+
 ## [1.33.3-rc.2] - 2026-12-08
 
 Second release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.

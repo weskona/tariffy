@@ -664,6 +664,7 @@ def _energie_ht_nt_schema(d: dict[str, Any], features: dict | None = None) -> vo
             ),
             **_verbrauch_start_wert_field(d, key=CONF_VERBRAUCH_START_WERT_NT),
             **_abschlag_warnung_fields(d),
+            **_prognose_methode_field(d),
             **_pv_autarkie_fields(d, ht_nt=True),
             **_einspeisung_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
@@ -933,6 +934,7 @@ def _wasser_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schem
                 selector.EntitySelectorConfig(domain="sensor")
             ),
             **_verbrauch_start_wert_field(d),
+            **_prognose_methode_field(d),
             **_abschlag_warnung_fields(d),
             _opt(CONF_ZAEHLERNUMMER, d.get(CONF_ZAEHLERNUMMER)): selector.TextSelector(),
             **_tiered_fields(d, enabled=f.get("hat_tiered", True)),
