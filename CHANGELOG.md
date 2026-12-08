@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.4-rc.3] - 2026-12-08
+
+Third release candidate of 1.33.4. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Contract without an end, older than a year: no instalment advice any more (#141).** After the first year such a contract has no remaining term over which the difference could be spread, so the advice ("Instalment adjustment (recommended)") disappeared. It now recommends the instalment that fits the costs of one year (the consumption of the last 365 days at the current prices plus twelve months of base price, divided by 12), in the panel and on the sensor. Contracts with an end and contracts in their first year are unchanged. If you have the instalment warning switched on, its message can now name this amount.
+
 ## [1.33.4-rc.2] - 2026-12-08
 
 Second release candidate of 1.33.4. Please report problems with the bug report form and mention this exact version.
