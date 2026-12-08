@@ -107,6 +107,25 @@ Guthaben/Nachzahlung (Vertragsende) = Abschläge über Laufzeit − Geschätzte 
 - **Einmalposten** gehen **nicht** in die Prognose ein. Sie ist reine Verbrauchsrechnung. Eine Ausnahme ist der **Übertrag aus der Vorlaufzeit** (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen)): Er schreibt den Stand der Abrechnung fort und zählt in der Prognose mit. Dasselbe erreichst Du bei einem von Hand gebuchten Posten mit dem Häkchen **In die Prognose einrechnen**.
 - Die Hochrechnung gibt es erst ab dem zweiten Vertragstag und mit einem Verbrauch über null.
 
+### Prognose aus der Zähler-Historie (optional)
+
+Die Prognose rechnet standardmäßig **linear**. Bei **Strom** und **Gas** mit Verbrauchssensor kannst Du im Vertragsformular bei **Prognose-Methode** die Option **Aus der Zähler-Historie des Vorjahres** wählen. Dann nimmt Tariffy den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, angepasst daran, wie viel Du jetzt gegenüber damals verbrauchst:
+
+```
+Referenz bisher = Verbrauch von (Beginn − 1 Jahr) bis (heute − 1 Jahr)
+Referenz Rest   = Verbrauch von (heute − 1 Jahr) bis (Ende − 1 Jahr)
+k               = Verbrauch bisher ÷ Referenz bisher
+Gewicht w       = Referenz bisher ÷ (Referenz bisher + Referenz Rest)
+k_eff           = 1 + (k − 1) × w          (begrenzt auf 0,5 bis 2,0)
+Prognose        = Verbrauch bisher + Referenz Rest × k_eff
+```
+
+Das Gewicht dämpft den Faktor: Am Anfang einer Laufzeit hat Tariffy erst einen kleinen Teil des Jahresverbrauchs gesehen, deshalb zählt das Vorjahr mehr. Je mehr vom Jahr bekannt ist, desto mehr zählt der aktuelle Verbrauch. Alles, was auf der Prognose beruht (Kosten zum Vertragsende, Saldo, **Abschlag (Anpassung empfohlen)**), nutzt dann diesen Wert. Bisherige Kosten und Verbrauch ändern sich nicht.
+
+**Voraussetzungen und Rückfall:** Tariffy braucht die Langzeitstatistik Deines Verbrauchssensors für den Referenzzeitraum (Anfang, Mitte und Ende des Fensters im Vorjahr). Fehlt sie, ist der Zähler jünger als ein Jahr, hat er im Vorjahr nichts gezählt, reicht die Laufzeit über ein Jahr hinaus oder ist die Laufzeit ohne Ende und älter als ein Jahr, bleibt es **automatisch bei der linearen Prognose**. Mit der **PV-Autarkie** zusammen gilt die PV-Autarkie. Bei Strom mit Hoch-/Niedertarif und bei Wasser wirkt die Option noch nicht.
+
+Am Sensor **Guthaben/Nachzahlung zum Vertragsende** erscheinen mit der Option die Attribute `prognose_methode_verwendet` (`historie` oder `linear` bei Rückfall), `prognose_linear` (die lineare Prognose zum Vergleich) und `prognose_historie` (Faktor `k`, gedämpfter Faktor `k_eff`, Referenzwerte und Referenzzeitraum). Ohne die Option ändert sich nichts. Die Standardeinstellung ist **Linear**, bestehende Verträge bleiben unverändert.
+
 ## Empfohlener Abschlag
 
 Es gibt zwei Empfehlungen, die sich leicht verwechseln lassen.
@@ -131,7 +150,7 @@ Abschlag (Empfohlen) = (Verbrauch letzte Laufzeit × Arbeitspreis + Grundpreis �
 
 Hat ein Vertrag beides, zeigt die Spalte **Empfohlen** im Panel den **Abschlag (Empfohlen)**.
 
-**Warum beide Empfehlungen verschieden sein können:** Die beiden Sensoren haben verschiedene Grundlagen. **Abschlag (Empfohlen)** rechnet mit dem **eingefrorenen Verbrauch der letzten Laufzeit** und den Preisen des neuen Vertrags. **Abschlag (Anpassung empfohlen)** rechnet mit der **Hochrechnung der laufenden Laufzeit**, also dem Verbrauch bisher auf die ganze Laufzeit hochgerechnet, und zieht den schon gezahlten Abschlag ab. Die Hochrechnung ist **linear**: Sie nimmt an, dass der Verbrauch gleichmäßig über die Laufzeit verteilt ist. Bei Verbrauch, der stark von der Jahreszeit abhängt (Heizgas, Strom im Winter, Wasser mit Gartenzähler), liegt sie am Anfang einer Laufzeit deshalb oft weit daneben. Je mehr Tage vergangen sind, desto näher kommt sie der Wirklichkeit. Eine saisonale Prognose aus dem Verbrauch desselben Zeitraums im Vorjahr ist geplant (Issue 155); bis dahin bleibt es bei der linearen Rechnung.
+**Warum beide Empfehlungen verschieden sein können:** Die beiden Sensoren haben verschiedene Grundlagen. **Abschlag (Empfohlen)** rechnet mit dem **eingefrorenen Verbrauch der letzten Laufzeit** und den Preisen des neuen Vertrags. **Abschlag (Anpassung empfohlen)** rechnet mit der **Hochrechnung der laufenden Laufzeit**, also dem Verbrauch bisher auf die ganze Laufzeit hochgerechnet, und zieht den schon gezahlten Abschlag ab. Die Hochrechnung ist **linear**: Sie nimmt an, dass der Verbrauch gleichmäßig über die Laufzeit verteilt ist. Bei Verbrauch, der stark von der Jahreszeit abhängt (Heizgas, Strom im Winter, Wasser mit Gartenzähler), liegt sie am Anfang einer Laufzeit deshalb oft weit daneben. Je mehr Tage vergangen sind, desto näher kommt sie der Wirklichkeit. Eine saisonale Prognose aus dem Verbrauch desselben Zeitraums im Vorjahr gibt es als Option für Strom und Gas, siehe [Prognose aus der Zähler-Historie](#prognose-aus-der-zähler-historie-optional); ohne sie bleibt es bei der linearen Rechnung.
 
 ## Warnung bei zu niedrigem Abschlag
 

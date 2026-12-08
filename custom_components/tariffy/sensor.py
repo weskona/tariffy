@@ -578,6 +578,16 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
             ),
             "verbrauch_hochgerechnet": d.get("verbrauch_hochgerechnet"),
             "abschlag_warnung_aktiv": d.get("abschlag_warnung_aktiv"),
+            # Prognose aus der Historie (optional): die Attribute erscheinen nur, wenn die Methode gewaehlt ist
+            **(
+                {
+                    "prognose_methode_verwendet": d.get("prognose_methode_verwendet"),
+                    "prognose_linear": d.get("prognose_linear"),
+                    "prognose_historie": d.get("prognose_historie"),
+                }
+                if d.get("prognose_methode") == "historie"
+                else {}
+            ),
             # PV-Autarkie (optional): nur wenn sie die Prognose bestimmt, bleiben die Attribute sonst wie bisher
             **(
                 {

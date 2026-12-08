@@ -25,6 +25,7 @@ from .const import (
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
+    CONF_PROGNOSE_METHODE,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
     CONF_KREDIT_RATE,
@@ -124,6 +125,8 @@ from .const import (
     DEFAULT_ZAHLWEISE,
     ERINNERUNG_OPTIONS,
     GAS_EINHEITEN,
+    PROGNOSE_HISTORIE,
+    PROGNOSE_LINEAR,
     GAS_SPARTE,
     NEXT_PREFIX,
     SPARTEN,
@@ -555,6 +558,15 @@ def _pv_autarkie_fields(d: dict[str, Any], ht_nt: bool = False) -> dict[Any, Any
     return fields
 
 
+def _prognose_methode_field(d: dict[str, Any]) -> dict[Any, Any]:
+    """Prognose-Methode fuer Strom und Gas (Issue 155): linear wie bisher oder aus dem Vorjahr."""
+    return {
+        vol.Optional(
+            CONF_PROGNOSE_METHODE, default=d.get(CONF_PROGNOSE_METHODE) or PROGNOSE_LINEAR
+        ): _select([PROGNOSE_LINEAR, PROGNOSE_HISTORIE], translation_key="prognose_methode"),
+    }
+
+
 def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
     """Die manuellen Autarkie-Werte muessen leer, ein Wert oder zwoelf Werte von 0 bis 100 sein.
 
@@ -601,6 +613,7 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             ),
             **_verbrauch_start_wert_field(d),
             **_abschlag_warnung_fields(d),
+            **_prognose_methode_field(d),
             **_pv_autarkie_fields(d),
             **_einspeisung_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
@@ -695,6 +708,7 @@ def _gas_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schema:
                 selector.EntitySelectorConfig(domain="sensor")
             ),
             **_verbrauch_start_wert_field(d),
+            **_prognose_methode_field(d),
             vol.Required(
                 CONF_BRENNWERT, default=_dezimal_default(d.get(CONF_BRENNWERT, 11.0))
             ): _dezimal_feld(),

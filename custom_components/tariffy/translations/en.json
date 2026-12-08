@@ -122,7 +122,8 @@
           "pv_autarkie": "Take PV self-sufficiency into account",
           "gesamtverbrauch_sensor": "Total consumption of the house (sensor)",
           "autarkie_sensor": "Self-sufficiency sensor (%)",
-          "autarkie_manuell": "Self-sufficiency, own values (%)"
+          "autarkie_manuell": "Self-sufficiency, own values (%)",
+          "prognose_methode": "Forecast method"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
@@ -143,7 +144,8 @@
           "pv_autarkie": "Optional. Applies to the remaining term only: the forecast at contract end and the recommended instalment expect the grid draw of the coming months from the self-sufficiency of the same months last year. Give the total consumption of the house below, or a self-sufficiency sensor, or your own values. Off = the linear extrapolation as before.",
           "gesamtverbrauch_sensor": "Total consumption in kWh as a sensor with a long-term statistic (total_increasing), for example the house consumption of the Energy dashboard. The consumption sensor of the contract must measure the grid draw.",
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
-          "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback."
+          "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
         }
       },
       "reconfigure_energie": {
@@ -185,7 +187,8 @@
           "pv_autarkie": "Take PV self-sufficiency into account",
           "gesamtverbrauch_sensor": "Total consumption of the house (sensor)",
           "autarkie_sensor": "Self-sufficiency sensor (%)",
-          "autarkie_manuell": "Self-sufficiency, own values (%)"
+          "autarkie_manuell": "Self-sufficiency, own values (%)",
+          "prognose_methode": "Forecast method"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
@@ -206,7 +209,8 @@
           "pv_autarkie": "Optional. Applies to the remaining term only: the forecast at contract end and the recommended instalment expect the grid draw of the coming months from the self-sufficiency of the same months last year. Give the total consumption of the house below, or a self-sufficiency sensor, or your own values. Off = the linear extrapolation as before.",
           "gesamtverbrauch_sensor": "Total consumption in kWh as a sensor with a long-term statistic (total_increasing), for example the house consumption of the Energy dashboard. The consumption sensor of the contract must measure the grid draw.",
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
-          "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback."
+          "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
         }
       },
       "gas": {
@@ -242,7 +246,8 @@
           "tier_price_4": "Block 5 price",
           "arbeitspreis_nacht": "Night rate (e.g. Economy 7, TOU off-peak)",
           "jahresverbrauch_tag": "Annual daytime usage",
-          "jahresverbrauch_nacht": "Annual night-time usage"
+          "jahresverbrauch_nacht": "Annual night-time usage",
+          "prognose_methode": "Forecast method"
         },
         "data_description": {
           "gas_einheit": "Unit used on your gas bill",
@@ -257,7 +262,8 @@
           "bonus": "One-time sign-up or switch bonus",
           "zaehlernummer": "Meter number from your gas bill",
           "marktlokation": "Market location ID from your gas bill",
-          "preisgarantie": "Date until which the unit price is guaranteed"
+          "preisgarantie": "Date until which the unit price is guaranteed",
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
         }
       },
       "reconfigure_gas": {
@@ -293,7 +299,8 @@
           "tier_price_4": "Block 5 price",
           "arbeitspreis_nacht": "Night rate (e.g. Economy 7, TOU off-peak)",
           "jahresverbrauch_tag": "Annual daytime usage",
-          "jahresverbrauch_nacht": "Annual night-time usage"
+          "jahresverbrauch_nacht": "Annual night-time usage",
+          "prognose_methode": "Forecast method"
         },
         "data_description": {
           "gas_einheit": "Unit used on your gas bill",
@@ -308,7 +315,8 @@
           "bonus": "One-time sign-up or switch bonus",
           "zaehlernummer": "Meter number from your gas bill",
           "marktlokation": "Market location ID from your gas bill",
-          "preisgarantie": "Date until which the unit price is guaranteed"
+          "preisgarantie": "Date until which the unit price is guaranteed",
+          "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; it needs the long-term statistics of your consumption sensor for that period and otherwise falls back to linear. Not used together with PV self-sufficiency."
         }
       },
       "pauschal": {
@@ -850,6 +858,12 @@
         "chimney_sweep": "Chimney sweep",
         "winter_service": "Winter service",
         "caretaker": "Caretaker / building services"
+      }
+    },
+    "prognose_methode": {
+      "options": {
+        "linear": "Linear (as before)",
+        "historie": "From last year's meter history"
       }
     }
   },
