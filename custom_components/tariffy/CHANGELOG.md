@@ -7,6 +7,16 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.4-rc.2] - 2026-12-08
+
+Zweiter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Tariffy Glow auf dem Handy: kein Weg zurück ins Menü (#141).** Das Glow-Panel hatte auf schmalen Bildschirmen keinen Menü-Knopf. Auf dem iPhone kam man deshalb nur heraus, indem man die ganze App schloss. Das Panel zeigt jetzt auf schmalen Bildschirmen den Menü-Knopf von Home Assistant, wie das bisherige Panel. Auf breiten Bildschirmen ändert sich nichts.
+- **Wasservertrag ohne Ende im ersten Jahr: „Abschlag auf die Hälfte senken“ (#141).** Wenige Wochen vor dem Ende des ersten Jahres fiel das ganze erwartete Guthaben auf einen Monat, und das bisherige Panel empfahl einen viel zu niedrigen Abschlag. Weil ein solcher Vertrag keine Resttage hat, nutzte das Panel den Betrag für die nächste Laufzeit nicht, den Tariffy schon berechnet. Jetzt steht dort, dass das Vertragsjahr fast um ist, und was für das nächste Jahr passt. Verträge mit Ende bleiben unverändert.
+- **Vertrag ohne Ende, älter als ein Jahr: klarere Beschriftung.** Der Wert, der „Hochgerechnet auf die Laufzeit“ hieß, ist der Verbrauch der letzten 365 Tage. Das Panel nennt ihn jetzt **Letzte 365 Tage** (in der Liste „letzte 365 Tage“). Andere Verträge bleiben unverändert.
+
 ## [1.33.4-rc.1] - 2026-12-08
 
 Erster Release Candidate von 1.33.4 (die Serie 1.33.3 hat ihre letzte Pre-Release-Nummer erreicht). Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

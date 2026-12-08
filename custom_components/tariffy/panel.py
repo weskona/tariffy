@@ -244,6 +244,8 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     payload: dict[str, Any] = {"entry_id": entry.entry_id, "title": entry.title}
     for key in CONTRACT_FIELDS:
         payload[key] = _json_safe(data.get(key))
+    if data.get("verbrauch_rollierend"):  # nur bei offenen Vertraegen ueber ein Jahr (Bestandsvertraege behalten ihre Felder)
+        payload["verbrauch_rollierend"] = True
     if data.get("abschlag_geplant"):  # nur mit einer geplanten Aenderung (Bestandsvertraege behalten ihre Felder)
         payload["abschlag_geplant"] = _json_safe(data["abschlag_geplant"])
     if data.get("prognose_monate"):

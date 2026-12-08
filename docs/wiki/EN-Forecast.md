@@ -58,7 +58,7 @@ This applies to **electricity and gas with a single price**. It does not apply t
 
 ## Contract without an end, older than a year
 
-If a contract has **no contract end** and has been running for **more than a year**, the consumption so far is larger than one year's consumption. Tariffy then no longer uses the average since the contract start (it distorts the seasons) but the **actual consumption of the last 365 days** (up to yesterday) from the long-term statistics of the consumption sensor. With high/low tariff both registers count. If the statistics are missing or nothing was counted, the previous calculation stays. With PV self-sufficiency and for contracts with an end nothing changes. The value then shows the annual consumption, even if the label says "at contract end".
+If a contract has **no contract end** and has been running for **more than a year**, the consumption so far is larger than one year's consumption. Tariffy then no longer uses the average since the contract start (it distorts the seasons) but the **actual consumption of the last 365 days** (up to yesterday) from the long-term statistics of the consumption sensor. With high/low tariff both registers count. If the statistics are missing or nothing was counted, the previous calculation stays. With PV self-sufficiency and for contracts with an end nothing changes. The panel then calls this value **"Last 365 days"** (a rolling year) instead of "Projected for the term"; "Usage so far" stays the consumption since the contract start and is therefore larger.
 
 ## Where you see it
 

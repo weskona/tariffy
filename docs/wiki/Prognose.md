@@ -58,7 +58,7 @@ Das gilt für **Strom und Gas mit einem Preis**. Es gilt nicht bei Staffelpreise
 
 ## Vertrag ohne Ende, älter als ein Jahr
 
-Hat ein Vertrag **kein Vertragsende** und läuft schon **länger als ein Jahr**, ist der Verbrauch bisher größer als ein Jahresverbrauch. Tariffy rechnet dann nicht mehr mit dem Mittel seit Vertragsbeginn (das verzerrt die Jahreszeiten), sondern nimmt den **echten Verbrauch der letzten 365 Tage** (bis gestern) aus der Langzeitstatistik des Verbrauchssensors. Bei Hoch-/Niedertarif zählen beide Register. Fehlt die Statistik oder wurde nichts gezählt, bleibt es bei der bisherigen Rechnung. Mit PV-Autarkie und bei Verträgen mit Ende ändert sich nichts. Der Wert zeigt dann den Jahresverbrauch, auch wenn die Beschriftung „zum Vertragsende“ lautet.
+Hat ein Vertrag **kein Vertragsende** und läuft schon **länger als ein Jahr**, ist der Verbrauch bisher größer als ein Jahresverbrauch. Tariffy rechnet dann nicht mehr mit dem Mittel seit Vertragsbeginn (das verzerrt die Jahreszeiten), sondern nimmt den **echten Verbrauch der letzten 365 Tage** (bis gestern) aus der Langzeitstatistik des Verbrauchssensors. Bei Hoch-/Niedertarif zählen beide Register. Fehlt die Statistik oder wurde nichts gezählt, bleibt es bei der bisherigen Rechnung. Mit PV-Autarkie und bei Verträgen mit Ende ändert sich nichts. Das Panel nennt diesen Wert dann **„Letzte 365 Tage“** (ein rollierendes Jahr) statt „Hochgerechnet auf die Laufzeit“; „Verbrauch bisher“ bleibt der Verbrauch seit dem Vertragsbeginn und ist deshalb größer.
 
 ## Wo Du es siehst
 

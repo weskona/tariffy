@@ -175,6 +175,9 @@ export const I18N = {
     coveredHint: "Credit covers the costs",
     adviceRaise: "Raise the instalment to {v} per month", adviceLower: "Instalment could drop to {v} per month",
     adviceLateDue: "Only {n} days left: the balance due of about {b} comes with the final bill. For the next term about {s} per month fits.",
+    adviceLateDueYear: "The contract year is almost over: the balance due of about {b} comes with the next annual bill. For the next year about {s} per month fits.",
+    adviceLateCreditYear: "The contract year is almost over: a credit of about {b} is expected with the next annual bill. For the next year about {s} per month fits.",
+    projectedRolling: "last 365 days {v}", rollingYear: "Last 365 days",
     adviceLateCredit: "Only {n} days left: a credit of about {b} is expected with the final bill. For the next term about {s} per month fits.",
     adviceNone: "No instalment needed: the credit covers the costs until the contract ends", adviceOk: "The instalment fits",
     sparte: {
@@ -365,6 +368,9 @@ export const I18N = {
     coveredHint: "Guthaben deckt die Kosten",
     adviceRaise: "Abschlag auf {v} pro Monat erhöhen", adviceLower: "Abschlag könnte auf {v} pro Monat sinken",
     adviceLateDue: "Nur noch {n} Tage: Die Nachzahlung von etwa {b} kommt mit der Schlussrechnung. Für die nächste Laufzeit passen etwa {s} pro Monat.",
+    adviceLateDueYear: "Das Vertragsjahr ist fast um: Die Nachzahlung von etwa {b} kommt mit der nächsten Jahresabrechnung. Für das nächste Jahr passen etwa {s} pro Monat.",
+    adviceLateCreditYear: "Das Vertragsjahr ist fast um: Ein Guthaben von etwa {b} ist mit der nächsten Jahresabrechnung zu erwarten. Für das nächste Jahr passen etwa {s} pro Monat.",
+    projectedRolling: "letzte 365 Tage {v}", rollingYear: "Letzte 365 Tage",
     adviceLateCredit: "Nur noch {n} Tage: Ein Guthaben von etwa {b} ist mit der Schlussrechnung zu erwarten. Für die nächste Laufzeit passen etwa {s} pro Monat.",
     adviceNone: "Kein Abschlag nötig: Das Guthaben deckt die Kosten bis Vertragsende", adviceOk: "Der Abschlag passt",
     sparte: {

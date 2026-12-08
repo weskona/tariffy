@@ -2569,6 +2569,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         prognose_ohne_autarkie: float | None = None
         autark: dict[str, Any] | None = None
         prognose_linear: float | None = None  # die lineare Hochrechnung, wenn eine andere Methode gilt
+        verbrauch_rollierend = False  # offener Vertrag ueber ein Jahr: "hochgerechnet" ist der Verbrauch der letzten 12 Monate
         prognose_historie: dict[str, Any] | None = None
         prognose_profil: dict[str, Any] | None = None
         profil_liste: list[float] | None = None
@@ -2743,6 +2744,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     jahr = await self._verbrauch_letzte_12_monate(sensoren_jahr, heute)
                     if jahr is not None:
                         verbrauch_hochgerechnet = jahr
+                        verbrauch_rollierend = True
                 # PV-Autarkie (optional, nur Strom): den Netzbezug der Restlaufzeit saisonal normalisieren
                 verbrauch_linear = verbrauch_hochgerechnet
                 autark = None
@@ -3115,6 +3117,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "prognose_methode": data.get(CONF_PROGNOSE_METHODE) or PROGNOSE_LINEAR,
             "prognose_methode_verwendet": prognose_verwendet,
             "prognose_linear": prognose_linear,
+            "verbrauch_rollierend": verbrauch_rollierend,
             "prognose_historie": prognose_historie,
             "prognose_profil": prognose_profil,
             "prognose_monate": prognose_monate["monate"] if prognose_monate else None,

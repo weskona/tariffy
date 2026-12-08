@@ -267,7 +267,8 @@ class TariffyPanel extends HTMLElement {
     const v = this._money(rec, c.currency, { digits: 2 });
     if (!isNum(c.abschlag) || Math.abs(rec - c.abschlag) < 0.5) return this._t("adviceOk");
     if (this._late(c)) { // a few weeks before the end the whole difference would fall on one month: say what is expected instead
-      return this._t(c.prognose_real < 0 ? "adviceLateDue" : "adviceLateCredit", {
+      // a contract without an end has no days left to name: its first contract year is almost over
+      return this._t(c.ende ? (c.prognose_real < 0 ? "adviceLateDue" : "adviceLateCredit") : (c.prognose_real < 0 ? "adviceLateDueYear" : "adviceLateCreditYear"), {
         n: c.restlaufzeit, b: this._money(Math.abs(c.prognose_real), c.currency), s: this._money(c.abschlag_naechste_laufzeit, c.currency, { digits: 2 }),
       });
     }
@@ -277,7 +278,7 @@ class TariffyPanel extends HTMLElement {
   /* under two months to the end of the contract (the backend decides): no instalment for the rest of the term any more, but the
    * amount that fits a whole term */
   _late(c) {
-    return c.abschlag_kurz_vor_ende === true && isNum(c.abschlag_naechste_laufzeit) && isNum(c.prognose_real) && isNum(c.restlaufzeit);
+    return c.abschlag_kurz_vor_ende === true && isNum(c.abschlag_naechste_laufzeit) && isNum(c.prognose_real) && (isNum(c.restlaufzeit) || !c.ende);
   }
 
   _covered(value) {
@@ -840,7 +841,7 @@ class TariffyPanel extends HTMLElement {
             c.guthaben_bisher < 0 ? "red-t" : "green-t")
           : null,
         this._tile(this._t("consumption"), `${this._num(c.verbrauch_bisher, 0)} ${unit}`,
-          isNum(c.verbrauch_hochgerechnet) ? this._t("projected", { v: `${this._num(c.verbrauch_hochgerechnet, 0)} ${unit}` }) : null),
+          isNum(c.verbrauch_hochgerechnet) ? this._t(c.verbrauch_rollierend ? "projectedRolling" : "projected", { v: `${this._num(c.verbrauch_hochgerechnet, 0)} ${unit}` }) : null),
       ]
       : [
         this._tile(this._tc("instalment", c), this._money(c.abschlag, c.currency, { digits: 2 })),
@@ -2959,7 +2960,7 @@ class TariffyPanel extends HTMLElement {
         row(this._t("wwUse"), amount1(c.abwasserpflichtiger_verbrauch)),
         row(this._t("soFarHigh"), amount(c.verbrauch_bisher_ht)),
         row(this._t("soFarLow"), amount(c.verbrauch_bisher_nt)),
-        usageGrid ? null : row(this._t("projectedTerm"), amount(c.verbrauch_hochgerechnet)),
+        usageGrid ? null : row(this._t(c.verbrauch_rollierend ? "rollingYear" : "projectedTerm"), amount(c.verbrauch_hochgerechnet)),
         row(this._t("lastPeriod") + this._lastTermRange(c), amount(c.verbrauch_letzte_laufzeit)),
         row(this._t("costSoFar"), money(c.kosten_bisher)),
         row(this._t("gardenCost"), money(c.garten_kosten)),
