@@ -27,6 +27,8 @@ from .const import (
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
     CONF_PROGNOSE_METHODE,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_ARBEITSPREIS_NEU,
     CONF_PROGNOSE_PROFIL,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
@@ -576,6 +578,26 @@ def _prognose_methode_field(d: dict[str, Any]) -> dict[Any, Any]:
     }
 
 
+def _preis_wechsel_fields(d: dict[str, Any]) -> dict[Any, Any]:
+    """Preisaenderung innerhalb der Laufzeit (nur Strom und Gas): ab diesem Tag gilt der neue Arbeitspreis."""
+    return {
+        _opt(CONF_PREIS_AENDERUNG_DATUM, d.get(CONF_PREIS_AENDERUNG_DATUM)): selector.DateSelector(),
+        _opt(CONF_ARBEITSPREIS_NEU, d.get(CONF_ARBEITSPREIS_NEU)): _preis(0.0001),
+    }
+
+
+def _prognose_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Eigene Monatsanteile und Preiswechsel pruefen; ein Preiswechsel braucht Datum UND neuen Preis."""
+    fehler = _profil_fehler(user_input)
+    if fehler:
+        return fehler
+    hat_datum = user_input.get(CONF_PREIS_AENDERUNG_DATUM) not in (None, "")
+    hat_preis = user_input.get(CONF_ARBEITSPREIS_NEU) not in (None, "")
+    if hat_datum != hat_preis:
+        return {CONF_ARBEITSPREIS_NEU if hat_datum else CONF_PREIS_AENDERUNG_DATUM: "preis_wechsel"}
+    return {}
+
+
 def _profil_fehler(user_input: dict[str, Any]) -> dict[str, str]:
     """Die eigenen Monatsanteile muessen leer oder zwoelf Zahlen sein (Summe groesser 0)."""
     _werte, fehler = forecast.parse_profil(user_input.get(CONF_PROGNOSE_PROFIL))
@@ -587,7 +609,7 @@ def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
 
     Sind sie die einzige Quelle und alle gleich, aendern sie die Prognose nie (der Saison-Faktor ist
     dann immer 1): das Formular verlangt dann unterschiedliche Monatswerte oder einen Sensor."""
-    fehler_profil = _profil_fehler(user_input)
+    fehler_profil = _prognose_fehler(user_input)
     if fehler_profil:
         return fehler_profil
     werte, fehler = pv.parse_manuell(user_input.get(CONF_AUTARKIE_MANUELL))
@@ -632,6 +654,7 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             **_verbrauch_start_wert_field(d),
             **_abschlag_warnung_fields(d),
             **_prognose_methode_field(d),
+            **_preis_wechsel_fields(d),
             **_pv_autarkie_fields(d),
             **_einspeisung_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
@@ -728,6 +751,7 @@ def _gas_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schema:
             ),
             **_verbrauch_start_wert_field(d),
             **_prognose_methode_field(d),
+            **_preis_wechsel_fields(d),
             vol.Required(
                 CONF_BRENNWERT, default=_dezimal_default(d.get(CONF_BRENNWERT, 11.0))
             ): _dezimal_feld(),
@@ -1218,7 +1242,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validiere_dezimal_felder(user_input) or _profil_fehler(user_input)
+            errors = _validiere_dezimal_felder(user_input) or _prognose_fehler(user_input)
             if not errors:
                 data = {**self._data, **user_input}
                 return self.async_create_entry(title=self._entry_title, data=data)
@@ -1231,7 +1255,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_wasser(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors = _profil_fehler(user_input) if user_input is not None else {}
+        errors = _prognose_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
             data = {**self._data, **user_input}
             return self.async_create_entry(title=self._entry_title, data=data)
@@ -1404,7 +1428,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validiere_dezimal_felder(user_input) or _profil_fehler(user_input)
+            errors = _validiere_dezimal_felder(user_input) or _prognose_fehler(user_input)
             if not errors:
                 neu = _keep_internal_state(
                 entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
@@ -1422,7 +1446,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        errors = _profil_fehler(user_input) if user_input is not None else {}
+        errors = _prognose_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
             neu = _keep_internal_state(
                 entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})

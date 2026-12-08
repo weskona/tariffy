@@ -8,6 +8,8 @@ from unittest.mock import patch
 
 import pytest
 
+from custom_components.tariffy import forecast
+
 from .test_insurance import TRANSLATIONS, _keys, _start
 from .test_panel import frontend_env  # noqa: F401  (fixture)
 from .test_reconfigure import _reconfigure
@@ -105,12 +107,22 @@ async def test_the_sensor_shows_both_values_with_the_option(contract, hass):
     assert attrs["prognose_historie"]["k_eff"] == 1.3
 
 
-async def test_the_panel_payload_has_no_new_keys(frontend_env, contract, hass):  # noqa: F811
+async def test_the_panel_payload_has_no_new_keys_without_the_option(frontend_env, contract, hass):  # noqa: F811
+    from custom_components.tariffy import panel
+
+    entry, _ = await _setup(contract, STROM)
+    new = {"prognose_methode", "prognose_methode_verwendet", "prognose_linear", "prognose_historie",
+           "prognose_monate", "prognose_verteilung", "prognose_preiswechsel"}
+    assert not new & set(panel.contract_payload(hass, entry))
+
+
+async def test_the_panel_payload_carries_the_months_with_the_option(frontend_env, contract, hass):  # noqa: F811
     from custom_components.tariffy import panel
 
     entry, _ = await _setup(contract, {**STROM, **HIST})
-    new = {"prognose_methode", "prognose_methode_verwendet", "prognose_linear", "prognose_historie"}
-    assert not new & set(panel.contract_payload(hass, entry))
+    payload = panel.contract_payload(hass, entry)
+    assert payload["prognose_methode_verwendet"] == "historie" and payload["prognose_monate"]
+    assert "prognose_linear" not in payload and "prognose_historie" not in payload
 
 
 # ------------------------------------------------------------------------------------------- the fall back
@@ -447,3 +459,126 @@ async def test_a_bad_own_profile_is_rejected_by_the_form(hass):
     assert _profil_fehler({"prognose_profil": "1 2 3"}) == {"prognose_profil": "prognose_profil"}
     assert _profil_fehler({"prognose_profil": TAGE_PROFIL}) == {}
     assert _profil_fehler({}) == {}
+
+
+# ------------------------------------------------- Stufe 5: Monatsliste und Preisaenderung innerhalb der Laufzeit
+WECHSEL = {"preis_aenderung_datum": "2026-10-01", "arbeitspreis_neu": 0.40}
+REST = LINEAR - BISHER  # der Rest der Laufzeit nach der linearen Hochrechnung
+REST_NEU = REST * 91 / 183  # 1.10. bis 30.12.: 91 Tage von 183
+GEMISCHT = 0.30 + 0.10 * REST_NEU / LINEAR
+
+
+def _monate(d):
+    return {m["monat"]: m for m in d["prognose_monate"]}
+
+
+def test_the_rest_of_the_term_is_split_at_every_month_and_at_the_price_change():
+    seg = forecast.segmente(date(2026, 7, 1), date(2026, 12, 31))
+    assert [s[0] for s in seg] == [date(2026, m, 1) for m in range(7, 13)] and seg[-1][1] == date(2026, 12, 31)
+    mitten = forecast.segmente(date(2026, 7, 15), date(2026, 9, 1), date(2026, 8, 10))
+    assert mitten == [(date(2026, 7, 15), date(2026, 8, 1)), (date(2026, 8, 1), date(2026, 8, 10)), (date(2026, 8, 10), date(2026, 9, 1))]
+    assert forecast.segmente(date(2026, 7, 1), date(2026, 9, 1), date(2026, 6, 1)) == forecast.segmente(date(2026, 7, 1), date(2026, 9, 1))
+    assert forecast.segmente(date(2026, 9, 1), date(2026, 7, 1)) == []
+
+
+def test_the_month_list_sums_a_split_month():
+    seg = forecast.segmente(date(2026, 8, 1), date(2026, 9, 1), date(2026, 8, 11))
+    liste = forecast.monatsliste(seg, [10.0, 20.0], [0.3, 0.4])
+    assert liste == [{"monat": "2026-08", "verbrauch": 30.0, "kosten": 11.0}]
+    assert forecast.anteile([1.0, 3.0]) == [0.25, 0.75] and forecast.anteile([0.0]) is None and forecast.anteile([]) is None
+
+
+async def test_nothing_is_added_without_the_option_or_a_price_change(contract, hass):
+    _, d = await _setup(contract, STROM)
+    assert d["prognose_monate"] is None and d["prognose_preiswechsel"] is None
+    assert not [k for k in _prognose_sensor(hass).attributes if k in ("prognose_monate", "prognose_verteilung", "prognose_preiswechsel")]
+
+
+async def test_a_price_change_splits_the_forecast_and_mixes_the_price(contract):
+    _, plain = await _setup(contract, STROM)
+    _, d = await _setup(contract, {**STROM, **WECHSEL})
+    assert d["prognose_methode_verwendet"] == "linear" and d["prognose_verteilung"] == "linear"
+    assert d["verbrauch_hochgerechnet"] == plain["verbrauch_hochgerechnet"]
+    assert d["prognose_preiswechsel"]["arbeitspreis_gemischt"] == pytest.approx(GEMISCHT, abs=1e-5)
+    assert d["prognose_preiswechsel"]["arbeitspreis_neu"] == 0.40 and d["prognose_preiswechsel"]["datum"] == "2026-10-01"
+    # the cost at contract end follows the mixed price; what was measured so far does not change
+    assert d["prognose_real"] == pytest.approx(plain["prognose_real"] - LINEAR * (GEMISCHT - 0.30), abs=0.02)
+    assert d["kosten_bisher"] == plain["kosten_bisher"]
+    monate = _monate(d)
+    assert list(monate) == [f"2026-{m:02d}" for m in range(7, 13)]
+    assert sum(m["verbrauch"] for m in monate.values()) == pytest.approx(REST, abs=0.5)
+    assert sum(m["kosten"] for m in monate.values()) == pytest.approx((REST - REST_NEU) * 0.30 + REST_NEU * 0.40, abs=0.1)
+    assert monate["2026-09"]["kosten"] == pytest.approx(monate["2026-09"]["verbrauch"] * 0.30, abs=0.1)
+    assert monate["2026-10"]["kosten"] == pytest.approx(monate["2026-10"]["verbrauch"] * 0.40, abs=0.1)
+
+
+async def test_a_price_change_works_for_gas_in_kwh(contract):
+    _, d = await _setup(contract, {**GAS, **WECHSEL, "arbeitspreis_neu": 0.20})
+    monate = _monate(d)
+    assert monate["2026-10"]["kosten"] == pytest.approx(monate["2026-10"]["verbrauch"] * 10.0 * 0.20, abs=0.6)
+    assert monate["2026-08"]["kosten"] == pytest.approx(monate["2026-08"]["verbrauch"] * 10.0 * 0.10, abs=0.6)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"preis_aenderung_datum": "2026-03-01", "arbeitspreis_neu": 0.40},  # already in the past
+        {"preis_aenderung_datum": "2027-03-01", "arbeitspreis_neu": 0.40},  # after the contract end
+        {"preis_aenderung_datum": "2026-10-01"},  # no price
+        {"arbeitspreis_neu": 0.40},  # no date
+        {**WECHSEL, "sparte": "electricity_ht_nt", "verbrauch_sensor_nt": NT, "arbeitspreis_nt": 0.2},
+        {**WECHSEL, "tiered": True},
+    ],
+)
+async def test_an_unusable_price_change_is_ignored(contract, extra):
+    _, plain = await _setup(contract, STROM)
+    _, d = await _setup(contract, {**STROM, **extra})
+    assert d["prognose_preiswechsel"] is None
+    if extra.get("sparte") != "electricity_ht_nt":
+        assert d["prognose_real"] == plain["prognose_real"]
+
+
+def test_the_form_wants_the_date_and_the_price_together():
+    from custom_components.tariffy.config_flow import _prognose_fehler
+    assert _prognose_fehler({}) == {} and _prognose_fehler(dict(WECHSEL)) == {}
+    assert _prognose_fehler({"preis_aenderung_datum": "2026-10-01"}) == {"arbeitspreis_neu": "preis_wechsel"}
+    assert _prognose_fehler({"arbeitspreis_neu": 0.4}) == {"preis_aenderung_datum": "preis_wechsel"}
+
+
+# the meter counted last year: Jul-Oct 100 each, Nov and Dec 200 each (800 in the rest of the year)
+JAHRESGANG = {
+    **SUMMEN, date(2025, 8, 1): 2300.0, date(2025, 9, 1): 2400.0, date(2025, 10, 1): 2500.0,
+    date(2025, 11, 1): 2600.0, date(2025, 12, 1): 2800.0,
+}
+
+
+async def test_the_months_follow_the_history(contract):
+    _, d = await _setup(contract, {**STROM, **HIST}, JAHRESGANG)
+    assert d["prognose_verteilung"] == "historie"
+    rest = HISTORIE - BISHER
+    monate = _monate(d)
+    assert monate["2026-07"]["verbrauch"] == pytest.approx(rest * 0.125, abs=0.1)
+    assert monate["2026-11"]["verbrauch"] == pytest.approx(rest * 0.25, abs=0.1)
+    assert monate["2026-12"]["verbrauch"] == pytest.approx(rest * 0.25, abs=0.1)
+    assert sum(m["verbrauch"] for m in monate.values()) == pytest.approx(rest, abs=0.5)
+    assert monate["2026-07"]["kosten"] == pytest.approx(monate["2026-07"]["verbrauch"] * 0.30, abs=0.1)
+
+
+async def test_months_without_monthly_statistics_are_spread_by_days(contract):
+    _, d = await _setup(contract, {**STROM, **HIST})  # only the three window dates have statistics
+    assert d["prognose_methode_verwendet"] == "historie" and d["prognose_verteilung"] == "linear"
+    assert d["prognose_monate"][0]["verbrauch"] == pytest.approx((HISTORIE - BISHER) * 31 / 183, abs=0.1)
+
+
+async def test_the_months_follow_the_profile(contract):
+    _, d = await _setup(contract, PROFIL, {})
+    assert d["prognose_verteilung"] == "profil"
+    # the profile weights are the days of the months: the same as by days
+    assert d["prognose_monate"][0]["verbrauch"] == pytest.approx(d["prognose_profil"]["ref_rest"] * 0 + (d["verbrauch_hochgerechnet"] - BISHER) * 31 / 183, abs=0.1)
+
+
+async def test_the_sensor_shows_the_months_and_the_price_change(contract, hass):
+    await _setup(contract, {**STROM, **WECHSEL})
+    attrs = _prognose_sensor(hass).attributes
+    assert attrs["prognose_verteilung"] == "linear" and len(attrs["prognose_monate"]) == 6
+    assert attrs["prognose_preiswechsel"]["datum"] == "2026-10-01"

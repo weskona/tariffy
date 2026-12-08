@@ -589,6 +589,15 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
                 if d.get("prognose_methode") not in (None, "linear")
                 else {}
             ),
+            **(
+                {
+                    "prognose_monate": d.get("prognose_monate"),
+                    "prognose_verteilung": d.get("prognose_verteilung"),
+                    "prognose_preiswechsel": d.get("prognose_preiswechsel"),
+                }
+                if d.get("prognose_monate")
+                else {}
+            ),
             # PV-Autarkie (optional): nur wenn sie die Prognose bestimmt, bleiben die Attribute sonst wie bisher
             **(
                 {

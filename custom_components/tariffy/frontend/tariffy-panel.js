@@ -2892,6 +2892,20 @@ class TariffyPanel extends HTMLElement {
         row(this._t("pvSource"), c.autarkie_aktiv && c.autarkie_variante ? this._t("pvSrc")[c.autarkie_variante] || c.autarkie_variante : null),
         row(this._t("pvApprox"), c.autarkie_aktiv && c.autarkie_naeherung ? this._t("yes") : null),
       ]) : null,
+      // Prognose-Methode, Preiswechsel und die Monate der Restlaufzeit (nur mit einer gewaehlten Methode oder einem Preiswechsel)
+      Array.isArray(c.prognose_monate) && c.prognose_monate.length ? section(this._t("secForecast"), [
+        row(this._t("fcMethod"), this._t("fcMethods")[c.prognose_methode_verwendet] || null),
+        row(this._t("fcSpread"), this._t("fcSpreads")[c.prognose_verteilung] || null),
+        c.prognose_preiswechsel && isNum(c.prognose_preiswechsel.arbeitspreis_neu)
+          ? row(this._t("fcPriceChange", { date: this._date(c.prognose_preiswechsel.datum) }),
+            `${this._money(c.prognose_preiswechsel.arbeitspreis_neu, c.currency, { digits: 4 })} · ${this._t("fcMixed", { v: this._money(c.prognose_preiswechsel.arbeitspreis_gemischt, c.currency, { digits: 4 }) })}`)
+          : null,
+        ...c.prognose_monate.map((m) => {
+          const parts = /^(\d{4})-(\d{2})$/.exec(m.monat);
+          const label = parts ? new Intl.DateTimeFormat(this._locale, { month: "long", year: "numeric" }).format(new Date(Number(parts[1]), Number(parts[2]) - 1, 1)) : m.monat;
+          return row(label, `${amount1(m.verbrauch) || ""}${isNum(m.kosten) ? ` · ${money(m.kosten)}` : ""}`);
+        }),
+      ]) : null,
       section(this._t("secAdvice"), [
         row(this._t("recommended"), isNum(c.empfohlener_abschlag) ? `${money(c.empfohlener_abschlag)} ${this._t("perMonth")}` : null),
         row(this._t("adjustment"), this._advice(c)),

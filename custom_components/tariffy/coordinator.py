@@ -24,6 +24,8 @@ from .const import (
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
     CONF_PROGNOSE_METHODE,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_ARBEITSPREIS_NEU,
     CONF_PROGNOSE_PROFIL,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
@@ -1924,6 +1926,98 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             }
         return await self._prognose_historie(verbrauch_sensor, beginn, heute, ende, verbrauch_bisher, jahre=jahre)
 
+    async def _historie_anteile(
+        self,
+        sensoren: list[str],
+        stuecke: list[tuple[date, date]],
+        jahre: int,
+    ) -> list[float] | None:
+        """Verteilung des Restverbrauchs auf die Stuecke nach der Statistik der Vorjahre (Mittel der Jahre mit
+        vollstaendiger Statistik). None, wenn kein Jahr vollstaendig ist."""
+        if not stuecke:
+            return None
+        grenzen = sorted({stuecke[0][0], *(bis for _, bis in stuecke)})
+        je_jahr: list[list[float]] = []
+        for jahr in range(1, max(1, jahre) + 1):
+            werte = [0.0] * len(stuecke)
+            vollstaendig = True
+            for sensor in sensoren:
+                faktor = await _einheit_faktor(self.hass, sensor)
+                summen: dict[date, float] = {}
+                for tag in grenzen:
+                    ref = forecast.jahre_zurueck(tag, jahr)
+                    schluessel = (sensor, ref)
+                    if schluessel not in self._summen_vorjahr:
+                        wert = await _get_summe_am_tag(self.hass, sensor, ref)
+                        if wert is None:
+                            vollstaendig = False
+                            break
+                        self._summen_vorjahr[schluessel] = wert
+                    summen[tag] = self._summen_vorjahr[schluessel]
+                if not vollstaendig:
+                    break
+                for i, (von, bis) in enumerate(stuecke):
+                    werte[i] += (summen[bis] - summen[von]) * faktor
+            if vollstaendig and all(w >= 0 for w in werte) and sum(werte) > 0:
+                je_jahr.append(werte)
+        if not je_jahr:
+            return None
+        return forecast.anteile([sum(j[i] for j in je_jahr) / len(je_jahr) for i in range(len(stuecke))])
+
+    async def _prognose_monate(
+        self,
+        data: dict[str, Any],
+        beginn: date,
+        heute: date,
+        ende: date | None,
+        sensoren: list[str],
+        bisher: float,
+        hoch: float,
+        verwendet: str,
+        profil: list[float] | None,
+        preis: float | None,
+        wechsel: date | None,
+        preis_neu: float | None,
+        kwh_faktor: float,
+    ) -> dict[str, Any] | None:
+        """Der Rest der Laufzeit je Monat: erwarteter Verbrauch und Arbeitskosten, verteilt nach der gewaehlten
+        Methode (Historie, Profil, sonst nach Tagen). Mit einer Preisaenderung innerhalb der Laufzeit teilt sich
+        der Monat am Wechseltag; `preis_gemischt` ist der Durchschnittspreis ueber die ganze Laufzeit."""
+        ende_eff = ende if ende is not None else beginn + timedelta(days=365)
+        stuecke = forecast.segmente(heute, ende_eff, wechsel)
+        rest = hoch - bisher
+        if not stuecke or rest < 0:
+            return None
+        verteilung = "linear"
+        anteil = None
+        if verwendet == PROGNOSE_PROFIL and profil:
+            anteil = forecast.anteile([forecast.profil_anteil(profil, v, b) for v, b in stuecke])
+            verteilung = "profil" if anteil else "linear"
+        elif verwendet == PROGNOSE_HISTORIE and sensoren:
+            jahre = _HISTORIE_JAHRE.get(data.get(CONF_PROGNOSE_METHODE), 1)
+            anteil = await self._historie_anteile(sensoren, stuecke, jahre)
+            verteilung = "historie" if anteil else "linear"
+        if anteil is None:
+            anteil = forecast.anteile([float((b - v).days) for v, b in stuecke]) or []
+        if not anteil:
+            return None
+        verbrauch = [rest * a for a in anteil]
+        preise: list[float | None] = [
+            preis_neu if (wechsel is not None and preis_neu is not None and v >= wechsel) else preis
+            for v, _b in stuecke
+        ]
+        monate = forecast.monatsliste(
+            stuecke, [v * kwh_faktor for v in verbrauch], preise
+        )
+        # die Verbrauchsspalte bleibt in der Einheit des Zaehlers; nur die Kosten rechnen in kWh
+        for eintrag, roh in zip(monate, forecast.monatsliste(stuecke, verbrauch, [None] * len(stuecke))):
+            eintrag["verbrauch"] = roh["verbrauch"]
+        gemischt = None
+        if wechsel is not None and preis_neu is not None and preis is not None and hoch > 0:
+            neu = sum(v for v, (s, _b) in zip(verbrauch, stuecke) if s >= wechsel)
+            gemischt = round(preis + (preis_neu - preis) * neu / hoch, 6)
+        return {"monate": monate, "verteilung": verteilung, "preis_gemischt": gemischt}
+
     async def _verbrauch_seit(self, sensor_id: str, tag: date) -> float | None:
         """Verbrauch (kWh) eines Zaehlers seit Tagesbeginn von `tag`, aus den Langzeitstatistiken
         wie der Verbrauch seit Vertragsbeginn (siehe _pick_verbrauch_delta()). Der Stand am
@@ -2392,6 +2486,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         prognose_linear: float | None = None  # die lineare Hochrechnung, wenn eine andere Methode gilt
         prognose_historie: dict[str, Any] | None = None
         prognose_profil: dict[str, Any] | None = None
+        profil_liste: list[float] | None = None
+        prognose_monate: dict[str, Any] | None = None
+        prognose_wechsel: dict[str, Any] | None = None
         prognose_preis: float | None = None  # der Mischpreis der Prognose, wenn er sich verschiebt
         prognose_verwendet = PROGNOSE_LINEAR
         abschlag_anpassung_empfohlen: float | None = None
@@ -2601,9 +2698,56 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
                     if prognose_profil is not None:
                         prognose_profil["profil"] = "eigen" if eigenes else "standard"
+                        profil_liste = eigenes or forecast.STANDARDPROFILE[sparte]
                         prognose_linear = verbrauch_hochgerechnet
                         verbrauch_hochgerechnet = prognose_profil["verbrauch"]
                         prognose_verwendet = PROGNOSE_PROFIL
+                # Monatsliste der Restlaufzeit und Preisaenderung innerhalb der Laufzeit (beides freiwillig: nur mit
+                # einer gewaehlten Prognose-Methode oder einem eingetragenen Preiswechsel)
+                wechsel = _parse_date(data.get(CONF_PREIS_AENDERUNG_DATUM))
+                preis_neu = _f(data.get(CONF_ARBEITSPREIS_NEU))
+                ende_prognose = ende if ende is not None else beginn + timedelta(days=365)
+                wechsel_ok = bool(
+                    wechsel is not None
+                    and preis_neu is not None
+                    and sparte in (SPARTE_ELECTRICITY, GAS_SPARTE)
+                    and not data.get(CONF_TIERED)
+                    and autark is None
+                    and prognose_preis is None
+                    and arbeitspreis is not None
+                    and arbeitspreis == _f(data.get(CONF_ARBEITSPREIS))  # kein dynamischer Tarif
+                    and heute < wechsel < ende_prognose
+                )
+                if (
+                    (data.get(CONF_PROGNOSE_METHODE) not in (None, "", PROGNOSE_LINEAR) or wechsel_ok)
+                    and autark is None
+                    and verbrauch_sensor
+                    and verbrauch_bisher is not None
+                    and verbrauch_hochgerechnet is not None
+                ):
+                    preis_basis = (
+                        prognose_preis
+                        if prognose_preis is not None
+                        else (arbeitspreis_gesamt_wasser if sparte == WASSER_SPARTE and arbeitspreis_gesamt_wasser is not None else arbeitspreis)
+                    )
+                    sensoren = [verbrauch_sensor]
+                    if sparte == SPARTE_ELECTRICITY_HT_NT and data.get(CONF_VERBRAUCH_SENSOR_NT):
+                        sensoren.append(data[CONF_VERBRAUCH_SENSOR_NT])
+                    if sparte == WASSER_SPARTE and data.get(CONF_AUSSENZAEHLER):
+                        sensoren = []  # Garten und Pool verteilen sich anders als der Hauptzaehler: nach Tagen
+                    prognose_monate = await self._prognose_monate(
+                        data, beginn, heute, ende, sensoren, verbrauch_bisher, verbrauch_hochgerechnet,
+                        prognose_verwendet, profil_liste, preis_basis,
+                        wechsel if wechsel_ok else None, preis_neu if wechsel_ok else None,
+                        (brennwert * zustandszahl) if (sparte == GAS_SPARTE and brennwert and zustandszahl) else 1.0,
+                    )
+                    if prognose_monate is not None and wechsel_ok and prognose_monate["preis_gemischt"] is not None:
+                        prognose_preis = prognose_monate["preis_gemischt"]
+                        prognose_wechsel = {
+                            "datum": wechsel.isoformat(),
+                            "arbeitspreis_neu": preis_neu,
+                            "arbeitspreis_gemischt": prognose_preis,
+                        }
                 # Bei Gas: m³ hochgerechnet → kWh
                 if sparte == GAS_SPARTE and brennwert and zustandszahl:
                     verbrauch_kwh_real = round(
@@ -2861,6 +3005,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "prognose_linear": prognose_linear,
             "prognose_historie": prognose_historie,
             "prognose_profil": prognose_profil,
+            "prognose_monate": prognose_monate["monate"] if prognose_monate else None,
+            "prognose_verteilung": prognose_monate["verteilung"] if prognose_monate else None,
+            "prognose_preiswechsel": prognose_wechsel,
             "aussenzaehler": aussen.get("liste") or [],
             "garten_verbrauch": aussen.get("garten_verbrauch"),
             "garten_kosten": aussen.get("garten_kosten"),

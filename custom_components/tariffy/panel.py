@@ -71,6 +71,16 @@ DATA_KEY = f"{DOMAIN}_panel"
 # Values shown by the panel. Deliberately a whitelist: the panel is visible to
 # every user, so customer number, meter numbers, MaLo-ID, notification target
 # and internal flags are not sent.
+# Nur mit einer gewaehlten Prognose-Methode oder einem Preiswechsel Teil der Nutzdaten (Bestandsvertraege behalten
+# genau ihre bisherigen Felder).
+PROGNOSE_FELDER = (
+    "prognose_methode",
+    "prognose_methode_verwendet",
+    "prognose_monate",
+    "prognose_verteilung",
+    "prognose_preiswechsel",
+)
+
 CONTRACT_FIELDS = (
     "sparte",
     "anbieter",
@@ -234,6 +244,9 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     payload: dict[str, Any] = {"entry_id": entry.entry_id, "title": entry.title}
     for key in CONTRACT_FIELDS:
         payload[key] = _json_safe(data.get(key))
+    if data.get("prognose_monate"):
+        for key in PROGNOSE_FELDER:
+            payload[key] = _json_safe(data.get(key))
     if admin:
         for key in PERSOENLICH:
             payload[key] = _json_safe(entry.data.get(key)) or None

@@ -138,3 +138,51 @@ def profil_prognose(
     if ergebnis is None:
         return None
     return {**ergebnis, "ref_bisher": round(ref_bisher, 1), "ref_rest": round(ref_rest, 1)}
+
+
+def segmente(heute: date, ende: date, wechsel: date | None = None) -> list[tuple[date, date]]:
+    """Der Rest der Laufzeit [heute, ende) in Stuecke, geteilt an jedem Monatsanfang und am Preiswechsel."""
+    if not heute < ende:
+        return []
+    grenzen = {heute, ende}
+    tag = date(heute.year, heute.month, 1)
+    while tag < ende:
+        if tag > heute:
+            grenzen.add(tag)
+        tag = date(tag.year + (tag.month == 12), tag.month % 12 + 1, 1)
+    if wechsel is not None and heute < wechsel < ende:
+        grenzen.add(wechsel)
+    ordnung = sorted(grenzen)
+    return list(zip(ordnung, ordnung[1:]))
+
+
+def anteile(gewichte: list[float]) -> list[float] | None:
+    """Gewichte auf Anteile (Summe 1) normieren; None, wenn nichts zu verteilen ist."""
+    summe = sum(gewichte)
+    if not gewichte or summe <= 0 or any(g < 0 for g in gewichte):
+        return None
+    return [g / summe for g in gewichte]
+
+
+def monatsliste(
+    stuecke: list[tuple[date, date]],
+    verbrauch: list[float],
+    preise: list[float | None],
+) -> list[dict[str, Any]]:
+    """Je Monat der Restlaufzeit: erwarteter Verbrauch und Arbeitskosten (ohne Grundpreis)."""
+    monate: dict[str, dict[str, Any]] = {}
+    for (von, _bis), v, preis in zip(stuecke, verbrauch, preise):
+        eintrag = monate.setdefault(f"{von.year:04d}-{von.month:02d}", {"verbrauch": 0.0, "kosten": 0.0 if preise else None})
+        eintrag["verbrauch"] += v
+        if preis is not None and eintrag["kosten"] is not None:
+            eintrag["kosten"] += v * preis
+        elif preis is None:
+            eintrag["kosten"] = None
+    return [
+        {
+            "monat": monat,
+            "verbrauch": round(e["verbrauch"], 1),
+            "kosten": None if e["kosten"] is None else round(e["kosten"], 2),
+        }
+        for monat, e in monate.items()
+    ]

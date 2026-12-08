@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.5] - 2026-12-08
+
+Fifth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Forecast by month, price change within the term, display in the panel (#155).** With a chosen forecast method the sensor "Refund / balance due at contract end" gets the attributes `prognose_monate` (expected consumption and energy costs for each month of the rest of the term), `prognose_verteilung` and, with a price change, `prognose_preiswechsel`. New optional fields **Price change during the term: from** and **New energy price** (electricity and gas with a single price): the forecast is split on that day and the costs at contract end use the average price. The panel shows method, distribution, price change and the months in the contract details (tab Contracts). New wiki page "Forecast" with examples and all fallback rules. **Without a chosen method or price change nothing changes**, the panel data of existing contracts stays exactly as it was.
+
 ## [1.33.3-rc.4] - 2026-12-08
 
 Fourth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.

@@ -42,6 +42,7 @@ PAIRS = {
     "Verbrauch-Messen": "EN-Measuring-Consumption",
     "PV-Autarkie": "EN-PV-Self-Sufficiency",
     "Abschlaege-und-Kosten": "EN-Payments-and-Costs",
+    "Prognose": "EN-Forecast",
     "Abschlagsverlauf-und-Einmalposten": "EN-Payment-History-and-One-off-Items",
     "Vertragsende-und-Wechsel": "EN-Contract-End-and-Switching",
     "Folgevertrag-oder-Verlaengern": "EN-Next-Contract-or-Renew",
