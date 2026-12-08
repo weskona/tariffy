@@ -108,7 +108,7 @@ Refund/balance due (contract end) = instalments over term − estimated cost
 
 ### Forecast from the meter history (optional)
 
-By default the forecast is **linear**. For **electricity** and **gas** with a consumption sensor you can choose **From last year's meter history** at **Forecast method** in the contract form. Tariffy then takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then:
+By default the forecast is **linear**. For **electricity** (including high/low tariff), **gas** and **water** with a consumption sensor you can choose **From last year's meter history** at **Forecast method** in the contract form. Tariffy then takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then:
 
 ```
 reference so far = consumption from (start − 1 year) to (today − 1 year)
@@ -121,7 +121,11 @@ forecast         = consumption so far + reference rest × k_eff
 
 The weight damps the factor: at the start of a term Tariffy has seen only a small part of the yearly consumption, so last year counts more. The more of the year is known, the more the current consumption counts. Everything that is based on the forecast (cost at contract end, balance, **Instalment adjustment (recommended)**) then uses this value. Cost so far and consumption so far do not change.
 
-**Requirements and fallback:** Tariffy needs the long-term statistics of your consumption sensor for the reference period (start, middle and end of the window last year). If they are missing, the meter is younger than a year, it counted nothing last year, the term is longer than a year or has no end and is older than a year, it **automatically stays with the linear forecast**. Together with **PV self-sufficiency**, the PV self-sufficiency applies. For electricity with high/low tariff and for water the option has no effect yet.
+**Requirements and fallback:** Tariffy needs the long-term statistics of your consumption sensor for the reference period (start, middle and end of the window last year). If they are missing, the meter is younger than a year, it counted nothing last year, the term is longer than a year or has no end and is older than a year, it **automatically stays with the linear forecast**. Together with **PV self-sufficiency**, the PV self-sufficiency applies.
+
+**High/low tariff:** Tariffy calculates each register (high and low tariff) on its own and adds the results. Both registers need statistics; if one lacks them, the forecast stays linear. The mixed price for the cost at contract end then follows the **forecast** ratio of high to low tariff instead of the one measured so far, so the price in the forecast can shift slightly.
+
+**Water:** The main meter is forecast as above. If you have **outdoor meters** (garden, pool), Tariffy forecasts each one with its own history (converted if the meter reports litres). An outdoor meter without statistics is extrapolated linearly on its own. Garden water is not charged as wastewater; the price in the forecast weights the wastewater and garden shares accordingly. If the main meter has no statistics, the forecast stays linear.
 
 With the option, the sensor **Refund / balance due at contract end** gets the attributes `prognose_methode_verwendet` (`historie`, or `linear` after a fallback), `prognose_linear` (the linear forecast for comparison) and `prognose_historie` (factor `k`, damped factor `k_eff`, reference values and reference period). Without the option nothing changes. The default is **Linear**, existing contracts stay as they are.
 

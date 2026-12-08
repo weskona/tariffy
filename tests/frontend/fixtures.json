@@ -2343,6 +2343,25 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -2919,6 +2938,25 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": "any"
+              }
+            }
+          },
+          {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
               }
             }
           },
@@ -6288,6 +6326,25 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
             "default": false,
             "name": "abschlag_warnung",
             "optional": true,
@@ -6735,6 +6792,25 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": 1.0
+              }
+            }
+          },
+          {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
               }
             }
           },

@@ -35,8 +35,11 @@ HISTORIE = 1800 + 800 * 1.3
 
 
 def _summen(tabelle):
-    async def fake(_hass, _entity, tag):
-        return tabelle.get(tag)
+    """Die Statistik-Summen: eine Tabelle {Tag: Summe} fuer alle Sensoren oder {Sensor: {Tag: Summe}}."""
+
+    async def fake(_hass, entity, tag):
+        je_sensor = any(isinstance(k, str) for k in tabelle)
+        return (tabelle.get(entity, {}) if je_sensor else tabelle).get(tag)
 
     return fake
 
@@ -146,18 +149,6 @@ async def test_pv_self_sufficiency_goes_first(contract):
     assert d["prognose_methode_verwendet"] == "linear" and d["prognose_historie"] is None
 
 
-async def test_the_dual_tariff_ignores_the_option(contract):
-    data = {**STROM, **HIST, "sparte": "electricity_ht_nt", "arbeitspreis_nacht": 0.2, "verbrauch_sensor_nt": "sensor.nt"}
-    _, d = await _setup(contract, data)
-    assert d["prognose_methode_verwendet"] == "linear" and d["prognose_historie"] is None
-
-
-async def test_water_ignores_the_option(contract):
-    data = {**STROM, **HIST, "sparte": "water"}
-    _, d = await _setup(contract, data)
-    assert d["prognose_methode_verwendet"] == "linear" and d["prognose_historie"] is None
-
-
 async def test_the_statistics_lookup_never_raises(hass):
     from custom_components.tariffy.coordinator import _get_summe_am_tag
 
@@ -165,7 +156,10 @@ async def test_the_statistics_lookup_never_raises(hass):
 
 
 # ---------------------------------------------------------------------------- the form and the contract data
-@pytest.mark.parametrize(("sparte", "step"), [("electricity", "energie"), ("gas", "gas")])
+@pytest.mark.parametrize(
+    ("sparte", "step"),
+    [("electricity", "energie"), ("gas", "gas"), ("electricity_ht_nt", "energie_ht_nt"), ("water", "wasser")],
+)
 async def test_the_form_offers_the_option_and_is_translated(hass, sparte, step):
     result = await _start(hass, sparte)
     assert result["step_id"] == step and "prognose_methode" in _keys(result)
@@ -177,7 +171,7 @@ async def test_the_form_offers_the_option_and_is_translated(hass, sparte, step):
         assert set(texts["selector"]["prognose_methode"]["options"]) == {"linear", "historie"}
 
 
-@pytest.mark.parametrize("sparte", ["water", "electricity_ht_nt", "internet"])
+@pytest.mark.parametrize("sparte", ["internet", "mobile", "insurance"])
 async def test_other_kinds_do_not_offer_it(hass, sparte):
     result = await _start(hass, sparte)
     assert "prognose_methode" not in _keys(result)
@@ -203,3 +197,132 @@ async def test_a_tariff_switch_keeps_the_option(contract):
             latest=(1000.0 + BISHER, 1000.0 + BISHER), offset=(1000.0, 1000.0),
         )
     assert entry.data["anbieter"] == "Neu" and entry.data["prognose_methode"] == "historie"
+
+
+# ------------------------------------------------------------------- Stufe 3: Hoch-/Niedertarif und Wasser
+NT = "sensor.netz_nt"
+HT_NT = {**STROM, "sparte": "electricity_ht_nt", "verbrauch_sensor_nt": NT, "arbeitspreis_nt": 0.20}
+# HT: bisher 900, Vorjahr 600 bis zum 1.7., 400 danach: k = 1,5, w = 0,6, k_eff = 1,3 -> 900 + 400 * 1,3 = 1420
+# NT: bisher 300, Vorjahr 300 und 400: k = 1, k_eff = 1 -> 300 + 400 = 700
+HT_TAB = {date(2025, 1, 1): 0.0, date(2025, 7, 1): 600.0, date(2025, 12, 31): 1000.0}
+NT_TAB = {date(2025, 1, 1): 0.0, date(2025, 7, 1): 300.0, date(2025, 12, 31): 700.0}
+
+
+async def _setup_ht_nt(contract, data, tabelle=None):
+    tabelle = tabelle if tabelle is not None else {NETZ: HT_TAB, NT: NT_TAB}
+    with patch(f"{COORDINATOR}._get_summe_am_tag", _summen(tabelle)):
+        return await contract.setup(
+            data, today="2026-07-01", latest=(900.0, 900.0), offset=(0.0, 0.0),
+            latest_nt=(300.0, 300.0), offset_nt=(0.0, 0.0),
+        )
+
+
+async def test_the_dual_tariff_is_forecast_per_register(contract):
+    _, d = await _setup_ht_nt(contract, {**HT_NT, **HIST})
+    assert d["prognose_methode_verwendet"] == "historie"
+    assert d["prognose_historie"]["ht"]["verbrauch"] == pytest.approx(1420.0, abs=0.1)
+    assert d["prognose_historie"]["nt"]["verbrauch"] == pytest.approx(700.0, abs=0.1)
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(2120.0, abs=0.2)
+    assert d["prognose_historie"]["preis"] == pytest.approx((1420 * 0.30 + 700 * 0.20) / 2120, abs=1e-5)
+
+
+async def test_the_dual_tariff_mix_price_follows_the_forecast(contract):
+    _, linear = await _setup_ht_nt(contract, HT_NT)
+    _, d = await _setup_ht_nt(contract, {**HT_NT, **HIST})
+    # linear: the mix of the measured period (900 : 300 -> 0.275); the history shifts it to the forecast mix
+    assert linear["prognose_methode_verwendet"] == "linear"
+    assert linear["arbeitspreis"] == pytest.approx(0.275, abs=1e-5)
+    assert d["prognose_historie"]["preis"] == pytest.approx(0.266981, abs=1e-5)
+    assert d["verbrauch_bisher"] == linear["verbrauch_bisher"] and d["kosten_bisher"] == linear["kosten_bisher"]
+
+
+@pytest.mark.parametrize(
+    "tabelle",
+    [
+        {NETZ: HT_TAB},  # the low tariff register has no statistics
+        {NT: NT_TAB},  # the high tariff register has none
+        {NETZ: HT_TAB, NT: {**NT_TAB, date(2025, 7, 1): 0.0}},  # nothing counted in the low tariff so far
+    ],
+)
+async def test_the_dual_tariff_needs_both_registers(contract, tabelle):
+    _, d = await _setup_ht_nt(contract, {**HT_NT, **HIST}, tabelle)
+    assert d["prognose_methode_verwendet"] == "linear" and d["prognose_historie"] is None
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(1200 / 181 * 364, abs=0.2)
+
+
+async def test_the_dual_tariff_without_the_option_is_unchanged(contract):
+    _, d = await _setup_ht_nt(contract, HT_NT)
+    assert d["prognose_methode"] == "linear" and d["prognose_historie"] is None
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(1200 / 181 * 364, abs=0.2)
+
+
+MAIN = "sensor.wasser_haupt"
+GARDEN = "sensor.wasser_garten"
+WASSER = {
+    "sparte": "water", "anbieter": "Stadtwerke", "arbeitspreis": 2.0, "grundpreis": 5.0, "abschlag": 30.0,
+    "beginn": "2026-01-01", "ende": "2026-12-31", "erinnerung_monate": "0", "verbrauch_sensor": MAIN,
+    "abwasser_typ": "price_per_unit", "arbeitspreis_abwasser": 3.0,
+}
+GARTEN = {"name": "Garten", "sensor": GARDEN}
+# Hauptzaehler: bisher 150, Vorjahr 100 bis zum 12.7. und 150 danach: k = 1,5, w = 0,4, k_eff = 1,2 -> 150 + 150 * 1,2 = 330
+MAIN_TAB = {date(2025, 1, 1): 0.0, date(2025, 7, 12): 100.0, date(2025, 12, 31): 250.0}
+# Garten: bisher 40, im Vorjahr 30 bis zum 12.7. und im Winter nichts mehr: k = 4/3, w = 1 -> 40 + 0
+GARTEN_TAB = {date(2025, 1, 1): 0.0, date(2025, 7, 12): 30.0, date(2025, 12, 31): 30.0}
+WASSER_HOCH = 330.0
+
+
+async def _setup_wasser(contract, hass, data, tabelle, garden=40.0, garden_unit="m³"):
+    hass.states.async_set(MAIN, "150", {"unit_of_measurement": "m³"})
+    hass.states.async_set(GARDEN, str(garden), {"unit_of_measurement": garden_unit})
+    with patch(f"{COORDINATOR}._get_summe_am_tag", _summen(tabelle)):
+        return await contract.setup(
+            data, today="2026-07-12", latest=(150.0, 150.0), offset=(0.0, 0.0),
+            extra={GARDEN: ((garden, garden), (0.0, 0.0))},
+        )
+
+
+async def test_water_without_an_outdoor_meter_uses_the_history(contract, hass):
+    _, d = await _setup_wasser(contract, hass, {**WASSER, **HIST}, {MAIN: MAIN_TAB})
+    assert d["prognose_methode_verwendet"] == "historie"
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(WASSER_HOCH, abs=0.1)
+    assert d["arbeitspreis_gesamt_wasser"] == pytest.approx(5.0)  # the price does not move
+
+
+async def test_water_with_an_outdoor_meter_forecasts_both_meters(contract, hass):
+    data = {**WASSER, **HIST, "_aussenzaehler": [GARTEN]}
+    _, d = await _setup_wasser(contract, hass, data, {MAIN: MAIN_TAB, GARDEN: GARTEN_TAB})
+    assert d["prognose_methode_verwendet"] == "historie"
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(WASSER_HOCH, abs=0.1)
+    # the garden is dry in winter: 40 m3 in the whole term, the rest (290) is wastewater at 5.0, the garden at 2.0
+    assert d["prognose_historie"]["garten_verbrauch"] == pytest.approx(40.0, abs=0.1)
+    assert d["prognose_historie"]["preis"] == pytest.approx((290 * 5.0 + 40 * 2.0) / 330, abs=1e-5)
+
+
+async def test_an_outdoor_meter_without_history_is_extrapolated_linearly(contract, hass):
+    data = {**WASSER, **HIST, "_aussenzaehler": [GARTEN]}
+    _, d = await _setup_wasser(contract, hass, data, {MAIN: MAIN_TAB})
+    garden = 40.0 / 192 * 364
+    assert d["prognose_methode_verwendet"] == "historie"
+    assert d["prognose_historie"]["garten_verbrauch"] == pytest.approx(garden, abs=0.2)
+    assert d["prognose_historie"]["preis"] == pytest.approx(((330 - garden) * 5.0 + garden * 2.0) / 330, abs=1e-4)
+
+
+async def test_an_outdoor_meter_in_litres_is_converted(contract, hass):
+    litres = {k: v * 1000 for k, v in GARTEN_TAB.items()}
+    data = {**WASSER, **HIST, "_aussenzaehler": [GARTEN]}
+    _, d = await _setup_wasser(contract, hass, data, {MAIN: MAIN_TAB, GARDEN: litres}, garden=40000.0, garden_unit="l")
+    assert d["prognose_historie"]["garten_verbrauch"] == pytest.approx(40.0, abs=0.1)
+
+
+async def test_water_without_the_main_history_stays_linear(contract, hass):
+    data = {**WASSER, **HIST, "_aussenzaehler": [GARTEN]}
+    _, d = await _setup_wasser(contract, hass, data, {GARDEN: GARTEN_TAB})
+    assert d["prognose_methode_verwendet"] == "linear" and d["prognose_historie"] is None
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(150 / 192 * 364, abs=0.2)
+
+
+async def test_water_without_the_option_is_unchanged(contract, hass):
+    data = {**WASSER, "_aussenzaehler": [GARTEN]}
+    _, d = await _setup_wasser(contract, hass, data, {MAIN: MAIN_TAB, GARDEN: GARTEN_TAB})
+    assert d["prognose_methode"] == "linear" and d["prognose_historie"] is None
+    assert d["verbrauch_hochgerechnet"] == pytest.approx(150 / 192 * 364, abs=0.2)

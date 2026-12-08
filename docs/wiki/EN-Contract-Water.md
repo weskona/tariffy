@@ -37,6 +37,7 @@ The second form is called **Water contract details**.
 | Wastewater charge | no | Price per unit, percentage or flat monthly rate, depending on the chosen type. |
 | Annual usage | no | Estimated annual consumption. Cost so far and forecast use the measured consumption. |
 | Consumption sensor (optional) | no | Sensor of your water meter; enables real consumption tracking. |
+| Forecast method | no | Default **Linear**. **From last year's meter history** forecasts the main and outdoor meters from the previous year, see [Forecast from the meter history](EN-Payments-and-Costs#forecast-from-the-meter-history-optional). |
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it. Takes priority over automatic detection. |
 | Warn if instalment is too low | no | Off by default. Works as described at [Contract electricity](EN-Contract-Electricity#the-form-fields). |
 | Warning threshold (€ balance due) | no | Default 50. |
