@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.8] - 2026-12-08
+
+Achter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Preiserhöhung vorab eintragen.** In den Details eines Vertrags mit Abschlägen gibt es im Block *Gezahlte Abschläge* den neuen Knopf **Änderung planen**: Trage den Tag in der Zukunft und den neuen Betrag je Zahlung ein (zum Beispiel eine für den 12. Januar angekündigte Preiserhöhung bei einem Streaming-Abo). Bis zu diesem Tag ändert sich nichts. Am Stichtag übernimmt Tariffy den neuen Betrag von selbst, rechnet die Zahlungen davor mit dem alten und ab dem Stichtag mit dem neuen Betrag und entfernt den Plan. Den Plan kannst Du jederzeit ändern oder entfernen. Er ist kein Folgevertrag. Bestehende Verträge und ihre Zahlen bleiben genau so, wie sie sind, solange Du keinen Plan einträgst.
+
 ## [1.33.3-rc.7] - 2026-12-08
 
 Siebter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

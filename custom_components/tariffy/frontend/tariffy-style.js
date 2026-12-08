@@ -216,7 +216,7 @@ tr.sub td:first-child { padding-left: 32px; }
 .term-instal { margin: 10px 0; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .term-instal summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
 .instal-future input { opacity: .55; cursor: not-allowed; }
-.once-add { margin-top: 8px; }
+.once-add { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
 .chart { margin-bottom: 22px; }
 .chart-ctl { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 14px; }
 .yr-pick { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }

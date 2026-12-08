@@ -7,6 +7,7 @@ This page explains two tools in the panel with which you adjust the numbers of a
 **Contents:**
 - [When you need the payment history](#when-you-need-the-payment-history)
 - [Entering the instalments paid](#entering-the-instalments-paid)
+- [Entering a price increase in advance](#entering-a-price-increase-in-advance)
 - [How Tariffy calculates the history](#how-tariffy-calculates-the-history)
 - [Earlier terms](#earlier-terms)
 - [One-time items](#one-time-items)
@@ -52,6 +53,18 @@ Error messages of the dialog:
 Only the payments where the amount changes are stored. Each entry consists of the date (**From**) and the amount **per month**. For quarterly payment Tariffy divides the entered amount by 3, for half-yearly by 6, for yearly by 12. An empty history deletes it, the instalment of the contract stays.
 
 > **Good to know:** If the instalment is changed later in the contract form and there is a history already, Tariffy appends a new entry with today's date. For a change on the same day it replaces the last entry.
+
+## Entering a price increase in advance
+
+If your provider has announced an increase (for example "from 12 Jan 2027 35.49 € instead of 33.49 €"), enter it now so that you do not forget it:
+
+1. In the **Instalments paid** block open **Plan a change**.
+2. Enter the day at **From** (it must be in the future and before the end of the contract) and the new **amount** per payment.
+3. Save. The block now shows a row with **From**, the date and the word **planned**.
+
+Until that day **nothing** changes: instalment, costs and forecast stay as they are. On the day Tariffy takes over the new amount by itself and counts the payments before it with the old amount and the ones from that day with the new one. That also holds if Home Assistant only notices the day later. **Edit planned change** changes the plan, **Remove plan** deletes it.
+
+This is **not a successor contract**: the contract goes on, only the amount changes. There is at most one planned change. A switch to a successor contract does not carry it over.
 
 ## How Tariffy calculates the history
 

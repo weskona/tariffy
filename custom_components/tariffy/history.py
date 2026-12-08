@@ -25,6 +25,7 @@ from . import coordinator as coord
 from .const import (
     ABSCHLAG_VERLAUF_MAX,
     CONF_ABSCHLAG,
+    CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ANBIETER,
     CONF_ARBEITSPREIS,
@@ -290,6 +291,7 @@ _RENEW_RESET = (
     "_abschlag_ab_datum",
     "_abschlag_vorheriger_wert",
     CONF_ABSCHLAG_VERLAUF,  # der Verlauf gehoert zur alten Laufzeit
+    CONF_ABSCHLAG_GEPLANT,
     "_abschlag_warnung_bestaetigt",
     "_abschlag_warnung_notify_gesendet",
     CONF_ARCHIVIERT,
@@ -452,6 +454,33 @@ def save_abschlag_verlauf(hass: HomeAssistant, entry: ConfigEntry, rows: Any) ->
     else:
         data[CONF_ABSCHLAG_VERLAUF] = [{"ab": tag.isoformat(), "betrag": betrag} for tag, betrag in plan]
         data[CONF_ABSCHLAG] = plan[-1][1]
+    hass.config_entries.async_update_entry(entry, data=data)
+
+
+def save_abschlag_geplant(hass: HomeAssistant, entry: ConfigEntry, row: Any) -> None:
+    """Merkt eine geplante Aenderung des Abschlags (Datum in der Zukunft, Betrag je Zahlung); leer entfernt sie.
+    Der Coordinator uebernimmt sie am Stichtag (siehe coordinator.abschlag_geplant_anwenden)."""
+    data = dict(entry.data)
+    if not row:
+        data.pop(CONF_ABSCHLAG_GEPLANT, None)
+        hass.config_entries.async_update_entry(entry, data=data)
+        return
+    abschlag = coord._f(data.get(CONF_ABSCHLAG))
+    if data.get(CONF_SPARTE) == SPARTE_LOAN or not abschlag or abschlag <= 0:
+        raise HistoryError("not_available")
+    if not isinstance(row, dict):
+        raise HistoryError("invalid_dates")
+    try:
+        tag = date.fromisoformat(str(row.get("ab")))
+    except ValueError as err:
+        raise HistoryError("invalid_dates") from err
+    ende = coord._parse_date(data.get(CONF_ENDE))
+    if tag <= dt_util.now().date() or (ende is not None and tag > ende):
+        raise HistoryError("invalid_dates")  # nur in der Zukunft und vor dem Vertragsende
+    betrag = _number(row.get("betrag"), "abschlag")
+    if betrag is None or betrag <= 0:
+        raise HistoryError("invalid_abschlag")
+    data[CONF_ABSCHLAG_GEPLANT] = {"ab": tag.isoformat(), "betrag": round(betrag / _intervall(entry), 6)}
     hass.config_entries.async_update_entry(entry, data=data)
 
 
