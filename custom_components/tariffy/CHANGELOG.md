@@ -7,6 +7,18 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.1] - 2026-12-08
+
+Erster Release Candidate von 1.33.3, nach beta.9 (die Beta-Nummer bleibt bei 9 oder darunter). Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Grundlage für eine saisonale Prognose (#155, Wunsch von Uhl23haos).** Neues Modul `forecast.py` mit der reinen Rechnung einer Prognose aus der eigenen Zähler-Historie (derselbe Zeitraum des Vorjahres, gedämpft nach dem schon gesehenen Anteil des Jahres). **Es ist noch nicht angebunden: An Sensoren und Zahlen ändert sich nichts.** Die lineare Prognose bleibt die einzige. Die nächsten Schritte machen daraus eine Option je Vertrag, standardmäßig aus.
+
+### Changed
+
+- **Wiki: warum die beiden empfohlenen Abschläge sich unterscheiden können.** Die Seite Abschläge und Kosten erklärt jetzt, dass „Abschlag (Empfohlen)“ auf der eingefrorenen letzten Laufzeit beruht und „Abschlag (Anpassung empfohlen)“ auf der linearen Hochrechnung der laufenden Laufzeit.
+
 ## [1.33.3-beta.9] - 2026-12-07
 
 Neunte Beta von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

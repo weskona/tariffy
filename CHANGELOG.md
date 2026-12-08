@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.1] - 2026-12-08
+
+First release candidate of 1.33.3, after beta.9 (the beta number stays at 9 or below). Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Groundwork for a seasonal forecast (#155, requested by Uhl23haos).** New module `forecast.py` with the pure calculation of a forecast from the meter's own history (the same period of the previous year, damped by the share of the year already seen). **It is not connected yet: nothing changes in any sensor or number.** The linear forecast stays the only one. The next steps will make it an option per contract, switched off by default.
+
+### Changed
+
+- **Wiki: why the two recommended instalments can differ.** The page Instalments and costs now explains that "Monthly payment (recommended)" is based on the frozen last term and "Instalment adjustment (recommended)" on the linear projection of the running term.
+
 ## [1.33.3-beta.9] - 2026-12-07
 
 Ninth beta of 1.33.3. Please report problems with the bug report form and mention this exact version.

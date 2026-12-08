@@ -131,6 +131,8 @@ Abschlag (Empfohlen) = (Verbrauch letzte Laufzeit × Arbeitspreis + Grundpreis �
 
 Hat ein Vertrag beides, zeigt die Spalte **Empfohlen** im Panel den **Abschlag (Empfohlen)**.
 
+**Warum beide Empfehlungen verschieden sein können:** Die beiden Sensoren haben verschiedene Grundlagen. **Abschlag (Empfohlen)** rechnet mit dem **eingefrorenen Verbrauch der letzten Laufzeit** und den Preisen des neuen Vertrags. **Abschlag (Anpassung empfohlen)** rechnet mit der **Hochrechnung der laufenden Laufzeit**, also dem Verbrauch bisher auf die ganze Laufzeit hochgerechnet, und zieht den schon gezahlten Abschlag ab. Die Hochrechnung ist **linear**: Sie nimmt an, dass der Verbrauch gleichmäßig über die Laufzeit verteilt ist. Bei Verbrauch, der stark von der Jahreszeit abhängt (Heizgas, Strom im Winter, Wasser mit Gartenzähler), liegt sie am Anfang einer Laufzeit deshalb oft weit daneben. Je mehr Tage vergangen sind, desto näher kommt sie der Wirklichkeit. Eine saisonale Prognose aus dem Verbrauch desselben Zeitraums im Vorjahr ist geplant (Issue 155); bis dahin bleibt es bei der linearen Rechnung.
+
 ## Warnung bei zu niedrigem Abschlag
 
 Pro Vertrag lässt sich eine Warnung einschalten (Strom, Gas, Wasser mit Verbrauchssensor):
