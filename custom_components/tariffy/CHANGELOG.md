@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.7] - 2026-12-08
+
+Siebter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Vertrag ohne Ende, älter als ein Jahr: die Hochrechnung zeigte weniger als der Verbrauch bisher (#141).** Ohne Vertragsende hat Tariffy immer aus dem Mittel seit Vertragsbeginn auf 365 Tage hochgerechnet. Ein Vertrag, der seit 14 Monaten läuft, zeigte so zum Beispiel 5.400 kWh bisher, aber 4.500 kWh hochgerechnet. Jetzt zählt der echte Verbrauch der letzten 365 Tage (bis gestern, aus der Langzeitstatistik). Ohne Statistik, mit PV-Autarkie und bei Verträgen mit Ende oder unter einem Jahr ändert sich nichts. Kostenprognose und Saldo rechnen mit dem neuen Wert.
+
 ## [1.33.3-rc.6] - 2026-12-08
 
 Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

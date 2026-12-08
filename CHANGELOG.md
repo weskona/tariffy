@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.7] - 2026-12-08
+
+Seventh release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Contract without an end, older than a year: the projection showed less than the consumption so far (#141).** Without a contract end Tariffy always projected onto 365 days from the average since the start, so a contract running for 14 months showed for example 5,400 kWh so far but 4,500 kWh projected. Now the actual consumption of the last 365 days (up to yesterday, from the long-term statistics) is used; without statistics, with PV self-sufficiency and for contracts with an end or younger than a year nothing changes. Cost forecast and balance use the new value.
+
 ## [1.33.3-rc.6] - 2026-12-08
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.

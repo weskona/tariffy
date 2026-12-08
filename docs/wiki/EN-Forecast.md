@@ -56,6 +56,10 @@ If a price change in the middle of the term is known (price adjustment by the su
 
 This applies to **electricity and gas with a single price**. It does not apply to tiered prices, dynamic tariffs, high/low tariff, water and PV self-sufficiency, nor when the date is already past or after the contract end; there it is ignored. **Cost so far** keeps using the current price. After the change you simply enter the new price as the energy price.
 
+## Contract without an end, older than a year
+
+If a contract has **no contract end** and has been running for **more than a year**, the consumption so far is larger than one year's consumption. Tariffy then no longer uses the average since the contract start (it distorts the seasons) but the **actual consumption of the last 365 days** (up to yesterday) from the long-term statistics of the consumption sensor. With high/low tariff both registers count. If the statistics are missing or nothing was counted, the previous calculation stays. With PV self-sufficiency and for contracts with an end nothing changes. The value then shows the annual consumption, even if the label says "at contract end".
+
 ## Where you see it
 
 - In the **panel**, tab **Contracts**, in the details of the contract: the block **Forecast of the rest of the term** with method, distribution, price change and the months.

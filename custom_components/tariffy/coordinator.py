@@ -2018,6 +2018,28 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             gemischt = round(preis + (preis_neu - preis) * neu / hoch, 6)
         return {"monate": monate, "verteilung": verteilung, "preis_gemischt": gemischt}
 
+    async def _verbrauch_letzte_12_monate(self, sensoren: list[str], heute: date) -> float | None:
+        """Verbrauch der letzten 365 Tage (bis gestern) aus der Langzeitstatistik, ueber alle Zaehler summiert.
+        None, wenn fuer einen Zaehler die Statistik fehlt oder nichts gezaehlt wurde (Zaehlertausch)."""
+        bis = heute - timedelta(days=1)  # bis gestern: der heutige Tag hat nach Mitternacht noch keinen Eintrag
+        von = bis - timedelta(days=365)
+        gesamt = 0.0
+        for sensor in sensoren:
+            summen: list[float] = []
+            for tag in (von, bis):
+                schluessel = (sensor, tag)
+                if schluessel not in self._summen_vorjahr:
+                    wert = await _get_summe_am_tag(self.hass, sensor, tag)
+                    if wert is None:
+                        return None
+                    self._summen_vorjahr[schluessel] = wert
+                summen.append(self._summen_vorjahr[schluessel])
+            delta = (summen[1] - summen[0]) * await _einheit_faktor(self.hass, sensor)
+            if delta <= 0:
+                return None
+            gesamt += delta
+        return round(gesamt, 1)
+
     async def _verbrauch_seit(self, sensor_id: str, tag: date) -> float | None:
         """Verbrauch (kWh) eines Zaehlers seit Tagesbeginn von `tag`, aus den Langzeitstatistiken
         wie der Verbrauch seit Vertragsbeginn (siehe _pick_verbrauch_delta()). Der Stand am
@@ -2641,6 +2663,23 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 verbrauch_hochgerechnet = round(
                     verbrauch_bisher / tage_zaehler * vertrag_gesamttage, 1
                 )
+                # Ein Vertrag ohne Ende, der laenger als ein Jahr laeuft, hat keine Laufzeit von 365 Tagen mehr: der
+                # Verbrauch bisher reicht ueber ein Jahr, das Mittel seit Vertragsbeginn verzerrt die Jahreszeiten
+                # (#141). Dann zaehlt der echte Verbrauch der letzten 12 Monate; ohne Statistik bleibt es bei der
+                # bisherigen Rechnung. Mit PV-Autarkie bleibt alles wie bisher.
+                if (
+                    ende is None
+                    and vergangene_tage > 365
+                    and verbrauch_sensor
+                    and not data.get(CONF_PV_AUTARKIE)
+                    and sparte in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT, GAS_SPARTE, WASSER_SPARTE)
+                ):
+                    sensoren_jahr = [verbrauch_sensor]
+                    if sparte == SPARTE_ELECTRICITY_HT_NT and data.get(CONF_VERBRAUCH_SENSOR_NT):
+                        sensoren_jahr.append(data[CONF_VERBRAUCH_SENSOR_NT])
+                    jahr = await self._verbrauch_letzte_12_monate(sensoren_jahr, heute)
+                    if jahr is not None:
+                        verbrauch_hochgerechnet = jahr
                 # PV-Autarkie (optional, nur Strom): den Netzbezug der Restlaufzeit saisonal normalisieren
                 verbrauch_linear = verbrauch_hochgerechnet
                 autark = None
