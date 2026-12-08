@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.6] - 2026-12-08
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Glow card updated to v0.18.0** (community card by deepblue120, panel *Tariffy Glow*): light design, editing the history by hand, labels for one-off items and the last term.
+
 ## [1.33.3-rc.5] - 2026-12-08
 
 Fifth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.

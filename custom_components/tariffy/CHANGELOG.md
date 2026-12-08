@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.6] - 2026-12-08
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Glow-Karte auf v0.18.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*): helles Design, Historie von Hand pflegen, Beschriftungen der Einmalposten und der letzten Laufzeit.
+
 ## [1.33.3-rc.5] - 2026-12-08
 
 Fünfter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
