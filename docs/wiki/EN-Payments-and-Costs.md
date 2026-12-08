@@ -130,6 +130,8 @@ Monthly payment (recommended) = (consumption last term × unit price + base pric
 
 If a contract has both, the column **Recommended** in the panel shows the **Monthly payment (recommended)**.
 
+**Why the two recommendations can differ:** The two sensors have different bases. **Monthly payment (recommended)** uses the **frozen consumption of the last term** and the prices of the new contract. **Instalment adjustment (recommended)** uses the **projection of the running term**, that is the consumption so far extrapolated to the whole term, and subtracts the instalments already paid. The projection is **linear**: it assumes the consumption is spread evenly over the term. For consumption that depends strongly on the season (heating gas, electricity in winter, water with a garden meter) it is therefore often far off at the start of a term. The more days have passed, the closer it gets to reality. A seasonal forecast from the consumption of the same period of the previous year is planned (issue 155); until then the linear calculation stays.
+
 ## Warning for a low instalment
 
 A warning can be switched on per contract (electricity, gas, water with a consumption sensor):
