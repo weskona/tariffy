@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.4-rc.2] - 2026-12-08
+
+Second release candidate of 1.33.4. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Tariffy Glow on a phone: no way back to the menu (#141).** The Glow panel had no menu button on narrow screens, so on an iPhone one could only leave it by closing the whole app. The panel now shows the Home Assistant menu button on narrow screens, like the classic panel. On wide screens nothing changes.
+- **Water contract without an end, in its first year: "lower the instalment to half" (#141).** A few weeks before the end of the first year the whole expected credit fell on one month, and the classic panel recommended an instalment far too low. Because such a contract has no remaining days, the panel did not use the amount for the next term that Tariffy already calculates. It now says that the contract year is almost over and shows what fits for the next year. Contracts with an end are unchanged.
+- **Contract without an end, older than a year: clearer label.** The value that was labelled "Projected for the term" is the consumption of the last 365 days. The panel now says **Last 365 days** (and in the list "last 365 days"). Other contracts are unchanged.
+
 ## [1.33.4-rc.1] - 2026-12-08
 
 First release candidate of 1.33.4 (the series 1.33.3 reached its last pre-release number). Please report problems with the bug report form and mention this exact version.

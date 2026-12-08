@@ -7,6 +7,8 @@ from unittest.mock import patch
 
 import pytest
 
+from .test_panel import frontend_env  # noqa: F401  (fixture)
+
 COORDINATOR = "custom_components.tariffy.coordinator"
 NETZ = "sensor.netz"
 NT = "sensor.netz_nt"
@@ -89,3 +91,20 @@ async def test_the_dual_tariff_adds_both_registers(contract):
     assert d["verbrauch_hochgerechnet"] == pytest.approx(5000.0 + 700.0)
     _, kein = await _setup(contract, data, {NETZ: JAHR})  # the low tariff register has no statistics
     assert kein["verbrauch_hochgerechnet"] != pytest.approx(5700.0)
+
+
+async def test_the_flag_marks_a_rolling_year_only_when_it_is_used(contract):
+    _, d = await _setup(contract, OFFEN)
+    assert d["verbrauch_rollierend"] is True
+    for tabelle, extra in (({}, {}), (JAHR, {"ende": "2027-09-30"}), (JAHR, {"beginn": "2026-01-01"})):
+        _, d = await _setup(contract, {**OFFEN, **extra}, tabelle)
+        assert d["verbrauch_rollierend"] is False
+
+
+@pytest.mark.parametrize(("tabelle", "erwartet"), [(JAHR, True), ({}, False)])
+async def test_the_panel_gets_the_flag_only_for_a_rolling_year(frontend_env, contract, hass, hass_ws_client, tabelle, erwartet):  # noqa: F811
+    client = await hass_ws_client()
+    await _setup(contract, OFFEN, tabelle)
+    await client.send_json_auto_id({"type": "tariffy/contracts"})
+    contracts = (await client.receive_json())["result"]["contracts"]
+    assert contracts and all(("verbrauch_rollierend" in c) is erwartet for c in contracts)

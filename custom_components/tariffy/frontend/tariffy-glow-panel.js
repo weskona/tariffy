@@ -10,16 +10,44 @@ class TariffyGlowPanel extends HTMLElement {
     this._hass = null;
     this._card = null;
     this._loading = null;
+    this._narrow = false;
+    this._bar = null;
+    this._button = null;
   }
 
   set hass(hass) {
     this._hass = hass;
     if (this._card) this._card.hass = hass;
+    if (this._button) this._button.hass = hass;
   }
 
   set panel(_panel) {}
 
-  set narrow(_narrow) {}
+  // Auf einem schmalen Bildschirm (Handy) ist die Seitenleiste von Home Assistant ausgeblendet; ohne den
+  // Menue-Knopf kommt man aus dem Panel nicht mehr zurueck (wie im bisherigen Tariffy-Panel).
+  set narrow(narrow) {
+    this._narrow = Boolean(narrow);
+    this._syncMenu();
+  }
+
+  _syncMenu() {
+    if (!this._card) return;
+    const want = this._narrow && customElements.get("ha-menu-button");
+    if (want && !this._bar) {
+      this._button = Object.assign(document.createElement("ha-menu-button"), { hass: this._hass, narrow: this._narrow });
+      this._bar = document.createElement("div");
+      this._bar.style.cssText = "position:sticky;top:0;z-index:5;display:flex;align-items:center;padding:4px 8px;"
+        + "background:var(--card-background-color,var(--primary-background-color,#fff));color:var(--primary-text-color,inherit)";
+      this._bar.appendChild(this._button);
+      this.insertBefore(this._bar, this._card);
+    } else if (!want && this._bar) {
+      this._bar.remove();
+      this._bar = null;
+      this._button = null;
+    } else if (this._button) {
+      this._button.narrow = this._narrow;
+    }
+  }
 
   connectedCallback() {
     if (this._card || this._loading) return;
@@ -41,6 +69,7 @@ class TariffyGlowPanel extends HTMLElement {
     this._card.setConfig({ type: "custom:tariffy-glow" });
     if (this._hass) this._card.hass = this._hass;
     this.replaceChildren(this._card);
+    this._syncMenu();
   }
 }
 
