@@ -40,7 +40,8 @@ The second form is called **Gas details** ("Prices, usage (m³) and conversion t
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it. Takes priority over automatic detection. |
 | Calorific value (kWh/m³) | yes | Calorific value Hs in kWh per unit, printed on your gas bill (default 11.0). |
 | State number (Z) | yes | Conversion factor Z for gas volume, printed on your gas bill (usually 0.9 to 1.0; default 0.95). |
-| Forecast method | no | Default **Linear**. **From last year's meter history** takes the rest of the term from the same period of the previous year and needs the long-term statistics of the consumption sensor, see [Forecast from the meter history](EN-Payments-and-Costs#forecast-from-the-meter-history-optional). |
+| Forecast method | no | Default **Linear**. Also **From last year's meter history**, the **average of the last two or three years** and **Annual usage with monthly profile** (needs no statistics, but the field **Annual usage**). See [Forecast from the meter history](EN-Payments-and-Costs#forecast-from-the-meter-history-optional). |
+| Own monthly shares (%) | no | Only for the monthly profile: twelve values for January to December, separated by spaces or semicolons. Empty uses a standard profile. |
 | Warn if instalment is too low | no | Off by default. Works as described at [Contract electricity](EN-Contract-Electricity#the-form-fields). |
 | Warning threshold (€ balance due) | no | Default 50. |
 | Sign-up bonus (€) | no | Stored, but does not enter the cost. For a bonus in the balance use a one-off item. |

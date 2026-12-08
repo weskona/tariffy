@@ -37,7 +37,8 @@ Das zweite Formular heißt **Wasservertrag Details**.
 | Abwassergebühr | nein | Betrag pro Einheit, Prozentsatz oder Monatspauschale, je nach gewähltem Typ. |
 | Jahresverbrauch | nein | Geschätzter Jahresverbrauch. Kosten bisher und Prognose rechnen mit dem gemessenen Verbrauch. |
 | Verbrauchssensor (optional) | nein | Sensor Deines Wasserzählers; ermöglicht die echte Verbrauchsmessung. |
-| Prognose-Methode | nein | Voreinstellung **Linear**. **Aus der Zähler-Historie des Vorjahres** prognostiziert Haupt- und Außenzähler aus dem Vorjahr, siehe [Prognose aus der Zähler-Historie](Abschlaege-und-Kosten#prognose-aus-der-zähler-historie-optional). |
+| Prognose-Methode | nein | Voreinstellung **Linear**. Dazu **Aus der Zähler-Historie des Vorjahres**, das **Mittel der letzten zwei oder drei Jahre** und **Jahresverbrauch mit Monatsprofil** (ohne Statistik, braucht das Feld **Jahresverbrauch**). Alles dazu unter [Prognose aus der Zähler-Historie](Abschlaege-und-Kosten#prognose-aus-der-zähler-historie-optional). |
+| Eigene Monatsanteile (%) | nein | Nur für das Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon. Leer nimmt ein Standardprofil. |
 | Zählerstand bei Vertragsbeginn (optional) | nein | Dein genauer Zählerstand am Vertragsbeginn, falls Du ihn kennst. Hat Vorrang vor der automatischen Erkennung. |
 | Warnen, wenn Abschlag zu niedrig ist | nein | Aus nach der Voreinstellung. Wirkt wie bei [Vertrag Strom](Vertrag-Strom#die-formularfelder) beschrieben. |
 | Warnschwelle (€ Nachzahlung) | nein | Voreinstellung 50. |

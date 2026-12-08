@@ -2053,10 +2053,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -2354,10 +2368,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -2615,10 +2643,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -2953,10 +2995,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -2995,7 +3051,7 @@
           }
         ],
         "description_placeholders": null,
-        "errors": null,
+        "errors": {},
         "flow_id": "cflow-1",
         "handler": "tariffy",
         "last_step": null,
@@ -4680,10 +4736,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -5840,10 +5910,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -6337,10 +6421,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -6379,7 +6477,7 @@
           }
         ],
         "description_placeholders": null,
-        "errors": null,
+        "errors": {},
         "flow_id": "rflow-3",
         "handler": "tariffy",
         "last_step": null,
@@ -6807,10 +6905,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },
@@ -8232,10 +8344,24 @@
                 "multiple": false,
                 "options": [
                   "linear",
-                  "historie"
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
                 ],
                 "sort": false,
                 "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
               }
             }
           },

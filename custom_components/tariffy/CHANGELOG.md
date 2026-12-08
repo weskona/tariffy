@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.4] - 2026-12-08
+
+Vierter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Weitere Prognose-Methoden (#155).** Das Feld **Prognose-Methode** hat drei neue Auswahlmöglichkeiten: **Mittel der letzten zwei Jahre** und **Mittel der letzten drei Jahre** der Zähler-Historie (nur Jahre mit vollständiger Statistik, ein einzelnes Ausreißerjahr wird geglättet) und **Jahresverbrauch mit Monatsprofil** für Verträge ohne Statistik: Dein **Jahresverbrauch** wird nach einem Standardprofil (Haushaltsstrom, Heizgas, Wasser ohne Garten) oder nach Deinen eigenen zwölf Werten im neuen Feld **Eigene Monatsanteile (%)** auf die zwölf Monate verteilt. Das neue Attribut `prognose_profil` und die Zahl der Jahre in `prognose_historie.jahre` zeigen, was verwendet wurde. Fehlen Daten, bleibt es immer bei linear. **Ohne die Option ändert sich nichts**, weder bei bestehenden noch bei neuen Verträgen. Siehe Wiki-Seite Abschläge und Kosten.
+
 ## [1.33.3-rc.3] - 2026-12-08
 
 Dritter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
