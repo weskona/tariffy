@@ -2075,6 +2075,26 @@
             }
           },
           {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -2661,6 +2681,26 @@
               "text": {
                 "multiline": false,
                 "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
               }
             }
           },
@@ -4758,6 +4798,26 @@
             }
           },
           {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -5928,6 +5988,26 @@
               "text": {
                 "multiline": false,
                 "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
               }
             }
           },
@@ -8362,6 +8442,26 @@
               "text": {
                 "multiline": false,
                 "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
               }
             }
           },

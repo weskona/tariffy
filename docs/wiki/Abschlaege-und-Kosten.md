@@ -120,7 +120,7 @@ k_eff           = 1 + (k − 1) × w          (begrenzt auf 0,5 bis 2,0)
 Prognose        = Verbrauch bisher + Referenz Rest × k_eff
 ```
 
-Das Gewicht dämpft den Faktor: Am Anfang einer Laufzeit hat Tariffy erst einen kleinen Teil des Jahresverbrauchs gesehen, deshalb zählt das Vorjahr mehr. Je mehr vom Jahr bekannt ist, desto mehr zählt der aktuelle Verbrauch. Alles, was auf der Prognose beruht (Kosten zum Vertragsende, Saldo, **Abschlag (Anpassung empfohlen)**), nutzt dann diesen Wert. Bisherige Kosten und Verbrauch ändern sich nicht.
+Das Gewicht dämpft den Faktor: Am Anfang einer Laufzeit hat Tariffy erst einen kleinen Teil des Jahresverbrauchs gesehen, deshalb zählt das Vorjahr mehr. Je mehr vom Jahr bekannt ist, desto mehr zählt der aktuelle Verbrauch. Eine Übersicht mit Rückfall-Regeln, Monatsliste und Preisänderung steht auf [Prognose](Prognose). Alles, was auf der Prognose beruht (Kosten zum Vertragsende, Saldo, **Abschlag (Anpassung empfohlen)**), nutzt dann diesen Wert. Bisherige Kosten und Verbrauch ändern sich nicht.
 
 **Voraussetzungen und Rückfall:** Tariffy braucht die Langzeitstatistik Deines Verbrauchssensors für den Referenzzeitraum (Anfang, Mitte und Ende des Fensters im Vorjahr). Fehlt sie, ist der Zähler jünger als ein Jahr, hat er im Vorjahr nichts gezählt, reicht die Laufzeit über ein Jahr hinaus oder ist die Laufzeit ohne Ende und älter als ein Jahr, bleibt es **automatisch bei der linearen Prognose**. Mit der **PV-Autarkie** zusammen gilt die PV-Autarkie. 
 

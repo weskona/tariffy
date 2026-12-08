@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.5] - 2026-12-08
+
+Fünfter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Prognose nach Monaten, Preisänderung innerhalb der Laufzeit, Anzeige im Panel (#155).** Mit einer gewählten Prognose-Methode bekommt der Sensor „Guthaben/Nachzahlung zum Vertragsende“ die Attribute `prognose_monate` (erwarteter Verbrauch und Arbeitskosten je Monat der Restlaufzeit), `prognose_verteilung` und bei einer Preisänderung `prognose_preiswechsel`. Neue freiwillige Felder **Preisänderung während der Laufzeit: ab** und **Neuer Arbeitspreis** (Strom und Gas mit einem Preis): Die Prognose wird an diesem Tag geteilt, die Kosten zum Vertragsende rechnen mit dem Durchschnittspreis. Das Panel zeigt Methode, Verteilung, Preisänderung und die Monate in den Vertragsdetails (Tab Verträge). Neue Wiki-Seite „Prognose“ mit Beispielen und allen Rückfall-Regeln. **Ohne gewählte Methode und ohne Preisänderung ändert sich nichts**, die Panel-Daten bestehender Verträge bleiben genau wie bisher.
+
 ## [1.33.3-rc.4] - 2026-12-08
 
 Vierter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

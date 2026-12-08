@@ -30,7 +30,7 @@ Tariffy verwaltet Deine Energie- und Dienstleistungsverträge in Home Assistant:
 | Start | [Erste Schritte](Erste-Schritte) · [Verträge anlegen](Vertraege-Anlegen) |
 | Verträge je Sparte | [Strom](Vertrag-Strom) · [Gas](Vertrag-Gas) · [Wasser](Vertrag-Wasser) · [Internet und Mobilfunk](Vertrag-Internet-und-Mobilfunk) · [Streaming](Vertrag-Streaming) · [Versicherung](Vertrag-Versicherung) · [Leasing](Vertrag-Leasing) · [Kredit](Vertrag-Kredit) · [Hauskosten](Vertrag-Hauskosten) · [Sonstiges](Vertrag-Sonstiges) |
 | Verbrauch | [Verbrauch messen](Verbrauch-Messen) · [PV-Autarkie](PV-Autarkie) |
-| Abschläge und Kosten | [Abschläge und Kosten](Abschlaege-und-Kosten) · [Abschlagsverlauf und Einmalposten](Abschlagsverlauf-und-Einmalposten) |
+| Abschläge und Kosten | [Abschläge und Kosten](Abschlaege-und-Kosten) · [Prognose](Prognose) · [Abschlagsverlauf und Einmalposten](Abschlagsverlauf-und-Einmalposten) |
 | Vertragsende und Wechsel | [Vertragsende und Wechsel](Vertragsende-und-Wechsel) · [Folgevertrag oder Verlängern](Folgevertrag-oder-Verlaengern) · [Archiv und Historie](Archiv-und-Historie) |
 | Panel | [Übersicht](Panel-Uebersicht) · [Kosten](Panel-Kosten) · [Verträge](Panel-Vertraege) · [Historie](Panel-Historie) · [Sicherung](Panel-Sicherung) · [Rechte und Design](Panel-Rechte-und-Design) |
 | Referenz | [Sensoren](Sensoren-Referenz) · [Dashboard-Beispiele](Dashboard-Beispiele) · [Automationen](Automationen) |

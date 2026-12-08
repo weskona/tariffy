@@ -124,7 +124,9 @@
           "autarkie_sensor": "Autarkie-Sensor (%)",
           "autarkie_manuell": "Autarkie, eigene Werte (%)",
           "prognose_methode": "Prognose-Methode",
-          "prognose_profil": "Eigene Monatsanteile (%)"
+          "prognose_profil": "Eigene Monatsanteile (%)",
+          "preis_aenderung_datum": "Preisänderung während der Laufzeit: ab",
+          "arbeitspreis_neu": "Neuer Arbeitspreis"
         },
         "data_description": {
           "arbeitspreis": "Preis pro verbrauchter kWh — steht auf deiner Stromrechnung. Dient außerdem als Fallback, solange für den Preissensor unten noch keine Statistik vorliegt",
@@ -147,7 +149,9 @@
           "autarkie_sensor": "Alternative zum Gesamtverbrauch: ein Sensor mit dem Autarkiegrad in % und Statistik (state_class measurement), zum Beispiel die Autarkie der Fronius-Integration. Es wird der Monatsmittelwert des Vorjahres genommen. Wird nicht benutzt, wenn der Gesamtverbrauch angegeben ist.",
           "autarkie_manuell": "Zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 10 10 25 50 70 80 85 80 60 35 15 10). Gilt für Monate ohne Daten und allein, wenn es keinen Sensor gibt (zum Beispiel im ersten Jahr einer PV-Anlage). Ein Wert für alle Monate wirkt nur neben einem Sensor als Ersatz.",
           "prognose_methode": "Optional. Wie der Verbrauch der ganzen Laufzeit prognostiziert wird. Linear (Voreinstellung) rechnet den bisherigen Verbrauch gleichmäßig hoch. Aus der Zähler-Historie des Vorjahres nimmt den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, skaliert danach, wie viel Du jetzt gegenüber damals verbrauchst; das Mittel aus zwei oder drei Jahren nimmt die Jahre mit vollständiger Statistik. Jahresverbrauch mit Monatsprofil verteilt Deinen geschätzten Jahresverbrauch auf die Monate und braucht keine Statistik, aber das Feld Jahresverbrauch. Die Historien-Methoden brauchen die Langzeitstatistik Deines Verbrauchssensors und fallen sonst auf linear zurück. Nicht zusammen mit PV-Autarkie.",
-          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte."
+          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte.",
+          "preis_aenderung_datum": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen.",
+          "arbeitspreis_neu": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen."
         }
       },
       "reconfigure_energie": {
@@ -191,7 +195,9 @@
           "autarkie_sensor": "Autarkie-Sensor (%)",
           "autarkie_manuell": "Autarkie, eigene Werte (%)",
           "prognose_methode": "Prognose-Methode",
-          "prognose_profil": "Eigene Monatsanteile (%)"
+          "prognose_profil": "Eigene Monatsanteile (%)",
+          "preis_aenderung_datum": "Preisänderung während der Laufzeit: ab",
+          "arbeitspreis_neu": "Neuer Arbeitspreis"
         },
         "data_description": {
           "arbeitspreis": "Preis pro verbrauchter kWh — steht auf deiner Stromrechnung. Dient außerdem als Fallback, solange für den Preissensor unten noch keine Statistik vorliegt",
@@ -214,7 +220,9 @@
           "autarkie_sensor": "Alternative zum Gesamtverbrauch: ein Sensor mit dem Autarkiegrad in % und Statistik (state_class measurement), zum Beispiel die Autarkie der Fronius-Integration. Es wird der Monatsmittelwert des Vorjahres genommen. Wird nicht benutzt, wenn der Gesamtverbrauch angegeben ist.",
           "autarkie_manuell": "Zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 10 10 25 50 70 80 85 80 60 35 15 10). Gilt für Monate ohne Daten und allein, wenn es keinen Sensor gibt (zum Beispiel im ersten Jahr einer PV-Anlage). Ein Wert für alle Monate wirkt nur neben einem Sensor als Ersatz.",
           "prognose_methode": "Optional. Wie der Verbrauch der ganzen Laufzeit prognostiziert wird. Linear (Voreinstellung) rechnet den bisherigen Verbrauch gleichmäßig hoch. Aus der Zähler-Historie des Vorjahres nimmt den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, skaliert danach, wie viel Du jetzt gegenüber damals verbrauchst; das Mittel aus zwei oder drei Jahren nimmt die Jahre mit vollständiger Statistik. Jahresverbrauch mit Monatsprofil verteilt Deinen geschätzten Jahresverbrauch auf die Monate und braucht keine Statistik, aber das Feld Jahresverbrauch. Die Historien-Methoden brauchen die Langzeitstatistik Deines Verbrauchssensors und fallen sonst auf linear zurück. Nicht zusammen mit PV-Autarkie.",
-          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte."
+          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte.",
+          "preis_aenderung_datum": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen.",
+          "arbeitspreis_neu": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen."
         }
       },
       "gas": {
@@ -252,7 +260,9 @@
           "jahresverbrauch_tag": "Jahresverbrauch Tag",
           "jahresverbrauch_nacht": "Jahresverbrauch Nacht",
           "prognose_methode": "Prognose-Methode",
-          "prognose_profil": "Eigene Monatsanteile (%)"
+          "prognose_profil": "Eigene Monatsanteile (%)",
+          "preis_aenderung_datum": "Preisänderung während der Laufzeit: ab",
+          "arbeitspreis_neu": "Neuer Arbeitspreis"
         },
         "data_description": {
           "gas_einheit": "Abrechnungseinheit laut Gasrechnung",
@@ -269,7 +279,9 @@
           "marktlokation": "Marktlokations-ID — steht auf der Gasrechnung",
           "preisgarantie": "Datum bis zu dem der Arbeitspreis garantiert ist",
           "prognose_methode": "Optional. Wie der Verbrauch der ganzen Laufzeit prognostiziert wird. Linear (Voreinstellung) rechnet den bisherigen Verbrauch gleichmäßig hoch. Aus der Zähler-Historie des Vorjahres nimmt den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, skaliert danach, wie viel Du jetzt gegenüber damals verbrauchst; das Mittel aus zwei oder drei Jahren nimmt die Jahre mit vollständiger Statistik. Jahresverbrauch mit Monatsprofil verteilt Deinen geschätzten Jahresverbrauch auf die Monate und braucht keine Statistik, aber das Feld Jahresverbrauch. Die Historien-Methoden brauchen die Langzeitstatistik Deines Verbrauchssensors und fallen sonst auf linear zurück. Nicht zusammen mit PV-Autarkie.",
-          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte."
+          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte.",
+          "preis_aenderung_datum": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen.",
+          "arbeitspreis_neu": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen."
         }
       },
       "reconfigure_gas": {
@@ -307,7 +319,9 @@
           "jahresverbrauch_tag": "Jahresverbrauch Tag",
           "jahresverbrauch_nacht": "Jahresverbrauch Nacht",
           "prognose_methode": "Prognose-Methode",
-          "prognose_profil": "Eigene Monatsanteile (%)"
+          "prognose_profil": "Eigene Monatsanteile (%)",
+          "preis_aenderung_datum": "Preisänderung während der Laufzeit: ab",
+          "arbeitspreis_neu": "Neuer Arbeitspreis"
         },
         "data_description": {
           "gas_einheit": "Abrechnungseinheit laut Gasrechnung",
@@ -324,7 +338,9 @@
           "marktlokation": "Marktlokations-ID — steht auf der Gasrechnung",
           "preisgarantie": "Datum bis zu dem der Arbeitspreis garantiert ist",
           "prognose_methode": "Optional. Wie der Verbrauch der ganzen Laufzeit prognostiziert wird. Linear (Voreinstellung) rechnet den bisherigen Verbrauch gleichmäßig hoch. Aus der Zähler-Historie des Vorjahres nimmt den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, skaliert danach, wie viel Du jetzt gegenüber damals verbrauchst; das Mittel aus zwei oder drei Jahren nimmt die Jahre mit vollständiger Statistik. Jahresverbrauch mit Monatsprofil verteilt Deinen geschätzten Jahresverbrauch auf die Monate und braucht keine Statistik, aber das Feld Jahresverbrauch. Die Historien-Methoden brauchen die Langzeitstatistik Deines Verbrauchssensors und fallen sonst auf linear zurück. Nicht zusammen mit PV-Autarkie.",
-          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte."
+          "prognose_profil": "Optional, nur für die Methode Jahresverbrauch mit Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon (zum Beispiel 17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5). Sie müssen nicht 100 ergeben. Leer nimmt ein Standardprofil der Sparte.",
+          "preis_aenderung_datum": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen.",
+          "arbeitspreis_neu": "Optional, nur für Strom und Gas mit einem Preis. Ab diesem Datum gilt für den Rest der Laufzeit ein neuer Preis. Tariffy teilt die Prognose an diesem Tag und rechnet die Kosten zum Vertragsende mit dem Mischpreis. Datum und neuen Preis immer zusammen eintragen."
         }
       },
       "pauschal": {
@@ -770,7 +786,8 @@
       "kredit_zins": "Trage den Sollzins oder den effektiven Jahreszins ein.",
       "pv_manuell": "Trage einen Wert oder zwölf Werte zwischen 0 und 100 ein, getrennt durch Leerzeichen oder Semikolon.",
       "pv_manuell_gleich": "Ohne Sensor ändert ein gleicher Wert für alle Monate nichts an der Prognose: Trage zwölf unterschiedliche Monatswerte (Januar bis Dezember) ein oder wähle einen Sensor.",
-      "prognose_profil": "Gib zwölf Werte für Januar bis Dezember ein (Zahlen ab 0, mindestens einer über 0), getrennt durch Leerzeichen oder Semikolon."
+      "prognose_profil": "Gib zwölf Werte für Januar bis Dezember ein (Zahlen ab 0, mindestens einer über 0), getrennt durch Leerzeichen oder Semikolon.",
+      "preis_wechsel": "Trage das Datum der Preisänderung und den neuen Preis zusammen ein oder lasse beides leer."
     }
   },
   "options": {

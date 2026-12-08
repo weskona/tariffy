@@ -119,7 +119,7 @@ k_eff            = 1 + (k − 1) × w          (limited to 0.5 to 2.0)
 forecast         = consumption so far + reference rest × k_eff
 ```
 
-The weight damps the factor: at the start of a term Tariffy has seen only a small part of the yearly consumption, so last year counts more. The more of the year is known, the more the current consumption counts. Everything that is based on the forecast (cost at contract end, balance, **Instalment adjustment (recommended)**) then uses this value. Cost so far and consumption so far do not change.
+The weight damps the factor: at the start of a term Tariffy has seen only a small part of the yearly consumption, so last year counts more. The more of the year is known, the more the current consumption counts. An overview with the fallback rules, the month list and the price change is on [Forecast](EN-Forecast). Everything that is based on the forecast (cost at contract end, balance, **Instalment adjustment (recommended)**) then uses this value. Cost so far and consumption so far do not change.
 
 **Requirements and fallback:** Tariffy needs the long-term statistics of your consumption sensor for the reference period (start, middle and end of the window last year). If they are missing, the meter is younger than a year, it counted nothing last year, the term is longer than a year or has no end and is older than a year, it **automatically stays with the linear forecast**. Together with **PV self-sufficiency**, the PV self-sufficiency applies.
 
