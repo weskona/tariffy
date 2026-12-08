@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.3-rc.9] - 2026-12-08
+
+Neunter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Folgevertrag, der am Tag einer Abbuchung beginnt: diese Zahlung wurde doppelt gezählt.** Bei einem monatlichen Pauschalvertrag (zum Beispiel ein Streaming-Abo, das am 12. abgebucht wird), dessen Folgevertrag am 12. beginnt, stand die Abbuchung dieses Tages in der alten Laufzeit und noch einmal als erste Zahlung der neuen. Die alte Laufzeit zählt jetzt nur bis zum Tag vor dem Beginn des Folgevertrags. Abbuchungen an früheren Tagen, Verträge ohne Folgevertrag und alle anderen Verträge bleiben genau so, wie sie sind.
+
 ## [1.33.3-rc.8] - 2026-12-08
 
 Achter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

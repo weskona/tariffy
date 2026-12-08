@@ -2543,8 +2543,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if sparte not in METERED_SPARTEN:
                 # Pauschalvertrag: gezaehlt werden die Abbuchungen (jede Rate am Tag der Zahlung, bei
                 # monatlicher Zahlung also am Monatstag des Beginns), nicht ein tagesgenauer Anteil
+                # Beginnt am Tag einer Abbuchung ein Folgevertrag, gehoert diese Abbuchung schon zu ihm: die
+                # laufende Laufzeit zaehlt nur bis zum Tag davor (sonst stuende sie in beiden Laufzeiten)
+                ende_zahlungen = ende
+                if wechsel is not None and wechsel > heute and (ende is None or ende >= wechsel):
+                    ende_zahlungen = wechsel - timedelta(days=1)
                 abschlag_bisher_gezahlt_wert, naechste_zahlung = _abschlag_nach_zahlungen(
-                    abschlag, ZAHLWEISE_MONATE[zahlweise], beginn, ende, heute, data
+                    abschlag, ZAHLWEISE_MONATE[zahlweise], beginn, ende_zahlungen, heute, data
                 )
                 if zahlweise == DEFAULT_ZAHLWEISE:
                     naechste_zahlung = None  # bei monatlicher Zahlung gibt es dazu keine Anzeige
