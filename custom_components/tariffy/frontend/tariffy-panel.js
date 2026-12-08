@@ -1329,6 +1329,7 @@ class TariffyPanel extends HTMLElement {
     if (dlg.mode === "once") { this._renderOnceDialog(); return; }
     if (dlg.mode === "instal") { this._renderInstalDialog(); return; }
     if (dlg.mode === "aussen") { this._renderAussenDialog(); return; }
+    if (dlg.mode === "plan") { this._renderPlanDialog(); return; }
     const busy = dlg.stage === "saving";
     const body = [h("h2", { id: "dlg-title", text: this._t({ edit: "dlgTitleEdit", create: "dlgTitleCreate", next: "dlgTitle" }[dlg.mode], { name: dlg.name }) })];
     const buttons = [];
@@ -1974,21 +1975,100 @@ class TariffyPanel extends HTMLElement {
     this._mountDialog(dlg, body, busy);
   }
 
+  // a change of the instalment that starts on a day in the future: Tariffy takes it over by itself on that day
+  _openPlan(c) {
+    this._closeFlow();
+    const spec = (name, kind, label, extra = {}) => ({
+      name, kind, label, required: true, min: null, domains: [], custom: false, options: [], initial: "", ...extra,
+    });
+    const plan = c.abschlag_geplant || null;
+    this._dlg = {
+      mode: "plan", stage: "form", id: c.entry_id, name: c.title, flowId: null, localize: () => "", asking: null, planned: Boolean(plan), c,
+      fields: [spec("ab", "date", this._t("planDate")), spec("betrag", "number", this._tc("instalAmount", c), { min: 0 })],
+      values: { ab: plan ? plan.ab : "", betrag: plan && isNum(plan.betrag_je_zahlung) ? String(plan.betrag_je_zahlung) : "" },
+      fieldErrors: {}, message: null,
+    };
+    this._renderPlanDialog();
+  }
+
+  async _savePlan(remove) {
+    const dlg = this._dlg;
+    let message = { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id };
+    if (!remove) {
+      const { values, errors } = this._collectFlow(dlg);
+      dlg.fieldErrors = errors;
+      dlg.message = null;
+      if (Object.keys(errors).length) { this._renderPlanDialog(); return; }
+      message = { ...message, row: { ab: values.ab, betrag: values.betrag } };
+    }
+    dlg.stage = "saving";
+    this._renderPlanDialog();
+    try {
+      await this._hass.callWS(message);
+    } catch (err) {
+      if (this._dlg !== dlg) return;
+      const code = String((err && (err.code || (err.body && err.body.code))) || "");
+      const key = `planErr_${code}`;
+      dlg.stage = "form";
+      dlg.message = I18N[this._lang][key] || I18N.en[key] ? this._t(key) : this._termError(err);
+      this._renderPlanDialog();
+      return;
+    }
+    if (this._dlg === dlg) this._closeFlow();
+    this._render();
+  }
+
+  _renderPlanDialog() {
+    const dlg = this._dlg;
+    if (!dlg) return;
+    const busy = dlg.stage === "saving";
+    const body = [
+      h("h2", { id: "dlg-title", text: this._t("planTitle") }),
+      h("p", { class: "hint", text: dlg.name }),
+      h("p", { class: "hint", text: this._t("planHint") }),
+      h("div", { class: "fields" }, dlg.fields.map((f) => {
+        const error = dlg.fieldErrors[f.name];
+        return h("label", { class: `fld${error ? " bad" : ""}`, for: `f-${f.name}` },
+          h("span", { class: "lbl", text: f.label }), this._fieldInput(dlg, f),
+          error ? h("div", { class: "ferr", text: error }) : null);
+      })),
+    ];
+    if (dlg.message) body.push(h("div", { class: "err", role: "alert", text: dlg.message }));
+    const buttons = [
+      h("button", { class: "btn go", type: "button", disabled: busy ? "" : null, text: this._t(busy ? "dlgSaving" : "dlgSave"), onclick: () => this._savePlan(false) }),
+      h("button", { class: "btn", type: "button", disabled: busy ? "" : null, text: this._t("actCancel"), onclick: () => this._closeFlow() }),
+    ];
+    if (dlg.planned) buttons.push(h("button", { class: "btn red", type: "button", disabled: busy ? "" : null, text: this._t("planRemove"), onclick: () => this._savePlan(true) }));
+    body.push(h("div", { class: "actions" }, buttons));
+    this._mountDialog(dlg, body, busy);
+    if (!dlg.focused) {
+      dlg.focused = true;
+      const first = this._dlgEl.querySelector("input, select");
+      if (first) first.focus();
+    }
+  }
+
   /* the "instalments paid" block of a contract */
   _instalSection(c) {
     // a contract billed monthly (no instalment) has no instalments to list
     if (c.sparte === "loan" || c.ohne_abschlag || !isNum(c.abschlag)) return null;
     const items = c.abschlagsverlauf || [];
-    if (!items.length && !this._isAdmin) return null;
+    const planned = c.abschlag_geplant || null;
+    if (!items.length && !planned && !this._isAdmin) return null;
     // monthly (the usual case) needs no word, another interval is named
     const iv = c.zahlweise && c.zahlweise !== "monthly" ? this._t("interval")[c.zahlweise] || "" : "";
     const rows = items.map((e, i) => h("div", { class: "row once-row" },
       h("span", {}, `${this._t("instalFrom")} ${this._date(e.ab)}`, i === items.length - 1 ? h("span", { class: "t2", text: this._t("instalNow") }) : null),
       h("span", { text: `${this._money(e.betrag_je_zahlung, c.currency, { digits: 2 })}${iv ? ` ${iv}` : ""}` })));
+    const plannedRow = planned ? h("div", { class: "row once-row" },
+      h("span", {}, `${this._t("planFrom")} ${this._date(planned.ab)}`, h("span", { class: "t2", text: this._t("planPlanned") })),
+      h("span", { text: `${this._money(planned.betrag_je_zahlung, c.currency, { digits: 2 })}${iv ? ` ${iv}` : ""}` })) : null;
     return h("div", { class: "sec" }, h("h4", { text: this._tc("secInstal", c) }),
       rows.length ? rows : h("div", { class: "hint", text: this._tc("instalNone", c) }),
-      this._isAdmin ? h("div", { class: "once-add" }, h("button", { class: "btn", type: "button", onclick: () => this._openInstal(c) },
-        icon("edit"), this._tc(items.length ? "instalEdit" : "instalEnter", c))) : null);
+      plannedRow,
+      this._isAdmin ? h("div", { class: "once-add" },
+        h("button", { class: "btn", type: "button", onclick: () => this._openInstal(c) }, icon("edit"), this._tc(items.length ? "instalEdit" : "instalEnter", c)),
+        h("button", { class: "btn", type: "button", onclick: () => this._openPlan(c) }, icon("edit"), this._t(planned ? "planEdit" : "planAdd"))) : null);
   }
 
   /* ----- outdoor meters of a water contract (garden, pool, ...): not charged wastewater, administrators only ----- */

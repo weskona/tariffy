@@ -7,6 +7,7 @@ Diese Seite erklärt zwei Werkzeuge im Panel, mit denen Du die Zahlen eines Vert
 **Inhalt:**
 - [Wann Du den Abschlagsverlauf brauchst](#wann-du-den-abschlagsverlauf-brauchst)
 - [Gezahlte Abschläge eintragen](#gezahlte-abschläge-eintragen)
+- [Eine Preiserhöhung vorab eintragen](#eine-preiserhöhung-vorab-eintragen)
 - [Wie Tariffy den Verlauf rechnet](#wie-tariffy-den-verlauf-rechnet)
 - [Frühere Laufzeiten](#frühere-laufzeiten)
 - [Einmalposten](#einmalposten)
@@ -52,6 +53,18 @@ Fehlermeldungen des Dialogs:
 Gespeichert werden nur die Zahlungen, bei denen sich der Betrag ändert. Jeder Eintrag besteht aus dem Datum (**Ab**) und dem Betrag **pro Monat**. Bei vierteljährlicher Zahlung teilt Tariffy den eingetragenen Betrag durch 3, bei halbjährlicher durch 6, bei jährlicher durch 12. Ein leerer Verlauf löscht ihn, der Abschlag des Vertrags bleibt.
 
 > **Gut zu wissen:** Ändert sich der Abschlag später im Vertragsformular und es gibt schon einen Verlauf, hängt Tariffy einen neuen Eintrag mit dem heutigen Datum an. Bei einer Änderung am selben Tag ersetzt sie den letzten Eintrag.
+
+## Eine Preiserhöhung vorab eintragen
+
+Hat Dein Anbieter eine Erhöhung angekündigt (zum Beispiel „ab 12.01.2027 statt 33,49 € jetzt 35,49 €“), trägst Du sie jetzt schon ein, damit Du sie nicht vergisst:
+
+1. Öffne im Block **Gezahlte Abschläge** den Knopf **Änderung planen**.
+2. Trage bei **Ab** den Tag ein (er muss in der Zukunft und vor dem Vertragsende liegen) und den neuen **Betrag** je Zahlung.
+3. Speichere. Im Block steht jetzt eine Zeile mit **Ab** und dem Datum und dem Wort **geplant**.
+
+Bis zu diesem Tag ändert sich **nichts**: Abschlag, Kosten und Prognose bleiben wie sie sind. Am Stichtag übernimmt Tariffy den neuen Betrag von selbst, rechnet die Zahlungen davor mit dem alten Betrag und die ab dem Stichtag mit dem neuen. Das gilt auch, wenn Home Assistant den Tag erst später bemerkt. Mit **Geplante Änderung bearbeiten** änderst Du den Plan, mit **Plan entfernen** löschst Du ihn.
+
+Das ist **kein Folgevertrag**: Der Vertrag läuft weiter, nur der Betrag ändert sich. Es gibt immer höchstens eine geplante Änderung. Ein Wechsel auf einen Folgevertrag nimmt sie nicht mit.
 
 ## Wie Tariffy den Verlauf rechnet
 

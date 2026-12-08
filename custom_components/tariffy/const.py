@@ -245,6 +245,11 @@ EINMALPOSTEN_MAX = 50
 CONF_ABSCHLAG_VERLAUF = "_abschlag_verlauf"
 ABSCHLAG_VERLAUF_MAX = 60
 
+# Geplante Aenderung des Abschlags (interner Schluessel): {"ab": Datum in der Zukunft, "betrag": Monatsbetrag}.
+# Am Stichtag uebernimmt der Coordinator sie in den Vertrag (Abschlag oder Verlauf, rueckwirkend ab dem Stichtag);
+# davor aendert sich nichts. Ohne Eintrag bleibt alles wie bisher.
+CONF_ABSCHLAG_GEPLANT = "_abschlag_geplant"
+
 # Aussenzaehler eines Wasservertrags (interner Schluessel, nur Wasser): Liste aus
 # {name, sensor, start_wert, preis}. Ihr Verbrauch ist im Hauptzaehler enthalten und ist nicht
 # abwasserpflichtig (Garten, Pool, Bewaesserung).

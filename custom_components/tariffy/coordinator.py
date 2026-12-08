@@ -35,6 +35,7 @@ from .const import (
     SPARTE_LOAN,
     CONF_ABSCHLAG,
     CONF_ABSCHLAG_AB_DATUM,
+    CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
@@ -221,6 +222,58 @@ def abschlag_plan(data: dict[str, Any]) -> list[tuple[date, float]]:
             continue
         je_tag[tag] = betrag
     return sorted(je_tag.items())
+
+
+def abschlag_geplant(data: dict[str, Any]) -> tuple[date, float] | None:
+    """Die geplante Abschlagsaenderung (siehe const.CONF_ABSCHLAG_GEPLANT) oder None, wenn keine oder eine
+    unbrauchbare eingetragen ist."""
+    roh = data.get(CONF_ABSCHLAG_GEPLANT)
+    if not isinstance(roh, dict):
+        return None
+    tag = _parse_date(roh.get("ab"))
+    betrag = _f(roh.get("betrag"))
+    if tag is None or betrag is None or betrag <= 0 or betrag != betrag:
+        return None
+    return tag, betrag
+
+
+def abschlag_geplant_anwenden(data: dict[str, Any], heute: date) -> dict[str, Any] | None:
+    """Neue Vertragsdaten, sobald der Stichtag der geplanten Abschlagsaenderung erreicht ist; sonst None.
+    Der neue Betrag gilt ab dem Stichtag (auch wenn Home Assistant ihn erst spaeter bemerkt): mit einem
+    Abschlagsverlauf als weiterer Eintrag, sonst als Stempel wie bei einer Aenderung von Hand."""
+    if CONF_ABSCHLAG_GEPLANT not in data:
+        return None
+    geplant = abschlag_geplant(data)
+    neu = {key: value for key, value in data.items() if key != CONF_ABSCHLAG_GEPLANT}
+    if geplant is None:  # unbrauchbar (zum Beispiel aus einer Sicherung): verwerfen
+        return neu
+    ab, betrag = geplant
+    if ab > heute:
+        return None
+    alt = _f(data.get(CONF_ABSCHLAG))
+    beginn = _parse_date(data.get(CONF_BEGINN))
+    plan = abschlag_plan(data)
+    stempel = _parse_date(data.get(CONF_ABSCHLAG_AB_DATUM))
+    vorher = _f(data.get(CONF_ABSCHLAG_VORHERIGER_WERT))
+    zeilen: list[tuple[date, float]] | None = None
+    if plan:
+        zeilen = [(tag, wert) for tag, wert in plan if tag != ab]
+        zeilen.append((ab, betrag))
+    elif stempel and vorher and alt and beginn and beginn < stempel < ab:
+        # eine frueher von Hand geaenderte Zahlung bleibt erhalten: beides als Verlauf
+        zeilen = [(beginn, vorher), (stempel, alt), (ab, betrag)]
+    elif alt and alt > 0 and beginn and ab > beginn:
+        neu[CONF_ABSCHLAG_AB_DATUM] = ab.isoformat()
+        neu[CONF_ABSCHLAG_VORHERIGER_WERT] = alt
+    if zeilen is not None:
+        zeilen.sort()
+        neu[CONF_ABSCHLAG_VERLAUF] = [{"ab": tag.isoformat(), "betrag": round(wert, 6)} for tag, wert in zeilen]
+        aktuell = zeilen[-1][1]
+    else:
+        aktuell = betrag
+    if not plan or zeilen is None or zeilen[-1][0] == ab:
+        neu[CONF_ABSCHLAG] = aktuell
+    return neu
 
 
 def _abschlag_am(plan: list[tuple[date, float]], abschlag: float, tag: date) -> float:
@@ -2293,6 +2346,11 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._switch_now(_vll)
             nxt = {}
 
+        # Geplante Abschlagsaenderung: am Stichtag in den Vertrag uebernehmen
+        uebernommen = abschlag_geplant_anwenden(dict(self.entry.data), heute)
+        if uebernommen is not None:
+            self.hass.config_entries.async_update_entry(self.entry, data=uebernommen)
+
         data = dict(self.entry.data)
 
         # Rueckwaertskompatibilitaet: alte Sparten-Werte migrieren
@@ -3130,6 +3188,11 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 {"ab": tag.isoformat(), "betrag": round(betrag, 6), "betrag_je_zahlung": round(betrag * ZAHLWEISE_MONATE[zahlweise], 2)}
                 for tag, betrag in ([] if ohne_abschlag else abschlag_plan(data))
             ],
+            "abschlag_geplant": (
+                {"ab": geplant[0].isoformat(), "betrag_je_zahlung": round(geplant[1] * ZAHLWEISE_MONATE[zahlweise], 2)}
+                if (geplant := abschlag_geplant(data)) and not ohne_abschlag
+                else None
+            ),
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,

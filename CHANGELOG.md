@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3-rc.8] - 2026-12-08
+
+Eighth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Plan a price increase in advance.** In the details of a contract with instalments, the block *Instalments paid* has a new button **Plan a change**: enter the day in the future and the new amount per payment (for example a streaming price increase announced for 12 January). Until that day nothing changes; on the day Tariffy takes the new amount over by itself, counts the payments before it with the old amount and the ones from that day with the new one, and removes the plan. The plan can be edited or removed any time. It is not a successor contract. Existing contracts and their figures stay exactly as they are until you enter a plan.
+
 ## [1.33.3-rc.7] - 2026-12-08
 
 Seventh release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.
