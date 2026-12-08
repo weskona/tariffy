@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.4-rc.1] - 2026-12-08
+
+First release candidate of 1.33.4 (the series 1.33.3 reached its last pre-release number). Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **`prognose_linear` was empty when the chosen forecast method fell back to linear (#155).** With a forecast method chosen but no usable statistics (meter history too short or only coarse values), the forecast sensor showed `prognose_linear` as empty, although it is documented to always hold the linear value. It now holds the linear forecast whenever a method is chosen, so the methods can always be compared. Contracts without a chosen method (the default) are unchanged; they do not have these attributes.
+
 ## [1.33.3-rc.9] - 2026-12-08
 
 Ninth release candidate of 1.33.3. Please report problems with the bug report form and mention this exact version.

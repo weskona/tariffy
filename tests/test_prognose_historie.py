@@ -141,7 +141,8 @@ async def test_unusable_history_keeps_the_linear_forecast(contract, tabelle):
     _, d = await _setup(contract, {**STROM, **HIST}, tabelle)
     assert d["verbrauch_hochgerechnet"] == pytest.approx(LINEAR, abs=0.1)
     assert d["prognose_methode"] == "historie" and d["prognose_methode_verwendet"] == "linear"
-    assert d["prognose_historie"] is None and d["prognose_linear"] is None
+    assert d["prognose_historie"] is None
+    assert d["prognose_linear"] == pytest.approx(LINEAR, abs=0.1)  # the linear value is always there when a method is chosen
 
 
 async def test_a_term_longer_than_a_year_stays_linear(contract):

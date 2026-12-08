@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.4-rc.1] - 2026-12-08
+
+Erster Release Candidate von 1.33.4 (die Serie 1.33.3 hat ihre letzte Pre-Release-Nummer erreicht). Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **`prognose_linear` war leer, wenn die gewählte Prognose-Methode auf linear zurückfiel (#155).** Bei gewählter Methode, aber ohne brauchbare Statistik (Zählerhistorie zu kurz oder nur grobe Werte), zeigte der Prognose-Sensor `prognose_linear` leer, obwohl es laut Beschreibung immer den linearen Wert enthält. Jetzt steht dort bei gewählter Methode immer die lineare Prognose, damit sich die Methoden immer vergleichen lassen. Verträge ohne gewählte Methode (Standard) bleiben unverändert; sie haben diese Attribute nicht.
+
 ## [1.33.3-rc.9] - 2026-12-08
 
 Neunter Release Candidate von 1.33.3. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
