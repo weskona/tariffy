@@ -2804,6 +2804,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         prognose_linear = verbrauch_hochgerechnet
                         verbrauch_hochgerechnet = prognose_profil["verbrauch"]
                         prognose_verwendet = PROGNOSE_PROFIL
+                # Ist eine Methode gewaehlt, griff aber nicht (fehlende Statistik, zu junger Zaehler ...), ist die
+                # verwendete Hochrechnung die lineare: sie steht dann auch in `prognose_linear`, damit sich die
+                # Methoden immer vergleichen lassen
+                if (
+                    prognose_linear is None
+                    and autark is None
+                    and verbrauch_hochgerechnet is not None
+                    and data.get(CONF_PROGNOSE_METHODE) not in (None, "", PROGNOSE_LINEAR)
+                ):
+                    prognose_linear = verbrauch_hochgerechnet
                 # Monatsliste der Restlaufzeit und Preisaenderung innerhalb der Laufzeit (beides freiwillig: nur mit
                 # einer gewaehlten Prognose-Methode oder einem eingetragenen Preiswechsel)
                 wechsel = _parse_date(data.get(CONF_PREIS_AENDERUNG_DATUM))
