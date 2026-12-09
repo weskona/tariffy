@@ -2,6 +2,18 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## [0.20.0]
+
+### Hinzugefügt
+- **Prognose der Restlaufzeit (#5, Punkt 5):** Block im Vertrag und im Popup mit verwendeter Methode, gewählter Methode (wenn Tariffy auf linear zurückgefallen ist), Verteilung auf die Monate, Preisänderung mit Durchschnittspreis, einer kleinen Monatsgrafik und der Liste der Monate mit Verbrauch und Kosten. Er erscheint nur, wenn Tariffy `prognose_monate` liefert.
+- **Vorschau (#5, Punkt 1):** Hat ein Folgevertrag noch keinen Abschlag, schreibt die Vorschau den bisherigen Abschlag fort, damit der Monat nicht zu niedrig aussieht, und sagt es mit einem Hinweis. Ein zweiter Hinweis nennt Verträge mit Folgevertrag, aber ohne Ende des bisherigen Vertrags (dann zählt der Folgevertrag erst mit einem Ende).
+
+### Geändert
+- **Guthaben ohne Prognose (#5, Punkt 2):** Fehlt `prognose_real` (zum Beispiel bei einem kurzen Folgevertrag), gilt der Saldo von heute für Chip, Farbe und Wert in Liste, Übersicht und Hinweisen.
+
+### Geprüft
+- Die neuen Formularfelder (`prognose_methode` mit Optionstexten, `prognose_profil`, `preis_aenderung_datum`, `arbeitspreis_neu`, Fehlerschlüssel `prognose_profil` und `preis_wechsel`) und `next_saldo_uebernehmen` im Folgevertrag kommen aus dem Schema des Backends und werden von der Karte angezeigt. Das Häkchen „In der Prognose berücksichtigen“ im Einmalposten gibt es seit 0.17.0.
+
 ## [0.19.0]
 
 ### Hinzugefügt
