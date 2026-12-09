@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.4-rc.4] - 2026-12-09
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Glow card updated to v0.20.0** (community card by deepblue120, panel *Tariffy Glow*): the contract list can be sorted and grouped like the start page, a switch *Current | Extended* shows more values per contract, a block *Forecast of the rest of the term* (method, monthly breakdown, price change), the preview carries on the instalment of a successor contract that has none yet, and a balance without a forecast uses today's balance.
+
 ## [1.33.4-rc.3] - 2026-12-08
 
 Third release candidate of 1.33.4. Please report problems with the bug report form and mention this exact version.

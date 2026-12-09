@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.4-rc.4] - 2026-12-09
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Glow-Karte auf v0.20.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*): Die Vertragsliste lässt sich wie die Startseite sortieren und gruppieren, ein Umschalter *Aktuell | Erweitert* zeigt mehr Werte je Vertrag, ein Block *Prognose der Restlaufzeit* (Methode, Monatsaufteilung, Preisänderung), die Vorschau schreibt den Abschlag eines Folgevertrags ohne Abschlag fort, und ein Saldo ohne Prognose nimmt den Saldo von heute.
+
 ## [1.33.4-rc.3] - 2026-12-08
 
 Dritter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
