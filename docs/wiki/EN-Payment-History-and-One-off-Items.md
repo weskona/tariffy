@@ -123,7 +123,7 @@ What a one-time item changes:
 
 If you carried the balance of a term over to the next one, the row of the finished term in the history carries the note “→ carried into the next term”. The amount then stands in that term as a record and in the running contract as a carry-over item; adding up the balances of the table counts it twice. This is a display only.
 
-One-time items belong to the **contract**, not to a term. They stay at a tariff switch. With more than one item the block shows a row **Total over all terms** with the sum (without the automatic carry-over). An item dated before the start of the running term carries the note “earlier term”; it only counts in the total cost over all terms, not in the balance of the running contract. A streaming contract only shows the block once it has items.
+One-time items belong to the **contract**, not to a term. They stay at a tariff switch. With more than one item the block shows a row **Total over all terms** with the sum (without the automatic carry-over). An item dated before the start of the running term carries the note “earlier term”; it only counts in the total cost over all terms, not in the balance of the running contract. A streaming contract has the block too, for example for cashback you received (as a credit with a positive amount).
 
 ## Example
 

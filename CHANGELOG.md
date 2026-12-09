@@ -18,6 +18,8 @@ Release candidate of the next version. Please report problems with the bug repor
 ### Fixed
 
 - **History marks a balance that was carried into the next term (#141).** If you carried the balance of a term over to the next one, the finished term still shows its own balance and the running term shows it again as part of its balance. The row of the finished term now carries the note "→ carried into the next term", so the amount is not read as counted twice. Display only: nothing is stored or calculated differently.
+- **Gas contract without a meter sensor: the history shows the unit you chose (#169).** The consumption of a term was always shown in m³, even if you had chosen kWh in the gas settings. Without a sensor the panel now names the unit from the settings; with a sensor it still names the sensor's unit.
+- **Streaming: one-time items can be added (#168).** The block "One-time items" was hidden for a streaming contract that had none, so cashback could not be entered. It is shown now, a credit counts as a positive amount.
 
 ## [1.33.4-rc.3] - 2026-12-08
 

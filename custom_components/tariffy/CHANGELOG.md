@@ -18,6 +18,8 @@ Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerform
 ### Fixed
 
 - **Die Historie kennzeichnet einen Saldo, der in die nächste Laufzeit übertragen wurde (#141).** Wer den Saldo einer Laufzeit in die nächste übernommen hat, sieht ihn in der abgeschlossenen Laufzeit weiter und im laufenden Vertrag noch einmal als Teil des Saldos. Die Zeile der abgeschlossenen Laufzeit trägt jetzt den Hinweis „→ in die nächste Laufzeit übertragen“, damit der Betrag nicht als doppelt gezählt gelesen wird. Nur Anzeige: Es wird nichts anders gespeichert oder berechnet.
+- **Gasvertrag ohne Zähler-Sensor: Die Historie zeigt die gewählte Einheit (#169).** Der Verbrauch einer Laufzeit stand immer in m³, auch wenn Du in den Gas-Einstellungen kWh gewählt hattest. Ohne Sensor nennt das Panel jetzt die Einheit aus den Einstellungen; mit Sensor bleibt es bei der Einheit des Sensors.
+- **Streaming: Einmalposten lassen sich eintragen (#168).** Der Block „Einmalposten“ war bei einem Streaming-Vertrag ohne Posten ausgeblendet, deshalb ließ sich Cashback nicht erfassen. Er wird jetzt gezeigt, eine Gutschrift zählt als positiver Betrag.
 
 ## [1.33.4-rc.3] - 2026-12-08
 

@@ -123,7 +123,7 @@ Was ein Einmalposten verändert:
 
 Hast Du den Saldo einer Laufzeit in die nächste übernommen, trägt die Zeile der abgeschlossenen Laufzeit in der Historie den Hinweis „→ in die nächste Laufzeit übertragen“. Der Betrag steht dann in dieser Laufzeit als Protokoll und im laufenden Vertrag als Übertrag-Posten; zählst Du die Salden der Tabelle zusammen, zählst Du ihn doppelt. Das ist nur eine Anzeige.
 
-Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifwechsel bleiben sie erhalten. Bei mehr als einem Posten zeigt der Block eine Zeile **Summe über alle Laufzeiten** (ohne den automatischen Übertrag). Ein Posten mit einem Datum vor dem Beginn der laufenden Laufzeit trägt den Zusatz „frühere Laufzeit“; er zählt nur in den Kosten über alle Laufzeiten, nicht im Saldo des laufenden Vertrags. Ein Streaming-Vertrag zeigt den Block erst, wenn er schon Posten hat.
+Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifwechsel bleiben sie erhalten. Bei mehr als einem Posten zeigt der Block eine Zeile **Summe über alle Laufzeiten** (ohne den automatischen Übertrag). Ein Posten mit einem Datum vor dem Beginn der laufenden Laufzeit trägt den Zusatz „frühere Laufzeit“; er zählt nur in den Kosten über alle Laufzeiten, nicht im Saldo des laufenden Vertrags. Auch ein Streaming-Vertrag hat den Block, zum Beispiel für erhaltenes Cashback (als Gutschrift mit positivem Betrag).
 
 ## Beispiel
 
