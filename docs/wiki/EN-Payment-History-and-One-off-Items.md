@@ -121,6 +121,8 @@ What a one-time item changes:
 
 **The tick box "Count in the forecast"** is meant for a credit or an amount due that you take along from an earlier contract (for example when you only had to change the price and created a next contract for it). An item marked like this also counts in the **forecast at the contract end** and in the **instalment adjustment**, so the forecast does not show an amount due that does not know your credit. It does **not** count in the total cost, because it is neither a bonus nor a bill. The tick box **Carry over the balance (credit / amount due) of the previous term** creates exactly such an item at the switch, see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due).
 
+If you carried the balance of a term over to the next one, the row of the finished term in the history carries the note “→ carried into the next term”. The amount then stands in that term as a record and in the running contract as a carry-over item; adding up the balances of the table counts it twice. This is a display only.
+
 One-time items belong to the **contract**, not to a term. They stay at a tariff switch. With more than one item the block shows a row **Total over all terms** with the sum (without the automatic carry-over). An item dated before the start of the running term carries the note “earlier term”; it only counts in the total cost over all terms, not in the balance of the running contract. A streaming contract only shows the block once it has items.
 
 ## Example

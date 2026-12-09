@@ -15,6 +15,10 @@ Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerform
 
 - **Glow-Karte auf v0.20.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*): Die Vertragsliste lässt sich wie die Startseite sortieren und gruppieren, ein Umschalter *Aktuell | Erweitert* zeigt mehr Werte je Vertrag, ein Block *Prognose der Restlaufzeit* (Methode, Monatsaufteilung, Preisänderung), die Vorschau schreibt den Abschlag eines Folgevertrags ohne Abschlag fort, und ein Saldo ohne Prognose nimmt den Saldo von heute.
 
+### Fixed
+
+- **Die Historie kennzeichnet einen Saldo, der in die nächste Laufzeit übertragen wurde (#141).** Wer den Saldo einer Laufzeit in die nächste übernommen hat, sieht ihn in der abgeschlossenen Laufzeit weiter und im laufenden Vertrag noch einmal als Teil des Saldos. Die Zeile der abgeschlossenen Laufzeit trägt jetzt den Hinweis „→ in die nächste Laufzeit übertragen“, damit der Betrag nicht als doppelt gezählt gelesen wird. Nur Anzeige: Es wird nichts anders gespeichert oder berechnet.
+
 ## [1.33.4-rc.3] - 2026-12-08
 
 Dritter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

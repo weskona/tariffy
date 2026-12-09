@@ -15,6 +15,10 @@ Release candidate of the next version. Please report problems with the bug repor
 
 - **Glow card updated to v0.20.0** (community card by deepblue120, panel *Tariffy Glow*): the contract list can be sorted and grouped like the start page, a switch *Current | Extended* shows more values per contract, a block *Forecast of the rest of the term* (method, monthly breakdown, price change), the preview carries on the instalment of a successor contract that has none yet, and a balance without a forecast uses today's balance.
 
+### Fixed
+
+- **History marks a balance that was carried into the next term (#141).** If you carried the balance of a term over to the next one, the finished term still shows its own balance and the running term shows it again as part of its balance. The row of the finished term now carries the note "→ carried into the next term", so the amount is not read as counted twice. Display only: nothing is stored or calculated differently.
+
 ## [1.33.4-rc.3] - 2026-12-08
 
 Third release candidate of 1.33.4. Please report problems with the bug report form and mention this exact version.

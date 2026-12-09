@@ -121,6 +121,8 @@ Was ein Einmalposten verändert:
 
 **Das Häkchen „In die Prognose einrechnen"** ist für ein Guthaben oder eine Nachzahlung gedacht, die Du aus einem früheren Vertrag mitnimmst (zum Beispiel, wenn Du nur den Preis ändern musstest und dafür einen Folgevertrag angelegt hast). Ein so gekennzeichneter Posten zählt zusätzlich in der **Prognose zum Vertragsende** und in der **Abschlag-Anpassung**, damit dort keine Nachzahlung steht, die Dein Guthaben nicht kennt. Er zählt **nicht** in die Kosten gesamt, denn er ist weder Bonus noch Rechnung. Genau so einen Posten legt auch der Haken **Guthaben / Nachzahlung der Vorlaufzeit übernehmen** beim Wechsel an, siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen).
 
+Hast Du den Saldo einer Laufzeit in die nächste übernommen, trägt die Zeile der abgeschlossenen Laufzeit in der Historie den Hinweis „→ in die nächste Laufzeit übertragen“. Der Betrag steht dann in dieser Laufzeit als Protokoll und im laufenden Vertrag als Übertrag-Posten; zählst Du die Salden der Tabelle zusammen, zählst Du ihn doppelt. Das ist nur eine Anzeige.
+
 Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifwechsel bleiben sie erhalten. Bei mehr als einem Posten zeigt der Block eine Zeile **Summe über alle Laufzeiten** (ohne den automatischen Übertrag). Ein Posten mit einem Datum vor dem Beginn der laufenden Laufzeit trägt den Zusatz „frühere Laufzeit“; er zählt nur in den Kosten über alle Laufzeiten, nicht im Saldo des laufenden Vertrags. Ein Streaming-Vertrag zeigt den Block erst, wenn er schon Posten hat.
 
 ## Beispiel
