@@ -13,7 +13,7 @@ Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerform
 
 ### Changed
 
-- **Glow-Karte auf v0.20.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*): Die Vertragsliste lässt sich wie die Startseite sortieren und gruppieren, ein Umschalter *Aktuell | Erweitert* zeigt mehr Werte je Vertrag, ein Block *Prognose der Restlaufzeit* (Methode, Monatsaufteilung, Preisänderung), die Vorschau schreibt den Abschlag eines Folgevertrags ohne Abschlag fort, und ein Saldo ohne Prognose nimmt den Saldo von heute.
+- **Glow-Karte auf v0.21.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*): Die Vertragsliste lässt sich wie die Startseite sortieren und gruppieren, ein Umschalter *Aktuell | Erweitert* zeigt mehr Werte je Vertrag, ein Block *Prognose der Restlaufzeit* (Methode, Monatsaufteilung, Preisänderung), die Vorschau schreibt den Abschlag eines Folgevertrags ohne Abschlag fort, und ein Saldo ohne Prognose nimmt den Saldo von heute; neu in v0.21.0 sind eine geplante Abschlagsänderung (Button „Änderung planen“), der Rat für die nächste Laufzeit kurz vor dem Ende, die Beschriftung „Letzte 365 Tage“, Einmalposten bei Streaming-Verträgen und der Vermerk „in die nächste Laufzeit übertragen“ in der Historie.
 
 ### Fixed
 

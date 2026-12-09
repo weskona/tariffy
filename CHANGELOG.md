@@ -13,7 +13,7 @@ Release candidate of the next version. Please report problems with the bug repor
 
 ### Changed
 
-- **Glow card updated to v0.20.0** (community card by deepblue120, panel *Tariffy Glow*): the contract list can be sorted and grouped like the start page, a switch *Current | Extended* shows more values per contract, a block *Forecast of the rest of the term* (method, monthly breakdown, price change), the preview carries on the instalment of a successor contract that has none yet, and a balance without a forecast uses today's balance.
+- **Glow card updated to v0.21.0** (community card by deepblue120, panel *Tariffy Glow*): the contract list can be sorted and grouped like the start page, a switch *Current | Extended* shows more values per contract, a block *Forecast of the rest of the term* (method, monthly breakdown, price change), the preview carries on the instalment of a successor contract that has none yet, and a balance without a forecast uses today's balance; new in v0.21.0 are a planned instalment change ("Plan change" button), advice for the next term shortly before the end, the label "Last 365 days", one-time items for streaming contracts and the note "carried into the next term" in the history.
 
 ### Fixed
 
