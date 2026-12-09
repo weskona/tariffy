@@ -2,6 +2,12 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## [0.19.0]
+
+### Hinzugefügt
+- **Vertragsliste wie die Startseite (#5, Punkt 3):** Die Seite „Verträge“ hat dieselbe Sortierung wie die Übersicht (Dringlichkeit, Abschlag, Gesamtkosten, Laufzeit, Restlaufzeit, Art, dazu neu **Name** und **Reihenfolge der Integration**) mit Umkehr-Knopf. **Gruppieren** nach Sparte, nach Label oder ohne Gruppierung. Ein Vertrag mit mehreren Labels steht unter jedem seiner Labels. Die Wahl wird im Browser gemerkt.
+- **Informationsdichte (#5, Punkt 4):** Umschalter „Aktuell | Erweitert“ in der Vertragsliste und in der Übersicht. Erweitert zeigt je Vertrag die wichtigsten Werte auf einen Blick (Abschlag oder Rate, Kosten bisher, Saldo heute, Prognose zum Vertragsende, Verbrauch, Restlaufzeit, bei Pauschalverträgen Ende und Kündigungsfrist, bei Krediten Restschuld und Tilgung, bei Leasing Kilometer und erwartete Kosten).
+
 ## [0.18.0]
 
 ### Hinzugefügt
