@@ -2,6 +2,18 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## [0.21.0]
+
+### Hinzugefügt
+- **Geplante Abschlagsänderung (#6, Punkt 1):** Im Abschlag-Block steht eine geplante Änderung („Ab <Datum> geplant“), dazu der Button „Änderung planen“ bzw. „Geplante Änderung bearbeiten“ mit Datum und Betrag. „Plan entfernen“ löscht sie wieder (`tariffy/abschlag_geplant_save`).
+- **Rat für die nächste Laufzeit (#7, Punkt 1):** Nähert sich das Vertragsende und liefert Tariffy `abschlag_kurz_vor_ende` mit `abschlag_naechste_laufzeit`, nennt der Hinweis (Hinweise, Vertrag, Kostenspalte) den passenden Abschlag für die nächste Laufzeit, getrennt nach Nachzahlung und Guthaben sowie mit und ohne Vertragsende.
+- **Übertrag (#8, Punkt 4):** Ein Saldo, der in die nächste Laufzeit übertragen wurde, trägt in der Historie den Vermerk „in die nächste Laufzeit übertragen“.
+
+### Geändert
+- **Abschlagszeiträume (#6, Punkt 2):** Die aktuelle Laufzeit endet in der Abschlagsrechnung einen Tag vor dem Beginn des Folgevertrags.
+- **Beschriftung (#7, Punkt 3):** „Letzte 365 Tage“ statt „Hochgerechnet“, wenn Tariffy den rollierenden Verbrauch liefert.
+- **Streaming (#8, Punkt 3):** Der Block Einmalposten erscheint auch ohne Posten, damit man den ersten anlegen kann.
+
 ## [0.20.0]
 
 ### Hinzugefügt
