@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.4-rc.5] - 2026-12-09
+
+Fifth release candidate of 1.33.4. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Tariffy Glow on a phone: swipe to the right opens the Home Assistant sidebar.** The bar with the menu button at the top is gone. A swipe to the right (a clear horizontal movement of at least a thumb's width) now opens the sidebar. A swipe that starts on the tab bar, in a table that scrolls sideways or in a dialog does not count, so scrolling there works as before. The classic panel keeps its menu button.
+
 ## [1.33.4-rc.4] - 2026-12-09
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.

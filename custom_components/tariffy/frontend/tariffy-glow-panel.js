@@ -11,41 +11,67 @@ class TariffyGlowPanel extends HTMLElement {
     this._card = null;
     this._loading = null;
     this._narrow = false;
-    this._bar = null;
-    this._button = null;
+    this._swipe = null;
+    this._onStart = (event) => this._swipeStart(event);
+    this._onEnd = (event) => this._swipeEnd(event);
   }
 
   set hass(hass) {
     this._hass = hass;
     if (this._card) this._card.hass = hass;
-    if (this._button) this._button.hass = hass;
   }
 
   set panel(_panel) {}
 
-  // Auf einem schmalen Bildschirm (Handy) ist die Seitenleiste von Home Assistant ausgeblendet; ohne den
-  // Menue-Knopf kommt man aus dem Panel nicht mehr zurueck (wie im bisherigen Tariffy-Panel).
+  // Auf einem schmalen Bildschirm (Handy) ist die Seitenleiste von Home Assistant ausgeblendet. Statt eines
+  // Menue-Knopfes oeffnet ein Wisch nach rechts die Leiste: Home Assistant hoert auf "hass-toggle-menu".
   set narrow(narrow) {
     this._narrow = Boolean(narrow);
-    this._syncMenu();
+    this._syncSwipe();
   }
 
-  _syncMenu() {
-    if (!this._card) return;
-    const want = this._narrow && customElements.get("ha-menu-button");
-    if (want && !this._bar) {
-      this._button = Object.assign(document.createElement("ha-menu-button"), { hass: this._hass, narrow: this._narrow });
-      this._bar = document.createElement("div");
-      this._bar.style.cssText = "position:sticky;top:0;z-index:5;display:flex;align-items:center;padding:4px 8px;"
-        + "background:var(--card-background-color,var(--primary-background-color,#fff));color:var(--primary-text-color,inherit)";
-      this._bar.appendChild(this._button);
-      this.insertBefore(this._bar, this._card);
-    } else if (!want && this._bar) {
-      this._bar.remove();
-      this._bar = null;
-      this._button = null;
-    } else if (this._button) {
-      this._button.narrow = this._narrow;
+  _syncSwipe() {
+    if (this._narrow) {
+      this.addEventListener("touchstart", this._onStart, { passive: true });
+      this.addEventListener("touchend", this._onEnd, { passive: true });
+    } else {
+      this.removeEventListener("touchstart", this._onStart);
+      this.removeEventListener("touchend", this._onEnd);
+      this._swipe = null;
+    }
+  }
+
+  // Ein Wisch zaehlt nicht, wenn er in einem waagerecht scrollbaren Bereich (Tabs, Tabellen, Diagramme)
+  // oder in einem Dialog der Karte beginnt.
+  _swipeBlocked(event) {
+    for (const node of event.composedPath()) {
+      if (!(node instanceof Element)) continue;
+      if (node === this) break;
+      if (node.getAttribute("role") === "dialog" || node.classList.contains("overlay")) return true;
+      if (node.scrollWidth > node.clientWidth + 1) {
+        const overflow = getComputedStyle(node).overflowX;
+        if (overflow === "auto" || overflow === "scroll") return true;
+      }
+    }
+    return false;
+  }
+
+  _swipeStart(event) {
+    const touch = event.touches && event.touches.length === 1 ? event.touches[0] : null;
+    this._swipe = touch && !this._swipeBlocked(event)
+      ? { x: touch.clientX, y: touch.clientY, time: Date.now() }
+      : null;
+  }
+
+  _swipeEnd(event) {
+    const start = this._swipe;
+    this._swipe = null;
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (dx > 70 && Math.abs(dy) < dx / 2 && Date.now() - start.time < 800) {
+      this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true, detail: { open: true } }));
     }
   }
 
@@ -69,7 +95,6 @@ class TariffyGlowPanel extends HTMLElement {
     this._card.setConfig({ type: "custom:tariffy-glow" });
     if (this._hass) this._card.hass = this._hass;
     this.replaceChildren(this._card);
-    this._syncMenu();
   }
 }
 

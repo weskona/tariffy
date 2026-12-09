@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.4-rc.5] - 2026-12-09
+
+Fünfter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Tariffy Glow auf dem Handy: Wisch nach rechts öffnet die Seitenleiste von Home Assistant.** Die Leiste mit dem Menü-Knopf oben ist weg. Ein Wisch nach rechts (eine deutliche waagerechte Bewegung von mindestens einer Daumenbreite) öffnet jetzt die Seitenleiste. Ein Wisch, der auf der Tab-Leiste, in einer seitlich scrollenden Tabelle oder in einem Dialog beginnt, zählt nicht, dort scrollt alles wie bisher. Das klassische Panel behält seinen Menü-Knopf.
+
 ## [1.33.4-rc.4] - 2026-12-09
 
 Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
