@@ -1810,7 +1810,6 @@ class TariffyPanel extends HTMLElement {
   _onceSection(c) {
     const items = c.einmalposten || [];
     if (!items.length && !this._isAdmin) return null;
-    if (!items.length && c.sparte === "streaming") return null; // a streaming subscription has none; one that already has items keeps the block
     const rows = items.map((item, index) => h("div", { class: "row once-row" },
       h("span", {}, item.bezeichnung, item.datum ? h("span", { class: "t2", text: this._date(item.datum) + (c.beginn && item.datum < c.beginn ? " · " + this._t("onceEarlier") : "") }) : null),
       h("span", { class: item.betrag < 0 ? "red-t" : "green-t", text: this._money(item.betrag, c.currency, { sign: true, digits: 2 }) }),
@@ -2757,7 +2756,7 @@ class TariffyPanel extends HTMLElement {
       cell(this._t("colTermCost"), this._money(isNum(t.kosten) ? t.kosten : t.abschlag_gezahlt, c.currency, { digits: 2 })),
       cell(this._t("colUsage"), isNum(t.verbrauch) ? `${this._num(t.verbrauch, 0)} ${unit}` : "–"),
       cell(this._t("colInstalment"), isNum(t.abschlag) ? this._money(t.abschlag, c.currency, { digits: 2 }) : "–"),
-      cell(this._t("colTermBalance"), isNum(t.saldo) ? this._money(t.saldo, c.currency, { sign: true, digits: 2 }) : "–", tone(t.saldo)),
+      this._saldoCell(c, t, tone),
       this._isAdmin ? h("td", { class: "act" }, t.running ? null : h("button", {
         class: "icon-btn", type: "button", title: this._t("termEdit"), "aria-label": this._t("termEdit"),
         onclick: () => this._openTerm(c, index),
@@ -2770,6 +2769,17 @@ class TariffyPanel extends HTMLElement {
         h("thead", {}, h("tr", {}, [this._t("colTerm"), this._t("colPrice"), this._t("colTermCost"), this._t("colUsage"), this._t("colInstalment"), this._t("colTermBalance")]
           .concat(this._isAdmin ? [""] : []).map((label) => h("th", { text: label })))),
         h("tbody", {}, running.concat(terms).map(([t, index]) => row(t, index)))));
+  }
+
+  /* Balance cell of a finished term; a note when that balance was carried into the following term (display only). */
+  _saldoCell(c, t, tone) {
+    const next = t.ende ? new Date(`${t.ende}T00:00:00Z`) : null;
+    if (next) next.setUTCDate(next.getUTCDate() + 1);
+    const day = next && !Number.isNaN(next.getTime()) ? next.toISOString().slice(0, 10) : null;
+    const carried = !t.running && day && (c.einmalposten || []).some((p) => p.uebertrag && p.datum === day);
+    return h("td", { "data-label": this._t("colTermBalance"), class: tone(t.saldo) || null },
+      isNum(t.saldo) ? this._money(t.saldo, c.currency, { sign: true, digits: 2 }) : "–",
+      carried ? h("span", { class: "t2", text: this._t("carriedOver") }) : null);
   }
 
   /* History: archived contracts and the earlier terms of every contract. */
@@ -2793,7 +2803,7 @@ class TariffyPanel extends HTMLElement {
       cell(this._t("colInstalment"), isNum(t.abschlag) ? this._money(t.abschlag, c.currency, { digits: 2 }) : "–"),
       cell(this._t("colTermCost"), this._money(isNum(t.kosten) ? t.kosten : t.abschlag_gezahlt, c.currency, { digits: 2 })),
       cell(this._t("colUsage"), isNum(t.verbrauch) ? `${this._num(t.verbrauch, 0)} ${this._unit(c)}` : "–"),
-      cell(this._t("colTermBalance"), isNum(t.saldo) ? this._money(t.saldo, c.currency, { sign: true, digits: 2 }) : "–", tone(t.saldo)),
+      this._saldoCell(c, t, tone),
       this._isAdmin ? h("td", { class: "act" }, h("button", {
         class: "icon-btn", type: "button", title: this._t("termEdit"), "aria-label": this._t("termEdit"),
         onclick: () => this._openTerm(c, index),

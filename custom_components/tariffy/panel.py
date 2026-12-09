@@ -28,8 +28,11 @@ from homeassistant.loader import async_get_integration
 
 from . import backup, history
 from .const import (
+    CONF_GAS_EINHEIT,
+    CONF_SPARTE,
     CONF_VERBRAUCH_SENSOR,
     DOMAIN,
+    GAS_SPARTE,
     NEXT_PREFIX,
 )
 
@@ -268,6 +271,9 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     unit = state.attributes.get("unit_of_measurement") if state else None
     # a meter reporting Wh or MWh is calculated in kWh (see coordinator._einheit_faktor)
     payload["verbrauch_einheit"] = "kWh" if str(unit or "").strip().lower() in ("wh", "mwh") else unit
+    # without a meter sensor (values typed in by hand) a gas contract uses the unit chosen in its settings (#169)
+    if not payload["verbrauch_einheit"] and entry.data.get(CONF_SPARTE) == GAS_SPARTE:
+        payload["verbrauch_einheit"] = entry.data.get(CONF_GAS_EINHEIT) or None
     return payload
 
 

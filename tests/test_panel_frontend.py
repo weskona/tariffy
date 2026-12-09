@@ -106,11 +106,11 @@ def test_every_used_text_exists():
     assert missing == set(), f"used but not defined: {missing}"
 
 
-def test_streaming_has_no_empty_one_time_items_block():
-    """A streaming subscription needs no one-time items; one that already has some keeps the block."""
+def test_streaming_shows_the_one_time_items_block_for_cashback():
+    """A streaming subscription can have one-time items (cashback, #168): the block is not hidden when it is empty."""
     block = SOURCE[SOURCE.index("  _onceSection(c) {"):]
     block = block[: block.index("\n  }\n")]
-    assert 'c.sparte === "streaming"' in block and "!items.length" in block
+    assert "streaming" not in block
 
 
 def test_streaming_says_price_not_instalment_and_the_duplicate_year_row_is_left_out():
