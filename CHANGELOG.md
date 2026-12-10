@@ -13,6 +13,7 @@ Fifth release candidate of 1.33.4. Please report problems with the bug report fo
 
 ### Changed
 
+- **Glow card updated to v0.22.0** (community card by deepblue120, panel *Tariffy Glow*): a note when a loan instalment does not match the calculation and the repaid amount in euros, the full water price next to the mixed price with outdoor meters, the source of the PV self-sufficiency and the note "approximation", the total over the term for a flat-rate contract with an end, and the red chip "Payment due" also for a confirmed warning that is still active. These are the gaps to the classic panel from deepblue's issue 9.
 - **Tariffy Glow on a phone: swipe to the right opens the Home Assistant sidebar.** The bar with the menu button at the top is gone. A swipe to the right (a clear horizontal movement of at least a thumb's width) now opens the sidebar. A swipe that starts on the tab bar, in a table that scrolls sideways or in a dialog does not count, so scrolling there works as before. The classic panel keeps its menu button.
 
 ## [1.33.4-rc.4] - 2026-12-09

@@ -13,6 +13,7 @@ Fünfter Release Candidate von 1.33.4. Bitte melde Probleme mit dem Fehlerformul
 
 ### Changed
 
+- **Glow-Karte auf v0.22.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*): ein Hinweis, wenn die Kreditrate nicht zur Berechnung passt, und der getilgte Betrag in Euro, der volle Wasserpreis neben dem Mischpreis bei Außenzählern, die Quelle der PV-Autarkie mit dem Vermerk „Näherung“, die Kosten über die Laufzeit bei einem Pauschalvertrag mit Ende und der rote Chip „Nachzahlung droht“ auch bei einer bestätigten, noch aktiven Warnung. Das sind die Lücken zum klassischen Panel aus deepblues Issue 9.
 - **Tariffy Glow auf dem Handy: Wisch nach rechts öffnet die Seitenleiste von Home Assistant.** Die Leiste mit dem Menü-Knopf oben ist weg. Ein Wisch nach rechts (eine deutliche waagerechte Bewegung von mindestens einer Daumenbreite) öffnet jetzt die Seitenleiste. Ein Wisch, der auf der Tab-Leiste, in einer seitlich scrollenden Tabelle oder in einem Dialog beginnt, zählt nicht, dort scrollt alles wie bisher. Das klassische Panel behält seinen Menü-Knopf.
 
 ## [1.33.4-rc.4] - 2026-12-09
