@@ -1,0 +1,28 @@
+name: Glow card check
+
+# The Glow card (custom_components/tariffy/frontend/tariffy-glow.js) is part of this repository.
+# These checks guard it: every text is translated and no input can be read as HTML.
+
+on:
+  push:
+    paths:
+      - "custom_components/tariffy/frontend/tariffy-glow.js"
+      - "scripts/glow/**"
+  pull_request:
+    paths:
+      - "custom_components/tariffy/frontend/tariffy-glow.js"
+      - "scripts/glow/**"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node scripts/glow/check-i18n.mjs
+      - run: node scripts/glow/check-no-html-sinks.mjs

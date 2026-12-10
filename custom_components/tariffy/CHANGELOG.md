@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.5-rc.3] - 2026-12-10
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Die Glow-Karte liegt jetzt in diesem Repository.** Bisher hat Tariffy die Karte aus deepblue120s eigenem Repository (`glow-dashboard-tariffy`) kopiert und automatisch aktualisiert. Ab jetzt ist die Karte Teil von Tariffy und wird hier gepflegt, gemeinsam mit deepblue120, dessen gesamte Entstehungsgeschichte (34 Commits) mit übernommen ist. Für Dich ändert sich nichts: Die Karte sieht aus und arbeitet genau wie in 1.33.5-rc.2 (Kartenversion 0.23.0). Das automatische Kopieren entfällt, dafür laufen zwei kleine Prüfungen (alle Texte übersetzt, keine Eingabe als HTML lesbar) bei jeder Änderung der Karte. Falls Du die Karte getrennt über HACS oder in `/config/www` installiert hast, kannst Du diese Kopie entfernen; Tariffy bringt die aktuelle schon mit.
+
 ## [1.33.5-rc.2] - 2026-12-10
 
 Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

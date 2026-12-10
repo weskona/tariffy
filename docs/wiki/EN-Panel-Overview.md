@@ -146,7 +146,7 @@ More help: [Troubleshooting](EN-Troubleshooting). Report a problem with the [bug
 
 Tariffy ships a second panel (in the stable version since 1.33.4): **Tariffy Glow**, a community interface ([glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) by deepblue120). It appears as an additional entry in the sidebar and reads the data through the same websocket interface as the classic panel. The classic panel stays unchanged, your contracts and sensors do not change.
 
-The Glow card is delivered with Tariffy, a separate installation is not needed. The bundled version is in the file `custom_components/tariffy/frontend/GLOW_VERSION` and is checked automatically against new versions of the community project. If something is missing in the Glow panel, keep using the classic panel and report it as an issue.
+The Glow card is part of Tariffy (taken over from the community project [glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) by deepblue120, who keeps working on it in this repository). A separate installation is not needed, and a separately installed older copy of the card is no longer needed either: remove it to avoid two different versions. Changes of the card are listed in `docs/glow-card/CHANGELOG.md`. If something is missing in the Glow panel, keep using the classic panel and report it as an issue.
 
 ### Glow card on your own dashboards (from 1.33.5)
 

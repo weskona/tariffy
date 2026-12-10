@@ -45,8 +45,8 @@ PANEL_TITLE = "Tariffy"
 PANEL_ICON = "mdi:cash-multiple"
 STATIC_URL = "/tariffy_static"
 PANEL_FILE = "tariffy-panel.js"
-# Zweites Sidebar-Panel: die Glow-Karte (frontend/tariffy-glow.js, Kopie aus deepblue120/glow-dashboard-tariffy
-# auf dem Stand von frontend/GLOW_VERSION), eingebettet ueber einen kleinen Wrapper. Das bisherige Panel bleibt.
+# Zweites Sidebar-Panel: die Glow-Karte (frontend/tariffy-glow.js, urspruenglich von deepblue120,
+# jetzt hier gepflegt, Aenderungen in docs/glow-card/CHANGELOG.md), eingebettet ueber einen kleinen Wrapper. Das bisherige Panel bleibt.
 GLOW_URL_PATH = "tariffy-glow"
 GLOW_ELEMENT = "tariffy-glow-panel"
 GLOW_TITLE = "Tariffy Glow"

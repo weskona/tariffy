@@ -146,7 +146,7 @@ Weitere Hilfe: [Fehlerbehebung](Fehlerbehebung). Einen Fehler meldest Du mit dem
 
 Tariffy bringt ein zweites Panel mit (seit 1.33.4 in der stabilen Version): **Tariffy Glow**, eine Oberfläche der Community ([glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) von deepblue120). Sie erscheint zusätzlich als eigener Eintrag in der Seitenleiste und liest die Daten über dieselbe Websocket-Schnittstelle wie das klassische Panel. Das klassische Panel bleibt unverändert, deine Verträge und Sensoren ändern sich nicht.
 
-Die Glow-Karte wird mit Tariffy ausgeliefert, eine getrennte Installation ist nicht nötig. Die mitgelieferte Version steht in der Datei `custom_components/tariffy/frontend/GLOW_VERSION` und wird automatisch gegen neue Versionen des Community-Projekts abgeglichen. Fehlt dir im Glow-Panel etwas, nutze weiter das klassische Panel und melde es als Issue.
+Die Glow-Karte ist Teil von Tariffy (übernommen aus dem Community-Projekt [glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) von deepblue120, der in diesem Repository weiter an ihr arbeitet). Eine getrennte Installation ist nicht nötig, und eine getrennt installierte ältere Kopie der Karte wird nicht mehr gebraucht: entferne sie, damit nicht zwei verschiedene Versionen laufen. Änderungen der Karte stehen in `docs/glow-card/CHANGELOG.md`. Fehlt dir im Glow-Panel etwas, nutze weiter das klassische Panel und melde es als Issue.
 
 ### Glow-Karte auf eigenen Dashboards (ab 1.33.5)
 

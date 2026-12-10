@@ -1,8 +1,8 @@
 // Prüft, dass jeder Text, der im Code mit T("…") übersetzt wird, im englischen Wörterbuch EN steht (und umgekehrt keine Einträge übrig sind).
-// Neue deutsche Texte im Code gehören in T("…"), die Übersetzung in EN. Aufruf: node scripts/check-i18n.mjs
+// Neue deutsche Texte im Code gehören in T("…"), die Übersetzung in EN. Aufruf: node scripts/glow/check-i18n.mjs
 import { readFileSync } from "node:fs";
 
-const text = readFileSync(new URL("../dist/tariffy-glow.js", import.meta.url), "utf8");
+const text = readFileSync(new URL("../../custom_components/tariffy/frontend/tariffy-glow.js", import.meta.url), "utf8");
 const start = text.indexOf("const EN = ");
 const end = text.indexOf("};\nconst T = ", start);
 if (start < 0 || end < 0) { console.error("Wörterbuch EN nicht gefunden."); process.exit(1); }
