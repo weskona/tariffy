@@ -7,62 +7,27 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
-## [1.33.5-rc.6] - 2026-12-10
+## [1.33.5] - 2026-12-10
 
-Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+Dieses Release fasst die Release Candidates `1.33.5-rc.1` bis `1.33.5-rc.6` zusammen. **Bestehende Verträge laufen weiter**: an Deinen Verträgen, Zahlen und Sensoren ändert sich nichts. Die zwei neuen Optionen sind aus oder auf Standard: Die Karte für eigene Dashboards ist **aus**, der Seitenleisten-Eintrag behält den Namen „Tariffy Glow“.
+
+### Added
+
+- **Tariffy-Glow-Karte auf eigenen Dashboards (#172), standardmäßig aus.** Tariffy Glow lässt sich jetzt als normale Dashboard-Karte (`type: custom:tariffy-glow`) nutzen, ohne das Panel zu öffnen. Dafür kann Tariffy die Karte auf jeder Home-Assistant-Seite laden. Ein Administrator schaltet das in den Einstellungen von Tariffy Glow ein und aus (*Glow-Karte in Dashboards bereitstellen*); es wirkt **sofort**. Erst nach dem Ausschalten wird die Karte beim nächsten Neuladen einer Seite nicht mehr geladen. Die Einstellung liegt in `.storage/tariffy.settings` und wird wieder entfernt, wenn der letzte Vertrag entladen wird. Solange sie an ist, wird die Kartendatei (ca. 320 KB) einmal auf jeder Seite geladen.
+- **Eigener Name für Tariffy Glow in der Seitenleiste (#178), Standard unverändert.** Ein Administrator kann dem Seitenleisten-Eintrag „Tariffy Glow“ in den Einstellungen von Tariffy Glow einen eigenen Namen geben, zum Beispiel „Haushaltskosten“ (*Name in der Seitenleiste*). Der Name gilt für alle Benutzer, weil Home Assistant einen Seitenleisten-Eintrag für alle hat, und er ändert nur die Beschriftung, nicht die Funktion. Die Seitenleiste zeigt den neuen Namen **sofort**; *Standard* stellt „Tariffy Glow“ wieder her. Der Name liegt in `.storage/tariffy.settings` (höchstens 40 Zeichen reiner Text). Das klassische Panel behält seinen Namen.
+
+### Changed
+
+- **Die Glow-Karte lebt jetzt in diesem Repository.** Bisher hat Tariffy die Karte aus deepblue120s eigenem Repository (`glow-dashboard-tariffy`) kopiert und automatisch aktualisiert. Ab jetzt gehört die Karte zu Tariffy und wird hier gepflegt, gemeinsam mit deepblue120, der die ganze Geschichte seiner Arbeit behält (34 Commits; der Verlauf der Karte steht in `docs/glow-card/CHANGELOG.md`). Die Karte sieht aus und funktioniert wie vorher. Das automatische Kopieren entfällt, und zwei kleine Prüfungen (alle Texte übersetzt, keine Eingabe als HTML lesbar) laufen bei jeder Änderung der Karte. Hast Du die Karte getrennt in HACS oder in `/config/www` installiert, kannst Du diese Kopie entfernen; Tariffy bringt die aktuelle schon mit (Kartenversion 0.24.2).
+- **README und Wiki beschreiben das aktuelle Panel.** Die Texte der Panel-Seiten (Übersicht, Kosten, Verträge, Historie, Sicherung, Rechte und Design) beschreiben das aktuelle Panel mit den Tabs Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen (die Sicherung ist ein Bereich der Einstellungen). Alle Screenshots (README, Wiki, dunkel und hell, deutsch und englisch, Handy und Desktop, Dialoge) sind neu und stammen vom aktuellen Panel. Neu: das Skript `tests/frontend/screenshots-glow.mjs`, die Vorschauseite `tests/frontend/glow-preview.html` und `tests/frontend/shrink-png.py`.
 
 ### Fixed
 
-- **Glow-Einstellungen: kein falscher Zustand nach einem fehlgeschlagenen Lesen.** Lässt sich der Zustand von Dashboard-Karte und Seitenleisten-Name nicht lesen (zum Beispiel bei abgerissener Verbindung), zeigen die Einstellungen jetzt den Fehler mit einem Knopf *Erneut versuchen* und lassen Schalter und Namensfeld gesperrt. Vorher erschienen „Aus“ und ein leerer Name, und ein Speichern konnte den gespeicherten Namen überschreiben (Kartenversion 0.24.2).
+- **Historie: die Zahlungen einer früheren Laufzeit erschienen nicht (#169).** Öffnest Du in der Historie eine frühere Laufzeit eines Vertrags (der Stift) und sie hat noch keine Abschläge je Zahlung, stand im Abschnitt „Abschläge je Zahlung“ der Hinweis „Trage Beginn und Ende der Laufzeit ein, um die Zahlungen zu sehen“, obwohl beide Daten gefüllt waren. Die Liste erschien erst, nachdem Du ein Datum geändert hattest. Jetzt zeigt sie ihre Zahlungen sofort. Laufzeiten, die schon Beträge haben, und die gespeicherten Beträge bleiben unverändert: Es wird nichts gespeichert, solange Du keinen Betrag eingibst.
+- **Glow-Einstellungen: kein falscher Zustand nach einem fehlgeschlagenen Lesen.** Lässt sich der Zustand von Dashboard-Karte und Seitenleisten-Name nicht lesen (zum Beispiel bei abgerissener Verbindung), zeigen die Einstellungen den Fehler mit einem Knopf *Erneut versuchen* und lassen Schalter und Namensfeld gesperrt. Vorher erschienen „Aus“ und ein leerer Name, und ein Speichern konnte den gespeicherten Namen überschreiben.
 - **Karte umschalten und Seitenleisten-Eintrag umbenennen im gleichen Moment überschreiben sich nicht mehr.** Änderungen an den Einstellungen werden jetzt nacheinander abgearbeitet.
 - **Lässt sich der neue Seitenleisten-Name nicht anmelden, bleibt der Eintrag.** Bisher fehlte der Eintrag Tariffy Glow bis zum nächsten Neustart von Home Assistant; jetzt fällt er auf den Standardnamen „Tariffy Glow“ zurück und schreibt eine Warnung ins Protokoll.
 - **Das Tariffy-Logo ist in HACS wieder lesbar.** HACS ignoriert die Hell/Dunkel-Umschaltung der README, deshalb verschwand die dunkle Schrift des Logos auf dunklem Hintergrund. Die README nutzt jetzt ein Logo (blauviolette Schrift), das auf beiden lesbar ist. Die Markenbilder der Integration bleiben unverändert.
-- **README und Wiki beschreiben das aktuelle Panel.** Die Texte der Panel-Seiten (Übersicht, Kosten, Verträge, Historie, Sicherung, Rechte und Design) beschreiben jetzt das aktuelle Panel mit den Tabs Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen (die Sicherung ist ein Bereich der Einstellungen). Alle Screenshots (README, Wiki, dunkel und hell, deutsch und englisch, Handy und Desktop, Dialoge) sind neu und stammen vom aktuellen Panel; die Bildbeschreibungen wurden angepasst. Neu: das Skript `tests/frontend/screenshots-glow.mjs`, die Vorschauseite `tests/frontend/glow-preview.html` und `tests/frontend/shrink-png.py`. Das Verhalten ändert sich nicht.
-- Veraltete Kommentare in der Karte (Ablagepfad der früheren eigenständigen Karte, eine Lizenzdatei, die nicht im Repository liegt) korrigiert. Das Verhalten ändert sich nicht.
-
-## [1.33.5-rc.5] - 2026-12-10
-
-Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
-
-### Fixed
-
-- **Die Hilfetexte der zwei neuen Glow-Einstellungen waren zu vorsichtig.** Der Name in der Seitenleiste und die Dashboard-Karte wirken **sofort** (in einer echten Home-Assistant-Instanz getestet), nicht erst nach dem Neuladen der Seite. Die Texte in den Glow-Einstellungen und im Wiki sagen das jetzt (Kartenversion 0.24.1). Erst nach dem Ausschalten der Dashboard-Karte wird sie beim nächsten Neuladen der Seite nicht mehr geladen. Das Verhalten ändert sich nicht.
-
-## [1.33.5-rc.4] - 2026-12-10
-
-Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
-
-### Added
-
-- **Eigener Name für Tariffy Glow in der Seitenleiste (#178), Standard unverändert.** Ein Administrator kann dem Seitenleisten-Eintrag „Tariffy Glow“ in den Einstellungen von Tariffy Glow einen eigenen Namen geben, zum Beispiel „Haushaltskosten“ (neues Feld *Name in der Seitenleiste*, Kartenversion 0.24.0). Der Name gilt für alle Benutzer, weil Home Assistant einen Seitenleisten-Eintrag für alle hat, und er ändert nur die Beschriftung, nicht die Funktion. Ohne Eingabe oder mit *Standard* bleibt es bei „Tariffy Glow“, für bestehende Installationen ändert sich also nichts. Die Seitenleiste zeigt den neuen Namen nach dem Neuladen der Seite. Der Name liegt in `.storage/tariffy.settings` (höchstens 40 Zeichen reiner Text). Das klassische Panel behält seinen Namen.
-
-## [1.33.5-rc.3] - 2026-12-10
-
-Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
-
-### Changed
-
-- **Die Glow-Karte liegt jetzt in diesem Repository.** Bisher hat Tariffy die Karte aus deepblue120s eigenem Repository (`glow-dashboard-tariffy`) kopiert und automatisch aktualisiert. Ab jetzt ist die Karte Teil von Tariffy und wird hier gepflegt, gemeinsam mit deepblue120, dessen gesamte Entstehungsgeschichte (34 Commits) mit übernommen ist. Für Dich ändert sich nichts: Die Karte sieht aus und arbeitet genau wie in 1.33.5-rc.2 (Kartenversion 0.23.0). Das automatische Kopieren entfällt, dafür laufen zwei kleine Prüfungen (alle Texte übersetzt, keine Eingabe als HTML lesbar) bei jeder Änderung der Karte. Falls Du die Karte getrennt über HACS oder in `/config/www` installiert hast, kannst Du diese Kopie entfernen; Tariffy bringt die aktuelle schon mit.
-
-## [1.33.5-rc.2] - 2026-12-10
-
-Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
-
-### Changed
-
-- **Glow-Karte auf v0.23.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*). Neu: ein Schalter „Glow-Karte in Dashboards bereitstellen“ im Einstellungen-Tab von Glow für die neue Option aus 1.33.5-rc.1 (nur Administratoren, standardmäßig aus). Auch in der Karte behoben: Öffnet man eine frühere Laufzeit ohne Abschläge, erscheinen ihre Zahlungen sofort (#169).
-
-## [1.33.5-rc.1] - 2026-12-10
-
-Erster Release Candidate von 1.33.5. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
-
-### Added
-
-- **Tariffy-Glow-Karte auf eigenen Dashboards (#172), standardmäßig aus.** Tariffy Glow lässt sich jetzt als normale Dashboard-Karte (`type: custom:tariffy-glow`) nutzen, ohne das Panel zu öffnen. Dafür kann Tariffy die Karte auf jeder Home-Assistant-Seite laden. Das ist **standardmäßig aus** und ändert nichts an bestehenden Installationen. Ein Administrator schaltet es ein und aus (der Schalter ist für den Tariffy-Glow-Einstellungen-Tab gedacht; das klassische Panel bekommt keinen). Es wirkt nach dem nächsten Neuladen der Seite, wird in `.storage/tariffy.settings` gespeichert und wieder entfernt, wenn man es ausschaltet oder der letzte Vertrag entladen wird. Solange es an ist, wird die Kartendatei (ca. 320 KB) einmal pro Seite geladen.
-
-### Fixed
-
-- **Historie: Die Zahlungen einer früheren Laufzeit erschienen nicht (#169).** Öffnest Du im Tab Historie eine frühere Laufzeit (der Stift) und sie hat noch keine Abschläge nach Zahlungen, stand im Abschnitt „Abschläge nach Zahlungen“: „Trage Beginn und Ende der Laufzeit ein, dann erscheinen ihre Zahlungen“, obwohl beide Daten ausgefüllt waren. Die Liste erschien erst, nachdem man ein Datum geändert hatte. Jetzt zeigt sie ihre Zahlungen sofort. Laufzeiten, die schon Beträge haben, und die gespeicherten Beträge bleiben unverändert: Gespeichert wird nur etwas, wenn Du einen Betrag eintippst.
 
 ## [1.33.4] - 2026-12-10
 
