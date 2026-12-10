@@ -811,7 +811,7 @@ async def _register_glow(hass: HomeAssistant, state: dict[str, Any], *, rename: 
 )
 @websocket_api.async_response
 async def ws_settings_set(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Change panel settings: the Glow card for dashboards (on the next page load) and the Glow sidebar name."""
+    """Change panel settings: the Glow card for dashboards (live, the browser loads it at once; switching it off takes effect on the next page load) and the Glow sidebar name."""
     if "glow_card" not in msg and "glow_title" not in msg:
         connection.send_error(msg["id"], "invalid_format", "nothing to change")
         return

@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.5-rc.5] - 2026-12-10
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Die Hilfetexte der zwei neuen Glow-Einstellungen waren zu vorsichtig.** Der Name in der Seitenleiste und die Dashboard-Karte wirken **sofort** (in einer echten Home-Assistant-Instanz getestet), nicht erst nach dem Neuladen der Seite. Die Texte in den Glow-Einstellungen und im Wiki sagen das jetzt (Kartenversion 0.24.1). Erst nach dem Ausschalten der Dashboard-Karte wird sie beim nächsten Neuladen der Seite nicht mehr geladen. Das Verhalten ändert sich nicht.
+
 ## [1.33.5-rc.4] - 2026-12-10
 
 Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

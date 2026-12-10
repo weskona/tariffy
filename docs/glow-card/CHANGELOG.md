@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.24.1]
+
+### Behoben
+- **Hilfetexte der Einstellungen:** Der Name in der Seitenleiste und die Dashboard-Karte wirken sofort (in einer echten Home-Assistant-Instanz getestet). Die Texte sagten noch „nach dem Neuladen der Seite“; nur nach dem Ausschalten wird die Karte erst beim nächsten Neuladen nicht mehr geladen.
+
 ## [0.24.0]
 
 ### Hinzugefügt
