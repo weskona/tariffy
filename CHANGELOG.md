@@ -7,62 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.33.5-rc.6] - 2026-12-10
+## [1.33.5] - 2026-12-10
 
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
-
-### Fixed
-
-- **Glow settings: no wrong state after a failed read.** If the state of the dashboard card and the sidebar name cannot be read (for example a dropped connection), the settings now show the error with a button *Try again* and keep the switch and the name field disabled. Before, they showed "off" and an empty name, and saving then could overwrite the stored name (card version 0.24.2).
-- **Switching the card and renaming the sidebar entry at the same moment can no longer overwrite each other.** Changes to the settings are now processed one after the other.
-- **If the new sidebar name cannot be registered, the entry stays.** Home Assistant used to be left without the Tariffy Glow entry until the next restart; now it falls back to the default name "Tariffy Glow" and logs a warning.
-- **The Tariffy logo is readable again in HACS.** HACS ignores the light/dark switch of the README, so the dark lettering of the logo disappeared on a dark background. The README now uses one logo (blue-violet lettering) that reads on both. The brand images of the integration are unchanged.
-- **README and wiki describe the current panel.** The text of the panel pages (overview, costs, contracts, history, backup, permissions and design) now describes the current panel and its tabs Overview, Contracts, Costs, Forecast, History and Settings (the backup is a section of Settings). All screenshots (README, wiki, dark and light, German and English, phone and desktop, dialogs) are new and come from the current panel; the image descriptions were adjusted. New script `tests/frontend/screenshots-glow.mjs`, a preview page `tests/frontend/glow-preview.html` and `tests/frontend/shrink-png.py`. No change in behaviour.
-- Outdated comments in the card (storage path of the old stand-alone card, a licence file that is not in the repository) corrected. No change in behaviour.
-
-## [1.33.5-rc.5] - 2026-12-10
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
-
-### Fixed
-
-- **Help texts of the two new Glow settings were too cautious.** The sidebar name and the dashboard card take effect **at once** (tested in a real Home Assistant), not only after a page reload. The texts in the Glow settings and the wiki now say so (card version 0.24.1). Only after you switch the dashboard card off is it no longer loaded the next time the page is reloaded. No change in behaviour.
-
-## [1.33.5-rc.4] - 2026-12-10
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+This release brings together the release candidates `1.33.5-rc.1` to `1.33.5-rc.6`. **Existing contracts keep working**: nothing changes in your contracts, figures or sensors. The two new options are off or at their default: the card for your own dashboards is **off**, the sidebar entry keeps the name "Tariffy Glow".
 
 ### Added
 
-- **Own name for Tariffy Glow in the sidebar (#178), default unchanged.** An administrator can give the sidebar entry "Tariffy Glow" a name of their own, for example "Household costs", in the Tariffy Glow settings (new field *Name in the sidebar*, card version 0.24.0). The name applies to all users, because Home Assistant has one sidebar entry for everybody, and it changes only the label, not the function. Without an entry, or with *Default*, it stays "Tariffy Glow", so nothing changes for existing installations. The sidebar shows the new name after a page reload. The name is stored in `.storage/tariffy.settings` (at most 40 characters of plain text). The classic panel keeps its name.
-
-## [1.33.5-rc.3] - 2026-12-10
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+- **Tariffy Glow card on your own dashboards (#172), off by default.** Tariffy Glow can now be used as a normal dashboard card (`type: custom:tariffy-glow`) without opening the panel. For this, Tariffy can load the card on every Home Assistant page. An administrator switches it on and off in the Tariffy Glow settings (*Provide Glow card in dashboards*); it takes effect **at once**. Only after you switch it off, the card is no longer loaded the next time a page is reloaded. The setting is stored in `.storage/tariffy.settings` and is removed again when the last contract is unloaded. While it is on, the card file (about 320 KB) is loaded once on every page.
+- **Own name for Tariffy Glow in the sidebar (#178), default unchanged.** An administrator can give the sidebar entry "Tariffy Glow" a name of their own, for example "Household costs", in the Tariffy Glow settings (*Name in the sidebar*). The name applies to all users, because Home Assistant has one sidebar entry for everybody, and it changes only the label, not the function. The sidebar shows the new name **at once**; *Default* restores "Tariffy Glow". The name is stored in `.storage/tariffy.settings` (at most 40 characters of plain text). The classic panel keeps its name.
 
 ### Changed
 
-- **The Glow card now lives in this repository.** Until now Tariffy copied the card from deepblue120's own repository (`glow-dashboard-tariffy`) and updated it automatically. From now on the card is part of Tariffy and is maintained here, together with deepblue120, who keeps the full history of his work (34 commits). Nothing changes for you: the card looks and works exactly as in 1.33.5-rc.2 (card version 0.23.0). The automatic copying is gone, and two small checks (all texts translated, no input readable as HTML) now run on every change of the card. If you installed the card separately in HACS or in `/config/www`, you can remove that copy; Tariffy already brings the current one.
-
-## [1.33.5-rc.2] - 2026-12-10
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
-
-### Changed
-
-- **Glow card updated to v0.23.0** (community card by deepblue120, panel *Tariffy Glow*). New: a switch "Provide Glow card in dashboards" in the Glow settings tab for the new option of 1.33.5-rc.1 (administrators only, off by default). Fixed in the card as well: opening an earlier term without instalments shows its payments right away (#169).
-
-## [1.33.5-rc.1] - 2026-12-10
-
-First release candidate of 1.33.5. Please report problems with the bug report form and mention this exact version.
-
-### Added
-
-- **Tariffy Glow card on your own dashboards (#172), off by default.** Tariffy Glow can now be used as a normal dashboard card (`type: custom:tariffy-glow`) without opening the panel. For this, Tariffy can load the card on every Home Assistant page. This is **off by default** and changes nothing for existing installations. An administrator switches it on and off (the switch is meant for the Tariffy Glow settings tab; the classic panel gets none). It applies after the next page reload, is stored in `.storage/tariffy.settings` and is removed again when it is switched off or the last contract is unloaded. While it is on, the card file (about 320 KB) is loaded once on every page.
+- **The Glow card now lives in this repository.** Until now Tariffy copied the card from deepblue120's own repository (`glow-dashboard-tariffy`) and updated it automatically. From now on the card is part of Tariffy and is maintained here, together with deepblue120, who keeps the full history of his work (34 commits; the history of the card is in `docs/glow-card/CHANGELOG.md`). The card looks and works as before. The automatic copying is gone, and two small checks (all texts translated, no input readable as HTML) now run on every change of the card. If you installed the card separately in HACS or in `/config/www`, you can remove that copy; Tariffy already brings the current one (card version 0.24.2).
+- **README and wiki describe the current panel.** The text of the panel pages (overview, costs, contracts, history, backup, permissions and design) describes the current panel and its tabs Overview, Contracts, Costs, Forecast, History and Settings (the backup is a section of Settings). All screenshots (README, wiki, dark and light, German and English, phone and desktop, dialogs) are new and come from the current panel. New script `tests/frontend/screenshots-glow.mjs`, a preview page `tests/frontend/glow-preview.html` and `tests/frontend/shrink-png.py`.
 
 ### Fixed
 
 - **History: the payments of an earlier term did not show (#169).** If you open an earlier term of a contract in the History tab (the pencil) and it has no instalments by payment yet, the section "Instalments by payment" said "Enter the start and the end of the term to see its payments", although both dates were filled in. The list only appeared after you changed a date. It now shows its payments right away. Terms that already have amounts, and the amounts saved, are unchanged: nothing is stored unless you type an amount.
+- **Glow settings: no wrong state after a failed read.** If the state of the dashboard card and the sidebar name cannot be read (for example a dropped connection), the settings show the error with a button *Try again* and keep the switch and the name field disabled. Before, they showed "off" and an empty name, and saving then could overwrite the stored name.
+- **Switching the card and renaming the sidebar entry at the same moment can no longer overwrite each other.** Changes to the settings are now processed one after the other.
+- **If the new sidebar name cannot be registered, the entry stays.** Home Assistant used to be left without the Tariffy Glow entry until the next restart; now it falls back to the default name "Tariffy Glow" and logs a warning.
+- **The Tariffy logo is readable again in HACS.** HACS ignores the light/dark switch of the README, so the dark lettering of the logo disappeared on a dark background. The README now uses one logo (blue-violet lettering) that reads on both. The brand images of the integration are unchanged.
 
 ## [1.33.4] - 2026-12-10
 
