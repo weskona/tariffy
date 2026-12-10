@@ -105,7 +105,7 @@ The dialog **Edit contract** has the red button **Delete contract**. Then Tariff
 After deleting:
 
 - The sensors and buttons of the contract are gone. The long-term statistics that Home Assistant already recorded stay in the database.
-- Tariffy remembers the contract for **30 days** (the last 20), even if you deleted it directly in Home Assistant. In the **Backup** tab you can bring it back with **Restore**. This is not possible if a contract with the same name and category exists in the meantime. Everything about it is at [Panel backup](EN-Panel-Backup).
+- Tariffy remembers the contract for **30 days** (the last 20), even if you deleted it directly in Home Assistant. In the **Backup** section of the **Settings** tab you can bring it back with **Restore**. This is not possible if a contract with the same name and category exists in the meantime. Everything about it is at [Panel backup](EN-Panel-Backup).
 
 > **Good to know:** If a contract just expires, you do not have to delete it: an expired contract can be archived and then stays in the history, see [Archive and history](EN-Archive-and-History).
 

@@ -105,7 +105,7 @@ Im Dialog **Vertrag bearbeiten** gibt es den roten Button **Vertrag löschen**. 
 Nach dem Löschen:
 
 - Die Sensoren und Buttons des Vertrags sind weg. Die Langzeitstatistiken, die Home Assistant schon aufgezeichnet hat, bleiben in der Datenbank.
-- Tariffy merkt sich den Vertrag **30 Tage lang** (die letzten 20), auch wenn Du ihn direkt in Home Assistant gelöscht hast. Im Tab **Sicherung** kannst Du ihn mit **Zurückholen** wiederherstellen. Das geht nicht, wenn es inzwischen einen Vertrag mit gleichem Namen und gleicher Sparte gibt. Alles dazu steht unter [Panel Sicherung](Panel-Sicherung).
+- Tariffy merkt sich den Vertrag **30 Tage lang** (die letzten 20), auch wenn Du ihn direkt in Home Assistant gelöscht hast. Im Tab **Einstellungen** unter **Sicherung** kannst Du ihn mit **Zurückholen** wiederherstellen. Das geht nicht, wenn es inzwischen einen Vertrag mit gleichem Namen und gleicher Sparte gibt. Alles dazu steht unter [Panel Sicherung](Panel-Sicherung).
 
 > **Gut zu wissen:** Läuft ein Vertrag nur aus, musst Du ihn nicht löschen: Ein abgelaufener Vertrag lässt sich archivieren und bleibt dann in der Historie, siehe [Archiv und Historie](Archiv-und-Historie).
 

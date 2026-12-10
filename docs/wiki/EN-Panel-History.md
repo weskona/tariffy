@@ -18,15 +18,15 @@ The **History** tab shows what used to be: the **earlier terms** of every contra
 
 ## What the tab shows
 
-At the top right administrators see the button **Add an old contract**. Below it are two groups: **Archived contracts** and **Earlier terms**. Each group has one table per contract with the columns **Term** (with provider and tariff below), **Instalment**, **Cost**, **Consumption** and **Balance**. Administrators see a pencil at the end of the row to edit it.
+At the top left administrators see the button **Add an old contract**. Below it are two groups: **Archived contracts** and **Earlier terms**. Each group has one expandable row per contract with icon, name, provider and tariff, a note such as "2 earlier terms" and the **total cost** over all terms (here 1,725 € and 2,667 €). A click on the row expands the contract and shows the table of its terms with the columns **Term** (with provider and tariff below), **Instalment**, **Cost**, **Consumption** and **Balance**; for metered contracts the **Price** is added (see below). Administrators see a pencil at the end of the row (**Edit term**) and, in the expanded contract, the matching actions, for example **Bring back**.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history.png" alt="History tab: the button Add an old contract on top, below it the archived contract Strom Altvertrag and the earlier terms of Strom Haus (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history-light.png" alt="History tab: the button Add an old contract on top, below it the archived contract Strom Altvertrag and the earlier terms of Strom Haus (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history.png" alt="History tab: the button + Add an old contract on top, below it the collapsed rows of the archived contract Strom Altvertrag (1,725 € total) and of Strom Haus with two earlier terms (2,667 € total) (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history-light.png" alt="History tab: the button + Add an old contract on top, below it the collapsed rows of the archived contract Strom Altvertrag (1,725 € total) and of Strom Haus with two earlier terms (2,667 € total) (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
-*Figure: The History tab (mock data of 12 July 2026).*
+*Figure: The History tab with collapsed contracts (mock data of 12 July 2026).*
 
 ## Earlier terms
 
-When the next contract takes over on its planned date, Tariffy replaces the contract data. The old term is saved first, with its term, provider, tariff, prices, instalment, cost, consumption and balance at the end, and then shown here under the contract. **Renew contract** for flat-rate contracts also creates one entry per renewal (term, provider, tariff, instalment, instalments paid), so you see how the premium rises.
+When the next contract takes over on its planned date, Tariffy replaces the contract data. The old term is saved first, with its term, provider, tariff, prices, instalment, cost, consumption and balance at the end, and then shown here under the contract. **Renew contract** for flat-rate contracts also creates one entry per renewal (term, provider, tariff, instalment, instalments paid), so you see how the premium rises. The entries are in the expanded contract, the newest term on top.
 
 - There are no entries for terms that are already over; the history starts with the first switch after the update.
 - At most 50 terms per contract are kept.
@@ -35,27 +35,27 @@ When the next contract takes over on its planned date, Tariffy replaces the cont
 
 ## Price development of metered contracts
 
-For **electricity, electricity HT/NT, gas and water** the history also shows the **price per unit** and has a switch **By term | By calendar year** at the top.
+For **electricity, electricity HT/NT, gas and water** the history also shows the **price per unit** and has a switch **By term | By calendar year** in the expanded contract.
 
-- **By term:** Each term shows its period, the **price per unit** (for water with the wastewater price below it, for HT/NT with high and low tariff), the **base price**, the cost, the consumption, the instalment and the balance. The **running term** is the top row, marked "running". So you see in one table how price, consumption and cost developed from term to term.
-- **By calendar year:** One row per year with the **average price per unit** (weighted by consumption), the consumption and the cost. A term over New Year counts **in part by days** in each of the two years, as in the cost chart, and is marked "≈". For water, where the term is mostly the calendar year, both are almost the same.
+- **By term:** Each term shows its period (with provider and tariff below), the **price** per unit (for water with the wastewater price below it, for HT/NT with the low tariff, plus the **base price** per month), the **cost**, the **consumption**, the **instalment** and the **balance**. The **running term** is the top row, marked "running". So you see in one table how price, consumption and cost developed from term to term.
+- **By calendar year:** One row per year with the **average price** (weighted by consumption), the **consumption** and the **cost**. A term over New Year counts **in part by days** in each of the two years, as in the cost split, and is marked "≈". For water, where the term is mostly the calendar year, both are almost the same.
 - **Wastewater price and low tariff:** Tariffy only stores both for terms that enter the history after this update. For older terms the value stays empty. Missing values of older terms are left out in the year view.
 - **Long-term statistics:** The price sensors (unit price, base price, wastewater price) have `state_class: measurement`. Home Assistant keeps long-term statistics for them, which you can draw as a curve with the **Statistics graph** card, for example.
 
 ## Archived contracts
 
-A contract whose end has passed and that has no next contract gets the badge **Expired** in the overview. In the tab [Panel contracts](EN-Panel-Contracts) you archive it with the button **Archive** (administrators, asks first). Then it appears here under **Archived contracts** with the badge **Archived**; its last term is already in the table and is not counted twice.
+A contract whose end has passed and that has no next contract gets the badge **Expired** in the overview. In the tab [Panel contracts](EN-Panel-Contracts) you archive it with the button **Archive** (administrators, asks first). Then it appears here under **Archived contracts** with the note **Archived** (plus "until" and the contract end); its last term is already in the table and is not counted twice.
 
-- It leaves the overview, the costs, the contracts and the totals; its reminders and warnings are off.
+- It leaves the overview, the contracts and the tables in the tab [Panel costs](EN-Panel-Costs) with their totals; its reminders and warnings are off. In the cost split its terms still count for their days with "Month" and "Year".
 - Nothing is deleted: the sensors and their statistics stay.
-- With **Restore** (administrators, asks "Bring this contract back to the overview?" with **Yes, restore**) the contract is back in the overview.
-- Nothing is archived automatically. If all contracts are archived, the overview says: "All contracts are archived. You find them in the History tab."
+- With **Bring back** in the expanded contract (administrators, asks "Bring this contract back to the overview?" with **Yes, bring back**) the contract is back in the overview.
+- Nothing is archived automatically.
 
 Background in [Archive and history](EN-Archive-and-History).
 
 ## Add an old contract
 
-With the button **Add an old contract** (administrators only) you create an earlier term, for example a contract from two years ago. The pencil in its row edits it; it can be deleted there too ("Delete this term from the history?" with **Yes, delete**).
+With the button **Add an old contract** (administrators only) you create an earlier term, for example a contract from two years ago. The pencil in the row of the term (**Edit term**) opens it for editing; there it can be deleted with **Delete term** ("Delete this term from the history?" with **Yes, delete**). A note at the top of the dialog explains that you can leave the grey fields empty.
 
 You pick the **contract** the term belongs to (meter and category come from it) and enter **Start** and **End**, and optionally **Provider**, **Tariff**, **Price per unit (€)**, **Base price per month (€)** and **Instalment per month (€)**. **Consumption, cost, instalments paid and balance are worked out automatically** where possible:
 
@@ -68,9 +68,9 @@ You pick the **contract** the term belongs to (meter and category come from it) 
 
 The grey fields show the calculated value and where it comes from ("Automatic, from the statistics of ...", "Calculated", "Entered by you", "No statistics for this term, please enter it"). **You can type your own value into any field**, it then takes precedence and the rest follows from it. When you edit a term, the values you did not type are calculated again. Nothing is saved until you click **Save**.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png" alt="Dialog Add an old contract: contract Strom Haus, start 01.01.2024, end 31.12.2024, unit price 0.30, base price 10, instalment 90, consumption 3000 typed by hand and the grey calculated fields cost, instalments paid and balance" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png" alt="Dialog Add an old contract: contract Strom Haus, start 01.01.2024, end 31.12.2024, unit price 0.30, base price 10, instalment 90, consumption 3000 and the grey calculated fields cost, instalments paid and balance, below them the area instalments by payment and the buttons Save and Cancel" width="520"></p>
 
-*Figure: The dialog "Add an old contract" (German labels in this screenshot). The consumption (3000) is entered by hand, cost, instalments paid and balance are calculated.*
+*Figure: The dialog "Add an old contract" (German labels in this screenshot). In the example the consumption 3000 is entered, cost, instalments paid and balance are calculated.*
 
 - If the old contract had another tariff name or other prices, just enter them.
 - Tiered prices, dynamic prices and separate prices for high and low tariff are not calculated; enter the cost yourself.
@@ -79,7 +79,7 @@ The grey fields show the calculated value and where it comes from ("Automatic, f
 
 ## Total cost
 
-If a contract has a history (because you renewed it, the next contract took over or you entered old terms), Tariffy shows the **total cost** over all terms: the earlier terms plus the running one. In the History tab the line stands under the table, each with "since <date> · n terms"; it is also in the overview and in the contract details.
+If a contract has a history (because you renewed it, the next contract took over or you entered old terms), Tariffy shows the **total cost** over all terms: the earlier terms plus the running one. In the History tab the line stands under the table of the expanded contract ("Total cost: … · since <date> · n terms"), the sum is also at the right of the contract's row; it is also in the overview and in the contract details.
 
 - For an earlier term its cost counts if there is one, otherwise the instalments paid.
 - If a term has neither, it says "at least ...", because the sum is not complete.
@@ -89,16 +89,17 @@ If a contract has a history (because you renewed it, the next contract took over
 
 ## Example: Strom Haus
 
-In the mock data **Strom Haus** has two earlier terms. The table shows:
+In the mock data **Strom Haus** has two earlier terms. When you expand the contract, the table **By term** shows (newest first):
 
-| Term | Instalment | Cost | Consumption | Balance |
-|---|---|---|---|---|
-| 01.01.2025 – 31.12.2025 | 85.00 € | 1,166.20 € | 3,340 kWh | −146.20 € |
-| 01.01.2024 – 31.12.2024 | 90.00 € | 1,042.50 € | 3,210 kWh | +37.50 € |
+| Term | Price | Cost | Consumption | Instalment | Balance |
+|---|---|---|---|---|---|
+| 01.01.2026 – 31.12.2026 (running) | 0.2977 €/kWh, base price 11.51 € / month | 513.54 € | 1,481 kWh | 40.00 € | −206.24 € |
+| 01.01.2025 – 31.12.2025 | 0.2977 €/kWh, base price 11.51 € / month | 1,166.20 € | 3,340 kWh | 85.00 € | −146.20 € |
+| 01.01.2024 – 31.12.2024 | 0.2815 €/kWh, base price 10.90 € / month | 1,042.50 € | 3,210 kWh | 90.00 € | +37.50 € |
 
-The balance is instalments paid minus cost: 12 × 85.00 € = 1,020.00 € paid against 1,166.20 € cost gives −146.20 €; 12 × 90.00 € = 1,080.00 € against 1,042.50 € gives +37.50 €. Under the table it says "Total cost 2,667.24 € · since 01.01.2024 · 3 terms". That is the two earlier terms (1,166.20 € + 1,042.50 €) plus the running one (513.54 €), less the one-off items of this contract (net +55.00 €, so a credit): 2,208.70 € + 513.54 € − 55.00 € = 2,667.24 €.
+For the earlier terms the balance is instalments paid minus cost: 12 × 85.00 € = 1,020.00 € paid against 1,166.20 € cost gives −146.20 €; 12 × 90.00 € = 1,080.00 € against 1,042.50 € gives +37.50 €. Under the table it says "Total cost: 2,667.24 € · since 01.01.2024 · 3 terms". That is the two earlier terms (1,166.20 € + 1,042.50 €) plus the running one (513.54 €), less the one-off items of this contract (net +55.00 €, so a credit): 2,208.70 € + 513.54 € − 55.00 € = 2,667.24 €.
 
-The archived contract **Strom Altvertrag** (Stadtwerke Süd) also has two terms, together 1,725.40 € ("since 01.01.2022 · 2 terms"), and the button **Restore**.
+The archived contract **Strom Altvertrag** (Stadtwerke Süd) also has two terms, together 1,725.40 € ("since 01.01.2022 · 2 terms"), and, in the expanded contract, the button **Bring back**.
 
 ## When the history is empty
 
@@ -106,7 +107,7 @@ If you have had no next contract and have not archived a contract, you see "No h
 
 ## On a phone
 
-On a phone the rows of the tables stand as cards one below the other, the buttons stay in place.
+On a phone the contracts stand as rows one below the other; name, provider and summary wrap. The tables of the expanded contracts become cards with one row per column, the button stays in place.
 
 <table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-history.png" alt="History tab on a phone: archived contract and earlier terms one below the other (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-history-light.png" alt="History tab on a phone: archived contract and earlier terms one below the other (light design)" width="300"><br><sub>Light</sub></td></tr></table>
 
