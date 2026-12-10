@@ -2,6 +2,17 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## [0.22.0]
+
+### Hinzugefügt
+- **Kredit (#9, Punkte 1 und 2):** Passt die Rate nicht zur Berechnung (`kredit_rate_passt === false`), steht im Kredit ein Hinweis mit der Abweichung in Prozent und der berechneten Rate, dazu die Zeile „Berechnete Rate“. „Tilgung bisher“ zeigt den getilgten Betrag in Euro.
+- **Wasser (#9, Punkt 3):** Mit Außenzählern stehen „Wasserpreis inkl. Abwasser“ (`wasserpreis_voll`) und „Mischpreis (Hauptzähler)“ nebeneinander.
+- **PV (#9, Punkt 4):** „Quelle der Autarkie“ und der Vermerk „Näherung“.
+- **Pauschalvertrag (#9, Punkt 5):** Mit Ende zeigt die Preiskachel „Über die Laufzeit“ (`jahreskosten`).
+
+### Geändert
+- **Warnung (#9, Punkt 6):** Der rote Chip „Nachzahlung droht“ erscheint auch bei einer bestätigten, noch aktiven Warnung (`abschlag_warnung_aktiv`), nicht nur bei negativer Prognose.
+
 ## [0.21.0]
 
 ### Hinzugefügt
