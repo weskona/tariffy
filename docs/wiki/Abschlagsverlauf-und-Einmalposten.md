@@ -78,7 +78,7 @@ Das ist **kein Folgevertrag**: Der Vertrag läuft weiter, nur der Betrag ändert
 
 Auch beim Eintragen eines alten Vertrags im Tab **Historie** (Button **Alten Vertrag hinzufügen**) gibt es diese Eingabe. Im Dialog steht unter den Feldern der aufklappbare Bereich **Abschläge nach Zahlungen (freiwillig)** mit demselben Raster, im Screenshot nicht zu sehen. Aus den Zahlungen berechnet Tariffy das grau hinterlegte Feld **Gezahlte Abschläge (€)** und den **Saldo (€)**. Bleibt der Bereich leer, gilt der einzelne **Abschlag pro Monat**.
 
-![Dialog Alten Vertrag hinzufügen mit Vertrag Strom Haus, Laufzeit 2024 und den grau hinterlegten berechneten Feldern Kosten, Gezahlte Abschläge und Saldo](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png)
+![Dialog Alten Vertrag hinzufügen: Vertrag Strom Haus, Beginn 01.01.2024, Ende 31.12.2024, Arbeitspreis 0,30, Grundpreis 10, Abschlag 90, Verbrauch 3000 von Hand eingetragen und die grau hinterlegten berechneten Felder Kosten, Gezahlte Abschläge und Saldo](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png)
 
 *Abbildung: Der Dialog Alten Vertrag hinzufügen. Die grauen Felder zeigen den berechneten Wert mit dem Hinweis Berechnet. Beispieldaten.*
 
@@ -99,7 +99,7 @@ Ein **Einmalposten** ist ein Betrag, der nicht zum monatlichen Abschlag gehört:
 
 Mit dem Stift in der Zeile (**Posten bearbeiten**) änderst Du einen Posten, im Dialog gibt es dazu **Posten löschen** mit der Rückfrage **Diesen Posten löschen?** und **Ja, löschen**. Pro Vertrag sind bis zu 50 Posten möglich.
 
-![Dialog Einmalposten hinzufügen mit der Bezeichnung Gebühr und dem Betrag minus 12,5](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/once-dialog.png)
+![Dialog Einmalposten hinzufügen für Strom Haus: Bezeichnung Gebühr, Betrag minus 12,5, Datum leer, Buttons Speichern und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/once-dialog.png)
 
 *Abbildung: Der Dialog Einmalposten hinzufügen, hier mit einer Rechnung (negativer Betrag). Beispieldaten.*
 
@@ -129,7 +129,7 @@ Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifw
 
 Der Vertrag Strom Haus aus den Beispieldaten des Panels (Stichtag 12.07.2026) hat zwei Einmalposten.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts.png" alt="Tab Verträge mit dem Vertrag Strom Haus: im Block Einmalposten stehen Wechselbonus plus 80 Euro und Honorar Makler minus 25 Euro, Saldo plus 55 Euro (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts-light.png" alt="Tab Verträge mit dem Vertrag Strom Haus: im Block Einmalposten stehen Wechselbonus plus 80 Euro und Honorar Makler minus 25 Euro, Saldo plus 55 Euro (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts.png" alt="Tab Verträge: oben Sortierung, Gruppierung und der Button Neuer Vertrag, darunter die Verträge nach Sparte gruppiert, jeweils mit Kennzeichnung, Saldo und den Symbolen Folgevertrag, Bearbeiten und Pfeil für die Details (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts-light.png" alt="Tab Verträge: oben Sortierung, Gruppierung und der Button Neuer Vertrag, darunter die Verträge nach Sparte gruppiert, jeweils mit Kennzeichnung, Saldo und den Symbolen Folgevertrag, Bearbeiten und Pfeil für die Details (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Tab Verträge mit den Details von Strom Haus. Im Block Einmalposten stehen die beiden Posten und ihr Saldo.*
 

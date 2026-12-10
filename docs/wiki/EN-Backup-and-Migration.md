@@ -20,7 +20,7 @@ This page shows how to save your contracts to a file, restore them from it, take
 - **The Tariffy backup** in the **Backup** tab of the panel is a single file with only your contracts. It helps if you need only the contracts, if you move to a fresh installation, or if you want a copy before a bigger change.
 - **Deleted contracts** are remembered by Tariffy for 30 days by itself, without you doing anything.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup.png" alt="The Backup tab with the three blocks Create a backup, Restore from a file and Deleted contracts, in the last one a contract Strom 2023 with the buttons Restore and Forget now (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup-light.png" alt="The Backup tab with the three blocks Create a backup, Restore from a file and Deleted contracts, in the last one a contract Strom 2023 with the buttons Restore and Forget now (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup.png" alt="Backup section of the Settings tab: Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Bring back and Forget now (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup-light.png" alt="Backup section of the Settings tab: Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Bring back and Forget now (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The "Backup" tab with mock data dated 12 Jul 2026. More about the tab is on [Panel-Backup](EN-Panel-Backup).*
 
@@ -81,7 +81,7 @@ The rules behind it:
 
 If you delete a contract, in the panel or in Home Assistant, Tariffy keeps a copy for **30 days**, at most the **last 20**. You find them in the **Backup** tab under **Deleted contracts** with "deleted <date>".
 
-![The dialog for deleting a contract for good: to confirm, the name Strom Haus has to be typed, below it the buttons Endgültig löschen and Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
+![Delete confirmation in the Edit contract dialog for Strom Haus: a note about deleting for good, an input field for the name with only Strom typed so far and the button Delete for good still greyed out](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
 
 *Figure: The delete dialog with mock data (German interface): the contract name has to be typed to confirm.*
 

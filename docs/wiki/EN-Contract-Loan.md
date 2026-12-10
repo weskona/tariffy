@@ -66,7 +66,7 @@ If the amount, the term, the start or a rate of interest is missing, the loan ca
 
 When the fixed-interest period or the loan runs out, a new loan follows. For this the loan has the icon **Renew contract** (administrators only) in the **Contracts** tab. It opens the dialog **Follow-up financing**. A loan has **no** icon for a next contract.
 
-![Follow-up financing dialog for the loan Baufinanzierung with start, new loan amount, nominal interest rate, effective interest rate, term, payment interval, rate, final payment and first debit](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/loan-renew-dialog.png)
+![Dialog Follow-up financing for the loan Baufinanzierung: start, new loan amount 200000, nominal interest rate 4.1, term 120 months, payment interval, rate and first debit](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/loan-renew-dialog.png)
 
 *Figure: The dialog "Follow-up financing" for a mortgage (sample data, German interface).*
 

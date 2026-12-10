@@ -20,7 +20,7 @@ Der Tab **Historie** zeigt, was früher war: die **früheren Laufzeiten** jedes 
 
 Oben rechts steht für Administratoren der Button **Alten Vertrag hinzufügen**. Darunter stehen zwei Gruppen: **Archivierte Verträge** und **Frühere Laufzeiten**. Jede Gruppe hat pro Vertrag eine Tabelle mit den Spalten **Laufzeit** (mit Anbieter und Tarif darunter), **Abschlag**, **Kosten**, **Verbrauch** und **Saldo**. Administratoren sehen am Zeilenende einen Stift zum Bearbeiten.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-history.png" alt="Tab Historie: oben rechts der Button Alten Vertrag hinzufügen, darunter der archivierte Vertrag Strom Altvertrag mit zwei Laufzeiten und der Button Zurückholen, dann die früheren Laufzeiten von Strom Haus (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-history-light.png" alt="Tab Historie: oben rechts der Button Alten Vertrag hinzufügen, darunter der archivierte Vertrag Strom Altvertrag mit zwei Laufzeiten und der Button Zurückholen, dann die früheren Laufzeiten von Strom Haus (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-history.png" alt="Tab Historie: oben der Button Alten Vertrag hinzufügen, darunter der archivierte Vertrag Strom Altvertrag und die früheren Laufzeiten von Strom Haus (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-history-light.png" alt="Tab Historie: oben der Button Alten Vertrag hinzufügen, darunter der archivierte Vertrag Strom Altvertrag und die früheren Laufzeiten von Strom Haus (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Der Tab Historie (Beispieldaten vom 12.07.2026).*
 
@@ -68,7 +68,7 @@ Du wählst den **Vertrag**, zu dem die Laufzeit gehört (Zähler und Sparte komm
 
 Die grau hinterlegten Felder zeigen den berechneten Wert und woher er kommt („Automatisch aus den Statistiken von ...", „Berechnet", „Von dir eingetragen", „Keine Statistik für diese Laufzeit, bitte eintragen"). **In jedes Feld kannst Du selbst einen Wert eintragen**, er hat dann Vorrang und der Rest richtet sich danach. Beim Bearbeiten werden die Werte, die Du nicht selbst eingetragen hast, neu berechnet. Der Dialog speichert nichts, bis Du auf **Speichern** klickst.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png" alt="Dialog Alten Vertrag hinzufügen für Strom Haus: Beginn 01.01.2024, Ende 31.12.2024, Arbeitspreis 0,30, Grundpreis 10, Abschlag 90, Verbrauch 3000 von Hand eingetragen, Kosten 1.019,90, Gezahlte Abschläge 1.079,10 und Saldo 59,20 als berechnete graue Felder" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png" alt="Dialog Alten Vertrag hinzufügen: Vertrag Strom Haus, Beginn 01.01.2024, Ende 31.12.2024, Arbeitspreis 0,30, Grundpreis 10, Abschlag 90, Verbrauch 3000 von Hand eingetragen und die grau hinterlegten berechneten Felder Kosten, Gezahlte Abschläge und Saldo" width="520"></p>
 
 *Abbildung: Der Dialog „Alten Vertrag hinzufügen". Der Verbrauch (3000) ist von Hand eingetragen, Kosten, gezahlte Abschläge und Saldo sind berechnet.*
 

@@ -108,17 +108,14 @@ Then open `/tests/frontend/preview.html?lang=de` in the browser. Parameters: `la
 
 ## Regenerate screenshots
 
-Two scripts render the preview in headless Chromium with the date fixed to 2026-07-12 and write screenshots:
-
-- `tests/frontend/screenshots.mjs`: all screenshots in the dark design
-- `tests/frontend/screenshots-light.mjs`: the main screenshots (German desktop and phone, English at 960 px, all five tabs) in the light design, written as `*-light.png` next to the dark ones
+One script renders the panel preview in headless Chromium with the date fixed to 2026-07-12 and writes all screenshots of the README and the wiki, in the dark and the light design:
 
 ```bash
-node tests/frontend/screenshots.mjs [output folder]
-node tests/frontend/screenshots-light.mjs [output folder]
+node tests/frontend/screenshots-glow.mjs [output folder]
+python3 tests/frontend/shrink-png.py [output folder]
 ```
 
-Both need Playwright with a Chromium browser and are **not part of CI**. Without an output folder `screenshots.mjs` writes to `docs/panel-preview/`; for the wiki pass `docs/wiki/images`. For images with a light variant the wiki shows both files side by side in a small table (dark left, light right), so both designs are always visible. A page does not switch by the visitor's colour scheme (the README does, with a `<picture>` element).
+It needs Playwright with a Chromium browser and is **not part of CI**. Without an output folder it writes to `docs/panel-preview/` (the README); for the wiki pass `docs/wiki/images`. `shrink-png.py` reduces the few PNGs above 450 KB (the wiki allows 500 KB per image). `ONLY=renew,once node tests/frontend/screenshots-glow.mjs [folder]` renders just those scenes. The wiki shows the images with a light variant side by side in a small table (dark left, light right), so both designs are always visible. A page does not switch by the visitor's colour scheme. The two older scripts `screenshots.mjs` and `screenshots-light.mjs` are for the classic panel; they write to `docs/panel-preview/classic/`.
 
 ## Check the documentation
 

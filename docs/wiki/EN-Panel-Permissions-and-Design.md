@@ -47,11 +47,11 @@ Personal details are only sent to administrators:
 
 The panel follows the **theme of Home Assistant**: if Home Assistant is in **light** mode (by profile, automatic switching or system setting), Tariffy shows light colours, otherwise dark ones. If Home Assistant reports no mode, the system setting of the browser decides. There is no setting of its own in Tariffy. A change in Home Assistant applies at once, without reloading the page. The colours for credit, balance due and warnings are darker in light mode so they stay readable.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs.png" alt="Costs tab in the dark theme: dark background, light text, red and green amounts" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs.png" alt="Costs tab: the cost split with a ring chart and legend on top, below it the tables for metered contracts, flat-rate contracts and loans / financing (dark design)" width="100%"></p>
 
 *Figure: The Costs tab in the dark theme.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs-light.png" alt="Costs tab in the light theme: light background, dark text, darkened red and green amounts" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs-light.png" alt="Costs tab: the cost split with a ring chart and legend on top, below it the tables for metered contracts, flat-rate contracts and loans / financing (light design)" width="100%"></p>
 
 *Figure: The same tab in the light theme. The amounts for credit and balance due are tinted darker.*
 
@@ -59,7 +59,7 @@ The panel follows the **theme of Home Assistant**: if Home Assistant is in **lig
 
 The panel adapts to the width, not to the device: when it is up to about 760 pixels wide (phone, narrow window), the tiles stand one below the other and the contract cards become **expandable rows**, and the tables become cards with one row per column. On a phone the menu button appears at the top left when Home Assistant is narrow. On a wide screen more cards stand side by side.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Overview on a phone: tiles one below the other and contracts as collapsed rows (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Overview on a phone: tiles one below the other and contracts as collapsed rows (light design)" width="300"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Overview on a phone: the tiles Fixed costs per month and Needs you one below the other, below them Next dates and the contract cards (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Overview on a phone: the tiles Fixed costs per month and Needs you one below the other, below them Next dates and the contract cards (light design)" width="300"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The overview in the narrow view (German labels in this screenshot).*
 
@@ -72,11 +72,11 @@ While the panel loads it says "Loading contracts ...". Two states show that some
 - **No contracts yet:** there is no contract. The panel shows "No contracts yet", the text "Add a contract under Settings → Devices & services → Tariffy." and the link **Add a contract**.
 - **Error while loading:** the panel shows "The panel could not load the contracts." and below it the technical message from Home Assistant.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-empty.png" alt="Panel without contracts: tab bar, below it the heading Noch keine Verträge, the text about adding a contract and the link Vertrag anlegen" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-empty.png" alt="Panel without contracts: tab bar, below it the text No contracts created in Tariffy yet and the button New contract" width="100%"></p>
 
 *Figure: The empty state (German labels in this screenshot).*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-error.png" alt="Panel in the error state: the heading Das Panel konnte die Verträge nicht laden and below it the message Unknown command" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-error.png" alt="Panel in the error state: the message that Tariffy cannot be reached with the reason Unknown command" width="100%"></p>
 
 *Figure: The error state (German labels in this screenshot). Below the heading the screenshot shows "Unknown command." (a sample text from the test environment); in your Home Assistant the message from Home Assistant stands there.*
 

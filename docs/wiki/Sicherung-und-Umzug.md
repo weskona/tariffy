@@ -20,7 +20,7 @@ Diese Seite zeigt, wie Du Deine Verträge in eine Datei sichern, aus ihr wiederh
 - **Die Tariffy-Sicherung** im Tab **Sicherung** des Panels ist eine einzelne Datei nur mit Deinen Verträgen. Sie hilft, wenn Du nur die Verträge brauchst, wenn Du auf eine frische Installation umziehst oder wenn Du vor einer größeren Änderung eine Kopie ziehen willst.
 - **Gelöschte Verträge** merkt sich Tariffy 30 Tage lang selbst, ohne dass Du etwas tun musst.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup.png" alt="Der Tab Sicherung mit den drei Blöcken Sicherung erstellen, Aus Datei wiederherstellen und Gelöschte Verträge, im letzten ein Vertrag Strom 2023 mit den Schaltflächen Zurückholen und Jetzt vergessen (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup-light.png" alt="Der Tab Sicherung mit den drei Blöcken Sicherung erstellen, Aus Datei wiederherstellen und Gelöschte Verträge, im letzten ein Vertrag Strom 2023 mit den Schaltflächen Zurückholen und Jetzt vergessen (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup.png" alt="Bereich Sicherung im Tab Einstellungen: Sicherung erstellen mit dem Button Sicherung herunterladen, Aus Datei wiederherstellen mit der Dateiauswahl und Gelöschte Verträge mit dem Eintrag Strom 2023 und den Buttons Zurückholen und Jetzt vergessen (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup-light.png" alt="Bereich Sicherung im Tab Einstellungen: Sicherung erstellen mit dem Button Sicherung herunterladen, Aus Datei wiederherstellen mit der Dateiauswahl und Gelöschte Verträge mit dem Eintrag Strom 2023 und den Buttons Zurückholen und Jetzt vergessen (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Der Tab „Sicherung" mit Mock-Daten vom 12.07.2026. Mehr zum Tab steht unter [Panel-Sicherung](Panel-Sicherung).*
 
@@ -81,7 +81,7 @@ Die Regeln dahinter:
 
 Löschst Du einen Vertrag, im Panel oder in Home Assistant, behält Tariffy eine Kopie für **30 Tage**, höchstens die **letzten 20**. Du findest sie im Tab **Sicherung** unter **Gelöschte Verträge** mit „gelöscht am <Datum>".
 
-![Der Dialog zum endgültigen Löschen eines Vertrags: Zur Bestätigung muss der Name Strom Haus eingetippt werden, darunter die Schaltflächen Endgültig löschen und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
+![Löschabfrage im Dialog Vertrag bearbeiten für Strom Haus: Hinweis zum endgültigen Löschen, Eingabefeld für den Namen, in das erst Strom getippt ist, und der noch ausgegraute Button Endgültig löschen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
 
 *Abbildung: Der Löschen-Dialog mit Mock-Daten: Der Vertragsname muss zur Bestätigung eingetippt werden.*
 

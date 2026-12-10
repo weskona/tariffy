@@ -94,7 +94,7 @@ Weißt Du schon, wie es weitergeht, trägst Du den Folgevertrag ein. Tariffy üb
 
 Alternativ geht es in Home Assistant unter **Einstellungen → Geräte & Dienste → Tariffy → [Vertrag] → Optionen**; es ist dasselbe Formular, das das Panel öffnet. Für einen Kredit zeigt das Panel kein Symbol für einen Folgevertrag, er hat stattdessen eine Anschlussfinanzierung (siehe [Vertrag-Kredit](Vertrag-Kredit)).
 
-![Der Dialog Folgevertrag für einen Internetvertrag: Wechseldatum, Anbieter, Kundennummer, Tarifname, Abschlag, Grundpreis, Vertragsende und das Häkchen Kündigung als erledigt markieren](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
+![Dialog Folgevertrag für Internet: Wechseldatum, Anbieter neu, Kundennummer, Tarifname, Abschlag neu, Grundpreis neu, Vertragsende neu und das Häkchen Kündigung als erledigt markieren](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
 
 *Abbildung: Der Dialog „Folgevertrag · Internet" mit Mock-Daten. Das Datumsformat richtet sich nach Deinem Browser.*
 
@@ -158,7 +158,7 @@ Mitgenommen werden außerdem Erinnerungszeitraum, Kündigungsfrist (Monate und T
 3. Trage den neuen **Betrag pro Zahlung** ein. Der Dialog zeigt sofort, um wie viel Prozent der Vertrag teurer oder günstiger wird, verglichen pro Monat.
 4. Klicke auf **Verlängern**.
 
-![Der Dialog Vertrag verlängern für einen Internetvertrag mit Beginn, Ende, Zahlweise jährlich und Betrag pro Zahlung 432, darunter der Hinweis 10,0 % günstiger](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
+![Dialog Vertrag verlängern für Internet: Beginn, Ende, Zahlweise jährlich, Betrag pro Zahlung 432 mit dem Hinweis 10,0 Prozent günstiger, Erste Abbuchung optional](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
 
 *Abbildung: Der Dialog „Vertrag verlängern" mit Mock-Daten: 432 € pro Jahr statt 39,99 € pro Monat ergibt 36,00 € pro Monat, also „10,0 % günstiger".*
 

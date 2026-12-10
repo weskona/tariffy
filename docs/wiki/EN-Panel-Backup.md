@@ -18,7 +18,7 @@ The **Backup** tab is only visible to administrators. It has three areas: downlo
 
 The normal Home Assistant backups include Tariffy completely. The tab adds a backup just for Tariffy (more in [Backup and migration](EN-Backup-and-Migration)).
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup.png" alt="Backup tab with the areas Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Restore and Forget now (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup-light.png" alt="Backup tab with the areas Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Restore and Forget now (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup.png" alt="Backup section of the Settings tab: Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Bring back and Forget now (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup-light.png" alt="Backup section of the Settings tab: Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Bring back and Forget now (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The Backup tab (mock data of 12 July 2026). The "Choose File" field comes from the browser and is labelled in the browser's language.*
 
@@ -61,7 +61,7 @@ In the mock data the contract **Strom 2023** (category electricity) was deleted 
 3. Answer the confirmation with **Yes, bring back**.
 4. At the top of the page the message `"Strom 2023" is back.` appears in green, and the contract is in the overview again.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup-actions.png" alt="Backup tab after bringing a contract back: at the top in green the message Strom 2023 ist wieder da, below it the three areas unchanged" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup-actions.png" alt="Backup section after bringing a contract back: the green message Strom 2023 is back on top, below it the three sections unchanged" width="100%"></p>
 
 *Figure: The green message at the top confirms that the contract is back (German labels in this screenshot).*
 
@@ -77,7 +77,7 @@ Had the contract been deleted for more than 30 days, the entry would be gone alr
 
 On a phone the three areas stand one below the other.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-backup.png" alt="Backup tab on a phone: the three areas one below the other (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-backup-light.png" alt="Backup tab on a phone: the three areas one below the other (light design)" width="300"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-backup.png" alt="Backup section of the Settings tab on a phone: the three sections one below the other (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-backup-light.png" alt="Backup section of the Settings tab on a phone: the three sections one below the other (light design)" width="300"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The Backup tab on a phone (German labels in this screenshot).*
 

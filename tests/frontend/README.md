@@ -10,3 +10,11 @@ Mock data and a preview harness for the Tariffy panel (`custom_components/tariff
 - `screenshots.mjs`: renders the preview in headless Chromium with the date fixed to 2026-07-12 and writes screenshots to
   `docs/panel-preview/`. Needs Playwright: `node tests/frontend/screenshots.mjs`. Not part of CI.
 - `screenshots-light.mjs`: the main screenshots (German desktop and phone, English at 960 px, all five tabs) in the **light design**, written as `*-light.png` next to the dark ones (`node tests/frontend/screenshots-light.mjs`). The README shows both with `<picture>` (the visitor's colour scheme decides). The preview takes `theme=light|dark`.
+
+## The panel as shown in the README and the wiki (Glow)
+
+- `glow-preview.html`: the same mock `hass` for the panel `tariffy-glow-panel` (`custom_components/tariffy/frontend/tariffy-glow-panel.js` with the card `tariffy-glow.js`). Open `/tests/frontend/glow-preview.html?lang=de` from a server on the repository root. Parameters: `lang=de|en`, `theme=light|dark`, `state=empty|error`, `narrow=1`, and the failure switches of `preview.html`.
+- `screenshots-glow.mjs`: renders all screenshots of the README and the wiki (dark and light) with the date fixed to 2026-07-12: `node tests/frontend/screenshots-glow.mjs [outDir]` (default `docs/panel-preview/`, for the wiki `docs/wiki/images`). `ONLY=renew,once` renders just those scenes.
+- `shrink-png.py`: reduces PNGs above 450 KB (the wiki allows 500 KB per image): `python3 tests/frontend/shrink-png.py <dir>`.
+
+`screenshots.mjs` and `screenshots-light.mjs` above belong to the classic panel and write to `docs/panel-preview/classic/`.

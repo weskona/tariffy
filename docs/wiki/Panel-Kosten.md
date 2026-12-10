@@ -27,15 +27,15 @@ Oben steht die **Kostenaufteilung**: ein **Ringdiagramm** mit der Gesamtsumme in
 | **Jahr** | **Aktuell** oder ein Kalenderjahr | Zeigt die Kosten eines Kalenderjahres, für alle Jahre mit Daten, auch aus der Historie und von archivierten Verträgen. Eine Laufzeit über mehrere Jahre zählt anteilig nach Tagen in jedem Jahr. Dazu steht der Hinweis „Die Kosten dieses Kalenderjahres; frühere Laufzeiten zählen anteilig für ihre Tage darin." |
 | Gruppierung | **Je Sparte** / **Je Vertrag** | „Je Sparte" zählt Verträge gleicher Sparte zusammen (zwei Internet-Verträge werden zu „Internet (2)"). „Je Vertrag" zeigt jeden einzeln. |
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-sparte.png" alt="Kostenaufteilung je Sparte für Kosten bisher: Gas, Internet (2), Strom, Strom HT/NT, Mobilfunk und Wasser mit Betrag und Prozent" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-sparte.png" alt="Kostenaufteilung je Sparte für Gesamt: Kredit, Leasing, Gas, Strom, Strom HT/NT, Internet und weitere mit Betrag und Prozent" width="100%"></p>
 
 *Abbildung: „Je Sparte" und „Kosten bisher": Verträge der gleichen Sparte werden zusammengezählt, hier Internet (2). Andere Beispieldaten mit einem zweiten Internet-Vertrag.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart.png" alt="Kostenaufteilung je Vertrag für Pro Jahr: Gas Heizung 1.680 Euro, Strom Wohnung 660 Euro, Strom Haus 480 Euro und weitere Verträge" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart.png" alt="Kostenaufteilung je Vertrag für das Jahr 2026: Baufinanzierung, Auto-Leasing, Gas Heizung, Strom Wohnung und weitere Verträge mit Betrag und Prozent" width="100%"></p>
 
 *Abbildung: „Je Vertrag" und „Pro Jahr": jeder Vertrag einzeln, hochgerechnet auf ein Jahr.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-year.png" alt="Kostenaufteilung je Vertrag für das Jahr 2025 mit dem Hinweis, dass frühere Laufzeiten anteilig für ihre Tage zählen" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-year.png" alt="Kostenaufteilung je Vertrag für das Jahr 2025 mit dem früheren Strom Altvertrag und den anteilig gezählten Laufzeiten" width="100%"></p>
 
 *Abbildung: Die Jahresauswahl zeigt die Kosten eines Kalenderjahres, hier 2025, auch von früheren Laufzeiten und dem archivierten Vertrag Strom Altvertrag.*
 

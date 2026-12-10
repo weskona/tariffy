@@ -20,7 +20,7 @@ The **History** tab shows what used to be: the **earlier terms** of every contra
 
 At the top right administrators see the button **Add an old contract**. Below it are two groups: **Archived contracts** and **Earlier terms**. Each group has one table per contract with the columns **Term** (with provider and tariff below), **Instalment**, **Cost**, **Consumption** and **Balance**. Administrators see a pencil at the end of the row to edit it.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history.png" alt="History tab: at the top right the button Add an old contract, below it the archived contract Strom Altvertrag with two terms and the button Restore, then the earlier terms of Strom Haus (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history-light.png" alt="History tab: at the top right the button Add an old contract, below it the archived contract Strom Altvertrag with two terms and the button Restore, then the earlier terms of Strom Haus (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history.png" alt="History tab: the button Add an old contract on top, below it the archived contract Strom Altvertrag and the earlier terms of Strom Haus (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history-light.png" alt="History tab: the button Add an old contract on top, below it the archived contract Strom Altvertrag and the earlier terms of Strom Haus (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The History tab (mock data of 12 July 2026).*
 
@@ -68,7 +68,7 @@ You pick the **contract** the term belongs to (meter and category come from it) 
 
 The grey fields show the calculated value and where it comes from ("Automatic, from the statistics of ...", "Calculated", "Entered by you", "No statistics for this term, please enter it"). **You can type your own value into any field**, it then takes precedence and the rest follows from it. When you edit a term, the values you did not type are calculated again. Nothing is saved until you click **Save**.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png" alt="Dialog Add an old contract for Strom Haus: start 01.01.2024, end 31.12.2024, unit price 0,30, base price 10, instalment 90, consumption 3000 entered by hand, cost 1.019,90, instalments paid 1.079,10 and balance 59,20 as calculated grey fields" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png" alt="Dialog Add an old contract: contract Strom Haus, start 01.01.2024, end 31.12.2024, unit price 0.30, base price 10, instalment 90, consumption 3000 typed by hand and the grey calculated fields cost, instalments paid and balance" width="520"></p>
 
 *Figure: The dialog "Add an old contract" (German labels in this screenshot). The consumption (3000) is entered by hand, cost, instalments paid and balance are calculated.*
 

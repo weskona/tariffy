@@ -26,7 +26,7 @@ Der Tab **Verträge** ist die Arbeitsfläche des Panels: Hier klappst Du die Det
 
 Die Verträge stehen in denselben Gruppen wie in der Übersicht: **Verbrauchsverträge**, **Pauschalverträge**, **Hauskosten** und **Kredite / Finanzierungen**. Jede Zeile zeigt Symbol, Name, Anbieter und Tarif, die Kennzeichnung (zum Beispiel **Nachzahlung droht**, **Guthaben**, **Jetzt kündigen**, **Wechsel am 01.01.2027**) und rechts den Saldo zum Vertragsende (Verbrauch) oder den Betrag „39,99 € / Monat" (Pauschal). Ein Klick auf die Zeile klappt die Details auf (Pfeil ganz rechts).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-1280.png" alt="Tab Verträge auf einem Bildschirm mit 1280 Pixel Breite: oben rechts der Button Neuer Vertrag, darunter die Verträge als zugeklappte Zeilen mit Kennzeichnung, Saldo und Symbolen" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-1280.png" alt="Tab Verträge auf einem Bildschirm mit 1280 Pixel Breite: oben Sortierung, Gruppierung und der Button Neuer Vertrag, darunter die Verträge nach Sparte gruppiert, jeweils mit Kennzeichnung, Saldo und den Symbolen Folgevertrag, Bearbeiten und Pfeil für die Details" width="100%"></p>
 
 *Abbildung: Der Tab Verträge mit zugeklappten Zeilen (Beispieldaten vom 12.07.2026).*
 
@@ -56,7 +56,7 @@ Aufgeklappt zeigt ein Verbrauchsvertrag mehrere Blöcke nebeneinander (auf schma
 
 Bei Pauschalverträgen heißen die Blöcke ähnlich, es gibt keinen Verbrauch; bei Streaming heißt der Abschlag „Preis / Monat". Weitere Blöcke gibt es nur bei bestimmten Sparten: **Außenzähler** beim Wasser ([Vertrag-Wasser](Vertrag-Wasser)), **Leasing-Kilometer** beim Leasing ([Vertrag-Leasing](Vertrag-Leasing)) und **Kredit** mit allen Kreditwerten ([Vertrag-Kredit](Vertrag-Kredit)).
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts.png" alt="Tab Verträge mit aufgeklappten Details für Strom Haus und Gas Heizung: Blöcke Vertrag, Preise, Einmalposten und Verbrauch, darunter Empfehlungen und der Button Warnung bestätigen (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts-light.png" alt="Tab Verträge mit aufgeklappten Details für Strom Haus und Gas Heizung: Blöcke Vertrag, Preise, Einmalposten und Verbrauch, darunter Empfehlungen und der Button Warnung bestätigen (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts.png" alt="Tab Verträge: oben Sortierung, Gruppierung und der Button Neuer Vertrag, darunter die Verträge nach Sparte gruppiert, jeweils mit Kennzeichnung, Saldo und den Symbolen Folgevertrag, Bearbeiten und Pfeil für die Details (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-contracts-light.png" alt="Tab Verträge: oben Sortierung, Gruppierung und der Button Neuer Vertrag, darunter die Verträge nach Sparte gruppiert, jeweils mit Kennzeichnung, Saldo und den Symbolen Folgevertrag, Bearbeiten und Pfeil für die Details (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Aufgeklappte Details. Bei Strom Haus steht unter Empfehlungen der Button „Warnung bestätigen".*
 
@@ -100,7 +100,7 @@ Der Button **"Neuer Vertrag"** (oben im Tab Verträge) startet den Einrichtungs-
 
 **"Vertrag bearbeiten"** (Stift) zeigt die zwei Formulare von „Neu konfigurieren": erst die allgemeinen Daten (mit Weiter), dann die Daten der Sparte. Alles, was die Formulare enthalten, wird durch das ersetzt, was Du speicherst. Vor dem Speichern fragt das Panel noch einmal nach („Änderungen speichern? Die Vertragsdaten werden durch das ersetzt, was das Formular zeigt." mit **Ja, speichern**).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Vertrag bearbeiten für Strom Haus, Schritt mit Preisen und Verbrauch: Arbeitspreis, Grundpreis, monatlicher Abschlag, Verbrauchssensor, Warnschwelle und weitere Felder, unten Speichern, Abbrechen und Vertrag löschen" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Vertrag bearbeiten für Strom Haus, Schritt mit Preisen und Verbrauch: Arbeitspreis, Grundpreis, monatlicher Abschlag, Verbrauchssensor, Warnschwelle und weitere Felder" width="520"></p>
 
 *Abbildung: Der Dialog „Vertrag bearbeiten" für Strom Haus mit den Daten der Sparte. Unten stehen Speichern, Abbrechen und „Vertrag löschen".*
 
@@ -174,7 +174,7 @@ Ein Vertrag, dessen Ende vorbei ist und für den kein Folgevertrag geplant ist, 
 
 **"Vertrag löschen"** steht im Bearbeiten-Dialog. Weil das nicht rückgängig zu machen ist, öffnet sich die Frage „Den Vertrag ... endgültig löschen? Das lässt sich nicht rückgängig machen. Zur Bestätigung den Namen eintippen." Der Button **"Endgültig löschen"** wird erst aktiv, wenn Du den **Namen des Vertrags** eintippst.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png" alt="Löschabfrage im Dialog Vertrag bearbeiten für Strom Haus: Hinweis zum endgültigen Löschen, Eingabefeld für den Namen mit rotem Rand, weil erst Strom getippt ist, und der noch ausgegraute Button Endgültig löschen" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png" alt="Löschabfrage im Dialog Vertrag bearbeiten für Strom Haus: Hinweis zum endgültigen Löschen, Eingabefeld für den Namen, in das erst Strom getippt ist, und der noch ausgegraute Button Endgültig löschen" width="520"></p>
 
 *Abbildung: Die Löschabfrage. Solange der Name nicht stimmt (hier erst „Strom" statt „Strom Haus"), bleibt „Endgültig löschen" gesperrt.*
 
@@ -201,7 +201,7 @@ Danach steht der Posten in der Liste, und **Saldo** zeigt +42,50 € (55,00 € 
 
 Auf dem Handy stehen die Symbole in der Zeile unter dem Namen, und die Details-Blöcke klappen untereinander auf. Alles andere funktioniert wie am Desktop.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts.png" alt="Tab Verträge auf dem Handy: oben der Button Neuer Vertrag, darunter die Verträge als Karten mit Symbolen für Folgevertrag und Bearbeiten (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts-light.png" alt="Tab Verträge auf dem Handy: oben der Button Neuer Vertrag, darunter die Verträge als Karten mit Symbolen für Folgevertrag und Bearbeiten (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts.png" alt="Tab Verträge auf dem Handy: oben der Button Neuer Vertrag, darunter die Verträge als Karten mit den Symbolen Verlängern, Folgevertrag, Bearbeiten und Pfeil (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts-light.png" alt="Tab Verträge auf dem Handy: oben der Button Neuer Vertrag, darunter die Verträge als Karten mit den Symbolen Verlängern, Folgevertrag, Bearbeiten und Pfeil (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Der Tab Verträge auf dem Handy.*
 

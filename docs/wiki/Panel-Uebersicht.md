@@ -37,7 +37,7 @@ Oben in der Mitte steht die Tab-Leiste. Der Tab **Sicherung** erscheint nur für
 | **Historie** | Frühere Laufzeiten und archivierte Verträge. | [Panel-Historie](Panel-Historie) |
 | **Sicherung** | Sicherung herunterladen, aus Datei wiederherstellen, gelöschte Verträge zurückholen (nur Administratoren). | [Panel-Sicherung](Panel-Sicherung) |
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview.png" alt="Tab Übersicht auf dem Desktop: oben die Tab-Leiste mit Übersicht, Kosten, Verträge, Historie und Sicherung, darunter vier Kacheln, dann die Gruppen Verbrauchsverträge, Pauschalverträge und Kredite / Finanzierungen mit je einer Karte pro Vertrag (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview-light.png" alt="Tab Übersicht auf dem Desktop: oben die Tab-Leiste mit Übersicht, Kosten, Verträge, Historie und Sicherung, darunter vier Kacheln, dann die Gruppen Verbrauchsverträge, Pauschalverträge und Kredite / Finanzierungen mit je einer Karte pro Vertrag (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview.png" alt="Tab Übersicht auf dem Desktop: oben die Tab-Leiste mit Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen, darunter die Kacheln Fixkosten pro Monat, Braucht dich und Nächste Termine, dann eine Karte je Vertrag (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview-light.png" alt="Tab Übersicht auf dem Desktop: oben die Tab-Leiste mit Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen, darunter die Kacheln Fixkosten pro Monat, Braucht dich und Nächste Termine, dann eine Karte je Vertrag (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Der Tab Übersicht auf dem Desktop (Beispieldaten vom 12.07.2026).*
 
@@ -80,7 +80,7 @@ Die Karten sind nach dem Zustand getönt: grün bei Guthaben, rot bei Nachzahlun
 
 > **Gut zu wissen:** Bei Pauschalverträgen sind die **Kosten bisher** die bis heute gebuchten Raten, nicht ein Tagesanteil. Wie Tariffy sie zählt, steht in [Abschlaege-und-Kosten](Abschlaege-und-Kosten). Eine Zeile **Kosten gesamt** erscheint nur, wenn es eine Historie oder Einmalposten gibt ([Abschlagsverlauf-und-Einmalposten](Abschlagsverlauf-und-Einmalposten)).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/wide-overview.png" alt="Übersicht auf einem breiten Bildschirm: die vier Kacheln nebeneinander, darunter vier Verbrauchskarten in einer Reihe" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/wide-overview.png" alt="Übersicht auf einem breiten Bildschirm: die drei Kacheln nebeneinander, darunter die Vertragskarten, acht pro Reihe" width="100%"></p>
 
 *Abbildung: Auf einem breiten Bildschirm stehen mehr Karten nebeneinander.*
 
@@ -112,11 +112,11 @@ Die Übersicht hat keine Buttons. Wie Du den Abschlag änderst oder die Warnung 
 
 Ist das Panel schmal (bis etwa 760 Pixel Breite), stehen die Kacheln untereinander und jede Karte ist eine **aufklappbare Zeile**: Name, Anbieter und Tarif, die Prognose als Zahl und das Badge. Mit dem Pfeil rechts klappst Du die Karte auf und siehst dieselben Angaben wie auf dem Desktop. Oben links erscheint in der Home-Assistant-App der Menü-Knopf.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Übersicht auf dem Handy: vier Kacheln untereinander, darunter die Verträge als zugeklappte Zeilen mit Prognose und Badge (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Übersicht auf dem Handy: vier Kacheln untereinander, darunter die Verträge als zugeklappte Zeilen mit Prognose und Badge (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Übersicht auf dem Handy: die Kacheln Fixkosten pro Monat und Braucht dich untereinander, darunter Nächste Termine und die Vertragskarten (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Übersicht auf dem Handy: die Kacheln Fixkosten pro Monat und Braucht dich untereinander, darunter Nächste Termine und die Vertragskarten (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Die Übersicht auf dem Handy, alle Karten zugeklappt.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-open.png" alt="Übersicht auf dem Handy mit aufgeklappten Karten für Strom Haus, Strom Wohnung und Internet" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-open.png" alt="Übersicht auf dem Handy: die Karte Gas Heizung geöffnet" width="300"></p>
 
 *Abbildung: Mit dem Pfeil aufgeklappte Karten zeigen alle Angaben, nur untereinander.*
 

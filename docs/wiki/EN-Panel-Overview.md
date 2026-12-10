@@ -37,7 +37,7 @@ The tab bar is at the top, in the middle. The **Backup** tab only appears for ad
 | **History** | Earlier terms and archived contracts. | [Panel history](EN-Panel-History) |
 | **Backup** | Download a backup, restore from a file, bring back deleted contracts (administrators only). | [Panel backup](EN-Panel-Backup) |
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview.png" alt="Overview tab on the desktop: the tab bar with Overview, Costs, Contracts, History and Backup on top, below it four tiles, then the groups of metered contracts, flat-rate contracts and loans with one card per contract (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview-light.png" alt="Overview tab on the desktop: the tab bar with Overview, Costs, Contracts, History and Backup on top, below it four tiles, then the groups of metered contracts, flat-rate contracts and loans with one card per contract (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview.png" alt="Overview tab on the desktop: the tab bar with Overview, Contracts, Costs, Forecast, History and Settings on top, below it the tiles Fixed costs per month, Needs you and Next dates, then one card per contract (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview-light.png" alt="Overview tab on the desktop: the tab bar with Overview, Contracts, Costs, Forecast, History and Settings on top, below it the tiles Fixed costs per month, Needs you and Next dates, then one card per contract (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The Overview tab on the desktop (mock data of 12 July 2026).*
 
@@ -80,7 +80,7 @@ The cards are tinted by their state: green for credit, red for balance due, oran
 
 > **Good to know:** For flat-rate contracts the **Cost so far** are the payments booked until today, not a daily share. How Tariffy counts them is in [Payments and costs](EN-Payments-and-Costs). A **Total cost** line only appears when there is a history or one-off items ([Payment history and one-off items](EN-Payment-History-and-One-off-Items)).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/wide-overview.png" alt="Overview on a wide screen: the four tiles side by side, below them four metered cards in one row" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/wide-overview.png" alt="Overview on a wide screen: the three tiles side by side, below them the contract cards, eight per row" width="100%"></p>
 
 *Figure: On a wide screen more cards stand side by side (German labels in this screenshot).*
 
@@ -112,11 +112,11 @@ The overview has no buttons. How you change the instalment or acknowledge the wa
 
 When the panel is narrow (up to about 760 pixels wide), the tiles stand one below the other and every card is an **expandable row**: name, provider and tariff, the forecast as a figure and the badge. The arrow on the right expands the card and shows the same details as on the desktop. When Home Assistant itself is narrow, the menu button appears at the top left.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Overview on a phone: four tiles one below the other, below them the contracts as collapsed rows with forecast and badge (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Overview on a phone: four tiles one below the other, below them the contracts as collapsed rows with forecast and badge (light design)" width="300"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Overview on a phone: the tiles Fixed costs per month and Needs you one below the other, below them Next dates and the contract cards (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Overview on a phone: the tiles Fixed costs per month and Needs you one below the other, below them Next dates and the contract cards (light design)" width="300"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The overview on a phone, all cards collapsed (German labels in this screenshot).*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-open.png" alt="Overview on a phone with expanded cards for Strom Haus, Strom Wohnung and Internet" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-open.png" alt="Overview on a phone: the card Gas Heizung opened" width="300"></p>
 
 *Figure: Cards expanded with the arrow show all details, just stacked (German labels in this screenshot).*
 

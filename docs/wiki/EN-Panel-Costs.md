@@ -13,7 +13,7 @@ The **Costs** tab shows at the top how your costs split between categories and c
 - [On a phone](#on-a-phone)
 - [See also](#see-also)
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs.png" alt="Costs tab: the cost split with ring chart and legend on top, below it the tables for metered contracts, flat-rate contracts and loans (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs-light.png" alt="Costs tab: the cost split with ring chart and legend on top, below it the tables for metered contracts, flat-rate contracts and loans (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs.png" alt="Costs tab: the cost split with a ring chart and legend on top, below it the tables for metered contracts, flat-rate contracts and loans / financing (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-costs-light.png" alt="Costs tab: the cost split with a ring chart and legend on top, below it the tables for metered contracts, flat-rate contracts and loans / financing (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The Costs tab on the desktop (mock data of 12 July 2026).*
 
@@ -27,15 +27,15 @@ At the top is the **cost split**: a **ring chart** with the total in the middle 
 | **Year** | **Current** or a calendar year | Shows the cost of a calendar year, for every year with data, also from the history and from archived contracts. A term spanning several years counts for its days in each year. A note says "The cost of this calendar year; earlier terms count for their days in it." |
 | Grouping | **By category** / **By contract** | "By category" adds up contracts of one category (two internet contracts become "Internet (2)"). "By contract" shows each on its own. |
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-sparte.png" alt="Cost split by category for cost so far: gas, Internet (2), electricity, electricity HT/NT, mobile and water with amount and percent" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-sparte.png" alt="Cost split by category for Total: loan, leasing, gas, electricity, electricity HT/NT, internet and more with amount and percent" width="100%"></p>
 
 *Figure: "By category" and "Cost so far": contracts of the same category are added up, here Internet (2). Other mock data with a second internet contract; the labels are German in this screenshot.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart.png" alt="Cost split by contract for per year: Gas Heizung 1,680 euro, Strom Wohnung 660 euro, Strom Haus 480 euro and more contracts" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart.png" alt="Cost split by contract for the year 2026: Baufinanzierung, Auto-Leasing, Gas Heizung, Strom Wohnung and more contracts with amount and percent" width="100%"></p>
 
 *Figure: "By contract" and "Per year": each contract on its own, projected to one year; the labels are German in this screenshot.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-year.png" alt="Cost split by contract for the year 2025 with the note that earlier terms count for their days" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/cost-chart-year.png" alt="Cost split by contract for the year 2025 with the earlier Strom Altvertrag and the terms counted for their days" width="100%"></p>
 
 *Figure: The year selection shows the cost of a calendar year, here 2025, also from earlier terms and from the archived contract Strom Altvertrag; the labels are German in this screenshot.*
 

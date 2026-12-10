@@ -26,7 +26,7 @@ The **Contracts** tab is the workspace of the panel: here you expand the details
 
 The contracts stand in the same groups as in the overview: **Metered contracts**, **Flat-rate contracts**, **House costs** and **Loans / financing**. Each row shows the icon, name, provider and tariff, the badge (for example **Balance due likely**, **Credit**, **Cancel now**, **Switch on 01.01.2027**) and, on the right, the balance at contract end (metered) or the amount "39.99 € / month" (flat rate). A click on the row expands the details (arrow at the far right).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-1280.png" alt="Contracts tab on a 1280 pixel wide screen: the button New contract at the top right, below it the contracts as collapsed rows with badge, balance and icons" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-1280.png" alt="Contracts tab on a screen 1280 pixels wide: sorting, grouping and the button New contract on top, below them the contracts grouped by category, each with a badge, balance and the icons next contract, edit and an arrow for the details" width="100%"></p>
 
 *Figure: The Contracts tab with collapsed rows (mock data of 12 July 2026; the labels are German in this screenshot).*
 
@@ -56,7 +56,7 @@ Expanded, a metered contract shows several blocks side by side (stacked on narro
 
 For flat-rate contracts the blocks are similar, without consumption; for streaming the instalment is called "Price / month". Further blocks exist only for certain categories: **Outdoor meters** for water ([Water contract](EN-Contract-Water)), **Leasing kilometres** for leasing ([Leasing contract](EN-Contract-Leasing)) and **Loan** with all loan values ([Loan contract](EN-Contract-Loan)).
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts.png" alt="Contracts tab with expanded details for Strom Haus and Gas Heizung: blocks Contract, Prices, One-time items and Consumption, below them Recommendations and the button Acknowledge warning (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts-light.png" alt="Contracts tab with expanded details for Strom Haus and Gas Heizung: blocks Contract, Prices, One-time items and Consumption, below them Recommendations and the button Acknowledge warning (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts.png" alt="Contracts tab: sorting, grouping and the button New contract on top, below them the contracts grouped by category, each with a badge, balance and the icons next contract, edit and an arrow for the details (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts-light.png" alt="Contracts tab: sorting, grouping and the button New contract on top, below them the contracts grouped by category, each with a badge, balance and the icons next contract, edit and an arrow for the details (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: Expanded details. For Strom Haus the button "Acknowledge warning" sits under Recommendations.*
 
@@ -100,7 +100,7 @@ The button **"New contract"** (top of the Contracts tab) runs the setup dialog o
 
 **"Edit contract"** (pencil) shows the two forms of "Reconfigure": the general data first (with Next), then the data of the category. Everything the forms contain is replaced by what you save. Before saving the panel asks once more ("Save the changes? The contract data is replaced with what the form shows." with **Yes, save**).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Edit contract for Strom Haus, step with prices and consumption: unit price, base price, monthly instalment, consumption sensor, warning threshold and more fields, at the bottom Save, Cancel and Delete contract" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Edit contract for Strom Haus, step with prices and consumption: unit price, base price, monthly instalment, consumption sensor, warning threshold and more fields" width="520"></p>
 
 *Figure: The dialog "Edit contract" for Strom Haus with the data of the category (German labels in this screenshot). At the bottom: Save, Cancel and "Delete contract".*
 
@@ -116,7 +116,7 @@ The button **"New contract"** (top of the Contracts tab) runs the setup dialog o
 
 **"Plan next contract"** (calendar icon; **"Edit next contract"** if one is already entered) shows the same form as "Configure" in Home Assistant, titled "Next contract · name". You enter the switch date and the new values (provider, customer number, tariff name, instalment, base price, contract end). Fields you leave empty keep the current value. On the switch date Home Assistant takes over the next contract by itself (see [Contract end and switching](EN-Contract-End-and-Switching) and [Next contract or renew](EN-Next-Contract-or-Renew)).
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png" alt="Dialog Next contract for Internet: switch date, new provider, customer number, tariff name, new instalment, new base price, new contract end and the box Mark the cancellation as done" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png" alt="Dialog Next contract for Internet: switch date, new provider, customer number, tariff name, new instalment, new base price, new contract end and the tick Mark the cancellation as done" width="520"></p>
 
 *Figure: The dialog "Next contract" for the contract Internet, with the box "Mark the cancellation as done" (German labels in this screenshot).*
 
@@ -132,7 +132,7 @@ For contracts without consumption (insurance, internet, mobile, streaming, other
 - The contract runs on with the new start, end and amount. Provider, tariff, customer number and everything else stay.
 - Acknowledged cancellation reminders and the date of an earlier instalment change belong to the old term and start over; the reminder follows the new end.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png" alt="Dialog Renew contract for Internet: start, end, payment interval yearly, amount per payment 432 with the note 10.0 percent cheaper, first debit optional" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png" alt="Dialog Renew contract for Internet: start, end, payment interval yearly, amount per payment 432 with the note 10.0 % cheaper, first debit optional" width="520"></p>
 
 *Figure: "Renew contract": with a yearly payment of 432 € the dialog shows "10.0 % cheaper (36.00 € instead of 39.99 € per month)" (German labels in this screenshot).*
 
@@ -174,7 +174,7 @@ A contract whose end has passed and that has no next contract gets the badge **E
 
 **"Delete contract"** is in the edit dialog. Because this cannot be undone, the question opens: "Delete the contract ... for good? This cannot be undone. Type its name to confirm." The button **"Delete for good"** only becomes active when you type the **name of the contract**.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png" alt="Delete question in the dialog Edit contract for Strom Haus: note about deleting for good, input field for the name with a red border because only Strom is typed, and the still greyed-out button Delete for good" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png" alt="Delete confirmation in the Edit contract dialog for Strom Haus: a note about deleting for good, an input field for the name with only Strom typed so far and the button Delete for good still greyed out" width="520"></p>
 
 *Figure: The delete question. As long as the name does not match (here only "Strom" instead of "Strom Haus"), "Delete for good" stays locked (German labels in this screenshot).*
 
@@ -193,7 +193,7 @@ You still have to book a fee of 12.50 € on the contract **Strom Haus**. In the
 
 Then the item is in the list and **Net** shows +42.50 € (55.00 € − 12.50 €). By calculation the **Credit / balance due so far** also falls from −206.24 € to −218.74 €, because the item counts in the balance from its date. The **forecast at contract end** (−495 €) and the recommended instalment (127.66 €) do not change because they depend on the consumption only.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/once-dialog.png" alt="Dialog Add a one-time item for Strom Haus: description Gebühr, amount minus 12,5, date empty, buttons Save and Cancel" width="520"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/once-dialog.png" alt="Dialog Add a one-time item for Strom Haus: description Gebühr, amount minus 12.5, date empty, buttons Save and Cancel" width="520"></p>
 
 *Figure: The dialog "Add a one-time item" with the example "Gebühr", −12.5 (German labels in this screenshot).*
 
@@ -201,11 +201,11 @@ Then the item is in the list and **Net** shows +42.50 € (55.00 € − 12.50 �
 
 On a phone the icons stand in the row under the name, and the detail blocks expand one below the other. Everything else works as on the desktop.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts.png" alt="Contracts tab on a phone: the button New contract on top, below it the contracts as cards with icons for next contract and edit (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts-light.png" alt="Contracts tab on a phone: the button New contract on top, below it the contracts as cards with icons for next contract and edit (light design)" width="300"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts.png" alt="Contracts tab on a phone: the button New contract on top, below it the contracts as cards with the icons renew, next contract, edit and an arrow (dark design)" width="300"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-contracts-light.png" alt="Contracts tab on a phone: the button New contract on top, below it the contracts as cards with the icons renew, next contract, edit and an arrow (light design)" width="300"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The Contracts tab on a phone (German labels in this screenshot).*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-390.png" alt="Contracts tab at 390 pixels width: New contract on top, each card with badge, balance and the icons renew, next contract, edit and arrow" width="300"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-390.png" alt="Contracts tab at 390 pixels width: New contract on top, each card with a badge, balance and the icons renew, next contract, edit and an arrow" width="300"></p>
 
 *Figure: The same list at 390 pixels width (German labels in this screenshot).*
 

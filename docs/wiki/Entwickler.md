@@ -108,17 +108,14 @@ Dann `/tests/frontend/preview.html?lang=de` im Browser öffnen. Parameter: `lang
 
 ## Screenshots neu erzeugen
 
-Zwei Skripte rendern die Vorschau im Headless-Chromium mit dem Datum 2026-07-12 und schreiben Screenshots:
-
-- `tests/frontend/screenshots.mjs`: alle Screenshots im dunklen Design
-- `tests/frontend/screenshots-light.mjs`: die Hauptscreenshots (deutsch am Desktop und Handy, englisch bei 960 px, alle fünf Tabs) im hellen Design, als `*-light.png` neben den dunklen
+Ein Skript rendert die Vorschau des Panels in einem Headless-Chromium mit festem Datum 2026-07-12 und schreibt alle Screenshots von README und Wiki, im dunklen und im hellen Design:
 
 ```bash
-node tests/frontend/screenshots.mjs [Zielordner]
-node tests/frontend/screenshots-light.mjs [Zielordner]
+node tests/frontend/screenshots-glow.mjs [Zielordner]
+python3 tests/frontend/shrink-png.py [Zielordner]
 ```
 
-Beide brauchen Playwright mit einem Chromium-Browser und sind **nicht Teil der CI**. Ohne Zielordner schreibt `screenshots.mjs` nach `docs/panel-preview/`; für das Wiki gibst Du `docs/wiki/images` an. Das Wiki zeigt zu den Bildern mit Hell-Variante beide Dateien nebeneinander in einer kleinen Tabelle (links dunkel, rechts hell), damit immer beide Designs zu sehen sind. Eine Seite wechselt nicht nach dem Farbschema des Besuchers (die README tut das mit einem `<picture>`-Element).
+Es braucht Playwright mit einem Chromium-Browser und ist **nicht Teil der CI**. Ohne Zielordner schreibt es nach `docs/panel-preview/` (die README); für das Wiki gibst Du `docs/wiki/images` an. `shrink-png.py` verkleinert die wenigen PNGs über 450 KB (das Wiki erlaubt 500 KB je Bild). Mit `ONLY=renew,once node tests/frontend/screenshots-glow.mjs [Ordner]` entstehen nur diese Szenen. Das Wiki zeigt zu den Bildern mit Hell-Variante beide Dateien nebeneinander in einer kleinen Tabelle (links dunkel, rechts hell), damit immer beide Designs zu sehen sind. Eine Seite wechselt nicht nach dem Farbschema des Besuchers. Die zwei älteren Skripte `screenshots.mjs` und `screenshots-light.mjs` gehören zum klassischen Panel; sie schreiben nach `docs/panel-preview/classic/`.
 
 ## Dokumentation prüfen
 

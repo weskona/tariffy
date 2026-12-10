@@ -47,11 +47,11 @@ Persönliche Angaben werden nur an Administratoren geschickt:
 
 Das Panel folgt dem **Design von Home Assistant**: Ist Home Assistant (nach Profil, automatischer Umschaltung oder Systemeinstellung) im **hellen** Modus, zeigt Tariffy helle Farben, sonst dunkle. Meldet Home Assistant keinen Modus, entscheidet die Systemeinstellung des Browsers. Es gibt dafür keine eigene Einstellung in Tariffy. Ein Wechsel in Home Assistant gilt sofort, ohne die Seite neu zu laden. Die Farben für Guthaben, Nachzahlung und Warnungen sind im hellen Modus dunkler, damit sie lesbar bleiben.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-costs.png" alt="Tab Kosten im dunklen Design: dunkler Hintergrund, helle Schrift, rote und grüne Beträge" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-costs.png" alt="Tab Kosten: oben die Kostenaufteilung mit Ringdiagramm und Legende, darunter die Tabellen Verbrauchsverträge, Pauschalverträge und Kredite / Finanzierungen (dunkles Design)" width="100%"></p>
 
 *Abbildung: Der Tab Kosten im dunklen Design.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-costs-light.png" alt="Tab Kosten im hellen Design: heller Hintergrund, dunkle Schrift, abgedunkelte rote und grüne Beträge" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-costs-light.png" alt="Tab Kosten: oben die Kostenaufteilung mit Ringdiagramm und Legende, darunter die Tabellen Verbrauchsverträge, Pauschalverträge und Kredite / Finanzierungen (helles Design)" width="100%"></p>
 
 *Abbildung: Derselbe Tab im hellen Design. Die Beträge für Guthaben und Nachzahlung sind dunkler getönt.*
 
@@ -59,7 +59,7 @@ Das Panel folgt dem **Design von Home Assistant**: Ist Home Assistant (nach Prof
 
 Das Panel passt sich der Breite an, nicht dem Gerät: Ist es höchstens etwa 760 Pixel breit (Handy, schmales Fenster), stehen die Kacheln untereinander und die Vertragskarten werden **aufklappbare Zeilen**, die Tabellen werden Karten mit einer Zeile je Spalte. Auf dem Handy erscheint bei schmalem Home Assistant oben links der Menü-Knopf. Auf einem breiten Bildschirm stehen mehr Karten nebeneinander.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Übersicht auf dem Handy: Kacheln untereinander und Verträge als zugeklappte Zeilen (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Übersicht auf dem Handy: Kacheln untereinander und Verträge als zugeklappte Zeilen (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Übersicht auf dem Handy: die Kacheln Fixkosten pro Monat und Braucht dich untereinander, darunter Nächste Termine und die Vertragskarten (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Übersicht auf dem Handy: die Kacheln Fixkosten pro Monat und Braucht dich untereinander, darunter Nächste Termine und die Vertragskarten (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Die Übersicht in schmaler Ansicht.*
 
@@ -72,11 +72,11 @@ Während das Panel lädt, steht „Verträge werden geladen ...". Zwei Zustände
 - **Noch keine Verträge:** Es gibt keinen Vertrag. Das Panel zeigt „Noch keine Verträge", den Text „Lege einen Vertrag unter Einstellungen → Geräte & Dienste → Tariffy an." und den Link **Vertrag anlegen**.
 - **Fehler beim Laden:** Das Panel zeigt „Das Panel konnte die Verträge nicht laden." und darunter die technische Meldung von Home Assistant.
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-empty.png" alt="Panel ohne Verträge: Tab-Leiste, darunter die Überschrift Noch keine Verträge, der Text zum Anlegen eines Vertrags und der Link Vertrag anlegen" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-empty.png" alt="Panel ohne Verträge: Tab-Leiste, darunter der Text Noch keine Verträge in Tariffy angelegt und der Button Neuer Vertrag" width="100%"></p>
 
 *Abbildung: Der leere Zustand.*
 
-<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-error.png" alt="Panel im Fehlerzustand: die Überschrift Das Panel konnte die Verträge nicht laden und darunter die Meldung Unknown command" width="100%"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/state-error.png" alt="Panel im Fehlerzustand: die Meldung, dass Tariffy nicht erreichbar ist, mit dem Grund Unknown command" width="100%"></p>
 
 *Abbildung: Der Fehlerzustand. Im Screenshot steht darunter „Unknown command." (ein Beispieltext aus der Testumgebung); in Deinem Home Assistant steht dort die Meldung, die Home Assistant liefert.*
 
