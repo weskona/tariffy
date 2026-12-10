@@ -150,7 +150,7 @@ The Glow card is part of Tariffy (taken over from the community project [glow-da
 
 ### Glow card on your own dashboards (from 1.33.5)
 
-The Glow card can also be used as a normal dashboard card, without the panel: `type: custom:tariffy-glow`. Home Assistant only knows the card once Tariffy loads it, so this is an option that is **off by default**. An administrator switches it on in the Tariffy Glow settings; it applies after the next page reload and loads the card file (about 320 KB) once on every page while it is on. The setting is stored in `.storage/tariffy.settings`. The classic panel has no such switch.
+The Glow card can also be used as a normal dashboard card, without the panel: `type: custom:tariffy-glow`. Home Assistant only knows the card once Tariffy loads it, so this is an option that is **off by default**. An administrator switches it on in the Tariffy Glow settings; the card is then available at once as a dashboard card, and the card file (about 320 KB) is loaded once on every page while it is on. After you switch it off, it is no longer loaded the next time the page is reloaded. The setting is stored in `.storage/tariffy.settings`. The classic panel has no such switch.
 
 ### Own name in the sidebar (from 1.33.5)
 

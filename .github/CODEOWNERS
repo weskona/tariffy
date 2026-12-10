@@ -1,10 +1,6 @@
-# Who is asked for a review when these files change.
-# The Glow card is maintained together with deepblue120; everything else stays with the owner.
+# Code owners. The ruleset "Schutz main und beta" requires a review from the code owner for these paths,
+# so nobody else can change how the repository builds and releases without the owner's approval.
+# The Glow card itself is deliberately NOT listed: deepblue120 works on it freely through pull requests
+# that only need the normal checks.
 
-*                                                          @weskona
-
-# Glow card: card, wrapper, its checks and its changelog
-/custom_components/tariffy/frontend/tariffy-glow.js        @deepblue120
-/custom_components/tariffy/frontend/tariffy-glow-panel.js  @deepblue120 @weskona
-/scripts/glow/                                             @deepblue120
-/docs/glow-card/                                           @deepblue120
+/.github/  @weskona

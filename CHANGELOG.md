@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.5] - 2026-12-10
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Help texts of the two new Glow settings were too cautious.** The sidebar name and the dashboard card take effect **at once** (tested in a real Home Assistant), not only after a page reload. The texts in the Glow settings and the wiki now say so (card version 0.24.1). Only after you switch the dashboard card off is it no longer loaded the next time the page is reloaded. No change in behaviour.
+
 ## [1.33.5-rc.4] - 2026-12-10
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
