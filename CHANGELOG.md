@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.3] - 2026-12-10
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **The Glow card now lives in this repository.** Until now Tariffy copied the card from deepblue120's own repository (`glow-dashboard-tariffy`) and updated it automatically. From now on the card is part of Tariffy and is maintained here, together with deepblue120, who keeps the full history of his work (34 commits). Nothing changes for you: the card looks and works exactly as in 1.33.5-rc.2 (card version 0.23.0). The automatic copying is gone, and two small checks (all texts translated, no input readable as HTML) now run on every change of the card. If you installed the card separately in HACS or in `/config/www`, you can remove that copy; Tariffy already brings the current one.
+
 ## [1.33.5-rc.2] - 2026-12-10
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.

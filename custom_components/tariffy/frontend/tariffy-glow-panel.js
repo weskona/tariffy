@@ -1,8 +1,7 @@
 /*
- * tariffy-glow-panel.js -- Wrapper, der die Glow-Karte (tariffy-glow.js, Kopie aus
- * deepblue120/glow-dashboard-tariffy, Stand siehe GLOW_VERSION) als zweites Sidebar-Panel einbettet.
- * Das bisherige Tariffy-Panel bleibt unveraendert. Die Karte wird nie von Hand geaendert: Sie wird
- * per Workflow auf den gepinnten Stand des Quell-Repositories gebracht (siehe .github/workflows).
+ * tariffy-glow-panel.js -- Wrapper, der die Glow-Karte (tariffy-glow.js, urspruenglich von deepblue120,
+ * jetzt Teil dieses Repositories) als zweites Sidebar-Panel einbettet.
+ * Das bisherige Tariffy-Panel bleibt unveraendert. Aenderungen der Karte stehen in docs/glow-card/CHANGELOG.md.
  */
 class TariffyGlowPanel extends HTMLElement {
   constructor() {
