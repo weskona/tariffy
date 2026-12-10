@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -408,3 +409,85 @@ class TestActions:
         await contract.setup(STROM, **GOLDEN)
         await client.send_json_auto_id({"type": "tariffy/contracts"})
         assert len((await client.receive_json())["result"]["contracts"]) == 1
+
+
+class TestGlowCardForDashboards:
+    """The Glow card can be loaded on every dashboard page. Off until an administrator switches it on."""
+
+    @pytest.fixture
+    def extra_urls(self, hass):
+        from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+        from homeassistant.components.frontend import UrlManager
+
+        manager = UrlManager(lambda *_: None, [])
+        hass.data[DATA_EXTRA_MODULE_URL] = manager
+        return manager
+
+    async def test_it_is_off_by_default(self, frontend_env, extra_urls, contract, hass, hass_ws_client):
+        client = await hass_ws_client()
+        await contract.setup(STROM, **GOLDEN)
+        await client.send_json_auto_id({"type": "tariffy/settings_get"})
+        assert (await client.receive_json())["result"] == {"glow_card": False}
+        assert not extra_urls.urls
+
+    async def test_switching_it_on_and_off_adds_and_removes_the_card_url(
+        self, frontend_env, extra_urls, contract, hass, hass_ws_client
+    ):
+        client = await hass_ws_client()
+        await contract.setup(STROM, **GOLDEN)
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
+        assert (await client.receive_json())["result"] == {"glow_card": True}
+        (url,) = extra_urls.urls
+        assert url.startswith("/tariffy_static/tariffy-glow.js?v=")
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})  # twice is fine
+        await client.receive_json()
+        assert len(extra_urls.urls) == 1
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": False})
+        assert (await client.receive_json())["result"] == {"glow_card": False}
+        assert not extra_urls.urls
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": False})  # off twice: no error
+        assert (await client.receive_json())["success"]
+
+    async def test_the_url_is_the_one_the_glow_panel_imports(self, frontend_env, extra_urls, contract, hass, hass_ws_client):
+        """Same URL, so the browser runs the card once (the wrapper imports it with the same ?v=)."""
+        client = await hass_ws_client()
+        await contract.setup(STROM, **GOLDEN)
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
+        await client.receive_json()
+        (url,) = extra_urls.urls
+        wrapper = (Path(panel.__file__).parent / "frontend" / "tariffy-glow-panel.js").read_text(encoding="utf-8")
+        assert 'new URL("tariffy-glow.js", import.meta.url)' in wrapper and "url.search = new URL(import.meta.url).search" in wrapper
+        assert url.split("?v=")[0].endswith("/tariffy-glow.js")
+
+    async def test_it_is_loaded_at_startup_when_it_was_switched_on(self, frontend_env, extra_urls, contract, hass):
+        from homeassistant.helpers.storage import Store
+
+        await Store(hass, 1, "tariffy.settings").async_save({"glow_card": True})
+        await contract.setup(STROM, **GOLDEN)
+        assert len(extra_urls.urls) == 1
+
+    async def test_only_administrators_can_change_it(
+        self, frontend_env, extra_urls, contract, hass, hass_ws_client, hass_read_only_access_token
+    ):
+        client = await hass_ws_client(access_token=hass_read_only_access_token)
+        await contract.setup(STROM, **GOLDEN)
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
+        assert (await client.receive_json())["success"] is False
+        assert not extra_urls.urls
+        await client.send_json_auto_id({"type": "tariffy/settings_get"})  # reading is for everybody
+        assert (await client.receive_json())["success"] is True
+
+    async def test_it_is_removed_when_the_last_contract_is_unloaded(self, frontend_env, extra_urls, contract, hass):
+        from homeassistant.helpers.storage import Store
+
+        await Store(hass, 1, "tariffy.settings").async_save({"glow_card": True})
+        entry, _ = await contract.setup(STROM, **GOLDEN)
+        assert extra_urls.urls
+        await hass.config_entries.async_unload(entry.entry_id)
+        assert not extra_urls.urls
+
+    async def test_a_missing_frontend_never_breaks_the_switch(self, frontend_env, contract, hass, hass_ws_client):
+        client = await hass_ws_client()
+        await contract.setup(STROM, **GOLDEN)  # no UrlManager seeded: adding the url fails inside the helper
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
+        assert (await client.receive_json())["success"] is True

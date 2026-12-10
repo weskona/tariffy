@@ -147,3 +147,7 @@ More help: [Troubleshooting](EN-Troubleshooting). Report a problem with the [bug
 Tariffy ships a second panel (in the stable version since 1.33.4): **Tariffy Glow**, a community interface ([glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) by deepblue120). It appears as an additional entry in the sidebar and reads the data through the same websocket interface as the classic panel. The classic panel stays unchanged, your contracts and sensors do not change.
 
 The Glow card is delivered with Tariffy, a separate installation is not needed. The bundled version is in the file `custom_components/tariffy/frontend/GLOW_VERSION` and is checked automatically against new versions of the community project. If something is missing in the Glow panel, keep using the classic panel and report it as an issue.
+
+### Glow card on your own dashboards (from 1.33.5)
+
+The Glow card can also be used as a normal dashboard card, without the panel: `type: custom:tariffy-glow`. Home Assistant only knows the card once Tariffy loads it, so this is an option that is **off by default**. An administrator switches it on in the Tariffy Glow settings; it applies after the next page reload and loads the card file (about 320 KB) once on every page while it is on. The setting is stored in `.storage/tariffy.settings`. The classic panel has no such switch.

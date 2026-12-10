@@ -147,3 +147,7 @@ Weitere Hilfe: [Fehlerbehebung](Fehlerbehebung). Einen Fehler meldest Du mit dem
 Tariffy bringt ein zweites Panel mit (seit 1.33.4 in der stabilen Version): **Tariffy Glow**, eine Oberfläche der Community ([glow-dashboard-tariffy](https://github.com/deepblue120/glow-dashboard-tariffy) von deepblue120). Sie erscheint zusätzlich als eigener Eintrag in der Seitenleiste und liest die Daten über dieselbe Websocket-Schnittstelle wie das klassische Panel. Das klassische Panel bleibt unverändert, deine Verträge und Sensoren ändern sich nicht.
 
 Die Glow-Karte wird mit Tariffy ausgeliefert, eine getrennte Installation ist nicht nötig. Die mitgelieferte Version steht in der Datei `custom_components/tariffy/frontend/GLOW_VERSION` und wird automatisch gegen neue Versionen des Community-Projekts abgeglichen. Fehlt dir im Glow-Panel etwas, nutze weiter das klassische Panel und melde es als Issue.
+
+### Glow-Karte auf eigenen Dashboards (ab 1.33.5)
+
+Die Glow-Karte lässt sich auch als normale Dashboard-Karte ohne das Panel nutzen: `type: custom:tariffy-glow`. Home Assistant kennt die Karte erst, wenn Tariffy sie lädt, deshalb ist das eine Option, die **standardmäßig aus** ist. Ein Administrator schaltet sie in den Einstellungen von Tariffy Glow ein; sie wirkt nach dem nächsten Neuladen der Seite und lädt die Kartendatei (ca. 320 KB) solange sie an ist einmal pro Seite. Die Einstellung liegt in `.storage/tariffy.settings`. Das klassische Panel hat keinen solchen Schalter.

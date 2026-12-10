@@ -24,6 +24,7 @@ from homeassistant.helpers.dispatcher import (
     async_dispatcher_connect,
     async_dispatcher_send,
 )
+from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 
 from . import backup, history
@@ -70,6 +71,8 @@ ACTIONS = (
     ACTION_RESTORE,
 )
 DATA_KEY = f"{DOMAIN}_panel"
+SETTINGS_STORE_KEY = f"{DOMAIN}.settings"
+GLOW_CARD_FILE = "tariffy-glow.js"  # the card itself; the wrapper above imports the same URL
 
 # Values shown by the panel. Deliberately a whitelist: the panel is visible to
 # every user, so customer number, meter numbers, MaLo-ID, notification target
@@ -724,10 +727,64 @@ async def ws_deleted_discard(hass: HomeAssistant, connection, msg: dict[str, Any
     connection.send_result(msg["id"], {"ok": True})
 
 
+# ------------------------------------------------ Glow-Karte in Dashboards
+def _settings_store(hass: HomeAssistant) -> Store:
+    return Store(hass, 1, SETTINGS_STORE_KEY)
+
+
+async def async_get_settings(hass: HomeAssistant) -> dict[str, Any]:
+    """The panel settings; everything is off until somebody switches it on."""
+    try:
+        data = await _settings_store(hass).async_load()
+    except Exception as err:  # noqa: BLE001 - a broken file means "defaults"
+        _LOGGER.warning("Tariffy: settings could not be read (%s)", err)
+        data = None
+    return {"glow_card": bool(isinstance(data, dict) and data.get("glow_card"))}
+
+
+async def _card_url(hass: HomeAssistant) -> str:
+    version = (await async_get_integration(hass, DOMAIN)).version
+    return f"{STATIC_URL}/{GLOW_CARD_FILE}?v={version}"
+
+
+async def _apply_glow_card(hass: HomeAssistant, state: dict[str, Any], enabled: bool) -> None:
+    """Load the Glow card on every dashboard page (or stop doing so). Never raises."""
+    try:
+        if enabled and not state.get("card"):
+            frontend.add_extra_js_url(hass, await _card_url(hass))
+            state["card"] = True
+        elif not enabled and state.get("card"):
+            frontend.remove_extra_js_url(hass, await _card_url(hass))
+            state["card"] = False
+    except Exception as err:  # noqa: BLE001 - the card must never break the integration
+        _LOGGER.warning("Tariffy: Glow card could not be switched (%s)", err)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "tariffy/settings_get"})
+@websocket_api.async_response
+async def ws_settings_get(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The panel settings (readable by everyone, changeable by admins only)."""
+    connection.send_result(msg["id"], await async_get_settings(hass))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "tariffy/settings_set", vol.Required("glow_card"): bool}
+)
+@websocket_api.async_response
+async def ws_settings_set(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Switch the Glow card for dashboards on or off (takes effect on the next page load)."""
+    await _settings_store(hass).async_save({"glow_card": msg["glow_card"]})
+    state = hass.data.get(DATA_KEY)
+    if state is not None:
+        await _apply_glow_card(hass, state, msg["glow_card"])
+    connection.send_result(msg["id"], await async_get_settings(hass))
+
+
 async def async_setup_panel(hass: HomeAssistant) -> None:
     """Register the panel once per Home Assistant. Never raises."""
     state = hass.data.setdefault(
-        DATA_KEY, {"commands": False, "static": False, "panel": False, "glow": False}
+        DATA_KEY, {"commands": False, "static": False, "panel": False, "glow": False, "card": False}
     )
     try:
         if getattr(hass, "http", None) is None or "frontend" not in hass.config.components:
@@ -755,6 +812,8 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
                 ws_deleted_list,
                 ws_deleted_restore,
                 ws_deleted_discard,
+                ws_settings_get,
+                ws_settings_set,
             ):
                 websocket_api.async_register_command(hass, command)
             state["commands"] = True
@@ -799,6 +858,9 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
                 state["glow"] = True
             except Exception as err:  # noqa: BLE001 - the second panel must not take the first one down
                 _LOGGER.warning("Tariffy: Glow panel could not be set up (%s)", err)
+
+        if (await async_get_settings(hass))["glow_card"]:
+            await _apply_glow_card(hass, state, True)
     except Exception as err:  # noqa: BLE001 - the panel must never break the integration
         _LOGGER.warning("Tariffy: panel could not be set up (%s)", err)
 
@@ -806,7 +868,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
 async def async_unload_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove the panel when the last contract is unloaded. Never raises."""
     state = hass.data.get(DATA_KEY)
-    if not state or not (state["panel"] or state.get("glow")):
+    if not state or not (state["panel"] or state.get("glow") or state.get("card")):
         return
     try:
         others_loaded = [
@@ -819,6 +881,7 @@ async def async_unload_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
             frontend.async_remove_panel(hass, GLOW_URL_PATH, warn_if_unknown=False)
             state["panel"] = False
             state["glow"] = False
+            await _apply_glow_card(hass, state, False)
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Tariffy: panel could not be removed (%s)", err)
 

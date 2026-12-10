@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.1] - 2026-12-10
+
+First release candidate of 1.33.5. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Tariffy Glow card on your own dashboards (#172), off by default.** Tariffy Glow can now be used as a normal dashboard card (`type: custom:tariffy-glow`) without opening the panel. For this, Tariffy can load the card on every Home Assistant page. This is **off by default** and changes nothing for existing installations. An administrator switches it on and off (the switch is meant for the Tariffy Glow settings tab; the classic panel gets none). It applies after the next page reload, is stored in `.storage/tariffy.settings` and is removed again when it is switched off or the last contract is unloaded. While it is on, the card file (about 320 KB) is loaded once on every page.
+
+### Fixed
+
+- **History: the payments of an earlier term did not show (#169).** If you open an earlier term of a contract in the History tab (the pencil) and it has no instalments by payment yet, the section "Instalments by payment" said "Enter the start and the end of the term to see its payments", although both dates were filled in. The list only appeared after you changed a date. It now shows its payments right away. Terms that already have amounts, and the amounts saved, are unchanged: nothing is stored unless you type an amount.
+
 ## [1.33.4] - 2026-12-10
 
 > **Important: Tariffy Glow will replace the classic panel.** Tariffy Glow, the second sidebar panel that comes with this release, is the future interface of Tariffy and **will definitely replace the classic panel in a later version**. The classic panel stays in this version and keeps working unchanged, so nothing is taken away from you now. The removal will be announced here in the changelog before it happens. Please try Tariffy Glow already and report what is missing as an issue.
