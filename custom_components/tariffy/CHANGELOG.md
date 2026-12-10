@@ -11,6 +11,10 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 Erster Release Candidate von 1.33.5. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
 
+### Added
+
+- **Tariffy-Glow-Karte auf eigenen Dashboards (#172), standardmäßig aus.** Tariffy Glow lässt sich jetzt als normale Dashboard-Karte (`type: custom:tariffy-glow`) nutzen, ohne das Panel zu öffnen. Dafür kann Tariffy die Karte auf jeder Home-Assistant-Seite laden. Das ist **standardmäßig aus** und ändert nichts an bestehenden Installationen. Ein Administrator schaltet es ein und aus (der Schalter ist für den Tariffy-Glow-Einstellungen-Tab gedacht; das klassische Panel bekommt keinen). Es wirkt nach dem nächsten Neuladen der Seite, wird in `.storage/tariffy.settings` gespeichert und wieder entfernt, wenn man es ausschaltet oder der letzte Vertrag entladen wird. Solange es an ist, wird die Kartendatei (ca. 320 KB) einmal pro Seite geladen.
+
 ### Fixed
 
 - **Historie: Die Zahlungen einer früheren Laufzeit erschienen nicht (#169).** Öffnest Du im Tab Historie eine frühere Laufzeit (der Stift) und sie hat noch keine Abschläge nach Zahlungen, stand im Abschnitt „Abschläge nach Zahlungen“: „Trage Beginn und Ende der Laufzeit ein, dann erscheinen ihre Zahlungen“, obwohl beide Daten ausgefüllt waren. Die Liste erschien erst, nachdem man ein Datum geändert hatte. Jetzt zeigt sie ihre Zahlungen sofort. Laufzeiten, die schon Beträge haben, und die gespeicherten Beträge bleiben unverändert: Gespeichert wird nur etwas, wenn Du einen Betrag eintippst.
