@@ -424,6 +424,7 @@ class TestGlowCardForDashboards:
         return manager
 
     async def test_it_is_off_by_default(self, frontend_env, extra_urls, contract, hass, hass_ws_client):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         await client.send_json_auto_id({"type": "tariffy/settings_get"})
@@ -433,6 +434,7 @@ class TestGlowCardForDashboards:
     async def test_switching_it_on_and_off_adds_and_removes_the_card_url(
         self, frontend_env, extra_urls, contract, hass, hass_ws_client
     ):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
@@ -450,6 +452,7 @@ class TestGlowCardForDashboards:
 
     async def test_the_url_is_the_one_the_glow_panel_imports(self, frontend_env, extra_urls, contract, hass, hass_ws_client):
         """Same URL, so the browser runs the card once (the wrapper imports it with the same ?v=)."""
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
@@ -469,6 +472,7 @@ class TestGlowCardForDashboards:
     async def test_only_administrators_can_change_it(
         self, frontend_env, extra_urls, contract, hass, hass_ws_client, hass_read_only_access_token
     ):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client(access_token=hass_read_only_access_token)
         await contract.setup(STROM, **GOLDEN)
         await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
@@ -487,6 +491,7 @@ class TestGlowCardForDashboards:
         assert not extra_urls.urls
 
     async def test_a_missing_frontend_never_breaks_the_switch(self, frontend_env, contract, hass, hass_ws_client):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)  # no UrlManager seeded: adding the url fails inside the helper
         await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
@@ -509,6 +514,7 @@ class TestGlowSidebarName:
         assert hass.data["frontend_panels"]["tariffy"].sidebar_title == "Tariffy"
 
     async def test_a_chosen_name_renames_only_the_glow_panel(self, frontend_env, contract, hass, hass_ws_client):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         result = (await self._set(client, glow_title="Haushaltskosten"))["result"]
@@ -520,6 +526,7 @@ class TestGlowSidebarName:
         assert hass.data["frontend_panels"]["tariffy"].sidebar_title == "Tariffy"
 
     async def test_an_empty_name_goes_back_to_the_default(self, frontend_env, contract, hass, hass_ws_client):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         await self._set(client, glow_title="Finanzen")
@@ -527,6 +534,7 @@ class TestGlowSidebarName:
         assert self._title(hass) == "Tariffy Glow"
 
     async def test_the_name_is_plain_one_line_text_of_limited_length(self, frontend_env, contract, hass, hass_ws_client):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         result = (await self._set(client, glow_title="  Mein \n  Haushalt  " + "x" * 100))["result"]["glow_title"]
@@ -546,6 +554,7 @@ class TestGlowSidebarName:
         from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
 
         hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda *_: None, [])
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         await self._set(client, glow_title="Finanzen")
@@ -555,6 +564,7 @@ class TestGlowSidebarName:
         assert (await self._set(client, glow_title="Haushalt"))["result"] == {"glow_card": True, "glow_title": "Haushalt"}
 
     async def test_a_call_without_anything_to_change_is_refused(self, frontend_env, contract, hass, hass_ws_client):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client()
         await contract.setup(STROM, **GOLDEN)
         assert (await self._set(client))["success"] is False
@@ -562,6 +572,7 @@ class TestGlowSidebarName:
     async def test_only_administrators_can_rename(
         self, frontend_env, contract, hass, hass_ws_client, hass_read_only_access_token
     ):
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
         client = await hass_ws_client(access_token=hass_read_only_access_token)
         await contract.setup(STROM, **GOLDEN)
         assert (await self._set(client, glow_title="Finanzen"))["success"] is False
