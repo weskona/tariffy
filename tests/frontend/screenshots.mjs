@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const outDir = resolve(process.argv[2] || join(root, "docs", "panel-preview"));
+const outDir = resolve(process.argv[2] || join(root, "docs", "panel-preview", "classic"));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json" };
 
 const server = createServer(async (req, res) => {

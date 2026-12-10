@@ -51,7 +51,7 @@ The **History** tab shows two groups, each with one block per contract:
 
 Every row is a term with **Term** (period, below it provider and tariff), **Instalment**, **Cost**, **Consumption** and **Balance**; the newest is on top. Below the block is the **Total cost** over all terms with "since <date>" and the number of terms. For an earlier term its cost counts, and if none is entered, the instalments paid. If both are missing it says "at least …", because the sum is then incomplete. For an archived contract the last term is already in the history and is not counted twice.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history.png" alt="The History tab with the group Archived contracts (an old electricity contract, two terms, button Restore) and the group Earlier terms (Strom Haus, two terms), at the top right the button Add an old contract (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history-light.png" alt="The History tab with the group Archived contracts (an old electricity contract, two terms, button Restore) and the group Earlier terms (Strom Haus, two terms), at the top right the button Add an old contract (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history.png" alt="History tab: the button Add an old contract on top, below it the archived contract Strom Altvertrag and the earlier terms of Strom Haus (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-history-light.png" alt="History tab: the button Add an old contract on top, below it the archived contract Strom Altvertrag and the earlier terms of Strom Haus (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The "History" tab with mock data dated 12 Jul 2026: an archived contract and the earlier terms of a running contract.*
 
@@ -80,7 +80,7 @@ Do you have a contract from before Tariffy? Add it, then the total cost is right
 5. Leave the grey fields **Consumption**, **Cost (€)**, **Instalments paid (€)** and **Balance (€)** empty. They are calculated; below each one it says where the value comes from.
 6. Click **Save**. Nothing is saved before that.
 
-![The Add an old contract dialog for the contract Strom Haus, period 2024, with consumption 3000 entered and the fields cost, instalments paid and balance calculated](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png)
+![Dialog Add an old contract: contract Strom Haus, start 01.01.2024, end 31.12.2024, unit price 0.30, base price 10, instalment 90, consumption 3000 typed by hand and the grey calculated fields cost, instalments paid and balance](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png)
 
 *Figure: The dialog "Add an old contract" with mock data (German interface). The consumption is entered by hand ("Von dir eingetragen", entered by you), the other three values are calculated ("Berechnet").*
 

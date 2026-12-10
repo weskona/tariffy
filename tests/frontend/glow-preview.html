@@ -1,0 +1,154 @@
+<!doctype html>
+<!-- Preview harness for the Tariffy panel (Glow): a mock `hass` fed with fixtures.json,
+     which tests/test_panel_fixtures.py keeps in sync with the real backend.
+     Query: ?lang=de|en  &state=loading|empty|error  &narrow=1  &admin=0  &fail=1  &flowfail=1 (backend rejects the form)  &flowerr=1 (REST error)  &reload=N (action answers not_found N times)  &deletefail=1 (removing fails)  &kind=metered|flat (only contracts of that kind) -->
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tariffy panel preview (Glow)</title>
+  <style>html,body{margin:0;height:100%}</style>
+</head>
+<body>
+<script type="module">
+  const params = new URLSearchParams(location.search);
+  const state = params.get("state");
+  document.body.style.background = params.get("theme") === "light" ? "#eef1f6" : "#0b0d12";
+  const fixtures = await (await fetch("/tests/frontend/fixtures.json")).json();
+  const lang = params.get("lang") || "de";
+  const translations = await (await fetch(`/custom_components/tariffy/translations/${lang === "en" ? "en" : "de"}.json`)).json();
+  // what hass.loadBackendTranslation() hands back: a lookup by the full key
+  const localize = (key) => key.replace(/^component\.tariffy\./, "").split(".")
+    .reduce((node, part) => (node && typeof node === "object" ? node[part] : undefined), translations) || "";
+
+  await import("/custom_components/tariffy/frontend/tariffy-glow-panel.js?v=preview");
+
+  const panel = document.createElement("tariffy-glow-panel");
+  panel.style.height = "100vh";
+  document.body.appendChild(panel);
+  panel.narrow = params.get("narrow") === "1";
+  window.__calls = [];
+  window.__api = [];
+  let notFound = Number(params.get("reload") || 0);
+  const reconfigureSteps = {};
+  let createSteps = 0;
+  panel.hass = {
+    user: { is_admin: params.get("admin") !== "0" },
+    themes: { darkMode: params.get("theme") !== "light" },
+    callWS: async (message) => {
+      window.__calls.push(message);
+      if (message.type === "tariffy/settings_get") return { glow_card: false, glow_title: "" };
+      if (message.type === "config/label_registry/list") return [];
+      if (message.type === "tariffy/history_calc") { // like the backend: typed values stay, empty ones are worked out
+        const v = message.values;
+        const round = (x) => Math.round(x * 100) / 100;
+        const verbrauch = v.verbrauch !== undefined ? v.verbrauch : 3200;
+        const paid = v.abschlag_gezahlt !== undefined ? v.abschlag_gezahlt : (v.abschlag !== undefined ? round(v.abschlag * 11.99) : null);
+        const kosten = v.kosten !== undefined ? v.kosten
+          : (v.arbeitspreis !== undefined ? round(verbrauch * v.arbeitspreis + (v.grundpreis || 0) * 11.99) : null);
+        const saldo = v.saldo !== undefined ? v.saldo : (kosten !== null && paid !== null ? round(paid - kosten) : null);
+        return { values: { verbrauch, kosten, abschlag_gezahlt: paid, saldo },
+          source: v.verbrauch !== undefined ? "manual" : "statistics", sensors: ["sensor.strom_haus"], months: 11.99 };
+      }
+      if (message.type === "tariffy/backup_export") {
+        return { backup: { tariffy_backup: 1, created: "2026-07-12T12:00:00+02:00", version: "1.28.0",
+          contracts: [{ title: "Strom Haus", data: { sparte: "electricity", anbieter: "Stadtwerke Nord" }, options: {} }] } };
+      }
+      if (message.type === "tariffy/backup_preview") { // the first contract is missing, the others exist
+        return { contracts: message.backup.contracts.map((c, i) => ({ title: c.title, sparte: c.data.sparte, action: i === 0 ? "create" : "skip" })) };
+      }
+      if (message.type === "tariffy/backup_restore") {
+        if (params.get("bkerr") === "1") throw Object.assign(new Error("restore_failed"), { code: "restore_failed" });
+        const titles = message.backup.contracts.map((c) => c.title);
+        return { created: titles.slice(0, 1), skipped: titles.slice(1) };
+      }
+      if (message.type === "tariffy/deleted_list") {
+        return { deleted: [{ id: "d1", title: "Strom 2023", sparte: "electricity", deleted: "2026-07-01" }] };
+      }
+      if (message.type === "tariffy/deleted_restore") return { title: "Strom 2023" };
+      if (message.type === "tariffy/deleted_discard") return { ok: true };
+      if (message.type === "tariffy/renew") {
+        if (params.get("renewerr") === "1") throw Object.assign(new Error("invalid_abschlag"), { code: "invalid_abschlag" });
+        return { ok: true };
+      }
+      if (params.get("histerr") === "1" && message.type === "tariffy/history_save") {
+        throw Object.assign(new Error("invalid_dates"), { code: "invalid_dates" });
+      }
+      if (message.action === "confirm_cancellation" && notFound > 0) {
+        notFound -= 1;
+        throw Object.assign(new Error("Contract not found or not loaded"), { code: "not_found" });
+      }
+      if (params.get("fail") === "1") throw new Error("Action switch_now is not available right now");
+      return { ok: true };
+    },
+    states: { "sensor.strom_haus": {}, "sensor.preis_dynamisch": {}, "light.kueche": {} },
+    localize,
+    loadBackendTranslation: async () => localize,
+    callApi: async (method, path, body) => {
+      window.__api.push({ method, path, body });
+      if (params.get("flowerr") === "1" && method === "POST") {
+        throw { status_code: 400, body: { message: "Invalid flow specified" } };
+      }
+      // "Add entry": name and sparte first, then the step of the chosen sparte, then the entry is created
+      if (method === "POST" && path === "config/config_entries/flow" && !body.entry_id) {
+        createSteps = 0;
+        return JSON.parse(JSON.stringify(fixtures.create.first));
+      }
+      if (method === "POST" && path === "config/config_entries/flow/cflow-1") {
+        createSteps += 1;
+        if (createSteps === 1) {
+          return JSON.parse(JSON.stringify(fixtures.create.steps[body.sparte] || fixtures.create.steps.internet));
+        }
+        return { type: "create_entry", flow_id: "cflow-1", handler: "tariffy", title: "Neuer Vertrag", result: "entry" };
+      }
+      if (method === "DELETE" && path.startsWith("config/config_entries/entry/")) {
+        if (params.get("deletefail") === "1") throw { status_code: 400, body: { message: "Config entry not found" } };
+        return { require_restart: false };
+      }
+      // "Reconfigure": two steps, then Home Assistant aborts the flow with "reconfigure_successful"
+      if (method === "POST" && path === "config/config_entries/flow") {
+        reconfigureSteps[body.entry_id] = 0;
+        return JSON.parse(JSON.stringify(fixtures.reconfigure[body.entry_id].first));
+      }
+      const step = path.match(/^config\/config_entries\/flow\/rflow-(\d+)$/);
+      if (method === "POST" && step) {
+        const key = `contract-${step[1]}`;
+        reconfigureSteps[key] = (reconfigureSteps[key] || 0) + 1;
+        if (reconfigureSteps[key] === 1 || params.get("flowfail") === "1") {
+          const form = JSON.parse(JSON.stringify(fixtures.reconfigure[key].second));
+          if (params.get("flowfail") === "1") form.errors = { [form.data_schema[0].name]: "invalid_number" };
+          return form;
+        }
+        return { type: "abort", flow_id: `rflow-${step[1]}`, handler: "tariffy", reason: "reconfigure_successful" };
+      }
+      if (method === "POST" && path === "config/config_entries/options/flow") {
+        return JSON.parse(JSON.stringify(fixtures.flows[body.handler]));
+      }
+      if (method === "POST") {
+        if (params.get("flowfail") === "1") {
+          const form = JSON.parse(JSON.stringify(fixtures.flows[Object.keys(fixtures.flows)[0]]));
+          form.errors = { next_abschlag: "invalid_number" };
+          return form;
+        }
+        return { type: "create_entry", flow_id: path.split("/").pop(), result: null };
+      }
+      return { message: "Flow aborted" };
+    },
+    language: lang,
+    locale: { language: params.get("lang") === "en" ? "en-GB" : "de-DE" },
+    connection: {
+      subscribeMessage: async (callback) => {
+        if (state === "error") throw new Error("Unknown command.");
+        if (state === "loading") return () => {};
+        const metered = ["electricity", "electricity_ht_nt", "gas", "water"];
+        const kind = params.get("kind");
+        const list = fixtures.contracts.filter((c) => !kind || (kind === "metered") === metered.includes(c.sparte));
+        callback({ contracts: state === "empty" ? [] : list });
+        return () => {};
+      },
+    },
+  };
+  window.__panel = panel;
+</script>
+</body>
+</html>

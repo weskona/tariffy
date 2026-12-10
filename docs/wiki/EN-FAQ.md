@@ -54,7 +54,7 @@ Everything stays in your Home Assistant:
 - The **contract data** is stored in the settings of the contract in Home Assistant (every contract is its own entry of the integration).
 - The **consumption** comes from the long-term statistics of your sensor; Tariffy only reads them.
 - **Deleted contracts** are kept for 30 days in the storage of Home Assistant under `.storage/tariffy.deleted` (the last 20 at most).
-- The **backup file** from the **Backup** tab lies wherever you save it. It contains personal data, so treat it accordingly.
+- The **backup file** from the **Backup** section of the **Settings** tab lies wherever you save it. It contains personal data, so treat it accordingly.
 - The integration brings no additional Python packages (`requirements` in `manifest.json` is empty) and is classified as `calculated`, so it only calculates with values from Home Assistant.
 
 The normal backups of Home Assistant include Tariffy. More on [Backup and Migration](EN-Backup-and-Migration).
@@ -63,12 +63,12 @@ The normal backups of Home Assistant include Tariffy. More on [Backup and Migrat
 
 Tariffy sends the **customer number, meter number(s) and market location ID** to administrators only. They stand in the **Contract** block of the contract details (tab **Contracts**); the browsers of other users never receive them. The **number plate** and the **notification target** are not shown by the panel even to administrators. For every action that changes something, the backend checks the rights again, so a non-administrator cannot trigger them through the API either. The details are on [Panel: Permissions and Design](EN-Panel-Permissions-and-Design).
 
-Two places contain the personal data nevertheless: the **backup file** and the **entry of a deleted contract** (30 days). With **Forget now** in the **Backup** tab, a deleted contract disappears with its data at once. The **diagnostics download** redacts customer number, meter number(s), market location, number plate and notification target (see [Troubleshooting](EN-Troubleshooting#download-diagnostics)).
+Two places contain the personal data nevertheless: the **backup file** and the **entry of a deleted contract** (30 days). With **Forget now** in the **Backup** section of the **Settings** tab, a deleted contract disappears with its data at once. The **diagnostics download** redacts customer number, meter number(s), market location, number plate and notification target (see [Troubleshooting](EN-Troubleshooting#download-diagnostics)).
 
 ## What happens when I delete a contract?
 
 - Open notifications of the contract (cancellation reminder and low-instalment warning) are removed.
-- The contract and its sensors are gone. But Tariffy remembers the contract for **30 days** and offers it for **Restore** in the **Backup** tab. This does not work if a contract with the same name and category exists in the meantime.
+- The contract and its sensors are gone. But Tariffy remembers the contract for **30 days** and offers it for **Restore** in the **Backup** section of the **Settings** tab. This does not work if a contract with the same name and category exists in the meantime.
 - A restored contract is a new contract with new sensors. The statistics of the old contract stay with its sensors in Home Assistant.
 
 If you only want the contract out of the overview, **archive** it instead: nothing is deleted then. See [Archive and History](EN-Archive-and-History).

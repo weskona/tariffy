@@ -7,6 +7,19 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.5-rc.6] - 2026-12-10
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Glow-Einstellungen: kein falscher Zustand nach einem fehlgeschlagenen Lesen.** Lässt sich der Zustand von Dashboard-Karte und Seitenleisten-Name nicht lesen (zum Beispiel bei abgerissener Verbindung), zeigen die Einstellungen jetzt den Fehler mit einem Knopf *Erneut versuchen* und lassen Schalter und Namensfeld gesperrt. Vorher erschienen „Aus“ und ein leerer Name, und ein Speichern konnte den gespeicherten Namen überschreiben (Kartenversion 0.24.2).
+- **Karte umschalten und Seitenleisten-Eintrag umbenennen im gleichen Moment überschreiben sich nicht mehr.** Änderungen an den Einstellungen werden jetzt nacheinander abgearbeitet.
+- **Lässt sich der neue Seitenleisten-Name nicht anmelden, bleibt der Eintrag.** Bisher fehlte der Eintrag Tariffy Glow bis zum nächsten Neustart von Home Assistant; jetzt fällt er auf den Standardnamen „Tariffy Glow“ zurück und schreibt eine Warnung ins Protokoll.
+- **Das Tariffy-Logo ist in HACS wieder lesbar.** HACS ignoriert die Hell/Dunkel-Umschaltung der README, deshalb verschwand die dunkle Schrift des Logos auf dunklem Hintergrund. Die README nutzt jetzt ein Logo (blauviolette Schrift), das auf beiden lesbar ist. Die Markenbilder der Integration bleiben unverändert.
+- **README und Wiki beschreiben das aktuelle Panel.** Die Texte der Panel-Seiten (Übersicht, Kosten, Verträge, Historie, Sicherung, Rechte und Design) beschreiben jetzt das aktuelle Panel mit den Tabs Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen (die Sicherung ist ein Bereich der Einstellungen). Alle Screenshots (README, Wiki, dunkel und hell, deutsch und englisch, Handy und Desktop, Dialoge) sind neu und stammen vom aktuellen Panel; die Bildbeschreibungen wurden angepasst. Neu: das Skript `tests/frontend/screenshots-glow.mjs`, die Vorschauseite `tests/frontend/glow-preview.html` und `tests/frontend/shrink-png.py`. Das Verhalten ändert sich nicht.
+- Veraltete Kommentare in der Karte (Ablagepfad der früheren eigenständigen Karte, eine Lizenzdatei, die nicht im Repository liegt) korrigiert. Das Verhalten ändert sich nicht.
+
 ## [1.33.5-rc.5] - 2026-12-10
 
 Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.

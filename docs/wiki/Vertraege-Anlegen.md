@@ -22,7 +22,7 @@ Es gibt zwei Wege, die zum selben Formular führen:
 
 Das erste Formular heißt **Neuen Vertrag anlegen** („Allgemeine Vertragsdaten.“) und ist für alle Sparten gleich. Mit der **Sparte** entscheidest Du, welches Formular danach folgt. Im Panel erscheinen die Formulare in einem Dialog; die Schaltfläche heißt auf allen Schritten außer dem letzten **Weiter**, auf dem letzten **Speichern**. Jeder Vertrag wird ein eigenes Gerät, wie in [Erste Schritte](Erste-Schritte) beschrieben.
 
-![Der Dialog Neuer Vertrag im Panel, hier der Schritt Gas-Details mit Gaseinheit, Arbeitspreis, Grundpreis, Monatlichem Abschlag, Brennwert und Zustandszahl](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
+![Dialog Neuer Vertrag, zweiter Schritt für Gas: Gaseinheit, Arbeitspreis, Grundpreis, monatlicher Abschlag, Brennwert, Zustandszahl, Warnschwelle und weitere Felder, unten die Buttons Speichern und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
 
 *Abbildung: Der Dialog „Neuer Vertrag“ im Panel, hier der zweite Schritt einer Gas-Sparte mit den Buttons „Speichern“ und „Abbrechen“.*
 
@@ -81,7 +81,7 @@ So änderst Du einen bestehenden Vertrag:
 4. Im Panel fragt Tariffy ein letztes Mal nach: „Änderungen speichern? Die Vertragsdaten werden durch das ersetzt, was das Formular zeigt.“ Bestätige mit **Ja, speichern**.
 5. Home Assistant lädt den Vertrag neu und rechnet mit den neuen Werten.
 
-![Der Dialog Vertrag bearbeiten für Strom Haus mit den Feldern der Strom-Details und den Buttons Speichern, Abbrechen und Vertrag löschen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
+![Dialog Vertrag bearbeiten für Strom Haus, Schritt mit Preisen und Verbrauch: Arbeitspreis, Grundpreis, monatlicher Abschlag, Verbrauchssensor, Warnschwelle und weitere Felder](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
 
 *Abbildung: Der Dialog „Vertrag bearbeiten · Strom Haus“ (Strom-Details) mit den Buttons „Speichern“, „Abbrechen“ und „Vertrag löschen“.*
 
@@ -98,14 +98,14 @@ Für einen geplanten Tarifwechsel gibt es nicht dieses Formular, sondern den Fol
 
 Im Dialog **Vertrag bearbeiten** gibt es den roten Button **Vertrag löschen**. Danach fragt Tariffy: „Den Vertrag "Strom Haus" endgültig löschen? Das lässt sich nicht rückgängig machen. Zur Bestätigung den Namen eintippen.“ Der Button **Endgültig löschen** bleibt gesperrt, bis Du den Namen des Vertrags genau eingetippt hast.
 
-![Die Rückfrage zum Löschen im Dialog Vertrag bearbeiten: ein Eingabefeld für den Namen, daneben die Buttons Endgültig löschen und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
+![Löschabfrage im Dialog Vertrag bearbeiten für Strom Haus: Hinweis zum endgültigen Löschen, Eingabefeld für den Namen, in das erst Strom getippt ist, und der noch ausgegraute Button Endgültig löschen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
 
 *Abbildung: Die Rückfrage beim Löschen. Der Button „Endgültig löschen“ ist gesperrt, solange der eingetippte Name nicht stimmt (im Bild steht erst „Strom“ statt „Strom Haus“).*
 
 Nach dem Löschen:
 
 - Die Sensoren und Buttons des Vertrags sind weg. Die Langzeitstatistiken, die Home Assistant schon aufgezeichnet hat, bleiben in der Datenbank.
-- Tariffy merkt sich den Vertrag **30 Tage lang** (die letzten 20), auch wenn Du ihn direkt in Home Assistant gelöscht hast. Im Tab **Sicherung** kannst Du ihn mit **Zurückholen** wiederherstellen. Das geht nicht, wenn es inzwischen einen Vertrag mit gleichem Namen und gleicher Sparte gibt. Alles dazu steht unter [Panel Sicherung](Panel-Sicherung).
+- Tariffy merkt sich den Vertrag **30 Tage lang** (die letzten 20), auch wenn Du ihn direkt in Home Assistant gelöscht hast. Im Tab **Einstellungen** unter **Sicherung** kannst Du ihn mit **Zurückholen** wiederherstellen. Das geht nicht, wenn es inzwischen einen Vertrag mit gleichem Namen und gleicher Sparte gibt. Alles dazu steht unter [Panel Sicherung](Panel-Sicherung).
 
 > **Gut zu wissen:** Läuft ein Vertrag nur aus, musst Du ihn nicht löschen: Ein abgelaufener Vertrag lässt sich archivieren und bleibt dann in der Historie, siehe [Archiv und Historie](Archiv-und-Historie).
 

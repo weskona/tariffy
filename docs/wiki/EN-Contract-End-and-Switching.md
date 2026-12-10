@@ -94,7 +94,7 @@ If you already know what comes next, enter the next contract. Tariffy then takes
 
 Alternatively you can do it in Home Assistant under **Settings → Devices & services → Tariffy → [Contract] → Options**; it is the same form the panel opens. For a loan the panel shows no icon for a next contract, it has a follow-up financing instead (see [Contract-Loan](EN-Contract-Loan)).
 
-![The Next contract dialog for an internet contract: switch date, provider, customer number, tariff name, instalment, base price, contract end and the tick box Mark the cancellation as done](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
+![Dialog Next contract for Internet: switch date, new provider, customer number, tariff name, new instalment, new base price, new contract end and the tick Mark the cancellation as done](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
 
 *Figure: The dialog "Next contract · Internet" with mock data (German interface). The date format follows your browser.*
 
@@ -158,7 +158,7 @@ Also kept are the reminder lead time, notice period (months and days), reminder 
 3. Enter the new **Amount per payment**. The dialog shows at once by how many percent the contract gets dearer or cheaper, compared per month.
 4. Click **Renew**.
 
-![The Renew contract dialog for an internet contract with start, end, payment interval yearly and amount per payment 432, below it the note 10,0 % cheaper](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
+![Dialog Renew contract for Internet: start, end, payment interval yearly, amount per payment 432 with the note 10.0 % cheaper, first debit optional](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
 
 *Figure: The dialog "Renew contract" with mock data (German interface): 432 € a year instead of 39.99 € a month makes 36.00 € a month, so "10,0 % günstiger" (10.0 % cheaper).*
 

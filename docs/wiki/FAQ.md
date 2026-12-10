@@ -54,7 +54,7 @@ Alles bleibt in Deinem Home Assistant:
 - Die **Vertragsdaten** liegen in den Einstellungen des Vertrags in Home Assistant (jeder Vertrag ist ein eigener Eintrag der Integration).
 - Der **Verbrauch** kommt aus den Langzeitstatistiken Deines Sensors; Tariffy liest sie nur.
 - **Gelöschte Verträge** werden 30 Tage lang in Home Assistants Speicher unter `.storage/tariffy.deleted` aufbewahrt (höchstens die letzten 20).
-- Die **Sicherungsdatei** aus dem Tab **Sicherung** liegt dort, wo Du sie speicherst. Sie enthält persönliche Daten, behandle sie entsprechend.
+- Die **Sicherungsdatei** aus dem Tab **Einstellungen** (Bereich **Sicherung**) liegt dort, wo Du sie speicherst. Sie enthält persönliche Daten, behandle sie entsprechend.
 - Die Integration bringt keine zusätzlichen Python-Pakete mit (`requirements` in der `manifest.json` ist leer) und ist als `calculated` eingestuft, sie rechnet also nur mit Werten aus Home Assistant.
 
 Die normalen Backups von Home Assistant sichern Tariffy mit. Mehr dazu unter [Sicherung und Umzug](Sicherung-und-Umzug).
@@ -63,12 +63,12 @@ Die normalen Backups von Home Assistant sichern Tariffy mit. Mehr dazu unter [Si
 
 **Kundennummer, Zählernummer(n) und Marktlokations-ID** schickt Tariffy nur an Administratoren. Sie stehen im Block **Vertrag** der Vertragsdetails (Tab **Verträge**); Browser anderer Benutzer bekommen sie nie. **Kennzeichen** und **Benachrichtigungs-Ziel** zeigt das Panel auch Administratoren nicht. Alle Aktionen, die etwas ändern, prüft zusätzlich das Backend, ein Nicht-Administrator kann sie auch über die Schnittstelle nicht auslösen. Die Einzelheiten stehen unter [Panel: Rechte und Design](Panel-Rechte-und-Design).
 
-Zwei Stellen enthalten die persönlichen Daten trotzdem: die **Sicherungsdatei** und der **Eintrag eines gelöschten Vertrags** (30 Tage). Mit **Jetzt vergessen** im Tab **Sicherung** verschwindet ein gelöschter Vertrag samt seinen Daten sofort. Der **Diagnose-Download** schwärzt Kundennummer, Zählernummer(n), Marktlokation, Kennzeichen und Benachrichtigungs-Ziel (siehe [Fehlerbehebung](Fehlerbehebung#diagnose-herunterladen)).
+Zwei Stellen enthalten die persönlichen Daten trotzdem: die **Sicherungsdatei** und der **Eintrag eines gelöschten Vertrags** (30 Tage). Mit **Jetzt vergessen** im Tab **Einstellungen** unter **Sicherung** verschwindet ein gelöschter Vertrag samt seinen Daten sofort. Der **Diagnose-Download** schwärzt Kundennummer, Zählernummer(n), Marktlokation, Kennzeichen und Benachrichtigungs-Ziel (siehe [Fehlerbehebung](Fehlerbehebung#diagnose-herunterladen)).
 
 ## Was passiert, wenn ich einen Vertrag lösche?
 
 - Offene Meldungen des Vertrags (Kündigungs-Erinnerung und Abschlag-Warnung) werden entfernt.
-- Der Vertrag und seine Sensoren sind weg. Tariffy merkt sich den Vertrag aber **30 Tage lang** und bietet ihn im Tab **Sicherung** zum **Zurückholen** an. Das geht nicht, wenn es inzwischen einen Vertrag mit gleichem Namen und gleicher Sparte gibt.
+- Der Vertrag und seine Sensoren sind weg. Tariffy merkt sich den Vertrag aber **30 Tage lang** und bietet ihn im Tab **Einstellungen** unter **Sicherung** zum **Zurückholen** an. Das geht nicht, wenn es inzwischen einen Vertrag mit gleichem Namen und gleicher Sparte gibt.
 - Ein zurückgeholter Vertrag ist ein neuer Vertrag mit neuen Sensoren. Die Statistik des alten Vertrags bleibt bei dessen Sensoren in Home Assistant.
 
 Wenn Du den Vertrag nur aus der Übersicht haben willst, **archivierst** Du ihn besser: Dann wird nichts gelöscht. Siehe [Archiv und Historie](Archiv-und-Historie).

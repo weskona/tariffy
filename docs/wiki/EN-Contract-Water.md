@@ -64,7 +64,7 @@ This creates the sensors **Unit price (wastewater)** and **Water price (combined
 
 Water for the garden, the pool or irrigation does not run into the sewer and is therefore not billed as wastewater. For this there are outdoor meters: sub-meters whose consumption is **already included in the main meter**. You enter them in the panel, in the **Contracts** tab in the details of the water contract, in the block **Outdoor meters**. This only works as an administrator and for at most ten meters.
 
-![The details of a water contract in the Contracts tab: blocks Contract, Prices, One-off items and Consumption with outdoor water and wastewater cost, below it the block Outdoor meters with ten meters](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/outdoor-meters-layout.png)
+![Details of the water contract: the blocks Contract, Prices, One-off items, Consumption and the outdoor meters](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/outdoor-meters-layout.png)
 
 *Figure: The block "Outdoor meters" below the details of the water contract, here with ten meters (mock data, date 12 July 2026, German panel). The block "Verbrauch" (Consumption) shows "Gartenwasser" (outdoor water), "Abwasserpflichtiger Verbrauch" (wastewater-liable consumption), "Gartenwasser-Kosten" and "Abwasserkosten" (wastewater cost).*
 
@@ -74,7 +74,7 @@ Water for the garden, the pool or irrigation does not run into the sewer and is 
 2. In the block **Outdoor meters** click **Add outdoor meter**. To change one, use the pencil at the meter.
 3. Fill in the dialog and click **Save**.
 
-![The Add outdoor meter dialog with the fields Name, Consumption sensor, Start value and Own price per unit](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/aussen-dialog.png)
+![Dialog Add outdoor meter for Wasser: name Pool, consumption sensor sensor.pool, start value and own price per unit 1.5](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/aussen-dialog.png)
 
 *Figure: The dialog "Add outdoor meter" with the example "Pool" (German panel).*
 

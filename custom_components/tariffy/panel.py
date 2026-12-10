@@ -7,6 +7,7 @@ integration continues exactly as without a panel.
 
 from __future__ import annotations
 
+import asyncio
 from datetime import date, datetime
 from functools import partial
 import logging
@@ -777,7 +778,11 @@ async def ws_settings_get(hass: HomeAssistant, connection, msg: dict[str, Any]) 
 
 
 async def _register_glow(hass: HomeAssistant, state: dict[str, Any], *, rename: bool = False) -> None:
-    """Register the Glow panel under the name from the settings (or rename it). Never raises."""
+    """Register the Glow panel under the name from the settings (or rename it). Never raises.
+
+    If the panel was removed for a rename but cannot be registered under the new name, it is
+    registered again under the default name, so the sidebar entry does not vanish until a restart.
+    """
     try:
         if rename:
             if not state.get("glow"):
@@ -786,17 +791,25 @@ async def _register_glow(hass: HomeAssistant, state: dict[str, Any], *, rename: 
             state["glow"] = False
         title = (await async_get_settings(hass))["glow_title"] or GLOW_TITLE
         version = (await async_get_integration(hass, DOMAIN)).version
-        await panel_custom.async_register_panel(
-            hass,
-            frontend_url_path=GLOW_URL_PATH,
-            webcomponent_name=GLOW_ELEMENT,
-            sidebar_title=title,
-            sidebar_icon=GLOW_ICON,
-            module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
-            embed_iframe=False,
-            require_admin=False,
-        )
-        state["glow"] = True
+        for name in (title, GLOW_TITLE) if title != GLOW_TITLE else (title,):
+            try:
+                await panel_custom.async_register_panel(
+                    hass,
+                    frontend_url_path=GLOW_URL_PATH,
+                    webcomponent_name=GLOW_ELEMENT,
+                    sidebar_title=name,
+                    sidebar_icon=GLOW_ICON,
+                    module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
+                    embed_iframe=False,
+                    require_admin=False,
+                )
+            except Exception:  # noqa: BLE001 - retry once with the default name (only after a rename)
+                if not rename or name == GLOW_TITLE:
+                    raise
+                _LOGGER.warning("Tariffy: Glow panel could not be renamed, using the default name")
+                continue
+            state["glow"] = True
+            return
     except Exception as err:  # noqa: BLE001 - the second panel must not take the first one down
         _LOGGER.warning("Tariffy: Glow panel could not be set up (%s)", err)
 
@@ -815,19 +828,22 @@ async def ws_settings_set(hass: HomeAssistant, connection, msg: dict[str, Any]) 
     if "glow_card" not in msg and "glow_title" not in msg:
         connection.send_error(msg["id"], "invalid_format", "nothing to change")
         return
-    current = await async_get_settings(hass)
-    new = dict(current)
-    if "glow_card" in msg:
-        new["glow_card"] = msg["glow_card"]
-    if "glow_title" in msg:
-        new["glow_title"] = _clean_title(msg["glow_title"])
-    await _settings_store(hass).async_save(new)
-    state = hass.data.get(DATA_KEY)
-    if state is not None:
-        await _apply_glow_card(hass, state, new["glow_card"])
-        if new["glow_title"] != current["glow_title"]:
-            await _register_glow(hass, state, rename=True)
-    connection.send_result(msg["id"], await async_get_settings(hass))
+    # one change at a time: two quick calls (card + name) must not overwrite each other's half of the file
+    async with hass.data.setdefault(f"{DATA_KEY}_settings_lock", asyncio.Lock()):
+        current = await async_get_settings(hass)
+        new = dict(current)
+        if "glow_card" in msg:
+            new["glow_card"] = msg["glow_card"]
+        if "glow_title" in msg:
+            new["glow_title"] = _clean_title(msg["glow_title"])
+        await _settings_store(hass).async_save(new)
+        state = hass.data.get(DATA_KEY)
+        if state is not None:
+            await _apply_glow_card(hass, state, new["glow_card"])
+            if new["glow_title"] != current["glow_title"]:
+                await _register_glow(hass, state, rename=True)
+        result = await async_get_settings(hass)
+    connection.send_result(msg["id"], result)
 
 
 async def async_setup_panel(hass: HomeAssistant) -> None:

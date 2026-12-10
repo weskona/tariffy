@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.6] - 2026-12-10
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Glow settings: no wrong state after a failed read.** If the state of the dashboard card and the sidebar name cannot be read (for example a dropped connection), the settings now show the error with a button *Try again* and keep the switch and the name field disabled. Before, they showed "off" and an empty name, and saving then could overwrite the stored name (card version 0.24.2).
+- **Switching the card and renaming the sidebar entry at the same moment can no longer overwrite each other.** Changes to the settings are now processed one after the other.
+- **If the new sidebar name cannot be registered, the entry stays.** Home Assistant used to be left without the Tariffy Glow entry until the next restart; now it falls back to the default name "Tariffy Glow" and logs a warning.
+- **The Tariffy logo is readable again in HACS.** HACS ignores the light/dark switch of the README, so the dark lettering of the logo disappeared on a dark background. The README now uses one logo (blue-violet lettering) that reads on both. The brand images of the integration are unchanged.
+- **README and wiki describe the current panel.** The text of the panel pages (overview, costs, contracts, history, backup, permissions and design) now describes the current panel and its tabs Overview, Contracts, Costs, Forecast, History and Settings (the backup is a section of Settings). All screenshots (README, wiki, dark and light, German and English, phone and desktop, dialogs) are new and come from the current panel; the image descriptions were adjusted. New script `tests/frontend/screenshots-glow.mjs`, a preview page `tests/frontend/glow-preview.html` and `tests/frontend/shrink-png.py`. No change in behaviour.
+- Outdated comments in the card (storage path of the old stand-alone card, a licence file that is not in the repository) corrected. No change in behaviour.
+
 ## [1.33.5-rc.5] - 2026-12-10
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.

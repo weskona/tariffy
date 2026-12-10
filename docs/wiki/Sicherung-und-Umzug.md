@@ -17,16 +17,16 @@ Diese Seite zeigt, wie Du Deine Verträge in eine Datei sichern, aus ihr wiederh
 ## Welche Sicherungen es gibt
 
 - **Das normale Home-Assistant-Backup** enthält Tariffy mit: Die Verträge liegen im Speicher von Home Assistant. Das ist der Weg, wenn Du Home Assistant als Ganzes wiederherstellst.
-- **Die Tariffy-Sicherung** im Tab **Sicherung** des Panels ist eine einzelne Datei nur mit Deinen Verträgen. Sie hilft, wenn Du nur die Verträge brauchst, wenn Du auf eine frische Installation umziehst oder wenn Du vor einer größeren Änderung eine Kopie ziehen willst.
+- **Die Tariffy-Sicherung** im Bereich **Sicherung** im Tab **Einstellungen** des Panels ist eine einzelne Datei nur mit Deinen Verträgen. Sie hilft, wenn Du nur die Verträge brauchst, wenn Du auf eine frische Installation umziehst oder wenn Du vor einer größeren Änderung eine Kopie ziehen willst.
 - **Gelöschte Verträge** merkt sich Tariffy 30 Tage lang selbst, ohne dass Du etwas tun musst.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup.png" alt="Der Tab Sicherung mit den drei Blöcken Sicherung erstellen, Aus Datei wiederherstellen und Gelöschte Verträge, im letzten ein Vertrag Strom 2023 mit den Schaltflächen Zurückholen und Jetzt vergessen (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup-light.png" alt="Der Tab Sicherung mit den drei Blöcken Sicherung erstellen, Aus Datei wiederherstellen und Gelöschte Verträge, im letzten ein Vertrag Strom 2023 mit den Schaltflächen Zurückholen und Jetzt vergessen (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup.png" alt="Bereich Sicherung im Tab Einstellungen: Sicherung erstellen mit dem Button Sicherung herunterladen, Aus Datei wiederherstellen mit der Dateiauswahl und Gelöschte Verträge mit dem Eintrag Strom 2023 und den Buttons Zurückholen und Jetzt vergessen (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-backup-light.png" alt="Bereich Sicherung im Tab Einstellungen: Sicherung erstellen mit dem Button Sicherung herunterladen, Aus Datei wiederherstellen mit der Dateiauswahl und Gelöschte Verträge mit dem Eintrag Strom 2023 und den Buttons Zurückholen und Jetzt vergessen (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Der Tab „Sicherung" mit Mock-Daten vom 12.07.2026. Mehr zum Tab steht unter [Panel-Sicherung](Panel-Sicherung).*
 
 ## Sicherung erstellen
 
-1. Öffne im Panel den Tab **Sicherung**.
+1. Öffne im Panel den Tab **Einstellungen** und gehe zum Bereich **Sicherung**.
 2. Klicke unter **Sicherung erstellen** auf **Sicherung herunterladen**.
 3. Dein Browser speichert die Datei `tariffy-backup-<Datum>.json`. Tariffy meldet „Sicherung heruntergeladen: n Verträge."
 
@@ -34,7 +34,7 @@ Diese Seite zeigt, wie Du Deine Verträge in eine Datei sichern, aus ihr wiederh
 
 ## Aus einer Sicherung wiederherstellen
 
-1. Öffne den Tab **Sicherung** und wähle unter **Aus Datei wiederherstellen** Deine Datei.
+1. Öffne im Tab **Einstellungen** den Bereich **Sicherung** und wähle unter **Aus Datei wiederherstellen** Deine Datei.
 2. Tariffy zeigt Dir vorher, was passieren würde: Verträge, die es noch nicht gibt, stehen als „wird angelegt", Verträge, die es schon gibt, als „übersprungen: gibt es schon". Bis hierhin wurde nichts angelegt.
 3. Klicke auf **Wiederherstellen (n)** und bestätige mit **Ja, wiederherstellen**.
 4. Tariffy meldet „Wiederhergestellt: x angelegt, y übersprungen."
@@ -65,11 +65,11 @@ Die Regeln dahinter:
 
 ## Umzug auf eine neue Home-Assistant-Instanz
 
-1. **Alte Instanz:** Lade im Tab **Sicherung** die Sicherung herunter.
+1. **Alte Instanz:** Lade im Tab **Einstellungen** unter **Sicherung** die Sicherung herunter.
 2. **Neue Instanz:** Installiere Tariffy (siehe [Erste-Schritte](Erste-Schritte)) und starte Home Assistant neu.
 3. Richte auf der neuen Instanz zuerst Deine **Zähler-Sensoren** ein, mit **denselben Entitäten-IDs** wie vorher (zum Beispiel `sensor.zaehler_strom`). Die Sicherung enthält nur die ID, die der Vertrag verwendet. Auch den notify-Dienst für das Benachrichtigungsziel brauchst Du dort wieder.
-4. Lege einen **beliebigen Vertrag** an, zum Beispiel einen Platzhalter mit einem anderen Namen. Das Panel gibt es erst, wenn mindestens ein Vertrag existiert; ohne Panel gibt es den Tab **Sicherung** nicht.
-5. Öffne im Panel den Tab **Sicherung**, wähle die Datei, prüfe die Vorschau und klicke auf **Wiederherstellen (n)**.
+4. Lege einen **beliebigen Vertrag** an, zum Beispiel einen Platzhalter mit einem anderen Namen. Das Panel gibt es erst, wenn mindestens ein Vertrag existiert; ohne Panel gibt es den Bereich **Sicherung** nicht.
+5. Öffne im Panel den Tab **Einstellungen** und gehe zum Bereich **Sicherung**, wähle die Datei, prüfe die Vorschau und klicke auf **Wiederherstellen (n)**.
 6. Kontrolliere die Verträge im Panel und die neuen Sensoren. Ändere Dashboard-Karten und Automationen auf die neuen Entitäten-IDs.
 7. Lösche den Platzhalter-Vertrag. Er bleibt 30 Tage in der Liste der gelöschten Verträge; mit **Jetzt vergessen** entfernst Du ihn sofort.
 
@@ -79,9 +79,9 @@ Die Regeln dahinter:
 
 ## Gelöschte Verträge: 30 Tage Zeit
 
-Löschst Du einen Vertrag, im Panel oder in Home Assistant, behält Tariffy eine Kopie für **30 Tage**, höchstens die **letzten 20**. Du findest sie im Tab **Sicherung** unter **Gelöschte Verträge** mit „gelöscht am <Datum>".
+Löschst Du einen Vertrag, im Panel oder in Home Assistant, behält Tariffy eine Kopie für **30 Tage**, höchstens die **letzten 20**. Du findest sie im Tab **Einstellungen** unter **Sicherung** unter **Gelöschte Verträge** mit „gelöscht am <Datum>".
 
-![Der Dialog zum endgültigen Löschen eines Vertrags: Zur Bestätigung muss der Name Strom Haus eingetippt werden, darunter die Schaltflächen Endgültig löschen und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
+![Löschabfrage im Dialog Vertrag bearbeiten für Strom Haus: Hinweis zum endgültigen Löschen, Eingabefeld für den Namen, in das erst Strom getippt ist, und der noch ausgegraute Button Endgültig löschen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
 
 *Abbildung: Der Löschen-Dialog mit Mock-Daten: Der Vertragsname muss zur Bestätigung eingetippt werden.*
 
@@ -103,7 +103,7 @@ Beispiel (nach den Tests der Integration): Du hast die Verträge „Strom Haus" 
 
 ## Siehe auch
 
-- [Panel-Sicherung](Panel-Sicherung): Der Tab Sicherung im Panel
+- [Panel-Sicherung](Panel-Sicherung): Der Bereich Sicherung im Tab Einstellungen
 - [Archiv-und-Historie](Archiv-und-Historie): Verträge archivieren statt löschen
 - [Vertraege-Anlegen](Vertraege-Anlegen): Einen Vertrag neu anlegen
 - [Verbrauch-Messen](Verbrauch-Messen): Zähler, Statistiken und Zählerstand bei Vertragsbeginn

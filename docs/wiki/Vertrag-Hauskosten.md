@@ -50,13 +50,13 @@ Das Feld **Grundpreis (€/Monat)** erscheint nur beim Bearbeiten eines Vertrags
 
 Die Karte in der Gruppe **Hauskosten** zeigt vorn die Art, dann den Anbieter und den Tarif, darunter **Betrag / Monat**, die Zahlung je Rate und **Kosten bisher**.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card.png" alt="Karte Abfallgebühren in der Gruppe Hauskosten: Betrag pro Monat 31 Euro, 93 Euro vierteljährlich, Kosten bisher 279 Euro (dunkles Design)" width="380"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card-light.png" alt="Karte Abfallgebühren in der Gruppe Hauskosten: Betrag pro Monat 31 Euro, 93 Euro vierteljährlich, Kosten bisher 279 Euro (helles Design)" width="380"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card.png" alt="Karte Abfallgebühren der Hauskosten mit Anbieter, Betrag pro Monat und Kennzeichnung Läuft (dunkles Design)" width="380"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card-light.png" alt="Karte Abfallgebühren der Hauskosten mit Anbieter, Betrag pro Monat und Kennzeichnung Läuft (helles Design)" width="380"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Karte in der Übersicht (Mock-Daten, Datum 12.07.2026).*
 
 Im Tab **Verträge** stehen die Details: die Art unter **Vertrag**, die Zahlung und die nächste Zahlung unter **Preise** und rechts die **Gezahlten Beträge**.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details.png" alt="Details des Vertrags Abfallgebühren mit Art der Hauskosten, Preisen, Einmalposten und gezahlten Beträgen (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details-light.png" alt="Details des Vertrags Abfallgebühren mit Art der Hauskosten, Preisen, Einmalposten und gezahlten Beträgen (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details.png" alt="Details des Vertrags Abfallgebühren: die Blöcke Vertrag, Preise, Einmalposten und Gezahlte Beträge (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details-light.png" alt="Details des Vertrags Abfallgebühren: die Blöcke Vertrag, Preise, Einmalposten und Gezahlte Beträge (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Details im Tab Verträge (Mock-Daten).*
 

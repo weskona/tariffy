@@ -20,8 +20,10 @@ const jobs = [
   ["dark_logo.png", "logo-dark.svg", [700, 256], 1],
   ["dark_logo@2x.png", "logo-dark.svg", [700, 256], 2],
 ];
+// README logo: one image that reads on light and dark backgrounds (HACS and some viewers ignore <picture>), lives in docs/, not in the integration
+const readme = ["../../../docs/brand/readme-logo@2x.png", "logo-readme.svg", [700, 256], 2];
 const browser = await chromium.launch();
-for (const [name, source, size, scale] of jobs) {
+for (const [name, source, size, scale] of [...jobs, readme]) {
   const [w, h] = Array.isArray(size) ? size : [size, size];
   const svg = await readFile(join(here, source), "utf8");
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
