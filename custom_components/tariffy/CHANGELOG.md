@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.5-rc.2] - 2026-12-10
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Changed
+
+- **Glow-Karte auf v0.23.0 aktualisiert** (Community-Karte von deepblue120, Panel *Tariffy Glow*). Neu: ein Schalter „Glow-Karte in Dashboards bereitstellen“ im Einstellungen-Tab von Glow für die neue Option aus 1.33.5-rc.1 (nur Administratoren, standardmäßig aus). Auch in der Karte behoben: Öffnet man eine frühere Laufzeit ohne Abschläge, erscheinen ihre Zahlungen sofort (#169).
+
 ## [1.33.5-rc.1] - 2026-12-10
 
 Erster Release Candidate von 1.33.5. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
