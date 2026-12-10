@@ -2,6 +2,14 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Jede Version hat ein Git-Tag `vX.Y.Z`.
 
+## [0.23.0]
+
+### Hinzugefügt
+- **Einstellungen (#10, Punkt 1):** Schalter „Glow-Karte in Dashboards bereitstellen“ (nur Administratoren). Er liest den Zustand mit `tariffy/settings_get`, setzt ihn mit `tariffy/settings_set`, übernimmt den Zustand aus der Antwort und zeigt bei einem Fehler eine Meldung, ohne den Schalter umzustellen. Der Hinweis zum Neuladen und zur Größe der Karte steht daneben.
+
+### Behoben
+- **Frühere Laufzeit ohne Abschläge (#10, Punkt 2):** Beim Öffnen einer Laufzeit der Historie ohne gespeicherte Beträge erscheinen die Zahlungen sofort. Gespeichert wird erst, wenn ein Betrag eingetragen wird.
+
 ## [0.22.0]
 
 ### Hinzugefügt
