@@ -99,7 +99,7 @@ Später wird der Vertrag zum Ende der Laufzeit verlängert. Im Verlängern-Dialo
 432 € / 12 = 36,00 € im Monat  →  10,0 % günstiger (36,00 € statt 39,99 € pro Monat)
 ```
 
-![Dialog Vertrag verlängern für einen Internetvertrag mit Zahlweise jährlich, Betrag 432 und dem Hinweis 10,0 % günstiger](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
+![Dialog Vertrag verlängern für Internet: Beginn, Ende, Zahlweise jährlich, Betrag pro Zahlung 432 mit dem Hinweis 10,0 Prozent günstiger, Erste Abbuchung optional](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
 
 *Abbildung: Der Dialog „Vertrag verlängern“ für einen Internetvertrag (Beispieldaten). Unter dem Betrag steht der Vergleich pro Monat.*
 

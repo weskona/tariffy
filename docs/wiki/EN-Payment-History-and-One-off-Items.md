@@ -78,7 +78,7 @@ This is **not a successor contract**: the contract goes on, only the amount chan
 
 The same input exists when you enter an old contract in the tab **History** (button **Add an old contract**). In the dialog, below the fields, there is the collapsible area **Instalments by payment (optional)** with the same grid, not visible in the screenshot. From the payments Tariffy calculates the grey field **Instalments paid (€)** and the **Balance (€)**. If the area stays empty, the single **Instalment per month** applies.
 
-![Dialog Alten Vertrag hinzufügen (German interface) with the contract Strom Haus, term 2024 and the grey calculated fields cost, instalments paid and balance](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png)
+![Dialog Add an old contract: contract Strom Haus, start 01.01.2024, end 31.12.2024, unit price 0.30, base price 10, instalment 90, consumption 3000 typed by hand and the grey calculated fields cost, instalments paid and balance](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/term-dialog.png)
 
 *Figure: The dialog for an old contract (German interface; in English it is titled "Add an old contract"). The grey fields show the calculated value with the note "Berechnet" ("Calculated"). Sample data.*
 
@@ -99,7 +99,7 @@ A **one-time item** is an amount that does not belong to the monthly instalment:
 
 With the pencil in the row (**Edit item**) you change an item, and the dialog also has **Delete item** with the question **Delete this item?** and **Yes, delete**. Up to 50 items are possible per contract.
 
-![Dialog Einmalposten hinzufügen (German interface) with the description Gebühr and the amount minus 12.5](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/once-dialog.png)
+![Dialog Add a one-time item for Strom Haus: description Gebühr, amount minus 12.5, date empty, buttons Save and Cancel](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/once-dialog.png)
 
 *Figure: The dialog for a one-time item (German interface), here with a bill (negative amount). Sample data.*
 
@@ -129,7 +129,7 @@ One-time items belong to the **contract**, not to a term. They stay at a tariff 
 
 The contract Strom Haus from the sample data of the panel (reference date 12 July 2026) has two one-time items.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts.png" alt="Contracts tab with the contract Strom Haus: the block One-time items shows Wechselbonus plus 80 euros and Honorar Makler minus 25 euros, net plus 55 euros (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts-light.png" alt="Contracts tab with the contract Strom Haus: the block One-time items shows Wechselbonus plus 80 euros and Honorar Makler minus 25 euros, net plus 55 euros (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts.png" alt="Contracts tab: sorting, grouping and the button New contract on top, below them the contracts grouped by category, each with a badge, balance and the icons next contract, edit and an arrow for the details (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-contracts-light.png" alt="Contracts tab: sorting, grouping and the button New contract on top, below them the contracts grouped by category, each with a badge, balance and the icons next contract, edit and an arrow for the details (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: Contracts tab with the details of Strom Haus. The block One-time items shows the two items and their net sum.*
 

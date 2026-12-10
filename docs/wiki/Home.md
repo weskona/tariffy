@@ -12,7 +12,7 @@ Tariffy verwaltet Deine Energie- und Dienstleistungsverträge in Home Assistant:
 - Das Panel in der Seitenleiste zeigt alle Verträge, Kosten und die Historie, auch auf dem Handy, in hellem und dunklem Design.
 - Sicherung und Wiederherstellung sind eingebaut; gelöschte Verträge bleiben 30 Tage wiederherstellbar.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview.png" alt="Das Tariffy-Panel, Übersicht: Verträge, Kosten und Hinweise auf einen Blick (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview-light.png" alt="Das Tariffy-Panel, Übersicht: Verträge, Kosten und Hinweise auf einen Blick (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview.png" alt="Tab Übersicht auf dem Desktop: oben die Tab-Leiste mit Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen, darunter die Kacheln Fixkosten pro Monat, Braucht dich und Nächste Termine, dann eine Karte je Vertrag (dunkles Design)" width="100%"><br><sub>Dunkel</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/desktop-overview-light.png" alt="Tab Übersicht auf dem Desktop: oben die Tab-Leiste mit Übersicht, Verträge, Kosten, Vorschau, Historie und Einstellungen, darunter die Kacheln Fixkosten pro Monat, Braucht dich und Nächste Termine, dann eine Karte je Vertrag (helles Design)" width="100%"><br><sub>Hell</sub></td></tr></table>
 
 *Abbildung: Übersicht im Panel (Mock-Daten, Datum 12.07.2026).*
 
@@ -39,6 +39,6 @@ Tariffy verwaltet Deine Energie- und Dienstleistungsverträge in Home Assistant:
 
 ## Version und Status
 
-Dieses Wiki beschreibt Tariffy **1.33.4** (Stable). Das Panel in der Seitenleiste gibt es seit 1.27. Neue Funktionen kommen zuerst als Beta-Version, siehe [Releases und Beta](Releases-und-Beta).
+Dieses Wiki beschreibt Tariffy **1.33.5** (Stable). Das Panel in der Seitenleiste gibt es seit 1.27. Neue Funktionen kommen zuerst als Beta-Version, siehe [Releases und Beta](Releases-und-Beta).
 
 Quellcode, Releases und Changelog: [weskona/tariffy](https://github.com/weskona/tariffy) · [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md) · [Fehler melden](https://github.com/weskona/tariffy/issues)

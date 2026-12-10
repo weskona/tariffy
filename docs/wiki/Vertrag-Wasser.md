@@ -64,7 +64,7 @@ Daraus entstehen die Sensoren **Arbeitspreis (Abwasser)** und **Wasserpreis (Ges
 
 Wasser aus dem Garten, dem Pool oder der Bewässerung läuft nicht in die Kanalisation und wird deshalb nicht als Abwasser berechnet. Dafür gibt es Außenzähler: Unterzähler, deren Verbrauch **schon im Hauptzähler enthalten** ist. Du trägst sie im Panel ein, im Tab **Verträge** in den Details des Wasservertrags, im Block **Außenzähler**. Das geht nur als Administrator und für höchstens zehn Zähler.
 
-![Die Details eines Wasservertrags im Tab Verträge: Blöcke Vertrag, Preise, Einmalposten und Verbrauch mit Gartenwasser und Abwasserkosten, darunter der Block Außenzähler mit zehn Zählern](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/outdoor-meters-layout.png)
+![Details des Wasservertrags: die Blöcke Vertrag, Preise, Einmalposten, Verbrauch und die Außenzähler](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/outdoor-meters-layout.png)
 
 *Abbildung: Der Block „Außenzähler“ unter den Details des Wasservertrags, hier mit zehn Zählern (Mock-Daten, Datum 12.07.2026). Im Block „Verbrauch“ stehen „Gartenwasser“, „Abwasserpflichtiger Verbrauch“, „Gartenwasser-Kosten“ und „Abwasserkosten“.*
 
@@ -74,7 +74,7 @@ Wasser aus dem Garten, dem Pool oder der Bewässerung läuft nicht in die Kanali
 2. Klicke im Block **Außenzähler** auf **Außenzähler hinzufügen**. Zum Ändern nutzt Du den Stift am Zähler.
 3. Fülle den Dialog aus und klicke auf **Speichern**.
 
-![Der Dialog Außenzähler hinzufügen mit den Feldern Name, Verbrauchssensor, Startwert und Eigener Preis je Einheit](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/aussen-dialog.png)
+![Dialog Außenzähler hinzufügen für Wasser: Name Pool, Verbrauchssensor sensor.pool, Startwert und Eigener Preis je Einheit 1,5](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/aussen-dialog.png)
 
 *Abbildung: Der Dialog „Außenzähler hinzufügen“ mit dem Beispiel „Pool“.*
 

@@ -1,0 +1,102 @@
+# Changelog
+
+Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
+
+## [0.24.2]
+
+### Behoben
+- **Einstellungen:** Schlägt das Lesen des Zustands fehl, zeigt die Karte den Fehler mit „Erneut versuchen“ und sperrt Schalter und Namensfeld, statt „Aus“ und einen leeren Namen anzuzeigen (ein Speichern hätte den Namen überschreiben können).
+- Veraltete Kopfkommentare (Ablage unter `/config/www/`, Lizenzdatei `dist/OFL-Outfit.txt`) korrigiert.
+
+## [0.24.1]
+
+### Behoben
+- **Hilfetexte der Einstellungen:** Der Name in der Seitenleiste und die Dashboard-Karte wirken sofort (in einer echten Home-Assistant-Instanz getestet). Die Texte sagten noch „nach dem Neuladen der Seite“; nur nach dem Ausschalten wird die Karte erst beim nächsten Neuladen nicht mehr geladen.
+
+## [0.24.0]
+
+### Hinzugefügt
+- **Einstellungen:** Eingabefeld „Name in der Seitenleiste“ (nur Administratoren, gilt für alle Benutzer). Es ändert nur die Beschriftung des Eintrags „Tariffy Glow“ in der Seitenleiste, zum Beispiel in „Haushaltskosten“. „Standard“ stellt den ursprünglichen Namen wieder her. Gespeichert wird über `tariffy/settings_set` mit `glow_title` (Tariffy-Issue #178).
+
+## [0.23.0]
+
+### Hinzugefügt
+- **Einstellungen (#10, Punkt 1):** Schalter „Glow-Karte in Dashboards bereitstellen“ (nur Administratoren). Er liest den Zustand mit `tariffy/settings_get`, setzt ihn mit `tariffy/settings_set`, übernimmt den Zustand aus der Antwort und zeigt bei einem Fehler eine Meldung, ohne den Schalter umzustellen. Der Hinweis zum Neuladen und zur Größe der Karte steht daneben.
+
+### Behoben
+- **Frühere Laufzeit ohne Abschläge (#10, Punkt 2):** Beim Öffnen einer Laufzeit der Historie ohne gespeicherte Beträge erscheinen die Zahlungen sofort. Gespeichert wird erst, wenn ein Betrag eingetragen wird.
+
+## [0.22.0]
+
+### Hinzugefügt
+- **Kredit (#9, Punkte 1 und 2):** Passt die Rate nicht zur Berechnung (`kredit_rate_passt === false`), steht im Kredit ein Hinweis mit der Abweichung in Prozent und der berechneten Rate, dazu die Zeile „Berechnete Rate“. „Tilgung bisher“ zeigt den getilgten Betrag in Euro.
+- **Wasser (#9, Punkt 3):** Mit Außenzählern stehen „Wasserpreis inkl. Abwasser“ (`wasserpreis_voll`) und „Mischpreis (Hauptzähler)“ nebeneinander.
+- **PV (#9, Punkt 4):** „Quelle der Autarkie“ und der Vermerk „Näherung“.
+- **Pauschalvertrag (#9, Punkt 5):** Mit Ende zeigt die Preiskachel „Über die Laufzeit“ (`jahreskosten`).
+
+### Geändert
+- **Warnung (#9, Punkt 6):** Der rote Chip „Nachzahlung droht“ erscheint auch bei einer bestätigten, noch aktiven Warnung (`abschlag_warnung_aktiv`), nicht nur bei negativer Prognose.
+
+## [0.21.0]
+
+### Hinzugefügt
+- **Geplante Abschlagsänderung (#6, Punkt 1):** Im Abschlag-Block steht eine geplante Änderung („Ab <Datum> geplant“), dazu der Button „Änderung planen“ bzw. „Geplante Änderung bearbeiten“ mit Datum und Betrag. „Plan entfernen“ löscht sie wieder (`tariffy/abschlag_geplant_save`).
+- **Rat für die nächste Laufzeit (#7, Punkt 1):** Nähert sich das Vertragsende und liefert Tariffy `abschlag_kurz_vor_ende` mit `abschlag_naechste_laufzeit`, nennt der Hinweis (Hinweise, Vertrag, Kostenspalte) den passenden Abschlag für die nächste Laufzeit, getrennt nach Nachzahlung und Guthaben sowie mit und ohne Vertragsende.
+- **Übertrag (#8, Punkt 4):** Ein Saldo, der in die nächste Laufzeit übertragen wurde, trägt in der Historie den Vermerk „in die nächste Laufzeit übertragen“.
+
+### Geändert
+- **Abschlagszeiträume (#6, Punkt 2):** Die aktuelle Laufzeit endet in der Abschlagsrechnung einen Tag vor dem Beginn des Folgevertrags.
+- **Beschriftung (#7, Punkt 3):** „Letzte 365 Tage“ statt „Hochgerechnet“, wenn Tariffy den rollierenden Verbrauch liefert.
+- **Streaming (#8, Punkt 3):** Der Block Einmalposten erscheint auch ohne Posten, damit man den ersten anlegen kann.
+
+## [0.20.0]
+
+### Hinzugefügt
+- **Prognose der Restlaufzeit (#5, Punkt 5):** Block im Vertrag und im Popup mit verwendeter Methode, gewählter Methode (wenn Tariffy auf linear zurückgefallen ist), Verteilung auf die Monate, Preisänderung mit Durchschnittspreis, einer kleinen Monatsgrafik und der Liste der Monate mit Verbrauch und Kosten. Er erscheint nur, wenn Tariffy `prognose_monate` liefert.
+- **Vorschau (#5, Punkt 1):** Hat ein Folgevertrag noch keinen Abschlag, schreibt die Vorschau den bisherigen Abschlag fort, damit der Monat nicht zu niedrig aussieht, und sagt es mit einem Hinweis. Ein zweiter Hinweis nennt Verträge mit Folgevertrag, aber ohne Ende des bisherigen Vertrags (dann zählt der Folgevertrag erst mit einem Ende).
+
+### Geändert
+- **Guthaben ohne Prognose (#5, Punkt 2):** Fehlt `prognose_real` (zum Beispiel bei einem kurzen Folgevertrag), gilt der Saldo von heute für Chip, Farbe und Wert in Liste, Übersicht und Hinweisen.
+
+### Geprüft
+- Die neuen Formularfelder (`prognose_methode` mit Optionstexten, `prognose_profil`, `preis_aenderung_datum`, `arbeitspreis_neu`, Fehlerschlüssel `prognose_profil` und `preis_wechsel`) und `next_saldo_uebernehmen` im Folgevertrag kommen aus dem Schema des Backends und werden von der Karte angezeigt. Das Häkchen „In der Prognose berücksichtigen“ im Einmalposten gibt es seit 0.17.0.
+
+## [0.19.0]
+
+### Hinzugefügt
+- **Vertragsliste wie die Startseite (#5, Punkt 3):** Die Seite „Verträge“ hat dieselbe Sortierung wie die Übersicht (Dringlichkeit, Abschlag, Gesamtkosten, Laufzeit, Restlaufzeit, Art, dazu neu **Name** und **Reihenfolge der Integration**) mit Umkehr-Knopf. **Gruppieren** nach Sparte, nach Label oder ohne Gruppierung. Ein Vertrag mit mehreren Labels steht unter jedem seiner Labels. Die Wahl wird im Browser gemerkt.
+- **Informationsdichte (#5, Punkt 4):** Umschalter „Aktuell | Erweitert“ in der Vertragsliste und in der Übersicht. Erweitert zeigt je Vertrag die wichtigsten Werte auf einen Blick (Abschlag oder Rate, Kosten bisher, Saldo heute, Prognose zum Vertragsende, Verbrauch, Restlaufzeit, bei Pauschalverträgen Ende und Kündigungsfrist, bei Krediten Restschuld und Tilgung, bei Leasing Kilometer und erwartete Kosten).
+
+## [0.18.0]
+
+### Hinzugefügt
+- **Helles Design (#2):** Zusätzlich zum dunklen Design. Auto folgt `hass.themes.darkMode` und wechselt sofort mit Home Assistant. Feste Wahl „Auto | Hell | Dunkel“ in den Einstellungen (im Benutzerkonto gespeichert) oder mit `theme: auto|light|dark` in der Kartenkonfiguration. Alle Farben stehen als Variablen, die Akzentfarben sind für hellen Grund abgedunkelt.
+- **Historie von Hand pflegen (#3, nur Admins):** Laufzeiten ergänzen („Alten Vertrag hinzufügen“), bearbeiten und löschen, mit Live-Berechnung (`tariffy/history_calc`, `history_save`, `history_delete`), grau hinterlegten Vorschlägen für Verbrauch, Kosten, Gezahlt und Saldo und optionalen Abschlägen je Zahlung.
+
+### Geändert
+- **Einmalposten (#4):** Die Summenzeile heißt „Summe über alle Laufzeiten“, Posten vor dem Beginn des laufenden Vertrags tragen den Zusatz „frühere Laufzeit“.
+- **Letzte Laufzeit (#4):** Der Verbrauch zeigt den Zeitraum, z. B. „Letzte Laufzeit (01.10.–30.11.2026)“.
+
+## [0.17.0]
+
+### Hinzugefügt
+- **Gruppen:** Das Vertragsfeld `gruppe` steht im Vertrag, ist im Formular bearbeitbar, und der Tab Kosten zeigt je Gruppe (ab zwei Verträgen) eine Tabelle mit Kosten bisher, Saldo heute, Prognose und Abschlag samt Summe. Die Gesamtsumme zählt jeden Vertrag nur einmal.
+- **Preisentwicklung in der Historie:** Verbrauchsverträge zeigen den Preis je Einheit je Laufzeit (die laufende oben) mit Umschalter „Je Laufzeit | Je Kalenderjahr“. Die Jahresansicht verteilt eine Laufzeit über den Jahreswechsel nach Tagen und rechnet den verbrauchsgewichteten Durchschnittspreis. Abwasserpreis (Wasser) und Niedertarifpreis (HT/NT) werden angezeigt.
+- **Einmalposten:** Kennzeichen „In der Prognose berücksichtigen“ (`uebertrag`) im Dialog und in der Liste. Das Feld `saldo_uebernehmen` kommt über das Formular des Folgevertrags.
+- **Monatsrechnung (Strom ohne Abschlag):** `kosten_monat` und `prognose_monat` erscheinen im Vertrag und ersetzen den Abschlag in der Monatssumme. Die Abschlagsempfehlung entfällt bei diesen Verträgen.
+- `LICENSE` (MIT) und dieses Changelog.
+
+### Hinweis
+- `kosten_statistik` ist ein Formularfeld (Statistik-Auswahl) und wird seit 0.16.1 im Bearbeiten-Dialog angeboten. Die Hochrechnung in den ersten 14 Tagen einer Laufzeit rechnet Tariffy selbst (`verbrauch_hochgerechnet`), die Karte übernimmt die Werte unverändert.
+
+## [0.16.1]
+- Bearbeiten-Formular kennt Uhrzeit, Statistik und Auswahl mit anderem Wert.
+
+## [0.16.0]
+- Klick auf einen Vertrag in der Übersicht öffnet ein Popup mit allen Werten.
+
+## [0.15.0]
+- Kunden- und Zählernummern, Einmalposten, gezahlte Abschläge, Außenzähler (Admins).
+
+## [0.14.0] und früher
+- Vertragsanlage, Folgevertrag, Verlängerung, Englisch, Kostenansichten, Vorschau, Historie, Einstellungen mit Farben und Symbolen. Einzelheiten stehen im Git-Verlauf.

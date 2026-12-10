@@ -1,0 +1,6 @@
+# Code owners. The ruleset "Schutz main und beta" requires a review from the code owner for these paths,
+# so nobody else can change how the repository builds and releases without the owner's approval.
+# The Glow card itself is deliberately NOT listed: deepblue120 works on it freely through pull requests
+# that only need the normal checks.
+
+/.github/  @weskona

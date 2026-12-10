@@ -2233,6 +2233,8 @@ class TariffyPanel extends HTMLElement {
     if (stored.length) {
       dlg.termOpen = true;
       this._termRebuild(dlg, stored);
+    } else if (term) {
+      this._termRebuild(dlg, null); // an existing term without amounts: its dates are known, so its payments show right away
     }
     this._dlg = dlg;
     this._renderTermDialog();

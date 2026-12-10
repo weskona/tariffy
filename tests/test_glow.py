@@ -1,4 +1,4 @@
-"""The Glow card (a copy of deepblue120/glow-dashboard-tariffy) and its wrapper."""
+"""The Glow card (taken over from deepblue120/glow-dashboard-tariffy, now maintained here) and its wrapper."""
 
 from __future__ import annotations
 
@@ -15,11 +15,10 @@ CARD = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
 WRAPPER = (FRONTEND / GLOW_FILE).read_text(encoding="utf-8")
 
 
-def test_the_version_is_pinned_to_a_tag():
-    pin = (FRONTEND / "GLOW_VERSION").read_text(encoding="utf-8").strip()
-    assert re.fullmatch(r"v\d+\.\d+\.\d+", pin)
-    # the card says which version it is
-    assert f'VERSION = "{pin[1:]}"' in CARD
+def test_the_card_version_is_the_newest_one_in_its_changelog():
+    log = (FRONTEND.parent.parent.parent / "docs" / "glow-card" / "CHANGELOG.md").read_text(encoding="utf-8")
+    newest = re.search(r"^## \[(\d+\.\d+\.\d+)\]", log, re.M).group(1)
+    assert f'VERSION = "{newest}"' in CARD
 
 
 def test_the_card_defines_its_element_only_once_and_reads_tariffy():

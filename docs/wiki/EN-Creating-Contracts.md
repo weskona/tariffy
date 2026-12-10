@@ -22,7 +22,7 @@ There are two ways that lead to the same form:
 
 The first form is called **Add contract** ("General contract data.") and is the same for all categories. The **Category** decides which form follows. In the panel the forms appear in a dialog; the button is called **Next** on every step except the last one, and **Save** on the last. Every contract becomes its own device, as described in [Getting started](EN-Getting-Started).
 
-![The New contract dialog in the panel, here the Gas details step with gas unit, unit price, base price, monthly instalment, calorific value and state number](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
+![Dialog New contract, second step for gas: gas unit, unit price, base price, monthly instalment, calorific value, state number, warning threshold and more fields, at the bottom the buttons Save and Cancel](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
 
 *Figure: The "New contract" dialog in the panel (German panel), here the second step of a gas contract with the buttons "Speichern" (Save) and "Abbrechen" (Cancel).*
 
@@ -81,7 +81,7 @@ This is how you change an existing contract:
 4. In the panel Tariffy asks one last time: "Save the changes? The contract data is replaced with what the form shows." Confirm with **Yes, save**.
 5. Home Assistant reloads the contract and works with the new values.
 
-![The Edit contract dialog for Strom Haus with the fields of the electricity details and the buttons Save, Cancel and Delete contract](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
+![Dialog Edit contract for Strom Haus, step with prices and consumption: unit price, base price, monthly instalment, consumption sensor, warning threshold and more fields](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
 
 *Figure: The dialog "Edit contract · Strom Haus" (electricity details, German panel) with the buttons "Speichern" (Save), "Abbrechen" (Cancel) and "Vertrag löschen" (Delete contract).*
 
@@ -98,14 +98,14 @@ For a planned tariff switch there is not this form but the next contract: [Next 
 
 The dialog **Edit contract** has the red button **Delete contract**. Then Tariffy asks: "Delete the contract "Strom Haus" for good? This cannot be undone. Type its name to confirm." The button **Delete for good** stays locked until you have typed the exact name of the contract.
 
-![The delete confirmation in the Edit contract dialog: an input field for the name, next to it the buttons Delete for good and Cancel](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
+![Delete confirmation in the Edit contract dialog for Strom Haus: a note about deleting for good, an input field for the name with only Strom typed so far and the button Delete for good still greyed out](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
 
 *Figure: The confirmation when deleting (German panel). The button "Endgültig löschen" (Delete for good) is locked as long as the typed name does not match (in the picture only "Strom" is typed instead of "Strom Haus").*
 
 After deleting:
 
 - The sensors and buttons of the contract are gone. The long-term statistics that Home Assistant already recorded stay in the database.
-- Tariffy remembers the contract for **30 days** (the last 20), even if you deleted it directly in Home Assistant. In the **Backup** tab you can bring it back with **Restore**. This is not possible if a contract with the same name and category exists in the meantime. Everything about it is at [Panel backup](EN-Panel-Backup).
+- Tariffy remembers the contract for **30 days** (the last 20), even if you deleted it directly in Home Assistant. In the **Backup** section of the **Settings** tab you can bring it back with **Restore**. This is not possible if a contract with the same name and category exists in the meantime. Everything about it is at [Panel backup](EN-Panel-Backup).
 
 > **Good to know:** If a contract just expires, you do not have to delete it: an expired contract can be archived and then stays in the history, see [Archive and history](EN-Archive-and-History).
 

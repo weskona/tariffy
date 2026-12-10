@@ -196,3 +196,10 @@ def test_the_glow_wrapper_opens_the_sidebar_by_a_swipe_not_by_a_menu_button():
     wrapper = (FRONTEND / "tariffy-glow-panel.js").read_text(encoding="utf-8")
     assert "hass-toggle-menu" in wrapper and "touchstart" in wrapper
     assert "ha-menu-button" not in wrapper
+
+
+def test_an_earlier_term_without_amounts_shows_its_payments_when_the_dialog_opens():
+    """#169: an existing term has its dates, so its payments are built when the dialog opens, not only after a date changed."""
+    block = SOURCE[SOURCE.index("  _openTerm("):]
+    block = block[: block.index("\n  }\n")]
+    assert "} else if (term) {" in block and "this._termRebuild(dlg, null)" in block

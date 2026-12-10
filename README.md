@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="custom_components/tariffy/brand/dark_logo@2x.png">
-    <img src="custom_components/tariffy/brand/logo@2x.png" alt="Tariffy" width="380">
-  </picture>
+  <img src="docs/brand/readme-logo@2x.png" alt="Tariffy" width="380">
 </h1>
 
 <p align="center"><b>Contract Management for Home Assistant</b><br>Vertragsverwaltung für Home Assistant</p>
@@ -29,8 +26,8 @@
 
 <table align="center">
 <tr>
-<td align="center" width="50%"><img src="docs/panel-preview/desktop-overview.png" alt="Tariffy panel, overview (dark design)" width="100%"><br><sub>Dark / Dunkel</sub></td>
-<td align="center" width="50%"><img src="docs/panel-preview/desktop-overview-light.png" alt="Tariffy panel, overview (light design)" width="100%"><br><sub>Light / Hell</sub></td>
+<td align="center" width="50%"><img src="docs/panel-preview/desktop-overview.png" alt="Tariffy panel, overview tab with the tiles and one card per contract (dark design)" width="100%"><br><sub>Dark / Dunkel</sub></td>
+<td align="center" width="50%"><img src="docs/panel-preview/desktop-overview-light.png" alt="Tariffy panel, overview tab with the tiles and one card per contract (light design)" width="100%"><br><sub>Light / Hell</sub></td>
 </tr>
 </table>
 

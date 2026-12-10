@@ -50,13 +50,13 @@ The field **Base price (€/month)** only appears when you edit a contract that 
 
 The card in the group **House costs** shows the type first, then provider and tariff, below it **Amount / month**, the payment per instalment and **Cost so far**.
 
-<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card.png" alt="Card Waste fees in the group House costs: amount per month 31 euro, 93 euro quarterly, cost so far 279 euro (dark design)" width="380"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card-light.png" alt="Card Waste fees in the group House costs: amount per month 31 euro, 93 euro quarterly, cost so far 279 euro (light design)" width="380"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card.png" alt="Card Waste fees of the house costs with provider, amount per month and the badge Running (dark design)" width="380"><br><sub>Dark</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-card-light.png" alt="Card Waste fees of the house costs with provider, amount per month and the badge Running (light design)" width="380"><br><sub>Light</sub></td></tr></table>
 
 *Figure: card in the overview (mock data, date 12 July 2026; the panel shows the texts in the language of Home Assistant).*
 
 The details are in the **Contracts** tab: the type under **Contract**, the payment and the next payment under **Prices**, and on the right the **Amounts paid**.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details.png" alt="Details of the contract Waste fees with type of house costs, prices, one-time items and amounts paid (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details-light.png" alt="Details of the contract Waste fees with type of house costs, prices, one-time items and amounts paid (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details.png" alt="Details of the contract Waste fees: the blocks Contract, Prices, One-off items and Amounts paid (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/house-costs-details-light.png" alt="Details of the contract Waste fees: the blocks Contract, Prices, One-off items and Amounts paid (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: details in the Contracts tab (mock data, German texts).*
 

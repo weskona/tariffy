@@ -99,7 +99,7 @@ Later the contract is renewed at the end of the term. In the renew dialog of an 
 432 € / 12 = 36.00 € a month  →  10.0 % cheaper (36.00 € instead of 39.99 € per month)
 ```
 
-![Renew contract dialog for an internet contract with payment interval yearly, amount 432 and the note 10.0 % cheaper](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
+![Dialog Renew contract for Internet: start, end, payment interval yearly, amount per payment 432 with the note 10.0 % cheaper, first debit optional](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/renew-dialog.png)
 
 *Figure: The dialog "Renew contract" for an internet contract (sample data, German interface). Below the amount is the comparison per month.*
 

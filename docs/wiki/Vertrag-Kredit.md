@@ -66,7 +66,7 @@ Fehlen Summe, Laufzeit, Beginn oder ein Zinssatz, lässt sich der Kredit noch ni
 
 Läuft die Zinsbindung oder der Kredit aus, geht es mit einem neuen Kredit weiter. Im Tab **Verträge** hat der Kredit dafür das Symbol **Vertrag verlängern** (nur Administratoren). Es öffnet den Dialog **Anschlussfinanzierung**. Ein Kredit hat **kein** Symbol für einen Folgevertrag.
 
-![Dialog Anschlussfinanzierung für den Kredit Baufinanzierung mit Beginn, neuer Kreditsumme, Sollzins, effektivem Jahreszins, Laufzeit, Zahlweise, Rate, Schlussrate und erster Abbuchung](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/loan-renew-dialog.png)
+![Dialog Anschlussfinanzierung für die Baufinanzierung: Beginn, neue Kreditsumme 200000, Sollzins 4,1, Laufzeit 120 Monate, Zahlweise, Rate und Erste Abbuchung](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/loan-renew-dialog.png)
 
 *Abbildung: Der Dialog „Anschlussfinanzierung“ für eine Baufinanzierung (Beispieldaten).*
 

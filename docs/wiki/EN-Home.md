@@ -12,7 +12,7 @@ Tariffy manages your energy and service contracts in Home Assistant: electricity
 - The panel in the sidebar shows all contracts, costs and the history, also on a phone, in light and dark design.
 - Backup and restore are built in; deleted contracts can be restored for 30 days.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview.png" alt="The Tariffy panel, overview: contracts, costs and notes at a glance (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview-light.png" alt="The Tariffy panel, overview: contracts, costs and notes at a glance (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview.png" alt="Overview tab on the desktop: the tab bar with Overview, Contracts, Costs, Forecast, History and Settings on top, below it the tiles Fixed costs per month, Needs you and Next dates, then one card per contract (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-overview-light.png" alt="Overview tab on the desktop: the tab bar with Overview, Contracts, Costs, Forecast, History and Settings on top, below it the tiles Fixed costs per month, Needs you and Next dates, then one card per contract (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: the overview in the panel (mock data, date 12 July 2026).*
 
@@ -39,6 +39,6 @@ Tariffy manages your energy and service contracts in Home Assistant: electricity
 
 ## Version and status
 
-This wiki describes Tariffy **1.33.4** (stable). The sidebar panel exists since 1.27. New features arrive as a beta version first, see [Releases and beta](EN-Releases-and-Beta).
+This wiki describes Tariffy **1.33.5** (stable). The sidebar panel exists since 1.27. New features arrive as a beta version first, see [Releases and beta](EN-Releases-and-Beta).
 
 Source code, releases and changelog: [weskona/tariffy](https://github.com/weskona/tariffy) · [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md) · [Report a bug](https://github.com/weskona/tariffy/issues)

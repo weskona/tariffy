@@ -17,16 +17,16 @@ This page shows how to save your contracts to a file, restore them from it, take
 ## Which backups exist
 
 - **The normal Home Assistant backup** includes Tariffy: the contracts are in Home Assistant's storage. This is the way if you restore Home Assistant as a whole.
-- **The Tariffy backup** in the **Backup** tab of the panel is a single file with only your contracts. It helps if you need only the contracts, if you move to a fresh installation, or if you want a copy before a bigger change.
+- **The Tariffy backup** in the **Backup** section of the **Settings** tab of the panel is a single file with only your contracts. It helps if you need only the contracts, if you move to a fresh installation, or if you want a copy before a bigger change.
 - **Deleted contracts** are remembered by Tariffy for 30 days by itself, without you doing anything.
 
-<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup.png" alt="The Backup tab with the three blocks Create a backup, Restore from a file and Deleted contracts, in the last one a contract Strom 2023 with the buttons Restore and Forget now (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup-light.png" alt="The Backup tab with the three blocks Create a backup, Restore from a file and Deleted contracts, in the last one a contract Strom 2023 with the buttons Restore and Forget now (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
+<table align="center"><tr><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup.png" alt="Backup section of the Settings tab: Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Bring back and Forget now (dark design)" width="100%"><br><sub>Dark</sub></td><td align="center" width="50%"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/english-backup-light.png" alt="Backup section of the Settings tab: Create a backup with the button Download backup, Restore from a file with the file chooser and Deleted contracts with the entry Strom 2023 and the buttons Bring back and Forget now (light design)" width="100%"><br><sub>Light</sub></td></tr></table>
 
 *Figure: The "Backup" tab with mock data dated 12 Jul 2026. More about the tab is on [Panel-Backup](EN-Panel-Backup).*
 
 ## Creating a backup
 
-1. In the panel open the **Backup** tab.
+1. In the panel open the **Settings** tab and go to the **Backup** section.
 2. Under **Create a backup** click **Download backup**.
 3. Your browser saves the file `tariffy-backup-<date>.json`. Tariffy reports "Backup downloaded: n contracts."
 
@@ -34,7 +34,7 @@ This page shows how to save your contracts to a file, restore them from it, take
 
 ## Restoring from a backup
 
-1. Open the **Backup** tab and choose your file under **Restore from a file**.
+1. Open the **Backup** section in the **Settings** tab and choose your file under **Restore from a file**.
 2. Tariffy first shows what would happen: contracts that do not exist yet say "will be created", contracts that exist already say "skipped: exists already". Nothing has been created up to here.
 3. Click **Restore (n)** and confirm with **Yes, restore**.
 4. Tariffy reports "Restored: x created, y skipped."
@@ -65,11 +65,11 @@ The rules behind it:
 
 ## Moving to a new Home Assistant instance
 
-1. **Old instance:** download the backup in the **Backup** tab.
+1. **Old instance:** download the backup in the **Backup** section of the **Settings** tab.
 2. **New instance:** install Tariffy (see [Getting-Started](EN-Getting-Started)) and restart Home Assistant.
 3. On the new instance first set up your **meter sensors**, with **the same entity IDs** as before (for example `sensor.meter_electricity`). The backup holds only the ID the contract uses. You also need the notify service for the notification target there again.
-4. Create **any contract**, for example a placeholder with a different name. The panel only exists once at least one contract exists; without the panel there is no **Backup** tab.
-5. In the panel open the **Backup** tab, choose the file, check the preview and click **Restore (n)**.
+4. Create **any contract**, for example a placeholder with a different name. The panel only exists once at least one contract exists; without the panel there is no **Backup** section.
+5. In the panel open the **Settings** tab and go to the **Backup** section, choose the file, check the preview and click **Restore (n)**.
 6. Check the contracts in the panel and the new sensors. Change dashboard cards and automations to the new entity IDs.
 7. Delete the placeholder contract. It stays in the list of deleted contracts for 30 days; with **Forget now** you remove it at once.
 
@@ -79,9 +79,9 @@ The rules behind it:
 
 ## Deleted contracts: 30 days to change your mind
 
-If you delete a contract, in the panel or in Home Assistant, Tariffy keeps a copy for **30 days**, at most the **last 20**. You find them in the **Backup** tab under **Deleted contracts** with "deleted <date>".
+If you delete a contract, in the panel or in Home Assistant, Tariffy keeps a copy for **30 days**, at most the **last 20**. You find them in the **Backup** section of the **Settings** tab under **Deleted contracts** with "deleted <date>".
 
-![The dialog for deleting a contract for good: to confirm, the name Strom Haus has to be typed, below it the buttons Endgültig löschen and Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
+![Delete confirmation in the Edit contract dialog for Strom Haus: a note about deleting for good, an input field for the name with only Strom typed so far and the button Delete for good still greyed out](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/delete-contract-dialog.png)
 
 *Figure: The delete dialog with mock data (German interface): the contract name has to be typed to confirm.*
 
@@ -103,7 +103,7 @@ Example (based on the integration's tests): you have the contracts "Strom Haus" 
 
 ## See also
 
-- [Panel-Backup](EN-Panel-Backup): the Backup tab in the panel
+- [Panel-Backup](EN-Panel-Backup): the Backup section in the Settings tab of the panel
 - [Archive-and-History](EN-Archive-and-History): archive contracts instead of deleting them
 - [Creating-Contracts](EN-Creating-Contracts): create a contract from scratch
 - [Measuring-Consumption](EN-Measuring-Consumption): meters, statistics and the meter reading at contract start
