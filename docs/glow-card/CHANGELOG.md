@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.24.0]
+
+### Hinzugefügt
+- **Einstellungen:** Eingabefeld „Name in der Seitenleiste“ (nur Administratoren, gilt für alle Benutzer). Es ändert nur die Beschriftung des Eintrags „Tariffy Glow“ in der Seitenleiste, zum Beispiel in „Haushaltskosten“. „Standard“ stellt den ursprünglichen Namen wieder her. Gespeichert wird über `tariffy/settings_set` mit `glow_title` (Tariffy-Issue #178).
+
 ## [0.23.0]
 
 ### Hinzugefügt
