@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.2] - 2026-12-10
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Changed
+
+- **Glow card updated to v0.23.0** (community card by deepblue120, panel *Tariffy Glow*). New: a switch "Provide Glow card in dashboards" in the Glow settings tab for the new option of 1.33.5-rc.1 (administrators only, off by default). Fixed in the card as well: opening an earlier term without instalments shows its payments right away (#169).
+
 ## [1.33.5-rc.1] - 2026-12-10
 
 First release candidate of 1.33.5. Please report problems with the bug report form and mention this exact version.
