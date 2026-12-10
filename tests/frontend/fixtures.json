@@ -15,6 +15,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Stadtwerke Nord",
       "arbeitspreis": 0.2977,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": 0.2977,
       "arbeitspreis_nacht": null,
@@ -56,6 +57,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 11.51,
+      "gruppe": null,
       "guthaben_bisher": -206.24,
       "hauskostenart": null,
       "historie": [
@@ -213,6 +215,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Energie Süd",
       "arbeitspreis": 0.105,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": 0.105,
       "arbeitspreis_nacht": null,
@@ -243,6 +246,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 9.5,
+      "gruppe": null,
       "guthaben_bisher": 355.07,
       "hauskostenart": null,
       "historie": [],
@@ -353,6 +357,7 @@
       "abwasserpflichtiger_verbrauch": 29.0,
       "anbieter": "Stadtwerke Nord",
       "arbeitspreis": 1.95,
+      "arbeitspreis_abwasser": 1.755,
       "arbeitspreis_gesamt_wasser": 3.191341,
       "arbeitspreis_ht": 1.95,
       "arbeitspreis_nacht": null,
@@ -392,6 +397,7 @@
       "garten_kosten": 23.4,
       "garten_verbrauch": 12.0,
       "grundpreis": 6.0,
+      "gruppe": "Stadt Musterstadt",
       "guthaben_bisher": 7.92,
       "hauskostenart": null,
       "historie": [],
@@ -502,6 +508,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Naturstrom",
       "arbeitspreis": 0.276,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": 0.32,
       "arbeitspreis_nacht": null,
@@ -532,6 +539,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 12.0,
+      "gruppe": null,
       "guthaben_bisher": -186.57,
       "hauskostenart": null,
       "historie": [],
@@ -642,6 +650,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Glasfaser GmbH",
       "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": null,
       "arbeitspreis_nacht": null,
@@ -672,6 +681,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -782,6 +792,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Streamingdienst",
       "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": null,
       "arbeitspreis_nacht": null,
@@ -812,6 +823,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -922,6 +934,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Mobil Eins",
       "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": null,
       "arbeitspreis_nacht": null,
@@ -952,6 +965,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -1069,6 +1083,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Stadtwerke Süd",
       "arbeitspreis": 0.29,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": 0.29,
       "arbeitspreis_nacht": null,
@@ -1099,6 +1114,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": 10.0,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [
@@ -1241,6 +1257,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Hausbank",
       "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": null,
       "arbeitspreis_nacht": null,
@@ -1271,6 +1288,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -1381,6 +1399,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Autobank",
       "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": null,
       "arbeitspreis_nacht": null,
@@ -1411,6 +1430,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": null,
       "guthaben_bisher": null,
       "hauskostenart": null,
       "historie": [],
@@ -1521,6 +1541,7 @@
       "abwasserpflichtiger_verbrauch": null,
       "anbieter": "Stadt Musterstadt",
       "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
       "arbeitspreis_gesamt_wasser": null,
       "arbeitspreis_ht": null,
       "arbeitspreis_nacht": null,
@@ -1551,6 +1572,7 @@
       "garten_kosten": null,
       "garten_verbrauch": null,
       "grundpreis": null,
+      "gruppe": "Stadt Musterstadt",
       "guthaben_bisher": null,
       "hauskostenart": "waste",
       "historie": [],
@@ -1726,6 +1748,17 @@
           "required": false,
           "selector": {
             "icon": {}
+          }
+        },
+        {
+          "name": "gruppe",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
           }
         },
         {
@@ -2005,6 +2038,59 @@
                 "min": 0.0,
                 "mode": "box",
                 "step": 1.0
+              }
+            }
+          },
+          {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
               }
             }
           },
@@ -2291,6 +2377,39 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -2522,6 +2641,59 @@
           },
           {
             "name": "verbrauch_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
             "optional": true,
             "required": false,
             "selector": {
@@ -2852,6 +3024,39 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": false,
             "name": "abschlag_warnung",
             "optional": true,
@@ -2886,7 +3091,7 @@
           }
         ],
         "description_placeholders": null,
-        "errors": null,
+        "errors": {},
         "flow_id": "cflow-1",
         "handler": "tariffy",
         "last_step": null,
@@ -3040,6 +3245,15 @@
           "required": false,
           "selector": {
             "date": {}
+          }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
           }
         }
       ],
@@ -3367,6 +3581,15 @@
           "selector": {
             "date": {}
           }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
+          }
         }
       ],
       "description_placeholders": null,
@@ -3624,6 +3847,15 @@
           "required": false,
           "selector": {
             "date": {}
+          }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
           }
         }
       ],
@@ -4040,6 +4272,15 @@
           "selector": {
             "date": {}
           }
+        },
+        {
+          "default": false,
+          "name": "next_saldo_uebernehmen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "boolean": {}
+          }
         }
       ],
       "description_placeholders": null,
@@ -4222,6 +4463,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -4513,6 +4765,59 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -4719,6 +5024,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -5114,6 +5430,20 @@
           },
           {
             "description": {
+              "suggested_value": "Stadt Musterstadt"
+            },
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "description": {
               "suggested_value": "2026-01-01"
             },
             "name": "beginn",
@@ -5376,6 +5706,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2025-09-01"
             },
@@ -5618,6 +5959,59 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "default": "11.2",
             "name": "brennwert",
             "required": true,
@@ -5806,6 +6200,20 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "description": {
+              "suggested_value": "Stadt Musterstadt"
+            },
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -6082,6 +6490,39 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": false,
             "name": "abschlag_warnung",
             "optional": true,
@@ -6116,7 +6557,7 @@
           }
         ],
         "description_placeholders": null,
-        "errors": null,
+        "errors": {},
         "flow_id": "rflow-3",
         "handler": "tariffy",
         "last_step": null,
@@ -6209,6 +6650,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -6522,6 +6974,39 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -6750,6 +7235,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -7039,6 +7535,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2026-04-01"
             },
@@ -7319,6 +7826,17 @@
             }
           },
           {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
             "description": {
               "suggested_value": "2025-08-01"
             },
@@ -7596,6 +8114,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {
@@ -7884,6 +8413,59 @@
             }
           },
           {
+            "default": "linear",
+            "name": "prognose_methode",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "linear",
+                  "historie",
+                  "historie_2",
+                  "historie_3",
+                  "profil"
+                ],
+                "sort": false,
+                "translation_key": "prognose_methode"
+              }
+            }
+          },
+          {
+            "name": "prognose_profil",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "preis_aenderung_datum",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "arbeitspreis_neu",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "default": false,
             "name": "pv_autarkie",
             "required": true,
@@ -8087,6 +8669,17 @@
             "required": false,
             "selector": {
               "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
             }
           },
           {

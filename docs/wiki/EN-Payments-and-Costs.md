@@ -103,8 +103,46 @@ Refund/balance due (contract end) = instalments over term − estimated cost
 
 - The days of the contract term are contract end minus contract start, 365 without a contract end.
 - If [PV-Self-Sufficiency](EN-PV-Self-Sufficiency) is switched on and calculable, the adjusted grid draw replaces the linear projection. The attribute `prognose_ohne_autarkie` on the sensor shows the forecast without this adjustment.
-- **One-off items** do **not** enter the forecast. It is a pure consumption calculation.
+- **One-off items** do **not** enter the forecast. It is a pure consumption calculation. The exception is the **carry-over from the previous term** (see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due)): it writes the state of the billing forward and counts in the forecast. You get the same for an item you book by hand with the tick box **Count in the forecast**.
 - The projection exists from the second day of the contract and with a consumption above zero.
+
+### Forecast from the meter history (optional)
+
+By default the forecast is **linear**. For **electricity** (including high/low tariff), **gas** and **water** with a consumption sensor you can choose **From last year's meter history** at **Forecast method** in the contract form. Tariffy then takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then:
+
+```
+reference so far = consumption from (start − 1 year) to (today − 1 year)
+reference rest   = consumption from (today − 1 year) to (end − 1 year)
+k                = consumption so far ÷ reference so far
+weight w         = reference so far ÷ (reference so far + reference rest)
+k_eff            = 1 + (k − 1) × w          (limited to 0.5 to 2.0)
+forecast         = consumption so far + reference rest × k_eff
+```
+
+The weight damps the factor: at the start of a term Tariffy has seen only a small part of the yearly consumption, so last year counts more. The more of the year is known, the more the current consumption counts. An overview with the fallback rules, the month list and the price change is on [Forecast](EN-Forecast). Everything that is based on the forecast (cost at contract end, balance, **Instalment adjustment (recommended)**) then uses this value. Cost so far and consumption so far do not change.
+
+**Requirements and fallback:** Tariffy needs the long-term statistics of your consumption sensor for the reference period (start, middle and end of the window last year). If they are missing, the meter is younger than a year, it counted nothing last year, the term is longer than a year or has no end and is older than a year, it **automatically stays with the linear forecast**. Together with **PV self-sufficiency**, the PV self-sufficiency applies.
+
+**High/low tariff:** Tariffy calculates each register (high and low tariff) on its own and adds the results. Both registers need statistics; if one lacks them, the forecast stays linear. The mixed price for the cost at contract end then follows the **forecast** ratio of high to low tariff instead of the one measured so far, so the price in the forecast can shift slightly.
+
+**Water:** The main meter is forecast as above. If you have **outdoor meters** (garden, pool), Tariffy forecasts each one with its own history (converted if the meter reports litres). An outdoor meter without statistics is extrapolated linearly on its own. Garden water is not charged as wastewater; the price in the forecast weights the wastewater and garden shares accordingly. If the main meter has no statistics, the forecast stays linear.
+
+With the option, the sensor **Refund / balance due at contract end** gets the attributes `prognose_methode_verwendet` (`historie`, or `linear` after a fallback), `prognose_linear` (the linear forecast for comparison) and `prognose_historie` (factor `k`, damped factor `k_eff`, reference values and reference period). Without the option nothing changes. The default is **Linear**, existing contracts stay as they are.
+
+#### Average of two or three years
+
+With **Average of the last two years** or **Average of the last three years** Tariffy calculates the same reference windows for each of the previous years and takes the average of **so far** and **rest**. This smooths a single outlier year. Only years with complete statistics and counted consumption are used; at least one year must be usable, otherwise the forecast stays linear. The attribute `prognose_historie.jahre` shows how many years went in. With only one usable year the result equals the simple history method.
+
+#### Annual usage with monthly profile (no statistics)
+
+For contracts without long-term statistics (new meter, no recorder history) there is **Annual usage with monthly profile**. Tariffy distributes the **Annual usage** you entered over the twelve months by a profile. The references for "so far" and "rest" then come from the profile instead of the statistics; the damped calculation is the same:
+
+```
+reference so far = annual usage × profile share (contract start to today)
+reference rest   = annual usage × profile share (today to contract end)
+```
+
+Within a month every day counts the same. Without own values a **standard profile** applies: electricity as a household (slightly more in winter), gas as heating gas (strongly in winter) and water without garden (almost even). In **Own monthly shares (%)** you can enter twelve own values for January to December, for example `17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5`; they do not have to add up to 100. Without **Annual usage** the forecast stays linear. The monthly profile works for electricity, gas and water without outdoor meters; with high/low tariff, with water and outdoor meters, and with PV self-sufficiency it stays linear. The attribute `prognose_profil` on the sensor **Refund / balance due at contract end** shows the references and whether the own or the standard profile applied.
 
 ## Recommended instalment
 
@@ -129,6 +167,8 @@ Monthly payment (recommended) = (consumption last term × unit price + base pric
 `months` is the real duration of the term that ended (12 for older, previously frozen values). For gas the consumption is converted to kWh with calorific value × state number. Unit price and base price are those of the new contract. The attributes of the sensor are `verbrauch_letzte_laufzeit`, `verbrauch_letzte_laufzeit_monate`, `aktueller_abschlag` and `differenz`.
 
 If a contract has both, the column **Recommended** in the panel shows the **Monthly payment (recommended)**.
+
+**Why the two recommendations can differ:** The two sensors have different bases. **Monthly payment (recommended)** uses the **frozen consumption of the last term** and the prices of the new contract. **Instalment adjustment (recommended)** uses the **projection of the running term**, that is the consumption so far extrapolated to the whole term, and subtracts the instalments already paid. The projection is **linear**: it assumes the consumption is spread evenly over the term. For consumption that depends strongly on the season (heating gas, electricity in winter, water with a garden meter) it is therefore often far off at the start of a term. The more days have passed, the closer it gets to reality. A seasonal forecast from the consumption of the same period of the previous year is available as an option for electricity and gas, see [Forecast from the meter history](#forecast-from-the-meter-history-optional); without it the linear calculation stays.
 
 ## Warning for a low instalment
 

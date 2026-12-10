@@ -28,8 +28,11 @@ from homeassistant.loader import async_get_integration
 
 from . import backup, history
 from .const import (
+    CONF_GAS_EINHEIT,
+    CONF_SPARTE,
     CONF_VERBRAUCH_SENSOR,
     DOMAIN,
+    GAS_SPARTE,
     NEXT_PREFIX,
 )
 
@@ -41,6 +44,13 @@ PANEL_TITLE = "Tariffy"
 PANEL_ICON = "mdi:cash-multiple"
 STATIC_URL = "/tariffy_static"
 PANEL_FILE = "tariffy-panel.js"
+# Zweites Sidebar-Panel: die Glow-Karte (frontend/tariffy-glow.js, Kopie aus deepblue120/glow-dashboard-tariffy
+# auf dem Stand von frontend/GLOW_VERSION), eingebettet ueber einen kleinen Wrapper. Das bisherige Panel bleibt.
+GLOW_URL_PATH = "tariffy-glow"
+GLOW_ELEMENT = "tariffy-glow-panel"
+GLOW_TITLE = "Tariffy Glow"
+GLOW_ICON = "mdi:view-dashboard-variant"
+GLOW_FILE = "tariffy-glow-panel.js"
 SIGNAL_CONTRACTS = f"{DOMAIN}_contracts_updated"
 
 # Actions of the panel. Same coordinator methods and same preconditions as the
@@ -64,6 +74,16 @@ DATA_KEY = f"{DOMAIN}_panel"
 # Values shown by the panel. Deliberately a whitelist: the panel is visible to
 # every user, so customer number, meter numbers, MaLo-ID, notification target
 # and internal flags are not sent.
+# Nur mit einer gewaehlten Prognose-Methode oder einem Preiswechsel Teil der Nutzdaten (Bestandsvertraege behalten
+# genau ihre bisherigen Felder).
+PROGNOSE_FELDER = (
+    "prognose_methode",
+    "prognose_methode_verwendet",
+    "prognose_monate",
+    "prognose_verteilung",
+    "prognose_preiswechsel",
+)
+
 CONTRACT_FIELDS = (
     "sparte",
     "anbieter",
@@ -106,6 +126,7 @@ CONTRACT_FIELDS = (
     "arbeitspreis_nacht",
     "effektiver_arbeitspreis",
     "arbeitspreis_gesamt_wasser",
+    "arbeitspreis_abwasser",
     "wasserpreis_voll",
     "grundpreis",
     "abschlag",
@@ -139,6 +160,7 @@ CONTRACT_FIELDS = (
     "erinnerung_aktiv",
     "erinnerung_bestaetigt",
     "erinnerung_monate",
+    "gruppe",
     "kuendigungsfrist",
     "kuendigungsfrist_tage",
     "erinnerung_uhrzeit",
@@ -225,6 +247,13 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     payload: dict[str, Any] = {"entry_id": entry.entry_id, "title": entry.title}
     for key in CONTRACT_FIELDS:
         payload[key] = _json_safe(data.get(key))
+    if data.get("verbrauch_rollierend"):  # nur bei offenen Vertraegen ueber ein Jahr (Bestandsvertraege behalten ihre Felder)
+        payload["verbrauch_rollierend"] = True
+    if data.get("abschlag_geplant"):  # nur mit einer geplanten Aenderung (Bestandsvertraege behalten ihre Felder)
+        payload["abschlag_geplant"] = _json_safe(data["abschlag_geplant"])
+    if data.get("prognose_monate"):
+        for key in PROGNOSE_FELDER:
+            payload[key] = _json_safe(data.get(key))
     if admin:
         for key in PERSOENLICH:
             payload[key] = _json_safe(entry.data.get(key)) or None
@@ -242,6 +271,9 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     unit = state.attributes.get("unit_of_measurement") if state else None
     # a meter reporting Wh or MWh is calculated in kWh (see coordinator._einheit_faktor)
     payload["verbrauch_einheit"] = "kWh" if str(unit or "").strip().lower() in ("wh", "mwh") else unit
+    # without a meter sensor (values typed in by hand) a gas contract uses the unit chosen in its settings (#169)
+    if not payload["verbrauch_einheit"] and entry.data.get(CONF_SPARTE) == GAS_SPARTE:
+        payload["verbrauch_einheit"] = entry.data.get(CONF_GAS_EINHEIT) or None
     return payload
 
 
@@ -467,6 +499,30 @@ async def ws_history_delete(hass: HomeAssistant, connection, msg: dict[str, Any]
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "tariffy/abschlag_geplant_save",
+        vol.Required("entry_id"): str,
+        vol.Optional("row"): vol.Any(None, HISTORY_VALUES),
+    }
+)
+@websocket_api.async_response
+async def ws_abschlag_geplant_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Merkt eine geplante Aenderung des Abschlags ab einem Datum in der Zukunft (ohne `row`: entfernt sie)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_abschlag_geplant(hass, entry, msg.get("row"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "tariffy/abschlag_verlauf_save",
         vol.Required("entry_id"): str,
         vol.Required("rows"): [HISTORY_VALUES],
@@ -671,7 +727,7 @@ async def ws_deleted_discard(hass: HomeAssistant, connection, msg: dict[str, Any
 async def async_setup_panel(hass: HomeAssistant) -> None:
     """Register the panel once per Home Assistant. Never raises."""
     state = hass.data.setdefault(
-        DATA_KEY, {"commands": False, "static": False, "panel": False}
+        DATA_KEY, {"commands": False, "static": False, "panel": False, "glow": False}
     )
     try:
         if getattr(hass, "http", None) is None or "frontend" not in hass.config.components:
@@ -687,6 +743,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_history_delete)
             websocket_api.async_register_command(hass, ws_renew)
             websocket_api.async_register_command(hass, ws_abschlag_verlauf_save)
+            websocket_api.async_register_command(hass, ws_abschlag_geplant_save)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
             websocket_api.async_register_command(hass, ws_aussen_save)
@@ -725,6 +782,23 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
                 require_admin=False,
             )
             state["panel"] = True
+
+        if not state.get("glow"):
+            try:
+                version = (await async_get_integration(hass, DOMAIN)).version
+                await panel_custom.async_register_panel(
+                    hass,
+                    frontend_url_path=GLOW_URL_PATH,
+                    webcomponent_name=GLOW_ELEMENT,
+                    sidebar_title=GLOW_TITLE,
+                    sidebar_icon=GLOW_ICON,
+                    module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
+                    embed_iframe=False,
+                    require_admin=False,
+                )
+                state["glow"] = True
+            except Exception as err:  # noqa: BLE001 - the second panel must not take the first one down
+                _LOGGER.warning("Tariffy: Glow panel could not be set up (%s)", err)
     except Exception as err:  # noqa: BLE001 - the panel must never break the integration
         _LOGGER.warning("Tariffy: panel could not be set up (%s)", err)
 
@@ -732,7 +806,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
 async def async_unload_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Remove the panel when the last contract is unloaded. Never raises."""
     state = hass.data.get(DATA_KEY)
-    if not state or not state["panel"]:
+    if not state or not (state["panel"] or state.get("glow")):
         return
     try:
         others_loaded = [
@@ -742,7 +816,9 @@ async def async_unload_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:
         ]
         if not others_loaded:
             frontend.async_remove_panel(hass, PANEL_URL_PATH, warn_if_unknown=False)
+            frontend.async_remove_panel(hass, GLOW_URL_PATH, warn_if_unknown=False)
             state["panel"] = False
+            state["glow"] = False
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Tariffy: panel could not be removed (%s)", err)
 

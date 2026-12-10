@@ -7,6 +7,7 @@ This page explains two tools in the panel with which you adjust the numbers of a
 **Contents:**
 - [When you need the payment history](#when-you-need-the-payment-history)
 - [Entering the instalments paid](#entering-the-instalments-paid)
+- [Entering a price increase in advance](#entering-a-price-increase-in-advance)
 - [How Tariffy calculates the history](#how-tariffy-calculates-the-history)
 - [Earlier terms](#earlier-terms)
 - [One-time items](#one-time-items)
@@ -53,6 +54,18 @@ Only the payments where the amount changes are stored. Each entry consists of th
 
 > **Good to know:** If the instalment is changed later in the contract form and there is a history already, Tariffy appends a new entry with today's date. For a change on the same day it replaces the last entry.
 
+## Entering a price increase in advance
+
+If your provider has announced an increase (for example "from 12 Jan 2027 35.49 € instead of 33.49 €"), enter it now so that you do not forget it:
+
+1. In the **Instalments paid** block open **Plan a change**.
+2. Enter the day at **From** (it must be in the future and before the end of the contract) and the new **amount** per payment.
+3. Save. The block now shows a row with **From**, the date and the word **planned**.
+
+Until that day **nothing** changes: instalment, costs and forecast stay as they are. On the day Tariffy takes over the new amount by itself and counts the payments before it with the old amount and the ones from that day with the new one. That also holds if Home Assistant only notices the day later. **Edit planned change** changes the plan, **Remove plan** deletes it.
+
+This is **not a successor contract**: the contract goes on, only the amount changes. There is at most one planned change. A switch to a successor contract does not carry it over.
+
 ## How Tariffy calculates the history
 
 - **Metered contracts:** Each amount applies for the months between its date and the next entry (days ÷ 30.44). Before the first entry its amount applies. From the last entry on the current instalment applies. Entries that have not been reached yet do not count.
@@ -80,7 +93,8 @@ A **one-time item** is an amount that does not belong to the monthly instalment:
 3. In the dialog **Add a one-time item** fill in:
    - **Description** (at most 100 characters),
    - **Amount (+ credit, − bill)**: positive for a credit, negative for a bill, not zero,
-   - **Date** (optional).
+   - **Date** (optional),
+   - **Count in the forecast (for example a carry-over of a credit)** (tick box, optional), see below.
 4. Click **Save**.
 
 With the pencil in the row (**Edit item**) you change an item, and the dialog also has **Delete item** with the question **Delete this item?** and **Yes, delete**. Up to 50 items are possible per contract.
@@ -103,9 +117,13 @@ What a one-time item changes:
 | **Refund/balance due (so far)** (balance today) | plus the sum of the items of the running term |
 | **Total cost** (in the panel) | minus the sum of all items: a bonus lowers, a bill raises the total cost |
 | **Cost (so far)** | unchanged |
-| **Refund/balance due (contract end)** and the low-instalment warning | unchanged: they stay a pure consumption calculation |
+| **Refund/balance due (contract end)** and the low-instalment warning | unchanged: they stay a pure consumption calculation. **Exception:** an item with the tick box **Count in the forecast** |
 
-One-time items belong to the **contract**, not to a term. They stay at a tariff switch. With more than one item the block shows a row **Net** with the sum. A streaming contract only shows the block once it has items.
+**The tick box "Count in the forecast"** is meant for a credit or an amount due that you take along from an earlier contract (for example when you only had to change the price and created a next contract for it). An item marked like this also counts in the **forecast at the contract end** and in the **instalment adjustment**, so the forecast does not show an amount due that does not know your credit. It does **not** count in the total cost, because it is neither a bonus nor a bill. The tick box **Carry over the balance (credit / amount due) of the previous term** creates exactly such an item at the switch, see [Contract end and switching](EN-Contract-End-and-Switching#carrying-over-a-credit-or-amount-due).
+
+If you carried the balance of a term over to the next one, the row of the finished term in the history carries the note “→ carried into the next term”. The amount then stands in that term as a record and in the running contract as a carry-over item; adding up the balances of the table counts it twice. This is a display only.
+
+One-time items belong to the **contract**, not to a term. They stay at a tariff switch. With more than one item the block shows a row **Total over all terms** with the sum (without the automatic carry-over). An item dated before the start of the running term carries the note “earlier term”; it only counts in the total cost over all terms, not in the balance of the running contract. A streaming contract has the block too, for example for cashback you received (as a credit with a positive amount).
 
 ## Example
 
@@ -119,7 +137,7 @@ The contract Strom Haus from the sample data of the panel (reference date 12 Jul
 |---|---|---|
 | Wechselbonus | 15 Jan 2026 | +80.00 € |
 | Honorar Makler | 20 Jan 2026 | −25.00 € |
-| **Net** | | **+55.00 €** |
+| **Total over all terms** | | **+55.00 €** |
 
 ```
 Paid so far                               =  252.30 €

@@ -18,6 +18,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
+from . import forecast
 from .backup import BackupError, sanitize_contract
 from .const import (
     CONF_ABSCHLAG,
@@ -25,6 +26,10 @@ from .const import (
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
+    CONF_PROGNOSE_METHODE,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_ARBEITSPREIS_NEU,
+    CONF_PROGNOSE_PROFIL,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
     CONF_KREDIT_RATE,
@@ -37,6 +42,7 @@ from .const import (
     CONF_AUSSENZAEHLER,
     CONF_EINMALPOSTEN,
     CONF_ABSCHLAG_AB_DATUM,
+    CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
@@ -67,6 +73,7 @@ from .const import (
     CONF_JAHRESVERBRAUCH,
     CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
+    CONF_GRUPPE,
     CONF_ICON,
     CONF_KM_AKTUELL,
     CONF_KM_GESAMT,
@@ -82,6 +89,7 @@ from .const import (
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
     CONF_OHNE_ABSCHLAG,
+    CONF_SALDO_UEBERNEHMEN,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -122,6 +130,11 @@ from .const import (
     DEFAULT_ZAHLWEISE,
     ERINNERUNG_OPTIONS,
     GAS_EINHEITEN,
+    PROGNOSE_HISTORIE,
+    PROGNOSE_HISTORIE_2,
+    PROGNOSE_HISTORIE_3,
+    PROGNOSE_LINEAR,
+    PROGNOSE_PROFIL,
     GAS_SPARTE,
     NEXT_PREFIX,
     SPARTEN,
@@ -273,6 +286,7 @@ _INTERNER_ZUSTAND = (
     CONF_EINMALPOSTEN,
     CONF_AUSSENZAEHLER,
     CONF_ABSCHLAG_VERLAUF,
+    CONF_ABSCHLAG_GEPLANT,
 )
 
 
@@ -510,6 +524,7 @@ def _common_schema(
     fields[_opt(CONF_KUNDENNUMMER, d.get(CONF_KUNDENNUMMER))] = selector.TextSelector()
     fields[_opt(CONF_TARIF, d.get(CONF_TARIF))] = selector.TextSelector()
     fields[_opt(CONF_ICON, d.get(CONF_ICON))] = selector.IconSelector()
+    fields[_opt(CONF_GRUPPE, d.get(CONF_GRUPPE))] = selector.TextSelector()
     fields[_opt(CONF_BEGINN, d.get(CONF_BEGINN))] = selector.DateSelector()
     fields[_opt(CONF_ENDE, d.get(CONF_ENDE))] = selector.DateSelector()
     fields[_opt(CONF_MINDESTLAUFZEIT, d.get(CONF_MINDESTLAUFZEIT))] = _monate_feld()
@@ -552,11 +567,53 @@ def _pv_autarkie_fields(d: dict[str, Any], ht_nt: bool = False) -> dict[Any, Any
     return fields
 
 
+def _prognose_methode_field(d: dict[str, Any]) -> dict[Any, Any]:
+    """Prognose-Methode fuer Strom und Gas (Issue 155): linear wie bisher oder aus dem Vorjahr."""
+    return {
+        vol.Optional(
+            CONF_PROGNOSE_METHODE, default=d.get(CONF_PROGNOSE_METHODE) or PROGNOSE_LINEAR
+        ): _select(
+            [PROGNOSE_LINEAR, PROGNOSE_HISTORIE, PROGNOSE_HISTORIE_2, PROGNOSE_HISTORIE_3, PROGNOSE_PROFIL],
+            translation_key="prognose_methode",
+        ),
+        _opt(CONF_PROGNOSE_PROFIL, d.get(CONF_PROGNOSE_PROFIL)): selector.TextSelector(),
+    }
+
+
+def _preis_wechsel_fields(d: dict[str, Any]) -> dict[Any, Any]:
+    """Preisaenderung innerhalb der Laufzeit (nur Strom und Gas): ab diesem Tag gilt der neue Arbeitspreis."""
+    return {
+        _opt(CONF_PREIS_AENDERUNG_DATUM, d.get(CONF_PREIS_AENDERUNG_DATUM)): selector.DateSelector(),
+        _opt(CONF_ARBEITSPREIS_NEU, d.get(CONF_ARBEITSPREIS_NEU)): _preis(0.0001),
+    }
+
+
+def _prognose_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Eigene Monatsanteile und Preiswechsel pruefen; ein Preiswechsel braucht Datum UND neuen Preis."""
+    fehler = _profil_fehler(user_input)
+    if fehler:
+        return fehler
+    hat_datum = user_input.get(CONF_PREIS_AENDERUNG_DATUM) not in (None, "")
+    hat_preis = user_input.get(CONF_ARBEITSPREIS_NEU) not in (None, "")
+    if hat_datum != hat_preis:
+        return {CONF_ARBEITSPREIS_NEU if hat_datum else CONF_PREIS_AENDERUNG_DATUM: "preis_wechsel"}
+    return {}
+
+
+def _profil_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Die eigenen Monatsanteile muessen leer oder zwoelf Zahlen sein (Summe groesser 0)."""
+    _werte, fehler = forecast.parse_profil(user_input.get(CONF_PROGNOSE_PROFIL))
+    return {CONF_PROGNOSE_PROFIL: "prognose_profil"} if fehler else {}
+
+
 def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
     """Die manuellen Autarkie-Werte muessen leer, ein Wert oder zwoelf Werte von 0 bis 100 sein.
 
     Sind sie die einzige Quelle und alle gleich, aendern sie die Prognose nie (der Saison-Faktor ist
     dann immer 1): das Formular verlangt dann unterschiedliche Monatswerte oder einen Sensor."""
+    fehler_profil = _prognose_fehler(user_input)
+    if fehler_profil:
+        return fehler_profil
     werte, fehler = pv.parse_manuell(user_input.get(CONF_AUTARKIE_MANUELL))
     if fehler:
         return {CONF_AUTARKIE_MANUELL: "pv_manuell"}
@@ -598,6 +655,8 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             ),
             **_verbrauch_start_wert_field(d),
             **_abschlag_warnung_fields(d),
+            **_prognose_methode_field(d),
+            **_preis_wechsel_fields(d),
             **_pv_autarkie_fields(d),
             **_einspeisung_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
@@ -648,6 +707,7 @@ def _energie_ht_nt_schema(d: dict[str, Any], features: dict | None = None) -> vo
             ),
             **_verbrauch_start_wert_field(d, key=CONF_VERBRAUCH_START_WERT_NT),
             **_abschlag_warnung_fields(d),
+            **_prognose_methode_field(d),
             **_pv_autarkie_fields(d, ht_nt=True),
             **_einspeisung_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
@@ -692,6 +752,8 @@ def _gas_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schema:
                 selector.EntitySelectorConfig(domain="sensor")
             ),
             **_verbrauch_start_wert_field(d),
+            **_prognose_methode_field(d),
+            **_preis_wechsel_fields(d),
             vol.Required(
                 CONF_BRENNWERT, default=_dezimal_default(d.get(CONF_BRENNWERT, 11.0))
             ): _dezimal_feld(),
@@ -916,6 +978,7 @@ def _wasser_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schem
                 selector.EntitySelectorConfig(domain="sensor")
             ),
             **_verbrauch_start_wert_field(d),
+            **_prognose_methode_field(d),
             **_abschlag_warnung_fields(d),
             _opt(CONF_ZAEHLERNUMMER, d.get(CONF_ZAEHLERNUMMER)): selector.TextSelector(),
             **_tiered_fields(d, enabled=f.get("hat_tiered", True)),
@@ -992,6 +1055,11 @@ def _next_schema(
         fields[_opt(k(CONF_ABSCHLAG), d.get(k(CONF_ABSCHLAG)))] = _preis(0.01)
         fields[_opt(k(CONF_GRUNDPREIS), d.get(k(CONF_GRUNDPREIS)))] = _preis(0.01)
     fields[_opt(k(CONF_ENDE), d.get(k(CONF_ENDE)))] = selector.DateSelector()
+    if energie:
+        # Saldo (Guthaben/Nachzahlung) der Vorlaufzeit als Einmalposten "Uebertrag" mitnehmen; standardmaessig aus
+        fields[
+            vol.Optional(k(CONF_SALDO_UEBERNEHMEN), default=bool(d.get(k(CONF_SALDO_UEBERNEHMEN), False)))
+        ] = selector.BooleanSelector()
     return vol.Schema(fields)
 
 
@@ -1176,7 +1244,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     ) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validiere_dezimal_felder(user_input)
+            errors = _validiere_dezimal_felder(user_input) or _prognose_fehler(user_input)
             if not errors:
                 data = {**self._data, **user_input}
                 return self.async_create_entry(title=self._entry_title, data=data)
@@ -1189,12 +1257,14 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_wasser(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        if user_input is not None:
+        errors = _prognose_fehler(user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
             data = {**self._data, **user_input}
             return self.async_create_entry(title=self._entry_title, data=data)
         return self.async_show_form(
             step_id="wasser",
-            data_schema=_wasser_schema({}, _country_features(self.hass))
+            data_schema=_wasser_schema(dict(user_input or {}), _country_features(self.hass)),
+            errors=errors,
         )
 
     # ---- Reconfigure (gleiche Zwei-Schritt-Logik) ----
@@ -1360,7 +1430,7 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = _validiere_dezimal_felder(user_input)
+            errors = _validiere_dezimal_felder(user_input) or _prognose_fehler(user_input)
             if not errors:
                 neu = _keep_internal_state(
                 entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
@@ -1378,7 +1448,8 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        if user_input is not None:
+        errors = _prognose_fehler(user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
             neu = _keep_internal_state(
                 entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
             )
@@ -1387,7 +1458,8 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
             )
         return self.async_show_form(
             step_id="reconfigure_wasser",
-            data_schema=_wasser_schema(dict(entry.data), _country_features(self.hass)),
+            data_schema=_wasser_schema(user_input or dict(entry.data), _country_features(self.hass)),
+            errors=errors,
         )
 
     @staticmethod
@@ -1453,6 +1525,9 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
                     cleaned[NEXT_PREFIX + CONF_OHNE_ABSCHLAG]
                 ) == bool(self.config_entry.data.get(CONF_OHNE_ABSCHLAG)):
                     cleaned.pop(NEXT_PREFIX + CONF_OHNE_ABSCHLAG)
+                # der Haken "Saldo uebernehmen" wird nur gespeichert, wenn er gesetzt ist
+                if not cleaned.get(NEXT_PREFIX + CONF_SALDO_UEBERNEHMEN):
+                    cleaned.pop(NEXT_PREFIX + CONF_SALDO_UEBERNEHMEN, None)
                 return self.async_create_entry(title="", data=cleaned)
         energie = self.config_entry.data.get(CONF_SPARTE) in ENERGIE_SPARTEN
         ht_nt = self.config_entry.data.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT

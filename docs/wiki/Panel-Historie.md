@@ -7,6 +7,7 @@ Der Tab **Historie** zeigt, was früher war: die **früheren Laufzeiten** jedes 
 **Inhalt:**
 - [Was der Tab zeigt](#was-der-tab-zeigt)
 - [Frühere Laufzeiten](#frühere-laufzeiten)
+- [Preisentwicklung bei Verbrauchsverträgen](#preisentwicklung-bei-verbrauchsverträgen)
 - [Archivierte Verträge](#archivierte-verträge)
 - [Alten Vertrag hinzufügen](#alten-vertrag-hinzufügen)
 - [Kosten gesamt](#kosten-gesamt)
@@ -31,6 +32,15 @@ Wenn der Folgevertrag am geplanten Datum übernimmt, überschreibt Tariffy die V
 - Es werden höchstens 50 Laufzeiten je Vertrag gespeichert.
 - Kunden- und Zählernummern stehen nicht darin.
 - Die Farbe beim **Saldo** zeigt die Richtung: grün ist Guthaben (+37,50 €), rot ist Nachzahlung (−146,20 €).
+
+## Preisentwicklung bei Verbrauchsverträgen
+
+Bei **Strom, Strom HT/NT, Gas und Wasser** zeigt die Historie zusätzlich den **Preis je Einheit** und hat oben einen Umschalter **Je Laufzeit | Je Kalenderjahr**.
+
+- **Je Laufzeit:** Pro Laufzeit stehen Zeitraum, **Preis je Einheit** (bei Wasser mit dem Abwasserpreis darunter, bei HT/NT mit Hoch- und Niedertarif), der **Grundpreis**, die Kosten, der Verbrauch, der Abschlag und der Saldo. Die **laufende Laufzeit** steht als oberste Zeile mit dem Zusatz „laufend". So siehst Du in einer Tabelle, wie sich Preis, Verbrauch und Kosten von Laufzeit zu Laufzeit entwickelt haben.
+- **Je Kalenderjahr:** Eine Zeile pro Jahr mit dem **Ø Preis je Einheit** (nach Verbrauch gewichtet), dem Verbrauch und den Kosten. Eine Laufzeit über den Jahreswechsel zählt **anteilig nach Tagen** in jedem der beiden Jahre, wie im Kostendiagramm, und ist mit „≈" gekennzeichnet. Bei Wasser, wo die Laufzeit meist das Kalenderjahr ist, ist beides fast dasselbe.
+- **Abwasserpreis und Niedertarif:** Beides speichert Tariffy erst für Laufzeiten, die nach diesem Update in die Historie kommen. Bei älteren Laufzeiten bleibt der Wert leer. Fehlende Werte älterer Laufzeiten bleiben in der Jahresansicht außen vor.
+- **Langzeitstatistik:** Die Preissensoren (Arbeitspreis, Grundpreis, Abwasserpreis) haben die `state_class: measurement`. Home Assistant führt dafür Langzeitstatistiken, die Du zum Beispiel mit der Karte **Statistik-Diagramm** als Kurve darstellen kannst.
 
 ## Archivierte Verträge
 

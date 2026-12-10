@@ -29,7 +29,7 @@ Refund/balance due (so far)   = instalments due until today − Cost (so far)
 Consumption projected         = consumption so far ÷ days elapsed × days of the contract term
 ```
 
-The contract term is contract end minus contract start in days (365 days if no contract end is entered). The forecast at contract end sets the projected cost against the instalments of the whole term. **Plus is credit, minus is balance due.** The four cost sensors are explained in the [Sensor reference](EN-Sensor-Reference), the measuring itself in [Measuring consumption](EN-Measuring-Consumption), the instalment in [Payments and costs](EN-Payments-and-Costs).
+The contract term is contract end minus contract start in days (365 days if no contract end is entered). In the **first 14 days** of a term the running day counts in part (the consumption reaches up to now); otherwise the forecast would be far too high there and rise during the day. After that the whole elapsed days count as usual. The forecast at contract end sets the projected cost against the instalments of the whole term. **Plus is credit, minus is balance due.** The four cost sensors are explained in the [Sensor reference](EN-Sensor-Reference), the measuring itself in [Measuring consumption](EN-Measuring-Consumption), the instalment in [Payments and costs](EN-Payments-and-Costs).
 
 ## The form fields
 
@@ -48,6 +48,9 @@ The second form is called **Electricity details** ("Prices, usage and meter data
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it (for example from your bill). Takes priority over automatic detection. Helps if the statistics of the sensor do not reach back to the contract start. |
 | Warn if instalment is too low | no | Off by default. If the option is on and the forecast at contract end is below zero by more than the threshold, Tariffy reports it as a Home Assistant notification (and through the notification target, if one is entered) until you acknowledge it with **Confirm low-instalment warning**. |
 | Warning threshold (€ balance due) | no | Default 50. |
+| Forecast method | no | Default **Linear**. Also **From last year's meter history**, the **average of the last two or three years** and **Annual usage with monthly profile** (needs no statistics, but the field **Annual usage**). See [Forecast from the meter history](EN-Payments-and-Costs#forecast-from-the-meter-history-optional). |
+| Own monthly shares (%) | no | Only for the monthly profile: twelve values for January to December, separated by spaces or semicolons. Empty uses a standard profile. |
+| Price change during the term: from · New energy price | no | Both together: from this date a new energy price applies for the rest of the term; the forecast at contract end uses the average price. See [Forecast](EN-Forecast#price-change-within-the-term). |
 | Take PV self-sufficiency into account | no | Optional, for the remaining term only. Together with **Total consumption of the house (sensor)**, **Self-sufficiency sensor (%)** or **Self-sufficiency, own values (%)**. For the dual tariff additionally **Total consumption, low-tariff period (sensor)**. All of it at [PV self-sufficiency](EN-PV-Self-Sufficiency). |
 | Feed-in tariff (per kWh, optional) | no | See [Feed-in tariff](#feed-in-tariff). |
 | Sign-up bonus (€) | no | One-time bonus from the provider. The value is stored and shown as the attribute `bonus` of the sensor **Unit price**, but it does not enter the cost. For a bonus that should change the balance, use a one-off item, see [Payment history and one-off items](EN-Payment-History-and-One-off-Items). |

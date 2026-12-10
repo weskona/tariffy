@@ -37,6 +37,8 @@ The second form is called **Water contract details**.
 | Wastewater charge | no | Price per unit, percentage or flat monthly rate, depending on the chosen type. |
 | Annual usage | no | Estimated annual consumption. Cost so far and forecast use the measured consumption. |
 | Consumption sensor (optional) | no | Sensor of your water meter; enables real consumption tracking. |
+| Forecast method | no | Default **Linear**. Also **From last year's meter history**, the **average of the last two or three years** and **Annual usage with monthly profile** (needs no statistics, but the field **Annual usage**). See [Forecast from the meter history](EN-Payments-and-Costs#forecast-from-the-meter-history-optional). |
+| Own monthly shares (%) | no | Only for the monthly profile: twelve values for January to December, separated by spaces or semicolons. Empty uses a standard profile. |
 | Meter reading at contract start (optional) | no | Your exact meter reading on the contract start date, if you know it. Takes priority over automatic detection. |
 | Warn if instalment is too low | no | Off by default. Works as described at [Contract electricity](EN-Contract-Electricity#the-form-fields). |
 | Warning threshold (€ balance due) | no | Default 50. |
@@ -96,6 +98,17 @@ You can delete a meter in the edit dialog with **Delete meter** (with the questi
 - A contract with outdoor meters gets four additional sensors: **Outdoor water (consumption)**, **Outdoor water (cost)**, **Wastewater-liable consumption** and **Wastewater cost**. The total cost is in **Cost (so far)** as always. Without outdoor meters nothing changes.
 
 > **Good to know:** At an automatic switch to the next contract the outdoor meters stay connected; their start values are dropped because they belonged to the old term. Outdoor meters are part of the [backup](EN-Panel-Backup) too.
+
+## Example: cistern water (wastewater only)
+
+If rain water from a cistern or a house water pump (for example for the washing machine and toilet flushing) is metered on its own and the city only charges wastewater for it, the [outdoor meter](#outdoor-meters) does not fit: it bills water that is already in the main meter, and only at the fresh-water price. Create a **water contract of its own** instead:
+
+- **Fresh water price:** 0
+- **Base price:** 0 (if there is a base charge later, enter it here)
+- **Wastewater billing type:** fixed price per unit, **wastewater charge** = your wastewater charge in €/m³
+- **Consumption sensor:** the meter of the house water pump
+
+Tariffy then works out consumption × wastewater charge, for example 50 m³ × 3.50 €/m³ = 175 €. With the field **Group** this contract can be viewed together with the main water contract and the rain water fee, see [Panel costs](EN-Panel-Costs#groups).
 
 ## Worked example
 

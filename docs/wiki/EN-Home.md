@@ -30,7 +30,7 @@ Tariffy manages your energy and service contracts in Home Assistant: electricity
 | Start | [Getting started](EN-Getting-Started) · [Creating contracts](EN-Creating-Contracts) |
 | Contracts by type | [Electricity](EN-Contract-Electricity) · [Gas](EN-Contract-Gas) · [Water](EN-Contract-Water) · [Internet and mobile](EN-Contract-Internet-and-Mobile) · [Streaming](EN-Contract-Streaming) · [Insurance](EN-Contract-Insurance) · [Leasing](EN-Contract-Leasing) · [Loan](EN-Contract-Loan) · [House costs](EN-Contract-House-Costs) · [Other](EN-Contract-Other) |
 | Consumption | [Measuring consumption](EN-Measuring-Consumption) · [PV self-sufficiency](EN-PV-Self-Sufficiency) |
-| Payments and costs | [Payments and costs](EN-Payments-and-Costs) · [Payment history and one-off items](EN-Payment-History-and-One-off-Items) |
+| Payments and costs | [Payments and costs](EN-Payments-and-Costs) · [Forecast](EN-Forecast) · [Payment history and one-off items](EN-Payment-History-and-One-off-Items) |
 | Contract end and switching | [Contract end and switching](EN-Contract-End-and-Switching) · [Next contract or renew](EN-Next-Contract-or-Renew) · [Archive and history](EN-Archive-and-History) |
 | Panel | [Overview](EN-Panel-Overview) · [Costs](EN-Panel-Costs) · [Contracts](EN-Panel-Contracts) · [History](EN-Panel-History) · [Backup](EN-Panel-Backup) · [Permissions and design](EN-Panel-Permissions-and-Design) |
 | Reference | [Sensors](EN-Sensor-Reference) · [Dashboard examples](EN-Dashboard-Examples) · [Automations](EN-Automations) |
@@ -39,6 +39,6 @@ Tariffy manages your energy and service contracts in Home Assistant: electricity
 
 ## Version and status
 
-This wiki describes Tariffy **1.33.2** (stable). The sidebar panel exists since 1.27. New features arrive as a beta version first, see [Releases and beta](EN-Releases-and-Beta).
+This wiki describes Tariffy **1.33.4** (stable). The sidebar panel exists since 1.27. New features arrive as a beta version first, see [Releases and beta](EN-Releases-and-Beta).
 
 Source code, releases and changelog: [weskona/tariffy](https://github.com/weskona/tariffy) · [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md) · [Report a bug](https://github.com/weskona/tariffy/issues)

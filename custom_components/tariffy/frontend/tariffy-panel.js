@@ -267,7 +267,8 @@ class TariffyPanel extends HTMLElement {
     const v = this._money(rec, c.currency, { digits: 2 });
     if (!isNum(c.abschlag) || Math.abs(rec - c.abschlag) < 0.5) return this._t("adviceOk");
     if (this._late(c)) { // a few weeks before the end the whole difference would fall on one month: say what is expected instead
-      return this._t(c.prognose_real < 0 ? "adviceLateDue" : "adviceLateCredit", {
+      // a contract without an end has no days left to name: its first contract year is almost over
+      return this._t(c.ende ? (c.prognose_real < 0 ? "adviceLateDue" : "adviceLateCredit") : (c.prognose_real < 0 ? "adviceLateDueYear" : "adviceLateCreditYear"), {
         n: c.restlaufzeit, b: this._money(Math.abs(c.prognose_real), c.currency), s: this._money(c.abschlag_naechste_laufzeit, c.currency, { digits: 2 }),
       });
     }
@@ -277,7 +278,7 @@ class TariffyPanel extends HTMLElement {
   /* under two months to the end of the contract (the backend decides): no instalment for the rest of the term any more, but the
    * amount that fits a whole term */
   _late(c) {
-    return c.abschlag_kurz_vor_ende === true && isNum(c.abschlag_naechste_laufzeit) && isNum(c.prognose_real) && isNum(c.restlaufzeit);
+    return c.abschlag_kurz_vor_ende === true && isNum(c.abschlag_naechste_laufzeit) && isNum(c.prognose_real) && (isNum(c.restlaufzeit) || !c.ende);
   }
 
   _covered(value) {
@@ -840,7 +841,7 @@ class TariffyPanel extends HTMLElement {
             c.guthaben_bisher < 0 ? "red-t" : "green-t")
           : null,
         this._tile(this._t("consumption"), `${this._num(c.verbrauch_bisher, 0)} ${unit}`,
-          isNum(c.verbrauch_hochgerechnet) ? this._t("projected", { v: `${this._num(c.verbrauch_hochgerechnet, 0)} ${unit}` }) : null),
+          isNum(c.verbrauch_hochgerechnet) ? this._t(c.verbrauch_rollierend ? "projectedRolling" : "projected", { v: `${this._num(c.verbrauch_hochgerechnet, 0)} ${unit}` }) : null),
       ]
       : [
         this._tile(this._tc("instalment", c), this._money(c.abschlag, c.currency, { digits: 2 })),
@@ -1278,6 +1279,24 @@ class TariffyPanel extends HTMLElement {
       return [h("select", { ...common, onchange: (ev) => { dlg.values[f.name] = ev.target.value; } },
         f.options.map((o) => h("option", { value: o.value, text: o.label })))];
     }
+    if (f.kind === "select" && f.custom && !f.labelled) { // a real drop-down, with "other value" for something typed in
+      const cur = String(dlg.values[f.name] ?? "").trim();
+      const known = new Set(f.options.map((o) => o.value));
+      const opts = [{ value: "", label: this._t("selNone") }, ...f.options];
+      if (cur && !known.has(cur)) opts.push({ value: cur, label: cur }); // a value from before that is not offered any more
+      opts.push({ value: "__custom", label: this._t("selOther") });
+      const own = h("input", { type: "text", name: `${f.name}__custom`, "aria-label": f.label, autocomplete: "off", spellcheck: "false",
+        hidden: "", oninput: (ev) => { dlg.values[f.name] = ev.target.value; forget(ev.target); } });
+      const select = h("select", { id: common.id, name: f.name, "aria-invalid": common["aria-invalid"],
+        onchange: (ev) => {
+          const custom = ev.target.value === "__custom";
+          own.hidden = !custom;
+          dlg.values[f.name] = custom ? own.value : ev.target.value;
+          if (custom) own.focus();
+          forget(ev.target);
+        } }, opts.map((o) => h("option", { value: o.value, text: o.label })));
+      return [select, own];
+    }
     if (f.kind === "statistic") { // free text, suggesting the recorder's statistics with a sum
       const list = `dl-${f.name}`;
       const datalist = h("datalist", { id: list }, (this._statIds || []).map((id) => h("option", { value: id })));
@@ -1311,6 +1330,7 @@ class TariffyPanel extends HTMLElement {
     if (dlg.mode === "once") { this._renderOnceDialog(); return; }
     if (dlg.mode === "instal") { this._renderInstalDialog(); return; }
     if (dlg.mode === "aussen") { this._renderAussenDialog(); return; }
+    if (dlg.mode === "plan") { this._renderPlanDialog(); return; }
     const busy = dlg.stage === "saving";
     const body = [h("h2", { id: "dlg-title", text: this._t({ edit: "dlgTitleEdit", create: "dlgTitleCreate", next: "dlgTitle" }[dlg.mode], { name: dlg.name }) })];
     const buttons = [];
@@ -1701,8 +1721,9 @@ class TariffyPanel extends HTMLElement {
         spec("bezeichnung", "text", this._t("onceName"), { required: true }),
         spec("betrag", "number", this._t("onceAmount"), { required: true }),
         spec("datum", "date", this._t("onceDate")),
+        spec("uebertrag", "boolean", this._t("onceCarry")),
       ],
-      values: { bezeichnung: item.bezeichnung || "", betrag: isNum(item.betrag) ? String(item.betrag) : "", datum: item.datum || "" },
+      values: { bezeichnung: item.bezeichnung || "", betrag: isNum(item.betrag) ? String(item.betrag) : "", datum: item.datum || "", uebertrag: Boolean(item.uebertrag) },
       fieldErrors: {}, message: null,
     };
     this._renderOnceDialog();
@@ -1779,13 +1800,18 @@ class TariffyPanel extends HTMLElement {
     }
   }
 
+  /* " (01.10.–30.11.2026)": the dates of the last finished term, when the history has them */
+  _lastTermRange(c) {
+    const last = Array.isArray(c.historie) && c.historie.length ? c.historie[c.historie.length - 1] : null;
+    return last && last.beginn && last.ende ? ` (${this._date(last.beginn)}–${this._date(last.ende)})` : "";
+  }
+
   /* the "one-time items" block of a contract */
   _onceSection(c) {
     const items = c.einmalposten || [];
     if (!items.length && !this._isAdmin) return null;
-    if (!items.length && c.sparte === "streaming") return null; // a streaming subscription has none; one that already has items keeps the block
     const rows = items.map((item, index) => h("div", { class: "row once-row" },
-      h("span", {}, item.bezeichnung, item.datum ? h("span", { class: "t2", text: this._date(item.datum) }) : null),
+      h("span", {}, item.bezeichnung, item.datum ? h("span", { class: "t2", text: this._date(item.datum) + (c.beginn && item.datum < c.beginn ? " · " + this._t("onceEarlier") : "") }) : null),
       h("span", { class: item.betrag < 0 ? "red-t" : "green-t", text: this._money(item.betrag, c.currency, { sign: true, digits: 2 }) }),
       this._isAdmin ? h("button", {
         class: "icon-btn", type: "button", title: this._t("onceEdit"), "aria-label": this._t("onceEdit"),
@@ -1949,21 +1975,100 @@ class TariffyPanel extends HTMLElement {
     this._mountDialog(dlg, body, busy);
   }
 
+  // a change of the instalment that starts on a day in the future: Tariffy takes it over by itself on that day
+  _openPlan(c) {
+    this._closeFlow();
+    const spec = (name, kind, label, extra = {}) => ({
+      name, kind, label, required: true, min: null, domains: [], custom: false, options: [], initial: "", ...extra,
+    });
+    const plan = c.abschlag_geplant || null;
+    this._dlg = {
+      mode: "plan", stage: "form", id: c.entry_id, name: c.title, flowId: null, localize: () => "", asking: null, planned: Boolean(plan), c,
+      fields: [spec("ab", "date", this._t("planDate")), spec("betrag", "number", this._tc("instalAmount", c), { min: 0 })],
+      values: { ab: plan ? plan.ab : "", betrag: plan && isNum(plan.betrag_je_zahlung) ? String(plan.betrag_je_zahlung) : "" },
+      fieldErrors: {}, message: null,
+    };
+    this._renderPlanDialog();
+  }
+
+  async _savePlan(remove) {
+    const dlg = this._dlg;
+    let message = { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id };
+    if (!remove) {
+      const { values, errors } = this._collectFlow(dlg);
+      dlg.fieldErrors = errors;
+      dlg.message = null;
+      if (Object.keys(errors).length) { this._renderPlanDialog(); return; }
+      message = { ...message, row: { ab: values.ab, betrag: values.betrag } };
+    }
+    dlg.stage = "saving";
+    this._renderPlanDialog();
+    try {
+      await this._hass.callWS(message);
+    } catch (err) {
+      if (this._dlg !== dlg) return;
+      const code = String((err && (err.code || (err.body && err.body.code))) || "");
+      const key = `planErr_${code}`;
+      dlg.stage = "form";
+      dlg.message = I18N[this._lang][key] || I18N.en[key] ? this._t(key) : this._termError(err);
+      this._renderPlanDialog();
+      return;
+    }
+    if (this._dlg === dlg) this._closeFlow();
+    this._render();
+  }
+
+  _renderPlanDialog() {
+    const dlg = this._dlg;
+    if (!dlg) return;
+    const busy = dlg.stage === "saving";
+    const body = [
+      h("h2", { id: "dlg-title", text: this._t("planTitle") }),
+      h("p", { class: "hint", text: dlg.name }),
+      h("p", { class: "hint", text: this._t("planHint") }),
+      h("div", { class: "fields" }, dlg.fields.map((f) => {
+        const error = dlg.fieldErrors[f.name];
+        return h("label", { class: `fld${error ? " bad" : ""}`, for: `f-${f.name}` },
+          h("span", { class: "lbl", text: f.label }), this._fieldInput(dlg, f),
+          error ? h("div", { class: "ferr", text: error }) : null);
+      })),
+    ];
+    if (dlg.message) body.push(h("div", { class: "err", role: "alert", text: dlg.message }));
+    const buttons = [
+      h("button", { class: "btn go", type: "button", disabled: busy ? "" : null, text: this._t(busy ? "dlgSaving" : "dlgSave"), onclick: () => this._savePlan(false) }),
+      h("button", { class: "btn", type: "button", disabled: busy ? "" : null, text: this._t("actCancel"), onclick: () => this._closeFlow() }),
+    ];
+    if (dlg.planned) buttons.push(h("button", { class: "btn red", type: "button", disabled: busy ? "" : null, text: this._t("planRemove"), onclick: () => this._savePlan(true) }));
+    body.push(h("div", { class: "actions" }, buttons));
+    this._mountDialog(dlg, body, busy);
+    if (!dlg.focused) {
+      dlg.focused = true;
+      const first = this._dlgEl.querySelector("input, select");
+      if (first) first.focus();
+    }
+  }
+
   /* the "instalments paid" block of a contract */
   _instalSection(c) {
     // a contract billed monthly (no instalment) has no instalments to list
     if (c.sparte === "loan" || c.ohne_abschlag || !isNum(c.abschlag)) return null;
     const items = c.abschlagsverlauf || [];
-    if (!items.length && !this._isAdmin) return null;
+    const planned = c.abschlag_geplant || null;
+    if (!items.length && !planned && !this._isAdmin) return null;
     // monthly (the usual case) needs no word, another interval is named
     const iv = c.zahlweise && c.zahlweise !== "monthly" ? this._t("interval")[c.zahlweise] || "" : "";
     const rows = items.map((e, i) => h("div", { class: "row once-row" },
       h("span", {}, `${this._t("instalFrom")} ${this._date(e.ab)}`, i === items.length - 1 ? h("span", { class: "t2", text: this._t("instalNow") }) : null),
       h("span", { text: `${this._money(e.betrag_je_zahlung, c.currency, { digits: 2 })}${iv ? ` ${iv}` : ""}` })));
+    const plannedRow = planned ? h("div", { class: "row once-row" },
+      h("span", {}, `${this._t("planFrom")} ${this._date(planned.ab)}`, h("span", { class: "t2", text: this._t("planPlanned") })),
+      h("span", { text: `${this._money(planned.betrag_je_zahlung, c.currency, { digits: 2 })}${iv ? ` ${iv}` : ""}` })) : null;
     return h("div", { class: "sec" }, h("h4", { text: this._tc("secInstal", c) }),
       rows.length ? rows : h("div", { class: "hint", text: this._tc("instalNone", c) }),
-      this._isAdmin ? h("div", { class: "once-add" }, h("button", { class: "btn", type: "button", onclick: () => this._openInstal(c) },
-        icon("edit"), this._tc(items.length ? "instalEdit" : "instalEnter", c))) : null);
+      plannedRow,
+      this._isAdmin ? h("div", { class: "once-add" },
+        h("button", { class: "btn", type: "button", onclick: () => this._openInstal(c) }, icon("edit"), this._tc(items.length ? "instalEdit" : "instalEnter", c)),
+        h("button", { class: "btn", type: "button", onclick: () => this._openPlan(c) }, icon("edit"), this._t(planned ? "planEdit" : "planAdd"))) : null);
   }
 
   /* ----- outdoor meters of a water contract (garden, pool, ...): not charged wastewater, administrators only ----- */
@@ -2501,6 +2606,34 @@ class TariffyPanel extends HTMLElement {
         h("thead", {}, h("tr", {}, heads.map((label) => h("th", { text: label })))),
         h("tbody", {}, rows))) : null);
 
+    // contracts with the same group name (field "Group" of the contract) are added up in one table each,
+    // for example the parts of one water bill; the contracts stay independent
+    const grouped = {};
+    for (const c of contracts) if (c.gruppe) (grouped[c.gruppe] = grouped[c.gruppe] || []).push(c);
+    const groupTables = Object.keys(grouped).sort((a, b) => a.localeCompare(b)).filter((key) => grouped[key].length > 1).map((key) => {
+      const list = grouped[key];
+      const rows = list.map((c) => h("tr", {},
+        name(c),
+        cell(this._t("colCost"), this._money(this._costSoFar(c), c.currency, { digits: 2 })),
+        cell(this._t("colBalance"), this._money(c.guthaben_bisher, c.currency, { sign: true, digits: 2 }), tone(c.guthaben_bisher)),
+        cell(this._t("colForecast"), this._money(c.prognose_real, c.currency, { sign: true }), tone(c.prognose_real)),
+        cell(this._t("colInstalment"), this._money(c.abschlag, c.currency, { digits: 2 })),
+        h("td", { class: "empty" })));
+      rows.push(h("tr", { class: "total" },
+        h("td", { text: this._t("total") }),
+        cell(this._t("colCost"), money(sumCost(list))),
+        cell(this._t("colBalance"), money(sum(list, "guthaben_bisher"), 2, { sign: true }), tone(sum(list, "guthaben_bisher"))),
+        cell(this._t("colForecast"), money(sum(list, "prognose_real"), 0, { sign: true }), tone(sum(list, "prognose_real"))),
+        cell(this._t("colInstalment"), money(sum(list, "abschlag"))),
+        h("td", { text: "" })));
+      return h("section", { class: "group" },
+        h("h3", { class: "group-title" }, h("span", { text: this._t("groupNamed", { n: key }) }), h("span", { class: "count", text: String(list.length) })),
+        h("table", {},
+          h("colgroup", {}, GRID.map((width) => h("col", { style: `width:${width}` }))),
+          h("thead", {}, h("tr", {}, [this._t("colContract"), this._t("colCost"), this._t("colBalance"), this._t("colForecast"), this._t("colInstalment"), ""].map((label) => h("th", { text: label })))),
+          h("tbody", {}, rows)));
+    });
+
     return h(
       "div", {},
       contracts.length ? this._costChart(contracts) : null,
@@ -2519,11 +2652,135 @@ class TariffyPanel extends HTMLElement {
           h("td", { text: "" }), h("td", { text: "" }),
           cell(this._t("colInstalment"), money(sum(contracts, "abschlag"))),
           h("td", { text: "" })))) : null,
+      groupTables,
       contracts.length ? h("div", { class: "hint", text: this._t("costsHint") }) : null,
       this._loanTable(loans)
     );
   }
 
+
+  /* Price development of a metered contract: every term (earlier ones and the running one) with its unit price. */
+  _priceTerms(c) {
+    const terms = (c.historie || []).map((t) => ({ ...t, running: false }));
+    if (!c.archiviert && c.beginn) {
+      terms.push({
+        running: true, beginn: c.beginn, ende: c.ende || null, arbeitspreis: c.arbeitspreis, arbeitspreis_nt: c.arbeitspreis_nt,
+        arbeitspreis_abwasser: c.sparte === "water" ? c.arbeitspreis_abwasser : null, grundpreis: c.grundpreis,
+        abschlag: c.abschlag, kosten: this._costSoFar(c), verbrauch: c.verbrauch_bisher, saldo: c.guthaben_bisher,
+      });
+    }
+    return terms;
+  }
+
+  /* the unit price(s) of one term as text: water adds the wastewater price, the dual tariff shows high and low */
+  _termPrice(c, t) {
+    if (!isNum(t.arbeitspreis)) return "–";
+    const unit = this._priceUnit(c);
+    if (c.sparte === "electricity_ht_nt" && isNum(t.arbeitspreis_nt)) {
+      return `${this._price(t.arbeitspreis, c.currency, unit)} · ${this._t("lowTariff")} ${this._price(t.arbeitspreis_nt, c.currency, unit)}`;
+    }
+    return this._price(t.arbeitspreis, c.currency, unit);
+  }
+
+  /* by calendar year: every term counts for the days it has in a year (as in the cost split), so a term over
+   * New Year is spread over both years; the price is the average weighted by consumption */
+  _priceYears(c) {
+    const day = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86400000;
+    const today = new Date().toISOString().slice(0, 10);
+    const terms = this._priceTerms(c).map((t) => ({
+      from: t.beginn, to: t.running ? (t.ende && t.ende < today ? t.ende : today) : t.ende,
+      cost: isNum(t.kosten) ? t.kosten : (t.running ? null : t.abschlag_gezahlt),
+      usage: isNum(t.verbrauch) ? t.verbrauch : null,
+      price: isNum(t.arbeitspreis) ? t.arbeitspreis : null,
+      waste: isNum(t.arbeitspreis_abwasser) ? t.arbeitspreis_abwasser : null,
+    })).filter((t) => t.from && t.to && t.to >= t.from);
+    const years = new Map();
+    for (const t of terms) {
+      const from = day(t.from);
+      const to = day(t.to);
+      for (let y = Number(t.from.slice(0, 4)); y <= Number(t.to.slice(0, 4)); y += 1) {
+        const overlap = Math.min(to, Date.UTC(y, 11, 31) / 86400000) - Math.max(from, Date.UTC(y, 0, 1) / 86400000) + 1;
+        if (overlap <= 0) continue;
+        const share = overlap / (to - from + 1);
+        const row = years.get(y) || { year: y, usage: 0, cost: 0, hasUsage: false, hasCost: false, approx: false, pu: 0, pw: 0, ww: 0, wu: 0, pd: 0, dd: 0, wd: 0, wdd: 0 };
+        if (isNum(t.usage)) { row.usage += t.usage * share; row.hasUsage = true; }
+        if (isNum(t.cost)) { row.cost += t.cost * share; row.hasCost = true; }
+        if (share < 0.999) row.approx = true;
+        if (isNum(t.price)) {
+          if (isNum(t.usage)) { row.pu += t.price * t.usage * share; row.pw += t.usage * share; }
+          row.pd += t.price * overlap; row.dd += overlap;
+          if (isNum(t.waste)) {
+            if (isNum(t.usage)) { row.ww += t.waste * t.usage * share; row.wu += t.usage * share; }
+            row.wd += t.waste * overlap; row.wdd += overlap;
+          }
+        }
+        years.set(y, row);
+      }
+    }
+    return [...years.values()].sort((a, b) => b.year - a.year).map((r) => ({
+      year: r.year, approx: r.approx,
+      usage: r.hasUsage ? r.usage : null, cost: r.hasCost ? r.cost : null,
+      price: r.pw > 0 ? r.pu / r.pw : (r.dd > 0 ? r.pd / r.dd : null),
+      waste: r.wu > 0 ? r.ww / r.wu : (r.wdd > 0 ? r.wd / r.wdd : null),
+    }));
+  }
+
+  /* the history of a metered contract: the terms with their unit price, or the same by calendar year (switch) */
+  _priceTable(c, cell, tone) {
+    const view = this._histView === "year" ? "year" : "term";
+    const toggle = h("div", { class: "seg", role: "group" }, [["term", "histByTerm"], ["year", "histByYear"]].map(([key, label]) => h("button", {
+      class: view === key ? "on" : "", type: "button", "aria-pressed": String(view === key), text: this._t(label),
+      onclick: () => { this._histView = key; this._render(); },
+    })));
+    const unit = this._unit(c);
+    if (view === "year") {
+      const rows = this._priceYears(c).map((r) => h("tr", {},
+        h("td", { text: `${r.approx ? "≈ " : ""}${r.year}` }),
+        h("td", { "data-label": this._t("colAvgPrice") }, isNum(r.price) ? this._price(r.price, c.currency, this._priceUnit(c)) : "–",
+          isNum(r.waste) ? h("span", { class: "t2", text: this._t("plusWaste", { v: this._price(r.waste, c.currency, this._priceUnit(c)) }) }) : null),
+        cell(this._t("colUsage"), isNum(r.usage) ? `${this._num(r.usage, 0)} ${unit}` : "–"),
+        cell(this._t("colTermCost"), this._money(r.cost, c.currency, { digits: 2 }))));
+      return h("div", {}, h("div", { class: "chart-ctl" }, toggle),
+        h("table", {},
+          h("thead", {}, h("tr", {}, [this._t("colYear"), this._t("colAvgPrice"), this._t("colUsage"), this._t("colTermCost")].map((label) => h("th", { text: label })))),
+          h("tbody", {}, rows)),
+        h("p", { class: "hint", text: this._t("histYearHint") }));
+    }
+    const row = (t, index) => h("tr", {},
+      h("td", {}, `${this._date(t.beginn)} – ${t.ende ? this._date(t.ende) : "–"}`,
+        h("span", { class: "t2", text: t.running ? this._t("running") : ([t.anbieter, t.tarif].filter(Boolean).join(" · ") || "–") })),
+      h("td", { "data-label": this._t("colPrice") }, this._termPrice(c, t),
+        [isNum(t.arbeitspreis_abwasser) ? this._t("plusWaste", { v: this._price(t.arbeitspreis_abwasser, c.currency, this._priceUnit(c)) }) : null,
+          isNum(t.grundpreis) ? `${this._t("basePrice")} ${this._money(t.grundpreis, c.currency, { digits: 2 })} ${this._t("perMonth")}` : null]
+          .filter(Boolean).map((text) => h("span", { class: "t2", text }))),
+      cell(this._t("colTermCost"), this._money(isNum(t.kosten) ? t.kosten : t.abschlag_gezahlt, c.currency, { digits: 2 })),
+      cell(this._t("colUsage"), isNum(t.verbrauch) ? `${this._num(t.verbrauch, 0)} ${unit}` : "–"),
+      cell(this._t("colInstalment"), isNum(t.abschlag) ? this._money(t.abschlag, c.currency, { digits: 2 }) : "–"),
+      this._saldoCell(c, t, tone),
+      this._isAdmin ? h("td", { class: "act" }, t.running ? null : h("button", {
+        class: "icon-btn", type: "button", title: this._t("termEdit"), "aria-label": this._t("termEdit"),
+        onclick: () => this._openTerm(c, index),
+      }, icon("edit"))) : null);
+    // newest first, the running term on top; `index` is the position in the stored list (oldest first), needed to edit a term
+    const terms = (c.historie || []).map((t, index) => [t, index]).reverse().map(([t, index]) => [{ ...t, running: false }, index]);
+    const running = this._priceTerms(c).filter((t) => t.running).map((t) => [t, null]);
+    return h("div", {}, h("div", { class: "chart-ctl" }, toggle),
+      h("table", {},
+        h("thead", {}, h("tr", {}, [this._t("colTerm"), this._t("colPrice"), this._t("colTermCost"), this._t("colUsage"), this._t("colInstalment"), this._t("colTermBalance")]
+          .concat(this._isAdmin ? [""] : []).map((label) => h("th", { text: label })))),
+        h("tbody", {}, running.concat(terms).map(([t, index]) => row(t, index)))));
+  }
+
+  /* Balance cell of a finished term; a note when that balance was carried into the following term (display only). */
+  _saldoCell(c, t, tone) {
+    const next = t.ende ? new Date(`${t.ende}T00:00:00Z`) : null;
+    if (next) next.setUTCDate(next.getUTCDate() + 1);
+    const day = next && !Number.isNaN(next.getTime()) ? next.toISOString().slice(0, 10) : null;
+    const carried = !t.running && day && (c.einmalposten || []).some((p) => p.uebertrag && p.datum === day);
+    return h("td", { "data-label": this._t("colTermBalance"), class: tone(t.saldo) || null },
+      isNum(t.saldo) ? this._money(t.saldo, c.currency, { sign: true, digits: 2 }) : "–",
+      carried ? h("span", { class: "t2", text: this._t("carriedOver") }) : null);
+  }
 
   /* History: archived contracts and the earlier terms of every contract. */
   _history() {
@@ -2546,7 +2803,7 @@ class TariffyPanel extends HTMLElement {
       cell(this._t("colInstalment"), isNum(t.abschlag) ? this._money(t.abschlag, c.currency, { digits: 2 }) : "–"),
       cell(this._t("colTermCost"), this._money(isNum(t.kosten) ? t.kosten : t.abschlag_gezahlt, c.currency, { digits: 2 })),
       cell(this._t("colUsage"), isNum(t.verbrauch) ? `${this._num(t.verbrauch, 0)} ${this._unit(c)}` : "–"),
-      cell(this._t("colTermBalance"), isNum(t.saldo) ? this._money(t.saldo, c.currency, { sign: true, digits: 2 }) : "–", tone(t.saldo)),
+      this._saldoCell(c, t, tone),
       this._isAdmin ? h("td", { class: "act" }, h("button", {
         class: "icon-btn", type: "button", title: this._t("termEdit"), "aria-label": this._t("termEdit"),
         onclick: () => this._openTerm(c, index),
@@ -2556,7 +2813,7 @@ class TariffyPanel extends HTMLElement {
         h("div", { class: `badge ${c.sparte}` }, this._icon(c)),
         this._who(c),
         c.archiviert ? h("span", { class: "chip", text: this._t("archived") }) : null),
-      h("table", {},
+      METERED.has(c.sparte) ? this._priceTable(c, cell, tone) : h("table", {},
         h("thead", {}, h("tr", {}, [this._t("colTerm"), this._t("colInstalment"), this._t("colTermCost"), this._t("colUsage"), this._t("colTermBalance")]
           .concat(this._isAdmin ? [""] : []).map((label) => h("th", { text: label })))),
         // newest first; `index` is the position in the stored list (oldest first), needed to edit a term
@@ -2659,7 +2916,7 @@ class TariffyPanel extends HTMLElement {
 
     const sections = [
       section(this._t("secContract"), [
-        row(this._t("provider"), c.anbieter), row(this._t("tariff"), c.tarif),
+        row(this._t("provider"), c.anbieter), row(this._t("tariff"), c.tarif), row(this._t("groupRow"), c.gruppe),
         copyRow(this._t("customerNo"), c.kundennummer),
         copyRow(this._t("meterNo"), c.zaehlernummer), copyRow(this._t("meterNoLow"), c.zaehlernummer_nt),
         copyRow(this._t("maloId"), c.marktlokation),
@@ -2713,8 +2970,8 @@ class TariffyPanel extends HTMLElement {
         row(this._t("wwUse"), amount1(c.abwasserpflichtiger_verbrauch)),
         row(this._t("soFarHigh"), amount(c.verbrauch_bisher_ht)),
         row(this._t("soFarLow"), amount(c.verbrauch_bisher_nt)),
-        usageGrid ? null : row(this._t("projectedTerm"), amount(c.verbrauch_hochgerechnet)),
-        row(this._t("lastPeriod"), amount(c.verbrauch_letzte_laufzeit)),
+        usageGrid ? null : row(this._t(c.verbrauch_rollierend ? "rollingYear" : "projectedTerm"), amount(c.verbrauch_hochgerechnet)),
+        row(this._t("lastPeriod") + this._lastTermRange(c), amount(c.verbrauch_letzte_laufzeit)),
         row(this._t("costSoFar"), money(c.kosten_bisher)),
         row(this._t("gardenCost"), money(c.garten_kosten)),
         row(this._t("wwCost"), money(c.abwasser_kosten)),
@@ -2725,6 +2982,20 @@ class TariffyPanel extends HTMLElement {
           ? `${this._num(c.autarkie_bisher, 0)} %${isNum(c.autarkie_bisher_nt) ? ` · ${this._t("pvLowTariff", { v: this._num(c.autarkie_bisher_nt, 0) })}` : ""}` : null),
         row(this._t("pvSource"), c.autarkie_aktiv && c.autarkie_variante ? this._t("pvSrc")[c.autarkie_variante] || c.autarkie_variante : null),
         row(this._t("pvApprox"), c.autarkie_aktiv && c.autarkie_naeherung ? this._t("yes") : null),
+      ]) : null,
+      // Prognose-Methode, Preiswechsel und die Monate der Restlaufzeit (nur mit einer gewaehlten Methode oder einem Preiswechsel)
+      Array.isArray(c.prognose_monate) && c.prognose_monate.length ? section(this._t("secForecast"), [
+        row(this._t("fcMethod"), this._t("fcMethods")[c.prognose_methode_verwendet] || null),
+        row(this._t("fcSpread"), this._t("fcSpreads")[c.prognose_verteilung] || null),
+        c.prognose_preiswechsel && isNum(c.prognose_preiswechsel.arbeitspreis_neu)
+          ? row(this._t("fcPriceChange", { date: this._date(c.prognose_preiswechsel.datum) }),
+            `${this._money(c.prognose_preiswechsel.arbeitspreis_neu, c.currency, { digits: 4 })} · ${this._t("fcMixed", { v: this._money(c.prognose_preiswechsel.arbeitspreis_gemischt, c.currency, { digits: 4 }) })}`)
+          : null,
+        ...c.prognose_monate.map((m) => {
+          const parts = /^(\d{4})-(\d{2})$/.exec(m.monat);
+          const label = parts ? new Intl.DateTimeFormat(this._locale, { month: "long", year: "numeric" }).format(new Date(Number(parts[1]), Number(parts[2]) - 1, 1)) : m.monat;
+          return row(label, `${amount1(m.verbrauch) || ""}${isNum(m.kosten) ? ` · ${money(m.kosten)}` : ""}`);
+        }),
       ]) : null,
       section(this._t("secAdvice"), [
         row(this._t("recommended"), isNum(c.empfohlener_abschlag) ? `${money(c.empfohlener_abschlag)} ${this._t("perMonth")}` : null),

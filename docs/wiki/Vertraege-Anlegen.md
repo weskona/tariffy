@@ -58,13 +58,14 @@ Die Auswahl **Sparte** bietet diese Einträge in dieser Reihenfolge an:
 | Anbieter | ja | Name des Energieversorgers oder Anbieters. |
 | Kundennummer | nein | Deine Kundennummer aus den Vertragsunterlagen. |
 | Tarifname | nein | Bezeichnung des Tarifs, zum Beispiel „Ökostrom Plus“. |
+| Gruppe | nein | Freier Name (bis 60 Zeichen). Verträge mit demselben Gruppennamen werden im Tab **Kosten** des Panels in einer eigenen Tabelle zusammengerechnet, zum Beispiel die Teile einer Wasserrechnung. Die Verträge bleiben eigenständig. Leer = keine Gruppe. |
 | Icon | nein | Eigenes Icon des Vertrags, zum Beispiel `mdi:car`. Gilt im Panel und für die Sensoren des Vertrags (Sensoren mit Statussymbol wie Guthaben/Nachzahlung behalten ihres). Leer = das Icon der Sparte. |
 | Vertragsbeginn | nein | Datum, ab dem der Vertrag gilt. Ohne Beginn gibt es keine Verbrauchsmessung. |
 | Vertragsende / Laufzeit bis | nein | Letzter Gültigkeitstag des Vertrags. |
 | Mindestlaufzeit (Monate) | nein | Das Panel zeigt, bis wann der Vertrag mindestens läuft (Beginn plus Mindestlaufzeit). |
 | Kündigungsfrist (Monate) | nein | Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende. |
 | Kündigung erinnern | ja | **Keine Erinnerung**, **1 Monat vorher** bis **4 Monate vorher** (Voreinstellung: 3 Monate). Bezieht sich auf das Vertragsende, mit eingetragener Kündigungsfrist auf deren Ablauf. |
-| Benachrichtigungs-Ziel (notify-Dienst) | nein | Home-Assistant-Benachrichtigungsdienst für die Erinnerung, zum Beispiel `mobile_app_iphone`. Das Feld erscheint nur, wenn Home Assistant mindestens einen notify-Dienst kennt; eigene Werte sind möglich. |
+| Benachrichtigungs-Ziel (notify-Dienst) | nein | Home-Assistant-Benachrichtigungsdienst für die Erinnerung, zum Beispiel `mobile_app_iphone`. Das Feld erscheint nur, wenn Home Assistant mindestens einen notify-Dienst kennt; im Panel ist es ein Dropdown mit den vorhandenen Diensten, über „Anderer Wert (eintippen) ..." geht auch ein eigener Name. |
 
 Ein Datumsfeld ist ein normaler Datumswähler, die Felder für Monate sind Zahlenfelder. Wie die Erinnerung genau abläuft, beschreibt [Vertragsende und Wechsel](Vertragsende-und-Wechsel).
 

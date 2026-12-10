@@ -120,6 +120,8 @@ VERSICHERUNGSARTEN = [
 
 # Eigenes Icon eines Vertrags (mdi:...): gilt im Panel und fuer die Sensoren des Vertrags
 CONF_ICON = "icon"
+# Optional: Name einer Gruppe; Vertraege mit demselben Namen werden im Panel (Tab Kosten) zusammengerechnet.
+CONF_GRUPPE = "gruppe"
 
 # Leasing (Sparte "leasing"): ein Pauschalvertrag (Rate, Beginn, Ende) mit Kilometern. Der Kilometerstand
 # kommt aus einem Sensor oder wird von Hand eingetragen; die erlaubten Kilometer ergeben sich aus
@@ -182,6 +184,17 @@ CONF_ERINNERUNG_UHRZEIT = "erinnerung_uhrzeit"
 # PV-Autarkie in der Prognose (nur Strom, optional, standardmaessig aus): der Gesamtverbrauch des Hauses
 # (und beim Zweizaehlertarif der des Niedertarifs) ergibt mit dem Bezugssensor des Vertrags die Autarkie je Monat.
 CONF_PV_AUTARKIE = "pv_autarkie"
+# Prognose-Methode (Issue 155, Strom und Gas, optional): "linear" (wie bisher, Standard) oder "historie" (der Rest der
+# Laufzeit aus demselben Zeitraum des Vorjahres, siehe forecast.py). Fehlt der Schluessel, gilt linear.
+CONF_PROGNOSE_METHODE = "prognose_methode"
+PROGNOSE_LINEAR = "linear"
+PROGNOSE_HISTORIE = "historie"
+PROGNOSE_HISTORIE_2 = "historie_2"  # Mittel der letzten zwei Jahre
+PROGNOSE_HISTORIE_3 = "historie_3"  # Mittel der letzten drei Jahre
+PROGNOSE_PROFIL = "profil"  # Jahresverbrauch verteilt auf zwoelf Monatsanteile
+CONF_PROGNOSE_PROFIL = "prognose_profil"  # eigene zwoelf Monatsanteile (Text)
+CONF_PREIS_AENDERUNG_DATUM = "preis_aenderung_datum"  # Preisaenderung innerhalb der Laufzeit: ab diesem Tag
+CONF_ARBEITSPREIS_NEU = "arbeitspreis_neu"  # ... gilt dieser Arbeitspreis
 CONF_GESAMTVERBRAUCH_SENSOR = "gesamtverbrauch_sensor"
 CONF_GESAMTVERBRAUCH_SENSOR_NT = "gesamtverbrauch_sensor_nt"
 # Variante 2: Sensor mit dem Autarkiegrad in % (Monatsmittel der Statistik); Variante 3: manuelle Werte in %
@@ -220,6 +233,10 @@ HISTORIE_MAX = 50
 # Einmalposten pro Vertrag (interner Schluessel, kein neuer Sensor): Liste aus
 # {bezeichnung, betrag, datum}; positiv = Gutschrift/Bonus, negativ = Rechnung/Honorar.
 CONF_EINMALPOSTEN = "_einmalposten"
+# Folgevertrag: den Saldo (Guthaben/Nachzahlung) der Vorlaufzeit als Einmalposten "Uebertrag" mitnehmen.
+# Gespeichert wird nur die Option next_saldo_uebernehmen; der Posten traegt das Kennzeichen "uebertrag".
+CONF_SALDO_UEBERNEHMEN = "saldo_uebernehmen"
+UEBERTRAG_KENNZEICHEN = "uebertrag"
 EINMALPOSTEN_MAX = 50
 
 # Abschlagsverlauf: hat der Versorger den Abschlag selbst geaendert, traegt man hier ein, was wann gezahlt
@@ -227,6 +244,11 @@ EINMALPOSTEN_MAX = 50
 # Eintrag beginnt; der letzte Eintrag ist der aktuelle Abschlag. Ohne Liste bleibt alles wie bisher.
 CONF_ABSCHLAG_VERLAUF = "_abschlag_verlauf"
 ABSCHLAG_VERLAUF_MAX = 60
+
+# Geplante Aenderung des Abschlags (interner Schluessel): {"ab": Datum in der Zukunft, "betrag": Monatsbetrag}.
+# Am Stichtag uebernimmt der Coordinator sie in den Vertrag (Abschlag oder Verlauf, rueckwirkend ab dem Stichtag);
+# davor aendert sich nichts. Ohne Eintrag bleibt alles wie bisher.
+CONF_ABSCHLAG_GEPLANT = "_abschlag_geplant"
 
 # Aussenzaehler eines Wasservertrags (interner Schluessel, nur Wasser): Liste aus
 # {name, sensor, start_wert, preis}. Ihr Verbrauch ist im Hauptzaehler enthalten und ist nicht

@@ -37,6 +37,8 @@ Das zweite Formular heißt **Wasservertrag Details**.
 | Abwassergebühr | nein | Betrag pro Einheit, Prozentsatz oder Monatspauschale, je nach gewähltem Typ. |
 | Jahresverbrauch | nein | Geschätzter Jahresverbrauch. Kosten bisher und Prognose rechnen mit dem gemessenen Verbrauch. |
 | Verbrauchssensor (optional) | nein | Sensor Deines Wasserzählers; ermöglicht die echte Verbrauchsmessung. |
+| Prognose-Methode | nein | Voreinstellung **Linear**. Dazu **Aus der Zähler-Historie des Vorjahres**, das **Mittel der letzten zwei oder drei Jahre** und **Jahresverbrauch mit Monatsprofil** (ohne Statistik, braucht das Feld **Jahresverbrauch**). Alles dazu unter [Prognose aus der Zähler-Historie](Abschlaege-und-Kosten#prognose-aus-der-zähler-historie-optional). |
+| Eigene Monatsanteile (%) | nein | Nur für das Monatsprofil: zwölf Werte für Januar bis Dezember, getrennt durch Leerzeichen oder Semikolon. Leer nimmt ein Standardprofil. |
 | Zählerstand bei Vertragsbeginn (optional) | nein | Dein genauer Zählerstand am Vertragsbeginn, falls Du ihn kennst. Hat Vorrang vor der automatischen Erkennung. |
 | Warnen, wenn Abschlag zu niedrig ist | nein | Aus nach der Voreinstellung. Wirkt wie bei [Vertrag Strom](Vertrag-Strom#die-formularfelder) beschrieben. |
 | Warnschwelle (€ Nachzahlung) | nein | Voreinstellung 50. |
@@ -96,6 +98,17 @@ Löschen kannst Du einen Zähler im Bearbeiten-Dialog mit **Zähler löschen** (
 - Für einen Vertrag mit Außenzähler gibt es vier zusätzliche Sensoren: **Gartenwasser (Verbrauch)**, **Gartenwasser (Kosten)**, **Abwasserpflichtiger Verbrauch** und **Abwasserkosten**. Die Gesamtkosten stehen wie immer in **Kosten (Bisher)**. Ohne Außenzähler ändert sich nichts.
 
 > **Gut zu wissen:** Bei einem automatischen Wechsel zum Folgevertrag bleiben die Außenzähler verbunden; ihre Startwerte entfallen, weil sie zur alten Laufzeit gehörten. Außenzähler sind auch in der [Sicherung](Panel-Sicherung) enthalten.
+
+## Beispiel: Zisternenwasser (nur Schmutzwasser)
+
+Wird Regenwasser aus einer Zisterne oder einem Hauswasserwerk (zum Beispiel für Waschmaschine und Toilettenspülung) mit eigenem Zähler erfasst und die Stadt berechnet dafür nur Schmutzwasser, passt der [Außenzähler](#außenzähler) nicht: Er rechnet Wasser ab, das schon im Hauptzähler steckt, und zwar nur zum Frischwasserpreis. Lege stattdessen einen **eigenen Wasservertrag** an:
+
+- **Frischwasserpreis:** 0
+- **Grundpreis:** 0 (gibt es später eine Grundgebühr, trägst Du sie hier ein)
+- **Abwasserart:** fester Preis je Einheit, **Abwassergebühr** = Deine Schmutzwassergebühr in €/m³
+- **Verbrauchssensor:** der Zähler des Hauswasserwerks
+
+Tariffy rechnet dann Verbrauch × Schmutzwassergebühr, zum Beispiel 50 m³ × 3,50 €/m³ = 175 €. Mit dem Feld **Gruppe** lässt sich dieser Vertrag mit dem Hauptwasservertrag und dem Niederschlagswasser zusammen betrachten, siehe [Panel-Kosten](Panel-Kosten#gruppen).
 
 ## Rechenbeispiel
 

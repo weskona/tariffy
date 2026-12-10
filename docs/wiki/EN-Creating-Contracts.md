@@ -58,13 +58,14 @@ The **Category** selection offers these entries in this order:
 | Provider | yes | Name of the energy provider or supplier. |
 | Customer number | no | Your customer number from the provider's documents. |
 | Tariff name | no | Name of the tariff, for example "Eco Power Plus". |
+| Group | no | Free name (up to 60 characters). Contracts with the same group name are added up in a table of their own in the **Costs** tab of the panel, for example the parts of one water bill. The contracts stay independent. Empty = no group. |
 | Icon | no | Own icon of the contract, for example `mdi:car`. Used in the panel and for the sensors of the contract (sensors with a status icon such as refund/balance due keep theirs). Empty = the icon of the category. |
 | Contract start | no | Date from which the contract is valid. Without a start there is no consumption tracking. |
 | Contract end / valid until | no | Last day of the contract term. |
 | Minimum term (months) | no | The panel shows until when the contract runs at least (start plus minimum term). |
 | Notice period (months) | no | Months before contract end by which the cancellation must be received. If set, the reminder refers to this deadline instead of the contract end. |
 | Cancellation reminder | yes | **No reminder**, **1 month before** up to **4 months before** (default: 3 months). Refers to the contract end, or to the end of the notice period if one is entered. |
-| Notification target (notify service) | no | Home Assistant notification service for the reminder, for example `mobile_app_iphone`. The field only appears if Home Assistant knows at least one notify service; custom values are possible. |
+| Notification target (notify service) | no | Home Assistant notification service for the reminder, for example `mobile_app_iphone`. The field only appears if Home Assistant knows at least one notify service; in the panel it is a drop-down with the existing services, and "Other value (type it in) ..." lets you type your own name. |
 
 A date field is a normal date picker, the fields for months are number fields. How the reminder works exactly is described at [Contract end and switching](EN-Contract-End-and-Switching).
 

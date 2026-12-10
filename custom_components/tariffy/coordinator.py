@@ -15,6 +15,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
+from . import forecast
 from . import leasing, loan
 from .const import (
     BASIS_FELDER,
@@ -22,6 +23,10 @@ from .const import (
     CONF_AUTARKIE_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR,
     CONF_GESAMTVERBRAUCH_SENSOR_NT,
+    CONF_PROGNOSE_METHODE,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_ARBEITSPREIS_NEU,
+    CONF_PROGNOSE_PROFIL,
     CONF_PV_AUTARKIE,
     CONF_EFFEKTIVZINS,
     CONF_KREDIT_SUMME,
@@ -30,6 +35,7 @@ from .const import (
     SPARTE_LOAN,
     CONF_ABSCHLAG,
     CONF_ABSCHLAG_AB_DATUM,
+    CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
@@ -65,6 +71,7 @@ from .const import (
     CONF_KUENDIGUNG_BESTAETIGT,
     CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
+    CONF_GRUPPE,
     CONF_ICON,
     CONF_KM_AKTUELL,
     CONF_KM_GESAMT,
@@ -81,6 +88,8 @@ from .const import (
     CONF_NOTIFY_TARGET,
     CONF_OEKOSTROM,
     CONF_OHNE_ABSCHLAG,
+    CONF_SALDO_UEBERNEHMEN,
+    UEBERTRAG_KENNZEICHEN,
     CONF_PREISGARANTIE,
     CONF_SPARTE,
     CONF_TARIF,
@@ -111,6 +120,11 @@ from .const import (
     CONF_WASSER_EINHEIT,
     MAX_TIERS,
     GAS_SPARTE,
+    PROGNOSE_HISTORIE,
+    PROGNOSE_HISTORIE_2,
+    PROGNOSE_HISTORIE_3,
+    PROGNOSE_LINEAR,
+    PROGNOSE_PROFIL,
     WASSER_SPARTE,
     NEXT_PREFIX,
     NOTIFY_ID_PREFIX,
@@ -208,6 +222,58 @@ def abschlag_plan(data: dict[str, Any]) -> list[tuple[date, float]]:
             continue
         je_tag[tag] = betrag
     return sorted(je_tag.items())
+
+
+def abschlag_geplant(data: dict[str, Any]) -> tuple[date, float] | None:
+    """Die geplante Abschlagsaenderung (siehe const.CONF_ABSCHLAG_GEPLANT) oder None, wenn keine oder eine
+    unbrauchbare eingetragen ist."""
+    roh = data.get(CONF_ABSCHLAG_GEPLANT)
+    if not isinstance(roh, dict):
+        return None
+    tag = _parse_date(roh.get("ab"))
+    betrag = _f(roh.get("betrag"))
+    if tag is None or betrag is None or betrag <= 0 or betrag != betrag:
+        return None
+    return tag, betrag
+
+
+def abschlag_geplant_anwenden(data: dict[str, Any], heute: date) -> dict[str, Any] | None:
+    """Neue Vertragsdaten, sobald der Stichtag der geplanten Abschlagsaenderung erreicht ist; sonst None.
+    Der neue Betrag gilt ab dem Stichtag (auch wenn Home Assistant ihn erst spaeter bemerkt): mit einem
+    Abschlagsverlauf als weiterer Eintrag, sonst als Stempel wie bei einer Aenderung von Hand."""
+    if CONF_ABSCHLAG_GEPLANT not in data:
+        return None
+    geplant = abschlag_geplant(data)
+    neu = {key: value for key, value in data.items() if key != CONF_ABSCHLAG_GEPLANT}
+    if geplant is None:  # unbrauchbar (zum Beispiel aus einer Sicherung): verwerfen
+        return neu
+    ab, betrag = geplant
+    if ab > heute:
+        return None
+    alt = _f(data.get(CONF_ABSCHLAG))
+    beginn = _parse_date(data.get(CONF_BEGINN))
+    plan = abschlag_plan(data)
+    stempel = _parse_date(data.get(CONF_ABSCHLAG_AB_DATUM))
+    vorher = _f(data.get(CONF_ABSCHLAG_VORHERIGER_WERT))
+    zeilen: list[tuple[date, float]] | None = None
+    if plan:
+        zeilen = [(tag, wert) for tag, wert in plan if tag != ab]
+        zeilen.append((ab, betrag))
+    elif stempel and vorher and alt and beginn and beginn < stempel < ab:
+        # eine frueher von Hand geaenderte Zahlung bleibt erhalten: beides als Verlauf
+        zeilen = [(beginn, vorher), (stempel, alt), (ab, betrag)]
+    elif alt and alt > 0 and beginn and ab > beginn:
+        neu[CONF_ABSCHLAG_AB_DATUM] = ab.isoformat()
+        neu[CONF_ABSCHLAG_VORHERIGER_WERT] = alt
+    if zeilen is not None:
+        zeilen.sort()
+        neu[CONF_ABSCHLAG_VERLAUF] = [{"ab": tag.isoformat(), "betrag": round(wert, 6)} for tag, wert in zeilen]
+        aktuell = zeilen[-1][1]
+    else:
+        aktuell = betrag
+    if not plan or zeilen is None or zeilen[-1][0] == ab:
+        neu[CONF_ABSCHLAG] = aktuell
+    return neu
 
 
 def _abschlag_am(plan: list[tuple[date, float]], abschlag: float, tag: date) -> float:
@@ -346,6 +412,23 @@ def _plus_months(d: date, months: int) -> date:
     return _minus_months(d, -months)
 
 
+def _uebertrag_summe(data: dict[str, Any], beginn: date | None, heute: date) -> float:
+    """Summe der Uebertraege aus der Vorlaufzeit (Einmalposten mit Kennzeichen "uebertrag") in der
+    laufenden Laufzeit. Sie gehen in die Prognose zum Vertragsende ein, weil sie den Stand der
+    Abrechnung fortschreiben; andere Einmalposten (Bonus, Rechnung) bleiben aussen vor."""
+    summe = 0.0
+    for item in data.get(CONF_EINMALPOSTEN) or []:
+        if not isinstance(item, dict) or not item.get(UEBERTRAG_KENNZEICHEN):
+            continue
+        betrag = _f(item.get("betrag"))
+        tag = _parse_date(item.get("datum"))
+        if betrag is None or (tag is not None and tag > heute):
+            continue
+        if tag is None or beginn is None or tag >= beginn:
+            summe += betrag
+    return round(summe, 2)
+
+
 def _einmal_summen(
     data: dict[str, Any], beginn: date | None, heute: date
 ) -> tuple[list[dict[str, Any]], float, float]:
@@ -367,9 +450,14 @@ def _einmal_summen(
                 "datum": tag.isoformat() if tag else None,
             }
         )
+        if item.get(UEBERTRAG_KENNZEICHEN):
+            posten[-1][UEBERTRAG_KENNZEICHEN] = True
         if tag is not None and tag > heute:
             continue
-        gesamt += betrag
+        # ein Uebertrag aus der Vorlaufzeit ist kein Bonus und keine Rechnung: er zaehlt nur im Saldo der
+        # laufenden Laufzeit, nicht in den Kosten ueber alle Laufzeiten
+        if not item.get(UEBERTRAG_KENNZEICHEN):
+            gesamt += betrag
         if tag is None or beginn is None or tag >= beginn:
             laufend += betrag
     return posten, round(gesamt, 2), round(laufend, 2)
@@ -547,6 +635,37 @@ async def _get_historic_value(
     except Exception as err:  # noqa: BLE001
         _LOGGER.warning("Tariffy: LTS-Abfrage für %s fehlgeschlagen: %s", entity_id, err)
     return None, None
+
+
+# Prognose-Methoden aus der Historie: Anzahl der Vorjahre, ueber die gemittelt wird
+_HISTORIE_JAHRE = {PROGNOSE_HISTORIE: 1, PROGNOSE_HISTORIE_2: 2, PROGNOSE_HISTORIE_3: 3}
+
+
+async def _get_summe_am_tag(hass: HomeAssistant, entity_id: str, tag: date) -> float | None:
+    """'sum' der Langzeitstatistik am Anfang von `tag` (erster Stundeneintrag dieses Tages).
+
+    Strikt: gibt es an diesem Tag keinen Eintrag, kommt None zurueck. Anders als _get_historic_value() wird
+    nicht auf einen spaeteren Tag ausgewichen, denn die Prognose aus dem Vorjahr braucht genau diese Tage.
+    Wirft nie."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        tz = dt_util.get_default_time_zone()
+        start_dt = datetime.combine(tag, datetime.min.time()).replace(tzinfo=tz)
+        end_dt = datetime.combine(tag + timedelta(days=1), datetime.min.time()).replace(tzinfo=tz)
+        stats = await get_instance(hass).async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start_dt, end_dt, statistic_ids={entity_id}, period="hour", units={}, types={"sum"}
+            )
+        )
+        for entry in stats.get(entity_id, []):
+            wert = _entry_sum_state(entry)[0]
+            if wert is not None:
+                return wert
+    except Exception as err:  # noqa: BLE001
+        _LOGGER.debug("Tariffy: Statistik-Summe fuer %s am %s nicht lesbar: %s", entity_id, tag, err)
+    return None
 
 
 async def _get_latest_sum(hass: HomeAssistant, entity_id: str) -> tuple[float | None, float | None]:
@@ -734,6 +853,9 @@ async def _get_price_stats(
     return None, None
 
 
+# Die ersten Tage einer Laufzeit, in denen die Hochrechnung den laufenden Tag anteilig mitzaehlt.
+HOCHRECHNUNG_ANFANG_TAGE = 14
+
 # Mindestanteil der Kosten-Stunden des Anbieters, fuer die auch der Zaehler einen Wert hat.
 # Darunter (Zaehler erst spaeter eingerichtet, lange Recorder-Luecke) passt der Preis nicht.
 KOSTEN_MIN_ABDECKUNG = 0.8
@@ -852,6 +974,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
         # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
         self._monat_offsets: dict[tuple[str, date], tuple[float | None, float | None]] = {}
+        # Statistik-Summen vergangener Tage (aendern sich nicht mehr) fuer die Prognose aus der Historie
+        self._summen_vorjahr: dict[tuple[str, date], float] = {}
         # PV-Autarkie: Monatsverbraeuche des Vorjahres je (Sensor, Monatsbeginn); Vergangenes aendert sich nicht
         self._pv_monate: dict[tuple[str, date], float] = {}
         self._pv_mittelwerte: dict[tuple[str, date], float] = {}
@@ -921,6 +1045,10 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             zahl = _f(wert)
             return round(zahl, 2) if zahl is not None else None
 
+        def _zahl6(wert: Any) -> float | None:
+            zahl = _f(wert)
+            return round(zahl, 6) if zahl is not None else None
+
         return {
             "sparte": alt.get(CONF_SPARTE),
             "anbieter": alt.get(CONF_ANBIETER),
@@ -940,6 +1068,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "saldo": _zahl(d.get("guthaben_bisher")),
             "verbrauch": _zahl(d.get("verbrauch_bisher")),
             "abgeschlossen": heute.isoformat(),
+            # weitere Preise je Einheit fuer die Preisentwicklung im Panel (#149): bei Wasser der Abwasserpreis,
+            # beim Zweizaehlertarif der Niedertarif-Preis; nur wenn es sie gibt
+            **{
+                key: preis
+                for key, preis in (
+                    ("arbeitspreis_abwasser", _zahl6(d.get("arbeitspreis_abwasser")) if alt.get(CONF_SPARTE) == WASSER_SPARTE else None),
+                    ("arbeitspreis_nt", _f(alt.get(CONF_ARBEITSPREIS_NT)) if alt.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT else None),
+                )
+                if preis is not None
+            },
             **(
                 {
                     "kredit_summe": _zahl(alt.get(CONF_KREDIT_SUMME)),
@@ -1048,7 +1186,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return
         historie = list(self.entry.data.get(CONF_HISTORIE) or [])
         if not self.entry.data.get(CONF_ARCHIVIERT):  # sonst steht die Laufzeit schon drin
-            historie.append(self._historie_eintrag(dt_util.now().date()))
+            eintrag = self._historie_eintrag(dt_util.now().date())
+            # Die alte Laufzeit endet am Tag vor dem Wechsel, auch wenn ihr eingetragenes Vertragsende
+            # spaeter liegt (zum Beispiel weil der Folgevertrag frueher beginnt, #140)
+            neuer_beginn = _parse_date(nxt.get(NEXT_PREFIX + CONF_BEGINN))
+            alt_ende = _parse_date(self.entry.data.get(CONF_ENDE))  # ohne Ende bleibt es beim Wechseltag
+            alt_beginn = _parse_date(eintrag.get("beginn"))
+            if neuer_beginn is not None and alt_ende is not None and alt_ende >= neuer_beginn:
+                gekappt = neuer_beginn - timedelta(days=1)
+                if alt_beginn is None or gekappt >= alt_beginn:
+                    eintrag["ende"] = gekappt.isoformat()
+            historie.append(eintrag)
         new_data: dict[str, Any] = {
             CONF_HISTORIE: historie[-HISTORIE_MAX:],
             CONF_SPARTE: self.entry.data.get(CONF_SPARTE),
@@ -1058,6 +1206,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 key: self.entry.data[key]
                 for key in (
                     CONF_PV_AUTARKIE,
+                    CONF_PROGNOSE_METHODE,
+                    CONF_PROGNOSE_PROFIL,
                     CONF_GESAMTVERBRAUCH_SENSOR,
                     CONF_GESAMTVERBRAUCH_SENSOR_NT,
                     CONF_AUTARKIE_SENSOR,
@@ -1086,6 +1236,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             # das eigene Icon gehoert zum Vertrag
             **({CONF_ICON: self.entry.data[CONF_ICON]} if self.entry.data.get(CONF_ICON) else {}),
+            # die Gruppe (gemeinsame Kostenuebersicht im Panel) gehoert zum Vertrag und bleibt beim Wechsel
+            **({CONF_GRUPPE: self.entry.data[CONF_GRUPPE]} if self.entry.data.get(CONF_GRUPPE) else {}),
             # Einmalposten gehoeren zum Vertrag (auch in die Gesamtkosten ueber alle Laufzeiten)
             **(
                 {CONF_EINMALPOSTEN: self.entry.data[CONF_EINMALPOSTEN]}
@@ -1122,6 +1274,23 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             new_data[feld] = wert if wert not in (None, "") else self.entry.data.get(feld)
         if new_data.get(CONF_ZAHLWEISE) is None:  # Verbrauchsvertraege haben keine Zahlweise
             new_data.pop(CONF_ZAHLWEISE, None)
+        # Auf Wunsch den Saldo (Guthaben/Nachzahlung) der Vorlaufzeit mitnehmen: ein Einmalposten "Uebertrag"
+        # mit Datum des neuen Beginns. Es ist derselbe Wert, der in der Historie als Saldo steht. Der Posten
+        # gleicht sich aus, wenn die Jahres- oder Endrechnung als Einmalposten erfasst wird.
+        if nxt.get(NEXT_PREFIX + CONF_SALDO_UEBERNEHMEN):
+            saldo = _f((self.data or {}).get("guthaben_bisher"))
+            neuer_beginn = _parse_date(new_data.get(CONF_BEGINN))
+            if saldo is not None and abs(saldo) >= 0.005 and neuer_beginn is not None:
+                englisch = str(getattr(self.hass.config, "language", "") or "").lower().startswith("en")
+                new_data[CONF_EINMALPOSTEN] = [
+                    *(new_data.get(CONF_EINMALPOSTEN) or []),
+                    {
+                        "bezeichnung": "Carry-over from the previous term" if englisch else "Übertrag aus der Vorlaufzeit",
+                        "betrag": round(saldo, 2),
+                        "datum": neuer_beginn.isoformat(),
+                        UEBERTRAG_KENNZEICHEN: True,
+                    },
+                ]
         # Verbrauch der letzten Laufzeit einfrieren — inkl. ihrer tatsächlichen
         # Dauer in Monaten, damit empfohlener_abschlag nicht von einem festen
         # 12-Monats-Jahr ausgehen muss.
@@ -1671,6 +1840,259 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "naeherung": naeherung,
         }
 
+    async def _prognose_historie(
+        self,
+        sensor_id: str,
+        beginn: date,
+        heute: date,
+        ende: date | None,
+        bisher: float,
+        skala: float = 1.0,
+        jahre: int = 1,
+    ) -> dict[str, Any] | None:
+        """Prognose des Verbrauchs der ganzen Laufzeit aus demselben Zeitraum der Vorjahre (forecast.py).
+        `skala` rechnet die Statistik des Sensors in die Einheit von `bisher` um (Liter nach m3).
+        Bei `jahre` > 1 wird ueber die Vorjahre gemittelt, die vollstaendige Statistik haben (mindestens eines).
+
+        None, wenn sie sich nicht rechnen laesst (kein Ende, Fenster nicht vollstaendig in der
+        Vergangenheit, fehlende Statistik); der Aufrufer bleibt dann bei der linearen Hochrechnung."""
+        ende_eff = ende if ende is not None else beginn + timedelta(days=365)
+        faktor = await _einheit_faktor(self.hass, sensor_id) * skala
+        paare: list[tuple[float, float]] = []
+        erstes: tuple[date, date] | None = None
+        for jahr in range(1, max(1, jahre) + 1):
+            fenster = forecast.referenzfenster(beginn, heute, ende_eff, jahre=jahr)
+            if fenster is None:
+                return None
+            (von, mitte), (_, bis) = fenster
+            if bis >= heute:  # die Referenz muss ganz in der Vergangenheit liegen
+                return None
+            summen: dict[date, float] = {}
+            for tag in (von, mitte, bis):
+                schluessel = (sensor_id, tag)
+                if schluessel not in self._summen_vorjahr:
+                    wert = await _get_summe_am_tag(self.hass, sensor_id, tag)
+                    if wert is None:
+                        break
+                    self._summen_vorjahr[schluessel] = wert
+                summen[tag] = self._summen_vorjahr[schluessel]
+            if len(summen) < 3:
+                continue  # dieses Jahr hat keine vollstaendige Statistik
+            ref_bisher = (summen[mitte] - summen[von]) * faktor
+            ref_rest = (summen[bis] - summen[mitte]) * faktor
+            if ref_bisher <= 0 or ref_rest < 0:
+                continue  # in diesem Jahr nichts gezaehlt (oder Zaehlertausch)
+            paare.append((ref_bisher, ref_rest))
+            if erstes is None:
+                erstes = (von, bis)
+        mw = forecast.mittel(paare)
+        if mw is None or erstes is None:
+            return None
+        ref_bisher, ref_rest = mw
+        ergebnis = forecast.historie(bisher, ref_bisher, ref_rest)
+        if ergebnis is None:
+            return None
+        return {
+            **ergebnis,
+            "ref_bisher": round(ref_bisher, 1),
+            "ref_rest": round(ref_rest, 1),
+            "referenz_von": erstes[0].isoformat(),
+            "referenz_bis": erstes[1].isoformat(),
+            "jahre": len(paare),
+        }
+
+    async def _prognose_vertrag(
+        self,
+        data: dict[str, Any],
+        sparte: str | None,
+        beginn: date,
+        heute: date,
+        ende: date | None,
+        verbrauch_sensor: str,
+        verbrauch_bisher: float,
+        *,
+        bisher_ht: float | None,
+        bisher_nt: float | None,
+        preis_ht: float | None,
+        preis_nt: float | None,
+        aussen: dict[str, Any],
+        frischpreis: float | None,
+        vollpreis: float | None,
+        jahre: int = 1,
+    ) -> dict[str, Any] | None:
+        """Prognose aus der Historie fuer einen Vertrag: `verbrauch` der ganzen Laufzeit und, wenn sich der
+        Mischpreis dadurch verschiebt (Hoch-/Niedertarif, Wasser mit Aussenzaehler), der neue `preis`.
+
+        Strom (ein Zaehler), Gas und Wasser ohne Aussenzaehler: ein Zaehler. Strom mit Hoch-/Niedertarif: beide
+        Register einzeln. Wasser mit Aussenzaehler: Hauptzaehler und Aussenzaehler einzeln, der abwasserpflichtige
+        Teil bleibt der Rest. Fehlt etwas, kommt None und der Aufrufer bleibt bei der linearen Hochrechnung."""
+        if sparte == SPARTE_ELECTRICITY_HT_NT:
+            sensor_nt = data.get(CONF_VERBRAUCH_SENSOR_NT)
+            if not sensor_nt or bisher_ht is None or bisher_nt is None or preis_ht is None or preis_nt is None:
+                return None
+            ht = await self._prognose_historie(verbrauch_sensor, beginn, heute, ende, bisher_ht, jahre=jahre)
+            nt = await self._prognose_historie(sensor_nt, beginn, heute, ende, bisher_nt, jahre=jahre)
+            if ht is None or nt is None:
+                return None
+            summe = ht["verbrauch"] + nt["verbrauch"]
+            if summe <= 0:
+                return None
+            return {
+                "verbrauch": round(summe, 1),
+                "preis": round((ht["verbrauch"] * preis_ht + nt["verbrauch"] * preis_nt) / summe, 6),
+                "ht": ht,
+                "nt": nt,
+            }
+        if sparte == WASSER_SPARTE and data.get(CONF_AUSSENZAEHLER):
+            liste = aussen.get("liste") or []
+            if aussen.get("preis") is None or frischpreis is None or not liste:
+                return None
+            haupt = await self._prognose_historie(verbrauch_sensor, beginn, heute, ende, verbrauch_bisher, jahre=jahre)
+            if haupt is None:
+                return None
+            gesamt_tage = ((ende - beginn).days if ende is not None else 365) or 1
+            tage = max((heute - beginn).days, 1)
+            haupt_einheit = _wasser_einheit(self.hass, verbrauch_sensor)
+            teile: list[tuple[float, float]] = []  # (Verbrauch der Laufzeit, Preis) je Aussenzaehler
+            for eintrag in liste:
+                if eintrag.get("verbrauch") is None:
+                    continue
+                skala = _in_einheit(1.0, _wasser_einheit(self.hass, eintrag.get("sensor")), haupt_einheit) or 1.0
+                zaehler = await self._prognose_historie(
+                    eintrag["sensor"], beginn, heute, ende, eintrag["verbrauch"], skala, jahre
+                )
+                # ohne Statistik des Aussenzaehlers: dessen Verbrauch linear hochrechnen
+                hoch = zaehler["verbrauch"] if zaehler is not None else eintrag["verbrauch"] / tage * gesamt_tage
+                teile.append((hoch, eintrag["preis"] if eintrag["preis"] is not None else frischpreis))
+            garten = sum(h for h, _ in teile)
+            haupt_hoch = haupt["verbrauch"]
+            if haupt_hoch <= 0:
+                return None
+            anteil = min(1.0, haupt_hoch / garten) if garten > 0 else 0.0
+            garten_kosten = sum(h * anteil * pr for h, pr in teile)
+            abwasserpflichtig = haupt_hoch - garten * anteil
+            voll = vollpreis if vollpreis is not None else frischpreis
+            return {
+                **haupt,
+                "preis": round((abwasserpflichtig * voll + garten_kosten) / haupt_hoch, 6),
+                "garten_verbrauch": round(garten * anteil, 1),
+            }
+        return await self._prognose_historie(verbrauch_sensor, beginn, heute, ende, verbrauch_bisher, jahre=jahre)
+
+    async def _historie_anteile(
+        self,
+        sensoren: list[str],
+        stuecke: list[tuple[date, date]],
+        jahre: int,
+    ) -> list[float] | None:
+        """Verteilung des Restverbrauchs auf die Stuecke nach der Statistik der Vorjahre (Mittel der Jahre mit
+        vollstaendiger Statistik). None, wenn kein Jahr vollstaendig ist."""
+        if not stuecke:
+            return None
+        grenzen = sorted({stuecke[0][0], *(bis for _, bis in stuecke)})
+        je_jahr: list[list[float]] = []
+        for jahr in range(1, max(1, jahre) + 1):
+            werte = [0.0] * len(stuecke)
+            vollstaendig = True
+            for sensor in sensoren:
+                faktor = await _einheit_faktor(self.hass, sensor)
+                summen: dict[date, float] = {}
+                for tag in grenzen:
+                    ref = forecast.jahre_zurueck(tag, jahr)
+                    schluessel = (sensor, ref)
+                    if schluessel not in self._summen_vorjahr:
+                        wert = await _get_summe_am_tag(self.hass, sensor, ref)
+                        if wert is None:
+                            vollstaendig = False
+                            break
+                        self._summen_vorjahr[schluessel] = wert
+                    summen[tag] = self._summen_vorjahr[schluessel]
+                if not vollstaendig:
+                    break
+                for i, (von, bis) in enumerate(stuecke):
+                    werte[i] += (summen[bis] - summen[von]) * faktor
+            if vollstaendig and all(w >= 0 for w in werte) and sum(werte) > 0:
+                je_jahr.append(werte)
+        if not je_jahr:
+            return None
+        return forecast.anteile([sum(j[i] for j in je_jahr) / len(je_jahr) for i in range(len(stuecke))])
+
+    async def _prognose_monate(
+        self,
+        data: dict[str, Any],
+        beginn: date,
+        heute: date,
+        ende: date | None,
+        sensoren: list[str],
+        bisher: float,
+        hoch: float,
+        verwendet: str,
+        profil: list[float] | None,
+        preis: float | None,
+        wechsel: date | None,
+        preis_neu: float | None,
+        kwh_faktor: float,
+    ) -> dict[str, Any] | None:
+        """Der Rest der Laufzeit je Monat: erwarteter Verbrauch und Arbeitskosten, verteilt nach der gewaehlten
+        Methode (Historie, Profil, sonst nach Tagen). Mit einer Preisaenderung innerhalb der Laufzeit teilt sich
+        der Monat am Wechseltag; `preis_gemischt` ist der Durchschnittspreis ueber die ganze Laufzeit."""
+        ende_eff = ende if ende is not None else beginn + timedelta(days=365)
+        stuecke = forecast.segmente(heute, ende_eff, wechsel)
+        rest = hoch - bisher
+        if not stuecke or rest < 0:
+            return None
+        verteilung = "linear"
+        anteil = None
+        if verwendet == PROGNOSE_PROFIL and profil:
+            anteil = forecast.anteile([forecast.profil_anteil(profil, v, b) for v, b in stuecke])
+            verteilung = "profil" if anteil else "linear"
+        elif verwendet == PROGNOSE_HISTORIE and sensoren:
+            jahre = _HISTORIE_JAHRE.get(data.get(CONF_PROGNOSE_METHODE), 1)
+            anteil = await self._historie_anteile(sensoren, stuecke, jahre)
+            verteilung = "historie" if anteil else "linear"
+        if anteil is None:
+            anteil = forecast.anteile([float((b - v).days) for v, b in stuecke]) or []
+        if not anteil:
+            return None
+        verbrauch = [rest * a for a in anteil]
+        preise: list[float | None] = [
+            preis_neu if (wechsel is not None and preis_neu is not None and v >= wechsel) else preis
+            for v, _b in stuecke
+        ]
+        monate = forecast.monatsliste(
+            stuecke, [v * kwh_faktor for v in verbrauch], preise
+        )
+        # die Verbrauchsspalte bleibt in der Einheit des Zaehlers; nur die Kosten rechnen in kWh
+        for eintrag, roh in zip(monate, forecast.monatsliste(stuecke, verbrauch, [None] * len(stuecke))):
+            eintrag["verbrauch"] = roh["verbrauch"]
+        gemischt = None
+        if wechsel is not None and preis_neu is not None and preis is not None and hoch > 0:
+            neu = sum(v for v, (s, _b) in zip(verbrauch, stuecke) if s >= wechsel)
+            gemischt = round(preis + (preis_neu - preis) * neu / hoch, 6)
+        return {"monate": monate, "verteilung": verteilung, "preis_gemischt": gemischt}
+
+    async def _verbrauch_letzte_12_monate(self, sensoren: list[str], heute: date) -> float | None:
+        """Verbrauch der letzten 365 Tage (bis gestern) aus der Langzeitstatistik, ueber alle Zaehler summiert.
+        None, wenn fuer einen Zaehler die Statistik fehlt oder nichts gezaehlt wurde (Zaehlertausch)."""
+        bis = heute - timedelta(days=1)  # bis gestern: der heutige Tag hat nach Mitternacht noch keinen Eintrag
+        von = bis - timedelta(days=365)
+        gesamt = 0.0
+        for sensor in sensoren:
+            summen: list[float] = []
+            for tag in (von, bis):
+                schluessel = (sensor, tag)
+                if schluessel not in self._summen_vorjahr:
+                    wert = await _get_summe_am_tag(self.hass, sensor, tag)
+                    if wert is None:
+                        return None
+                    self._summen_vorjahr[schluessel] = wert
+                summen.append(self._summen_vorjahr[schluessel])
+            delta = (summen[1] - summen[0]) * await _einheit_faktor(self.hass, sensor)
+            if delta <= 0:
+                return None
+            gesamt += delta
+        return round(gesamt, 1)
+
     async def _verbrauch_seit(self, sensor_id: str, tag: date) -> float | None:
         """Verbrauch (kWh) eines Zaehlers seit Tagesbeginn von `tag`, aus den Langzeitstatistiken
         wie der Verbrauch seit Vertragsbeginn (siehe _pick_verbrauch_delta()). Der Stand am
@@ -1924,6 +2346,11 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._switch_now(_vll)
             nxt = {}
 
+        # Geplante Abschlagsaenderung: am Stichtag in den Vertrag uebernehmen
+        uebernommen = abschlag_geplant_anwenden(dict(self.entry.data), heute)
+        if uebernommen is not None:
+            self.hass.config_entries.async_update_entry(self.entry, data=uebernommen)
+
         data = dict(self.entry.data)
 
         # Rueckwaertskompatibilitaet: alte Sparten-Werte migrieren
@@ -2116,8 +2543,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if sparte not in METERED_SPARTEN:
                 # Pauschalvertrag: gezaehlt werden die Abbuchungen (jede Rate am Tag der Zahlung, bei
                 # monatlicher Zahlung also am Monatstag des Beginns), nicht ein tagesgenauer Anteil
+                # Beginnt am Tag einer Abbuchung ein Folgevertrag, gehoert diese Abbuchung schon zu ihm: die
+                # laufende Laufzeit zaehlt nur bis zum Tag davor (sonst stuende sie in beiden Laufzeiten)
+                ende_zahlungen = ende
+                if wechsel is not None and wechsel > heute and (ende is None or ende >= wechsel):
+                    ende_zahlungen = wechsel - timedelta(days=1)
                 abschlag_bisher_gezahlt_wert, naechste_zahlung = _abschlag_nach_zahlungen(
-                    abschlag, ZAHLWEISE_MONATE[zahlweise], beginn, ende, heute, data
+                    abschlag, ZAHLWEISE_MONATE[zahlweise], beginn, ende_zahlungen, heute, data
                 )
                 if zahlweise == DEFAULT_ZAHLWEISE:
                     naechste_zahlung = None  # bei monatlicher Zahlung gibt es dazu keine Anzeige
@@ -2136,6 +2568,15 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         prognose_real: float | None = None
         prognose_ohne_autarkie: float | None = None
         autark: dict[str, Any] | None = None
+        prognose_linear: float | None = None  # die lineare Hochrechnung, wenn eine andere Methode gilt
+        verbrauch_rollierend = False  # offener Vertrag ueber ein Jahr: "hochgerechnet" ist der Verbrauch der letzten 12 Monate
+        prognose_historie: dict[str, Any] | None = None
+        prognose_profil: dict[str, Any] | None = None
+        profil_liste: list[float] | None = None
+        prognose_monate: dict[str, Any] | None = None
+        prognose_wechsel: dict[str, Any] | None = None
+        prognose_preis: float | None = None  # der Mischpreis der Prognose, wenn er sich verschiebt
+        prognose_verwendet = PROGNOSE_LINEAR
         abschlag_anpassung_empfohlen: float | None = None
         abschlag_kurz_vor_ende = False  # unter ABSCHLAG_SPAET_MONATE Restmonaten: keine Anpassung des Monatsbetrags mehr
         abschlag_naechste_laufzeit: float | None = None  # was ein Abschlag fuer eine ganze Laufzeit kosten muesste
@@ -2273,9 +2714,37 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 # nicht auf ein festes Kalenderjahr — ein Vertrag kann
                 # auch mitten im Jahr beginnen/enden.
                 vertrag_gesamttage = (ende - beginn).days if ende is not None else 365
+                # Der Verbrauch reicht bis jetzt. In den ersten Tagen einer Laufzeit zaehlt deshalb der
+                # laufende Tag anteilig mit: nur ganze Tage zu teilen ueberschaetzt die Hochrechnung dort
+                # stark und laesst sie im Lauf des Tages ansteigen (#141). Danach bleibt es bei den ganzen
+                # Tagen wie bisher, die Zahlen laufender Vertraege aendern sich also nicht.
+                tage_zaehler = float(vergangene_tage)
+                if vergangene_tage <= HOCHRECHNUNG_ANFANG_TAGE:
+                    jetzt_lokal = dt_util.now()
+                    tage_zaehler += (
+                        jetzt_lokal.hour * 3600 + jetzt_lokal.minute * 60 + jetzt_lokal.second
+                    ) / 86400
                 verbrauch_hochgerechnet = round(
-                    verbrauch_bisher / vergangene_tage * vertrag_gesamttage, 1
+                    verbrauch_bisher / tage_zaehler * vertrag_gesamttage, 1
                 )
+                # Ein Vertrag ohne Ende, der laenger als ein Jahr laeuft, hat keine Laufzeit von 365 Tagen mehr: der
+                # Verbrauch bisher reicht ueber ein Jahr, das Mittel seit Vertragsbeginn verzerrt die Jahreszeiten
+                # (#141). Dann zaehlt der echte Verbrauch der letzten 12 Monate; ohne Statistik bleibt es bei der
+                # bisherigen Rechnung. Mit PV-Autarkie bleibt alles wie bisher.
+                if (
+                    ende is None
+                    and vergangene_tage > 365
+                    and verbrauch_sensor
+                    and not data.get(CONF_PV_AUTARKIE)
+                    and sparte in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT, GAS_SPARTE, WASSER_SPARTE)
+                ):
+                    sensoren_jahr = [verbrauch_sensor]
+                    if sparte == SPARTE_ELECTRICITY_HT_NT and data.get(CONF_VERBRAUCH_SENSOR_NT):
+                        sensoren_jahr.append(data[CONF_VERBRAUCH_SENSOR_NT])
+                    jahr = await self._verbrauch_letzte_12_monate(sensoren_jahr, heute)
+                    if jahr is not None:
+                        verbrauch_hochgerechnet = jahr
+                        verbrauch_rollierend = True
                 # PV-Autarkie (optional, nur Strom): den Netzbezug der Restlaufzeit saisonal normalisieren
                 verbrauch_linear = verbrauch_hochgerechnet
                 autark = None
@@ -2293,6 +2762,106 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         autark = await self._pv_autarkie(data, beginn, heute, vergangene_tage, vertrag_gesamttage, register)
                 if autark is not None:
                     verbrauch_hochgerechnet = autark["verbrauch_hochgerechnet"]
+                # Prognose aus der Historie (optional, nur Strom und Gas ohne PV-Autarkie): der Rest der Laufzeit
+                # aus demselben Zeitraum des Vorjahres. Ohne die Option bleibt es bei der linearen Hochrechnung.
+                elif (
+                    data.get(CONF_PROGNOSE_METHODE) in _HISTORIE_JAHRE
+                    and not data.get(CONF_PV_AUTARKIE)  # die PV-Autarkie hat Vorrang, auch ohne nutzbare Daten
+                    and sparte in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT, GAS_SPARTE, WASSER_SPARTE)
+                    and verbrauch_sensor
+                ):
+                    prognose_historie = await self._prognose_vertrag(
+                        data, sparte, beginn, heute, ende, verbrauch_sensor, verbrauch_bisher,
+                        bisher_ht=verbrauch_bisher_ht, bisher_nt=verbrauch_bisher_nt,
+                        preis_ht=arbeitspreis_ht, preis_nt=arbeitspreis_nt,
+                        aussen=aussen, frischpreis=arbeitspreis,
+                        vollpreis=wasserpreis_voll if wasserpreis_voll is not None else arbeitspreis_gesamt_wasser,
+                        jahre=_HISTORIE_JAHRE[data.get(CONF_PROGNOSE_METHODE)],
+                    )
+                    if prognose_historie is not None:
+                        prognose_linear = verbrauch_hochgerechnet
+                        verbrauch_hochgerechnet = prognose_historie["verbrauch"]
+                        prognose_preis = prognose_historie.get("preis")
+                        prognose_verwendet = PROGNOSE_HISTORIE
+                # Prognose aus dem Jahresverbrauch und einem Monatsprofil (optional, fuer Nutzer ohne Statistik)
+                elif (
+                    data.get(CONF_PROGNOSE_METHODE) == PROGNOSE_PROFIL
+                    and not data.get(CONF_PV_AUTARKIE)
+                    and sparte in (SPARTE_ELECTRICITY, GAS_SPARTE, WASSER_SPARTE)
+                    and verbrauch_sensor
+                    and not (sparte == WASSER_SPARTE and data.get(CONF_AUSSENZAEHLER))
+                ):
+                    eigenes, _fehler = forecast.parse_profil(data.get(CONF_PROGNOSE_PROFIL))
+                    prognose_profil = forecast.profil_prognose(
+                        verbrauch_bisher,
+                        _f(data.get(CONF_JAHRESVERBRAUCH)),
+                        eigenes or forecast.STANDARDPROFILE[sparte],
+                        beginn,
+                        heute,
+                        ende if ende is not None else beginn + timedelta(days=365),
+                    )
+                    if prognose_profil is not None:
+                        prognose_profil["profil"] = "eigen" if eigenes else "standard"
+                        profil_liste = eigenes or forecast.STANDARDPROFILE[sparte]
+                        prognose_linear = verbrauch_hochgerechnet
+                        verbrauch_hochgerechnet = prognose_profil["verbrauch"]
+                        prognose_verwendet = PROGNOSE_PROFIL
+                # Ist eine Methode gewaehlt, griff aber nicht (fehlende Statistik, zu junger Zaehler ...), ist die
+                # verwendete Hochrechnung die lineare: sie steht dann auch in `prognose_linear`, damit sich die
+                # Methoden immer vergleichen lassen
+                if (
+                    prognose_linear is None
+                    and autark is None
+                    and verbrauch_hochgerechnet is not None
+                    and data.get(CONF_PROGNOSE_METHODE) not in (None, "", PROGNOSE_LINEAR)
+                ):
+                    prognose_linear = verbrauch_hochgerechnet
+                # Monatsliste der Restlaufzeit und Preisaenderung innerhalb der Laufzeit (beides freiwillig: nur mit
+                # einer gewaehlten Prognose-Methode oder einem eingetragenen Preiswechsel)
+                wechsel = _parse_date(data.get(CONF_PREIS_AENDERUNG_DATUM))
+                preis_neu = _f(data.get(CONF_ARBEITSPREIS_NEU))
+                ende_prognose = ende if ende is not None else beginn + timedelta(days=365)
+                wechsel_ok = bool(
+                    wechsel is not None
+                    and preis_neu is not None
+                    and sparte in (SPARTE_ELECTRICITY, GAS_SPARTE)
+                    and not data.get(CONF_TIERED)
+                    and autark is None
+                    and prognose_preis is None
+                    and arbeitspreis is not None
+                    and arbeitspreis == _f(data.get(CONF_ARBEITSPREIS))  # kein dynamischer Tarif
+                    and heute < wechsel < ende_prognose
+                )
+                if (
+                    (data.get(CONF_PROGNOSE_METHODE) not in (None, "", PROGNOSE_LINEAR) or wechsel_ok)
+                    and autark is None
+                    and verbrauch_sensor
+                    and verbrauch_bisher is not None
+                    and verbrauch_hochgerechnet is not None
+                ):
+                    preis_basis = (
+                        prognose_preis
+                        if prognose_preis is not None
+                        else (arbeitspreis_gesamt_wasser if sparte == WASSER_SPARTE and arbeitspreis_gesamt_wasser is not None else arbeitspreis)
+                    )
+                    sensoren = [verbrauch_sensor]
+                    if sparte == SPARTE_ELECTRICITY_HT_NT and data.get(CONF_VERBRAUCH_SENSOR_NT):
+                        sensoren.append(data[CONF_VERBRAUCH_SENSOR_NT])
+                    if sparte == WASSER_SPARTE and data.get(CONF_AUSSENZAEHLER):
+                        sensoren = []  # Garten und Pool verteilen sich anders als der Hauptzaehler: nach Tagen
+                    prognose_monate = await self._prognose_monate(
+                        data, beginn, heute, ende, sensoren, verbrauch_bisher, verbrauch_hochgerechnet,
+                        prognose_verwendet, profil_liste, preis_basis,
+                        wechsel if wechsel_ok else None, preis_neu if wechsel_ok else None,
+                        (brennwert * zustandszahl) if (sparte == GAS_SPARTE and brennwert and zustandszahl) else 1.0,
+                    )
+                    if prognose_monate is not None and wechsel_ok and prognose_monate["preis_gemischt"] is not None:
+                        prognose_preis = prognose_monate["preis_gemischt"]
+                        prognose_wechsel = {
+                            "datum": wechsel.isoformat(),
+                            "arbeitspreis_neu": preis_neu,
+                            "arbeitspreis_gemischt": prognose_preis,
+                        }
                 # Bei Gas: m³ hochgerechnet → kWh
                 if sparte == GAS_SPARTE and brennwert and zustandszahl:
                     verbrauch_kwh_real = round(
@@ -2309,6 +2878,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 ap_linear = ap_real
                 if autark is not None and autark["preis"] is not None:
                     ap_real = autark["preis"]  # the mix of the tariffs shifts with the season
+                if prognose_preis is not None:
+                    ap_real = prognose_preis  # Prognose aus der Historie: der Mischpreis verschiebt sich mit der Saison
                 if ap_real is not None:
                     # verbrauch_kwh_real ist bereits auf die gesamte
                     # Vertragslaufzeit hochgerechnet (s.o.), braucht
@@ -2333,12 +2904,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             + abschlag * (laufzeit_monate - _monate_bisher),
                             2,
                         )
+                        # ein Uebertrag aus der Vorlaufzeit (Saldo mitgenommen) schreibt den Stand fort
+                        uebertrag = _uebertrag_summe(data, beginn, heute)
                         prognose_real = round(
-                            abschlag_gesamt - geschaetzte_kosten_real, 2
+                            abschlag_gesamt - geschaetzte_kosten_real + uebertrag, 2
                         )
                         if autark is not None and ap_linear is not None:
                             prognose_ohne_autarkie = round(
-                                abschlag_gesamt - (verbrauch_linear * ap_linear + (grundpreis or 0) * laufzeit_monate), 2
+                                abschlag_gesamt - (verbrauch_linear * ap_linear + (grundpreis or 0) * laufzeit_monate) + uebertrag, 2
                             )
                     # Abschlags-Anpassung fuer den REST des laufenden
                     # Vertrags: was muesste der Abschlag ab jetzt sein,
@@ -2352,13 +2925,24 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                                 abschlag, vergangene_monate_hier, beginn, data
                             )
                             abschlag_anpassung_empfohlen = round(
-                                (geschaetzte_kosten_real - abschlag_bisher_gezahlt)
+                                (geschaetzte_kosten_real - abschlag_bisher_gezahlt - _uebertrag_summe(data, beginn, heute))
                                 / restlaufzeit_monate,
                                 2,
                             )
                             abschlag_kurz_vor_ende = restlaufzeit_monate < ABSCHLAG_SPAET_MONATE
                     if laufzeit_monate and laufzeit_monate > 0 and geschaetzte_kosten_real is not None:
                         abschlag_naechste_laufzeit = round(max(0.0, geschaetzte_kosten_real / laufzeit_monate), 2)
+                    # Vertrag ohne Ende, das erste Jahr ist vorbei: es gibt keine Restlaufzeit mehr, auf die sich der
+                    # Abschlag verteilen liesse, der Vertrag laeuft aber weiter. Empfohlen wird dann der Abschlag,
+                    # der zu den Kosten eines Jahres passt (rollierendes Jahr).
+                    if (
+                        abschlag is not None
+                        and ende is None
+                        and abschlag_anpassung_empfohlen is None
+                        and abschlag_naechste_laufzeit is not None
+                        and vergangene_tage / 30.44 >= laufzeit_monate
+                    ):
+                        abschlag_anpassung_empfohlen = abschlag_naechste_laufzeit
 
         einmal_liste, einmal_gesamt, einmal_laufend = _einmal_summen(data, beginn, heute)
 
@@ -2540,6 +3124,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "verbrauch_pv_gedeckt_bisher": autark["pv_bisher"] if autark is not None else None,
             "verbrauch_pv_gedeckt_hochgerechnet": autark["pv_hochgerechnet"] if autark is not None else None,
             "prognose_ohne_autarkie": prognose_ohne_autarkie,
+            # Prognose-Methode: die gewaehlte, die tatsaechlich verwendete (Rueckfall auf linear) und was dazu gehoert
+            "prognose_methode": data.get(CONF_PROGNOSE_METHODE) or PROGNOSE_LINEAR,
+            "prognose_methode_verwendet": prognose_verwendet,
+            "prognose_linear": prognose_linear,
+            "verbrauch_rollierend": verbrauch_rollierend,
+            "prognose_historie": prognose_historie,
+            "prognose_profil": prognose_profil,
+            "prognose_monate": prognose_monate["monate"] if prognose_monate else None,
+            "prognose_verteilung": prognose_monate["verteilung"] if prognose_monate else None,
+            "prognose_preiswechsel": prognose_wechsel,
             "aussenzaehler": aussen.get("liste") or [],
             "garten_verbrauch": aussen.get("garten_verbrauch"),
             "garten_kosten": aussen.get("garten_kosten"),
@@ -2561,6 +3155,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_KUNDENNUMMER: data.get(CONF_KUNDENNUMMER),
             CONF_TARIF: data.get(CONF_TARIF),
             CONF_ICON: data.get(CONF_ICON) or None,
+            CONF_GRUPPE: str(data.get(CONF_GRUPPE) or "").strip()[:60] or None,
             CONF_ARBEITSPREIS: arbeitspreis,
             CONF_ARBEITSPREIS_SENSOR: arbeitspreis_sensor,
             CONF_ARBEITSPREIS_AUFSCHLAG: arbeitspreis_aufschlag,
@@ -2622,6 +3217,11 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 {"ab": tag.isoformat(), "betrag": round(betrag, 6), "betrag_je_zahlung": round(betrag * ZAHLWEISE_MONATE[zahlweise], 2)}
                 for tag, betrag in ([] if ohne_abschlag else abschlag_plan(data))
             ],
+            "abschlag_geplant": (
+                {"ab": geplant[0].isoformat(), "betrag_je_zahlung": round(geplant[1] * ZAHLWEISE_MONATE[zahlweise], 2)}
+                if (geplant := abschlag_geplant(data)) and not ohne_abschlag
+                else None
+            ),
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,

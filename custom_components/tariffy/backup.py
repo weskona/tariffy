@@ -30,7 +30,7 @@ from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
 from . import const
-from .const import BASIS_FELDER, CONF_SPARTE, DOMAIN, NEXT_PREFIX, SPARTEN
+from .const import BASIS_FELDER, CONF_SALDO_UEBERNEHMEN, CONF_SPARTE, DOMAIN, NEXT_PREFIX, SPARTEN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ DELETED_DAYS = 30
 ALLOWED_DATA = frozenset(
     value for name, value in vars(const).items() if name.startswith("CONF_") and isinstance(value, str)
 )
-ALLOWED_OPTIONS = frozenset(NEXT_PREFIX + field for field in BASIS_FELDER)
+ALLOWED_OPTIONS = frozenset(NEXT_PREFIX + field for field in (*BASIS_FELDER, CONF_SALDO_UEBERNEHMEN))
 
 
 class BackupError(ValueError):

@@ -102,9 +102,48 @@ Guthaben/Nachzahlung (Vertragsende) = Abschläge über Laufzeit − Geschätzte 
 ```
 
 - Die Tage der Vertragslaufzeit sind Vertragsende minus Vertragsbeginn, ohne Vertragsende 365.
+- In den **ersten 14 Tagen** einer Laufzeit zählt der laufende Tag anteilig mit (der Verbrauch reicht ja bis jetzt). Sonst wäre die Hochrechnung dort viel zu hoch und würde im Lauf des Tages ansteigen. Danach zählen wie gewohnt die ganzen vergangenen Tage.
 - Ist die [PV-Autarkie](PV-Autarkie) eingeschaltet und berechenbar, ersetzt der angepasste Netzbezug die lineare Hochrechnung. Das Attribut `prognose_ohne_autarkie` am Sensor zeigt die Prognose ohne diese Anpassung.
-- **Einmalposten** gehen **nicht** in die Prognose ein. Sie ist reine Verbrauchsrechnung.
+- **Einmalposten** gehen **nicht** in die Prognose ein. Sie ist reine Verbrauchsrechnung. Eine Ausnahme ist der **Übertrag aus der Vorlaufzeit** (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen)): Er schreibt den Stand der Abrechnung fort und zählt in der Prognose mit. Dasselbe erreichst Du bei einem von Hand gebuchten Posten mit dem Häkchen **In die Prognose einrechnen**.
 - Die Hochrechnung gibt es erst ab dem zweiten Vertragstag und mit einem Verbrauch über null.
+
+### Prognose aus der Zähler-Historie (optional)
+
+Die Prognose rechnet standardmäßig **linear**. Bei **Strom** und **Gas** mit Verbrauchssensor kannst Du im Vertragsformular bei **Prognose-Methode** die Option **Aus der Zähler-Historie des Vorjahres** wählen. Dann nimmt Tariffy den Rest der Laufzeit aus demselben Zeitraum des Vorjahres, angepasst daran, wie viel Du jetzt gegenüber damals verbrauchst:
+
+```
+Referenz bisher = Verbrauch von (Beginn − 1 Jahr) bis (heute − 1 Jahr)
+Referenz Rest   = Verbrauch von (heute − 1 Jahr) bis (Ende − 1 Jahr)
+k               = Verbrauch bisher ÷ Referenz bisher
+Gewicht w       = Referenz bisher ÷ (Referenz bisher + Referenz Rest)
+k_eff           = 1 + (k − 1) × w          (begrenzt auf 0,5 bis 2,0)
+Prognose        = Verbrauch bisher + Referenz Rest × k_eff
+```
+
+Das Gewicht dämpft den Faktor: Am Anfang einer Laufzeit hat Tariffy erst einen kleinen Teil des Jahresverbrauchs gesehen, deshalb zählt das Vorjahr mehr. Je mehr vom Jahr bekannt ist, desto mehr zählt der aktuelle Verbrauch. Eine Übersicht mit Rückfall-Regeln, Monatsliste und Preisänderung steht auf [Prognose](Prognose). Alles, was auf der Prognose beruht (Kosten zum Vertragsende, Saldo, **Abschlag (Anpassung empfohlen)**), nutzt dann diesen Wert. Bisherige Kosten und Verbrauch ändern sich nicht.
+
+**Voraussetzungen und Rückfall:** Tariffy braucht die Langzeitstatistik Deines Verbrauchssensors für den Referenzzeitraum (Anfang, Mitte und Ende des Fensters im Vorjahr). Fehlt sie, ist der Zähler jünger als ein Jahr, hat er im Vorjahr nichts gezählt, reicht die Laufzeit über ein Jahr hinaus oder ist die Laufzeit ohne Ende und älter als ein Jahr, bleibt es **automatisch bei der linearen Prognose**. Mit der **PV-Autarkie** zusammen gilt die PV-Autarkie. 
+
+**Hoch-/Niedertarif:** Tariffy rechnet jedes Register (Hochtarif und Niedertarif) für sich und addiert die Ergebnisse. Beide Register brauchen Statistik; fehlt sie bei einem, bleibt es bei der linearen Prognose. Der Mischpreis für die Kosten zum Vertragsende folgt dann dem **prognostizierten** Verhältnis von Hoch- zu Niedertarif und nicht dem bisher gemessenen. Dadurch kann sich der Preis in der Prognose leicht verschieben.
+
+**Wasser:** Der Hauptzähler wird wie oben prognostiziert. Hast Du **Außenzähler** (Garten, Pool), prognostiziert Tariffy jeden Außenzähler mit seiner eigenen Historie (in Liter, wenn der Zähler Liter meldet, wird umgerechnet). Hat ein Außenzähler keine Statistik, wird nur er linear hochgerechnet. Das Gartenwasser wird nicht als Abwasser berechnet; der Preis in der Prognose gewichtet Abwasser- und Gartenanteil entsprechend. Fehlt die Statistik des Hauptzählers, bleibt es bei der linearen Prognose.
+
+Am Sensor **Guthaben/Nachzahlung zum Vertragsende** erscheinen mit der Option die Attribute `prognose_methode_verwendet` (`historie` oder `linear` bei Rückfall), `prognose_linear` (die lineare Prognose zum Vergleich) und `prognose_historie` (Faktor `k`, gedämpfter Faktor `k_eff`, Referenzwerte und Referenzzeitraum). Ohne die Option ändert sich nichts. Die Standardeinstellung ist **Linear**, bestehende Verträge bleiben unverändert.
+
+#### Mittel aus zwei oder drei Jahren
+
+Bei **Mittel der letzten zwei Jahre** oder **Mittel der letzten drei Jahre** rechnet Tariffy dieselben Referenzzeiträume für jedes der Vorjahre und nimmt aus **bisher** und **Rest** den Durchschnitt. Das glättet ein einzelnes Ausreißerjahr. Es zählen nur Jahre mit vollständiger Statistik und gezähltem Verbrauch; mindestens ein Jahr muss brauchbar sein, sonst bleibt es bei der linearen Prognose. Wie viele Jahre eingeflossen sind, steht im Attribut `prognose_historie.jahre`. Mit nur einem brauchbaren Jahr entspricht das Ergebnis der einfachen Historien-Methode.
+
+#### Jahresverbrauch mit Monatsprofil (ohne Statistik)
+
+Für Verträge ohne Langzeitstatistik (neuer Zähler, kein Recorder-Verlauf) gibt es **Jahresverbrauch mit Monatsprofil**. Tariffy verteilt den eingetragenen **Jahresverbrauch** nach einem Profil auf die zwölf Monate. Die Referenzen für „bisher“ und „Rest“ kommen dann aus dem Profil statt aus der Statistik; die gedämpfte Rechnung ist dieselbe:
+
+```
+Referenz bisher = Jahresverbrauch × Profil-Anteil (Vertragsbeginn bis heute)
+Referenz Rest   = Jahresverbrauch × Profil-Anteil (heute bis Vertragsende)
+```
+
+Innerhalb eines Monats zählt jeder Tag gleich. Ohne eigene Werte gilt ein **Standardprofil**: Strom als Haushalt (leicht mehr im Winter), Gas als Heizgas (stark im Winter) und Wasser ohne Garten (fast gleichmäßig). Im Feld **Eigene Monatsanteile (%)** kannst Du zwölf eigene Werte für Januar bis Dezember eintragen, zum Beispiel `17 15 12 7 4 2,5 2 2 3,5 8 12,5 14,5`; sie müssen nicht 100 ergeben. Ohne **Jahresverbrauch** bleibt es bei der linearen Prognose. Das Monatsprofil gilt für Strom, Gas und Wasser ohne Außenzähler; bei Hoch-/Niedertarif und bei Wasser mit Außenzählern bleibt es bei linear, ebenso mit PV-Autarkie. Das Attribut `prognose_profil` am Sensor **Guthaben/Nachzahlung zum Vertragsende** zeigt die Referenzen und ob das eigene oder das Standardprofil galt.
 
 ## Empfohlener Abschlag
 
@@ -129,6 +168,8 @@ Abschlag (Empfohlen) = (Verbrauch letzte Laufzeit × Arbeitspreis + Grundpreis �
 `Monate` ist die tatsächliche Dauer der abgelaufenen Laufzeit (12 bei älteren, früher eingefrorenen Werten). Bei Gas wird der Verbrauch mit Brennwert × Zustandszahl in kWh umgerechnet. Arbeitspreis und Grundpreis sind die des neuen Vertrags. Die Attribute des Sensors sind `verbrauch_letzte_laufzeit`, `verbrauch_letzte_laufzeit_monate`, `aktueller_abschlag` und `differenz`.
 
 Hat ein Vertrag beides, zeigt die Spalte **Empfohlen** im Panel den **Abschlag (Empfohlen)**.
+
+**Warum beide Empfehlungen verschieden sein können:** Die beiden Sensoren haben verschiedene Grundlagen. **Abschlag (Empfohlen)** rechnet mit dem **eingefrorenen Verbrauch der letzten Laufzeit** und den Preisen des neuen Vertrags. **Abschlag (Anpassung empfohlen)** rechnet mit der **Hochrechnung der laufenden Laufzeit**, also dem Verbrauch bisher auf die ganze Laufzeit hochgerechnet, und zieht den schon gezahlten Abschlag ab. Die Hochrechnung ist **linear**: Sie nimmt an, dass der Verbrauch gleichmäßig über die Laufzeit verteilt ist. Bei Verbrauch, der stark von der Jahreszeit abhängt (Heizgas, Strom im Winter, Wasser mit Gartenzähler), liegt sie am Anfang einer Laufzeit deshalb oft weit daneben. Je mehr Tage vergangen sind, desto näher kommt sie der Wirklichkeit. Eine saisonale Prognose aus dem Verbrauch desselben Zeitraums im Vorjahr gibt es als Option für Strom und Gas, siehe [Prognose aus der Zähler-Historie](#prognose-aus-der-zähler-historie-optional); ohne sie bleibt es bei der linearen Rechnung.
 
 ## Warnung bei zu niedrigem Abschlag
 

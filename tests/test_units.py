@@ -93,3 +93,14 @@ async def test_an_old_term_is_worked_out_in_kwh_for_a_wh_meter(contract, hass):
             hass, entry, {"beginn": "2024-01-01", "ende": "2024-12-31", "arbeitspreis": 0.30, "abschlag": 90.0}
         )
     assert result["values"]["verbrauch"] == pytest.approx(3200.0)  # kWh, not 3,200,000
+
+
+async def test_a_gas_contract_without_a_sensor_names_the_unit_chosen_in_its_settings(contract, hass):
+    from custom_components.tariffy import panel
+
+    gas = {**STROM, "sparte": "gas", "verbrauch_sensor": None, "gas_einheit": "kWh"}
+    gas.pop("verbrauch_sensor")
+    entry, _ = await contract.setup(gas, today=TODAY)
+    assert panel.contract_payload(hass, entry)["verbrauch_einheit"] == "kWh"
+    hass.config_entries.async_update_entry(entry, data={**entry.data, "gas_einheit": "m³"})
+    assert panel.contract_payload(hass, entry)["verbrauch_einheit"] == "m³"

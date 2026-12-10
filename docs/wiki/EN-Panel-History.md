@@ -7,6 +7,7 @@ The **History** tab shows what used to be: the **earlier terms** of every contra
 **Contents:**
 - [What the tab shows](#what-the-tab-shows)
 - [Earlier terms](#earlier-terms)
+- [Price development of metered contracts](#price-development-of-metered-contracts)
 - [Archived contracts](#archived-contracts)
 - [Add an old contract](#add-an-old-contract)
 - [Total cost](#total-cost)
@@ -31,6 +32,15 @@ When the next contract takes over on its planned date, Tariffy replaces the cont
 - At most 50 terms per contract are kept.
 - Customer and meter numbers are not part of them.
 - The colour of the **Balance** shows the direction: green is credit (+37.50 €), red is balance due (−146.20 €).
+
+## Price development of metered contracts
+
+For **electricity, electricity HT/NT, gas and water** the history also shows the **price per unit** and has a switch **By term | By calendar year** at the top.
+
+- **By term:** Each term shows its period, the **price per unit** (for water with the wastewater price below it, for HT/NT with high and low tariff), the **base price**, the cost, the consumption, the instalment and the balance. The **running term** is the top row, marked "running". So you see in one table how price, consumption and cost developed from term to term.
+- **By calendar year:** One row per year with the **average price per unit** (weighted by consumption), the consumption and the cost. A term over New Year counts **in part by days** in each of the two years, as in the cost chart, and is marked "≈". For water, where the term is mostly the calendar year, both are almost the same.
+- **Wastewater price and low tariff:** Tariffy only stores both for terms that enter the history after this update. For older terms the value stays empty. Missing values of older terms are left out in the year view.
+- **Long-term statistics:** The price sensors (unit price, base price, wastewater price) have `state_class: measurement`. Home Assistant keeps long-term statistics for them, which you can draw as a curve with the **Statistics graph** card, for example.
 
 ## Archived contracts
 

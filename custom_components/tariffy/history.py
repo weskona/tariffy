@@ -25,6 +25,7 @@ from . import coordinator as coord
 from .const import (
     ABSCHLAG_VERLAUF_MAX,
     CONF_ABSCHLAG,
+    CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ANBIETER,
     CONF_ARBEITSPREIS,
@@ -57,6 +58,7 @@ from .const import (
     METERED_SPARTEN,
     WASSER_SPARTE,
     ZAHLWEISE_MONATE,
+    UEBERTRAG_KENNZEICHEN,
 )
 
 METERED = METERED_SPARTEN
@@ -256,6 +258,9 @@ async def async_save_term(
         old = historie[index]
         if old.get("archiviert"):  # die Markierung des Archivierens bleibt erhalten
             term["archiviert"] = True
+        for key in ("arbeitspreis_abwasser", "arbeitspreis_nt"):  # Preise, die der Dialog nicht kennt, bleiben
+            if old.get(key) is not None and key not in term:
+                term[key] = old[key]
         historie[index] = term
     else:
         if len(historie) >= HISTORIE_MAX:
@@ -286,6 +291,7 @@ _RENEW_RESET = (
     "_abschlag_ab_datum",
     "_abschlag_vorheriger_wert",
     CONF_ABSCHLAG_VERLAUF,  # der Verlauf gehoert zur alten Laufzeit
+    CONF_ABSCHLAG_GEPLANT,
     "_abschlag_warnung_bestaetigt",
     "_abschlag_warnung_notify_gesendet",
     CONF_ARCHIVIERT,
@@ -451,6 +457,33 @@ def save_abschlag_verlauf(hass: HomeAssistant, entry: ConfigEntry, rows: Any) ->
     hass.config_entries.async_update_entry(entry, data=data)
 
 
+def save_abschlag_geplant(hass: HomeAssistant, entry: ConfigEntry, row: Any) -> None:
+    """Merkt eine geplante Aenderung des Abschlags (Datum in der Zukunft, Betrag je Zahlung); leer entfernt sie.
+    Der Coordinator uebernimmt sie am Stichtag (siehe coordinator.abschlag_geplant_anwenden)."""
+    data = dict(entry.data)
+    if not row:
+        data.pop(CONF_ABSCHLAG_GEPLANT, None)
+        hass.config_entries.async_update_entry(entry, data=data)
+        return
+    abschlag = coord._f(data.get(CONF_ABSCHLAG))
+    if data.get(CONF_SPARTE) == SPARTE_LOAN or not abschlag or abschlag <= 0:
+        raise HistoryError("not_available")
+    if not isinstance(row, dict):
+        raise HistoryError("invalid_dates")
+    try:
+        tag = date.fromisoformat(str(row.get("ab")))
+    except ValueError as err:
+        raise HistoryError("invalid_dates") from err
+    ende = coord._parse_date(data.get(CONF_ENDE))
+    if tag <= dt_util.now().date() or (ende is not None and tag > ende):
+        raise HistoryError("invalid_dates")  # nur in der Zukunft und vor dem Vertragsende
+    betrag = _number(row.get("betrag"), "abschlag")
+    if betrag is None or betrag <= 0:
+        raise HistoryError("invalid_abschlag")
+    data[CONF_ABSCHLAG_GEPLANT] = {"ab": tag.isoformat(), "betrag": round(betrag / _intervall(entry), 6)}
+    hass.config_entries.async_update_entry(entry, data=data)
+
+
 # ------------------------------------------------------------ Einmalposten
 def _einmal_posten(values: dict[str, Any]) -> dict[str, Any]:
     bezeichnung = str(values.get("bezeichnung") or "").strip()[:100]
@@ -467,7 +500,12 @@ def _einmal_posten(values: dict[str, Any]) -> dict[str, Any]:
             datum = date.fromisoformat(str(datum)).isoformat()
         except ValueError as err:
             raise HistoryError("invalid_dates") from err
-    return {"bezeichnung": bezeichnung, "betrag": round(betrag, 2), "datum": datum}
+    posten = {"bezeichnung": bezeichnung, "betrag": round(betrag, 2), "datum": datum}
+    if values.get("uebertrag"):
+        # ein Uebertrag (z. B. ein Guthaben aus dem Vorvertrag) zaehlt in der Prognose zum Vertragsende mit
+        # und nicht in den Gesamtkosten, siehe coordinator._einmal_summen()
+        posten[UEBERTRAG_KENNZEICHEN] = True
+    return posten
 
 
 def save_einmal(

@@ -7,6 +7,7 @@ Diese Seite erklärt zwei Werkzeuge im Panel, mit denen Du die Zahlen eines Vert
 **Inhalt:**
 - [Wann Du den Abschlagsverlauf brauchst](#wann-du-den-abschlagsverlauf-brauchst)
 - [Gezahlte Abschläge eintragen](#gezahlte-abschläge-eintragen)
+- [Eine Preiserhöhung vorab eintragen](#eine-preiserhöhung-vorab-eintragen)
 - [Wie Tariffy den Verlauf rechnet](#wie-tariffy-den-verlauf-rechnet)
 - [Frühere Laufzeiten](#frühere-laufzeiten)
 - [Einmalposten](#einmalposten)
@@ -53,6 +54,18 @@ Gespeichert werden nur die Zahlungen, bei denen sich der Betrag ändert. Jeder E
 
 > **Gut zu wissen:** Ändert sich der Abschlag später im Vertragsformular und es gibt schon einen Verlauf, hängt Tariffy einen neuen Eintrag mit dem heutigen Datum an. Bei einer Änderung am selben Tag ersetzt sie den letzten Eintrag.
 
+## Eine Preiserhöhung vorab eintragen
+
+Hat Dein Anbieter eine Erhöhung angekündigt (zum Beispiel „ab 12.01.2027 statt 33,49 € jetzt 35,49 €“), trägst Du sie jetzt schon ein, damit Du sie nicht vergisst:
+
+1. Öffne im Block **Gezahlte Abschläge** den Knopf **Änderung planen**.
+2. Trage bei **Ab** den Tag ein (er muss in der Zukunft und vor dem Vertragsende liegen) und den neuen **Betrag** je Zahlung.
+3. Speichere. Im Block steht jetzt eine Zeile mit **Ab** und dem Datum und dem Wort **geplant**.
+
+Bis zu diesem Tag ändert sich **nichts**: Abschlag, Kosten und Prognose bleiben wie sie sind. Am Stichtag übernimmt Tariffy den neuen Betrag von selbst, rechnet die Zahlungen davor mit dem alten Betrag und die ab dem Stichtag mit dem neuen. Das gilt auch, wenn Home Assistant den Tag erst später bemerkt. Mit **Geplante Änderung bearbeiten** änderst Du den Plan, mit **Plan entfernen** löschst Du ihn.
+
+Das ist **kein Folgevertrag**: Der Vertrag läuft weiter, nur der Betrag ändert sich. Es gibt immer höchstens eine geplante Änderung. Ein Wechsel auf einen Folgevertrag nimmt sie nicht mit.
+
 ## Wie Tariffy den Verlauf rechnet
 
 - **Verbrauchsverträge:** Jeder Betrag gilt für die Monate zwischen seinem Datum und dem nächsten Eintrag (Tage ÷ 30,44). Vor dem ersten Eintrag gilt dessen Betrag. Ab dem letzten Eintrag gilt der aktuelle Abschlag. Einträge, die noch nicht erreicht sind, zählen nicht.
@@ -80,7 +93,8 @@ Ein **Einmalposten** ist ein Betrag, der nicht zum monatlichen Abschlag gehört:
 3. Im Dialog **Einmalposten hinzufügen** füllst Du aus:
    - **Bezeichnung** (höchstens 100 Zeichen),
    - **Betrag (+ Gutschrift, − Rechnung)**: positiv für eine Gutschrift, negativ für eine Rechnung, nicht null,
-   - **Datum** (freiwillig).
+   - **Datum** (freiwillig),
+   - **In die Prognose einrechnen (zum Beispiel ein übertragenes Guthaben)** (Häkchen, freiwillig), siehe unten.
 4. Klicke auf **Speichern**.
 
 Mit dem Stift in der Zeile (**Posten bearbeiten**) änderst Du einen Posten, im Dialog gibt es dazu **Posten löschen** mit der Rückfrage **Diesen Posten löschen?** und **Ja, löschen**. Pro Vertrag sind bis zu 50 Posten möglich.
@@ -103,9 +117,13 @@ Was ein Einmalposten verändert:
 | **Guthaben/Nachzahlung (Bisher)** (Saldo heute) | plus die Summe der Posten der laufenden Laufzeit |
 | **Kosten gesamt** (im Panel) | minus die Summe aller Posten: ein Bonus senkt, eine Rechnung erhöht die Gesamtkosten |
 | **Kosten (Bisher)** | unverändert |
-| **Guthaben/Nachzahlung (Vertragsende)** und Abschlag-Warnung | unverändert: Sie bleiben reine Verbrauchsrechnung |
+| **Guthaben/Nachzahlung (Vertragsende)** und Abschlag-Warnung | unverändert: Sie bleiben reine Verbrauchsrechnung. **Ausnahme:** ein Posten mit dem Häkchen **In die Prognose einrechnen** |
 
-Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifwechsel bleiben sie erhalten. Bei mehr als einem Posten zeigt der Block eine Zeile **Saldo** mit der Summe. Ein Streaming-Vertrag zeigt den Block erst, wenn er schon Posten hat.
+**Das Häkchen „In die Prognose einrechnen"** ist für ein Guthaben oder eine Nachzahlung gedacht, die Du aus einem früheren Vertrag mitnimmst (zum Beispiel, wenn Du nur den Preis ändern musstest und dafür einen Folgevertrag angelegt hast). Ein so gekennzeichneter Posten zählt zusätzlich in der **Prognose zum Vertragsende** und in der **Abschlag-Anpassung**, damit dort keine Nachzahlung steht, die Dein Guthaben nicht kennt. Er zählt **nicht** in die Kosten gesamt, denn er ist weder Bonus noch Rechnung. Genau so einen Posten legt auch der Haken **Guthaben / Nachzahlung der Vorlaufzeit übernehmen** beim Wechsel an, siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel#guthaben-oder-nachzahlung-mitnehmen).
+
+Hast Du den Saldo einer Laufzeit in die nächste übernommen, trägt die Zeile der abgeschlossenen Laufzeit in der Historie den Hinweis „→ in die nächste Laufzeit übertragen“. Der Betrag steht dann in dieser Laufzeit als Protokoll und im laufenden Vertrag als Übertrag-Posten; zählst Du die Salden der Tabelle zusammen, zählst Du ihn doppelt. Das ist nur eine Anzeige.
+
+Einmalposten gehören zum **Vertrag**, nicht zu einer Laufzeit. Bei einem Tarifwechsel bleiben sie erhalten. Bei mehr als einem Posten zeigt der Block eine Zeile **Summe über alle Laufzeiten** (ohne den automatischen Übertrag). Ein Posten mit einem Datum vor dem Beginn der laufenden Laufzeit trägt den Zusatz „frühere Laufzeit“; er zählt nur in den Kosten über alle Laufzeiten, nicht im Saldo des laufenden Vertrags. Auch ein Streaming-Vertrag hat den Block, zum Beispiel für erhaltenes Cashback (als Gutschrift mit positivem Betrag).
 
 ## Beispiel
 
@@ -119,7 +137,7 @@ Der Vertrag Strom Haus aus den Beispieldaten des Panels (Stichtag 12.07.2026) ha
 |---|---|---|
 | Wechselbonus | 15.01.2026 | +80,00 € |
 | Honorar Makler | 20.01.2026 | −25,00 € |
-| **Saldo** | | **+55,00 €** |
+| **Summe über alle Laufzeiten** | | **+55,00 €** |
 
 ```
 Gezahlt bisher                            =  252,30 €
