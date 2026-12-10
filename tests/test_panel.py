@@ -577,3 +577,36 @@ class TestGlowSidebarName:
         await contract.setup(STROM, **GOLDEN)
         assert (await self._set(client, glow_title="Finanzen"))["success"] is False
         assert self._title(hass) == "Tariffy Glow"
+
+    async def test_two_quick_changes_do_not_overwrite_each_other(self, frontend_env, contract, hass, hass_ws_client):
+        from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
+
+        hass.data[DATA_EXTRA_MODULE_URL] = UrlManager(lambda *_: None, [])
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
+        client = await hass_ws_client()
+        await contract.setup(STROM, **GOLDEN)
+        # both calls are on the wire before either answer is read
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_card": True})
+        await client.send_json_auto_id({"type": "tariffy/settings_set", "glow_title": "Haushalt"})
+        await client.receive_json()
+        await client.receive_json()
+        assert await panel.async_get_settings(hass) == {"glow_card": True, "glow_title": "Haushalt"}
+
+    async def test_a_name_that_cannot_be_registered_falls_back_to_the_default_name(
+        self, frontend_env, contract, hass, hass_ws_client
+    ):
+        from unittest.mock import patch
+
+        await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
+        client = await hass_ws_client()
+        await contract.setup(STROM, **GOLDEN)
+        real = panel.panel_custom.async_register_panel
+
+        async def flaky(hass_, **kwargs):
+            if kwargs["sidebar_title"] == "Haushalt":
+                raise ValueError("boom")
+            return await real(hass_, **kwargs)
+
+        with patch.object(panel.panel_custom, "async_register_panel", flaky):
+            assert (await self._set(client, glow_title="Haushalt"))["success"] is True
+        assert self._title(hass) == "Tariffy Glow"  # the entry did not vanish

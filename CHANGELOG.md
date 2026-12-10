@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.6] - 2026-12-10
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Glow settings: no wrong state after a failed read.** If the state of the dashboard card and the sidebar name cannot be read (for example a dropped connection), the settings now show the error with a button *Try again* and keep the switch and the name field disabled. Before, they showed "off" and an empty name, and saving then could overwrite the stored name (card version 0.24.2).
+- **Switching the card and renaming the sidebar entry at the same moment can no longer overwrite each other.** Changes to the settings are now processed one after the other.
+- **If the new sidebar name cannot be registered, the entry stays.** Home Assistant used to be left without the Tariffy Glow entry until the next restart; now it falls back to the default name "Tariffy Glow" and logs a warning.
+- Outdated comments in the card (storage path of the old stand-alone card, a licence file that is not in the repository) corrected. No change in behaviour.
+
 ## [1.33.5-rc.5] - 2026-12-10
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
