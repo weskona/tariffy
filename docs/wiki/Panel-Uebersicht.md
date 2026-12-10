@@ -151,3 +151,7 @@ Die Glow-Karte ist Teil von Tariffy (übernommen aus dem Community-Projekt [glow
 ### Glow-Karte auf eigenen Dashboards (ab 1.33.5)
 
 Die Glow-Karte lässt sich auch als normale Dashboard-Karte ohne das Panel nutzen: `type: custom:tariffy-glow`. Home Assistant kennt die Karte erst, wenn Tariffy sie lädt, deshalb ist das eine Option, die **standardmäßig aus** ist. Ein Administrator schaltet sie in den Einstellungen von Tariffy Glow ein; sie wirkt nach dem nächsten Neuladen der Seite und lädt die Kartendatei (ca. 320 KB) solange sie an ist einmal pro Seite. Die Einstellung liegt in `.storage/tariffy.settings`. Das klassische Panel hat keinen solchen Schalter.
+
+### Eigener Name in der Seitenleiste (ab 1.33.5)
+
+Der Eintrag **Tariffy Glow** in der Seitenleiste kann einen eigenen Namen bekommen, zum Beispiel „Haushaltskosten“ oder „Finanzen“. Ein Administrator gibt ihn in den Einstellungen von Tariffy Glow ein (*Name in der Seitenleiste*). Er gilt für **alle** Benutzer, weil Home Assistant einen Seitenleisten-Eintrag für alle hat (jeder Benutzer kann Einträge nur ausblenden oder umsortieren), und er ändert nur die Beschriftung, nicht die Funktion. Leer lassen oder *Standard* drücken ergibt wieder „Tariffy Glow“. Das klassische Panel behält seinen Namen. Der Name liegt in `.storage/tariffy.settings`, höchstens 40 Zeichen reiner Text.

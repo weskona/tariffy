@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.5-rc.4] - 2026-12-10
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Added
+
+- **Own name for Tariffy Glow in the sidebar (#178), default unchanged.** An administrator can give the sidebar entry "Tariffy Glow" a name of their own, for example "Household costs", in the Tariffy Glow settings (new field *Name in the sidebar*, card version 0.24.0). The name applies to all users, because Home Assistant has one sidebar entry for everybody, and it changes only the label, not the function. Without an entry, or with *Default*, it stays "Tariffy Glow", so nothing changes for existing installations. The sidebar shows the new name after a page reload. The name is stored in `.storage/tariffy.settings` (at most 40 characters of plain text). The classic panel keeps its name.
+
 ## [1.33.5-rc.3] - 2026-12-10
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.

@@ -732,14 +732,23 @@ def _settings_store(hass: HomeAssistant) -> Store:
     return Store(hass, 1, SETTINGS_STORE_KEY)
 
 
+GLOW_TITLE_MAX = 40
+
+
+def _clean_title(value: Any) -> str:
+    """The sidebar name: plain text, one line, at most GLOW_TITLE_MAX characters; empty means the default."""
+    return " ".join(str(value or "").split())[:GLOW_TITLE_MAX]
+
+
 async def async_get_settings(hass: HomeAssistant) -> dict[str, Any]:
-    """The panel settings; everything is off until somebody switches it on."""
+    """The panel settings; everything is off or default until somebody changes it."""
     try:
         data = await _settings_store(hass).async_load()
     except Exception as err:  # noqa: BLE001 - a broken file means "defaults"
         _LOGGER.warning("Tariffy: settings could not be read (%s)", err)
         data = None
-    return {"glow_card": bool(isinstance(data, dict) and data.get("glow_card"))}
+    data = data if isinstance(data, dict) else {}
+    return {"glow_card": bool(data.get("glow_card")), "glow_title": _clean_title(data.get("glow_title"))}
 
 
 async def _card_url(hass: HomeAssistant) -> str:
@@ -767,17 +776,57 @@ async def ws_settings_get(hass: HomeAssistant, connection, msg: dict[str, Any]) 
     connection.send_result(msg["id"], await async_get_settings(hass))
 
 
+async def _register_glow(hass: HomeAssistant, state: dict[str, Any], *, rename: bool = False) -> None:
+    """Register the Glow panel under the name from the settings (or rename it). Never raises."""
+    try:
+        if rename:
+            if not state.get("glow"):
+                return  # no Glow panel registered (no frontend): nothing to rename
+            frontend.async_remove_panel(hass, GLOW_URL_PATH, warn_if_unknown=False)
+            state["glow"] = False
+        title = (await async_get_settings(hass))["glow_title"] or GLOW_TITLE
+        version = (await async_get_integration(hass, DOMAIN)).version
+        await panel_custom.async_register_panel(
+            hass,
+            frontend_url_path=GLOW_URL_PATH,
+            webcomponent_name=GLOW_ELEMENT,
+            sidebar_title=title,
+            sidebar_icon=GLOW_ICON,
+            module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
+            embed_iframe=False,
+            require_admin=False,
+        )
+        state["glow"] = True
+    except Exception as err:  # noqa: BLE001 - the second panel must not take the first one down
+        _LOGGER.warning("Tariffy: Glow panel could not be set up (%s)", err)
+
+
 @websocket_api.require_admin
 @websocket_api.websocket_command(
-    {vol.Required("type"): "tariffy/settings_set", vol.Required("glow_card"): bool}
+    {
+        vol.Required("type"): "tariffy/settings_set",
+        vol.Optional("glow_card"): bool,
+        vol.Optional("glow_title"): vol.All(str, vol.Length(max=200)),
+    }
 )
 @websocket_api.async_response
 async def ws_settings_set(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Switch the Glow card for dashboards on or off (takes effect on the next page load)."""
-    await _settings_store(hass).async_save({"glow_card": msg["glow_card"]})
+    """Change panel settings: the Glow card for dashboards (on the next page load) and the Glow sidebar name."""
+    if "glow_card" not in msg and "glow_title" not in msg:
+        connection.send_error(msg["id"], "invalid_format", "nothing to change")
+        return
+    current = await async_get_settings(hass)
+    new = dict(current)
+    if "glow_card" in msg:
+        new["glow_card"] = msg["glow_card"]
+    if "glow_title" in msg:
+        new["glow_title"] = _clean_title(msg["glow_title"])
+    await _settings_store(hass).async_save(new)
     state = hass.data.get(DATA_KEY)
     if state is not None:
-        await _apply_glow_card(hass, state, msg["glow_card"])
+        await _apply_glow_card(hass, state, new["glow_card"])
+        if new["glow_title"] != current["glow_title"]:
+            await _register_glow(hass, state, rename=True)
     connection.send_result(msg["id"], await async_get_settings(hass))
 
 
@@ -843,21 +892,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             state["panel"] = True
 
         if not state.get("glow"):
-            try:
-                version = (await async_get_integration(hass, DOMAIN)).version
-                await panel_custom.async_register_panel(
-                    hass,
-                    frontend_url_path=GLOW_URL_PATH,
-                    webcomponent_name=GLOW_ELEMENT,
-                    sidebar_title=GLOW_TITLE,
-                    sidebar_icon=GLOW_ICON,
-                    module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
-                    embed_iframe=False,
-                    require_admin=False,
-                )
-                state["glow"] = True
-            except Exception as err:  # noqa: BLE001 - the second panel must not take the first one down
-                _LOGGER.warning("Tariffy: Glow panel could not be set up (%s)", err)
+            await _register_glow(hass, state)
 
         if (await async_get_settings(hass))["glow_card"]:
             await _apply_glow_card(hass, state, True)

@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.5-rc.4] - 2026-12-10
+
+Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
+
+### Added
+
+- **Eigener Name für Tariffy Glow in der Seitenleiste (#178), Standard unverändert.** Ein Administrator kann dem Seitenleisten-Eintrag „Tariffy Glow“ in den Einstellungen von Tariffy Glow einen eigenen Namen geben, zum Beispiel „Haushaltskosten“ (neues Feld *Name in der Seitenleiste*, Kartenversion 0.24.0). Der Name gilt für alle Benutzer, weil Home Assistant einen Seitenleisten-Eintrag für alle hat, und er ändert nur die Beschriftung, nicht die Funktion. Ohne Eingabe oder mit *Standard* bleibt es bei „Tariffy Glow“, für bestehende Installationen ändert sich also nichts. Die Seitenleiste zeigt den neuen Namen nach dem Neuladen der Seite. Der Name liegt in `.storage/tariffy.settings` (höchstens 40 Zeichen reiner Text). Das klassische Panel behält seinen Namen.
+
 ## [1.33.5-rc.3] - 2026-12-10
 
 Release Candidate der nächsten Version. Bitte melde Probleme mit dem Fehlerformular und nenne genau diese Version.
