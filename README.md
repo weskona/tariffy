@@ -1,8 +1,5 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="custom_components/tariffy/brand/dark_logo@2x.png">
-    <img src="custom_components/tariffy/brand/logo@2x.png" alt="Tariffy" width="380">
-  </picture>
+  <img src="docs/brand/readme-logo@2x.png" alt="Tariffy" width="380">
 </h1>
 
 <p align="center"><b>Contract Management for Home Assistant</b><br>Vertragsverwaltung für Home Assistant</p>
