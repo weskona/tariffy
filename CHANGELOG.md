@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.2] - 2026-12-11
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the dialog for creating a new contract changes; nothing in your contracts, figures or sensors is touched.
+
+### Changed
+
+- **Creating a contract in the panel is now a step-by-step assistant for electricity, electricity HT/NT, gas and water.** **+ New contract** first asks for the category (tiles), then guides you through six steps: provider and tariff (with meter number, market location ID and the provider's contact data), contract terms (the end date and the reminder text are calculated for you), prices, consumption, and appearance and reminder. Required fields are marked and **Next** stays disabled until they are filled in; a hint warns (without blocking) if a contract with the same provider and tariff already exists. The reminder text uses the same rule as the integration: reminder date = end of the contract minus notice period minus the months you chose. The water outdoor meter is created together with the contract. The assistant uses the same form of Home Assistant in the background, so validation and saved values are unchanged; if Home Assistant reports an error, the assistant jumps to the page with the field. All other categories keep the previous dialog, with the category already selected. Editing contracts is unchanged for now.
+
 ## [1.34.0-rc.1] - 2026-12-11
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing changes in your contracts, figures or sensors unless you fill in the new fields.

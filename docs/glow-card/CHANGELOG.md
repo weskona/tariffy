@@ -2,6 +2,12 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.25.0]
+
+### Hinzugefügt
+- **Neuer Vertrag mit Assistent (Strom, Strom HT/NT, Gas, Wasser):** „+ Neuer Vertrag“ fragt zuerst nach der Sparte (Kacheln nach Gruppen) und führt dann in sechs Schritten durch das Anlegen: Anbieter und Tarif (mit Zähler- und Marktlokationsnummer, Kontaktdaten des Anbieters), Vertragskonditionen (Ende und Erinnerungstext werden berechnet), Preise, Verbrauch, Darstellung und Erinnerung. Das Formular von Home Assistant bleibt die Grundlage: der Assistent liest die Felder vorab aus einem Probe-Ablauf, der nichts speichert, und legt den Vertrag am Ende in einem echten Ablauf an. Meldet Home Assistant einen Fehler, springt der Assistent zur passenden Seite. Pflichtfelder sind markiert, ein Hinweis warnt (ohne zu sperren) vor einem schon vorhandenen Vertrag desselben Anbieters und Tarifs. Der Außenzähler beim Wasser wird gleich mit angelegt.
+- Alle anderen Sparten behalten das bisherige Formular; die Sparte ist dort nur vorausgewählt.
+
 ## [0.24.2]
 
 ### Behoben
