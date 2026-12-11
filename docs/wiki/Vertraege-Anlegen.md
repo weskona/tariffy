@@ -57,7 +57,13 @@ Die Auswahl **Sparte** bietet diese Einträge in dieser Reihenfolge an:
 | Sparte | ja | Siehe die Tabelle oben. |
 | Anbieter | ja | Name des Energieversorgers oder Anbieters. |
 | Kundennummer | nein | Deine Kundennummer aus den Vertragsunterlagen. |
+| Vertragsnummer | nein | Deine Vertragsnummer aus dem Vertrag oder der Bestätigung (bis 100 Zeichen). |
 | Tarifname | nein | Bezeichnung des Tarifs, zum Beispiel „Ökostrom Plus“. |
+| Kundenportal (Link) | nein | Link zum Kundenportal des Anbieters. Er muss mit `https://` beginnen; andere Links (zum Beispiel `http://`) lehnt das Formular ab. |
+| E-Mail-Adresse für die Kündigung | nein | An diese Adresse schickst Du die Kündigung. |
+| Postadresse für die Kündigung | nein | Anschrift für eine schriftliche Kündigung (mehrzeilig, bis 500 Zeichen). |
+| Telefon des Anbieters | nein | Telefonnummer des Anbieters (bis 50 Zeichen). |
+| Notiz | nein | Alles, was Du Dir zum Vertrag merken willst (bis 1000 Zeichen). |
 | Gruppe | nein | Freier Name (bis 60 Zeichen). Verträge mit demselben Gruppennamen werden im Tab **Kosten** des Panels in einer eigenen Tabelle zusammengerechnet, zum Beispiel die Teile einer Wasserrechnung. Die Verträge bleiben eigenständig. Leer = keine Gruppe. |
 | Icon | nein | Eigenes Icon des Vertrags, zum Beispiel `mdi:car`. Gilt im Panel und für die Sensoren des Vertrags (Sensoren mit Statussymbol wie Guthaben/Nachzahlung behalten ihres). Leer = das Icon der Sparte. |
 | Vertragsbeginn | nein | Datum, ab dem der Vertrag gilt. Ohne Beginn gibt es keine Verbrauchsmessung. |
@@ -66,6 +72,8 @@ Die Auswahl **Sparte** bietet diese Einträge in dieser Reihenfolge an:
 | Kündigungsfrist (Monate) | nein | Monate vor Vertragsende, bis zu denen die Kündigung vorliegen muss. Wenn eingetragen, bezieht sich die Erinnerung auf diese Frist statt auf das Vertragsende. |
 | Kündigung erinnern | ja | **Keine Erinnerung**, **1 Monat vorher** bis **4 Monate vorher** (Voreinstellung: 3 Monate). Bezieht sich auf das Vertragsende, mit eingetragener Kündigungsfrist auf deren Ablauf. |
 | Benachrichtigungs-Ziel (notify-Dienst) | nein | Home-Assistant-Benachrichtigungsdienst für die Erinnerung, zum Beispiel `mobile_app_iphone`. Das Feld erscheint nur, wenn Home Assistant mindestens einen notify-Dienst kennt; im Panel ist es ein Dropdown mit den vorhandenen Diensten, über „Anderer Wert (eintippen) ..." geht auch ein eigener Name. |
+
+Die fünf Felder Vertragsnummer bis Notiz sind **nur zur Dokumentation**: Tariffy rechnet nichts damit. Sie gelten für jede Sparte. Wie die Kundennummer sind sie persönliche Angaben: Das Panel zeigt sie nur Administratoren, und die Diagnose schwärzt sie.
 
 Ein Datumsfeld ist ein normaler Datumswähler, die Felder für Monate sind Zahlenfelder. Wie die Erinnerung genau abläuft, beschreibt [Vertragsende und Wechsel](Vertragsende-und-Wechsel).
 

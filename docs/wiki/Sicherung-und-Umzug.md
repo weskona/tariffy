@@ -30,7 +30,7 @@ Diese Seite zeigt, wie Du Deine Verträge in eine Datei sichern, aus ihr wiederh
 2. Klicke unter **Sicherung erstellen** auf **Sicherung herunterladen**.
 3. Dein Browser speichert die Datei `tariffy-backup-<Datum>.json`. Tariffy meldet „Sicherung heruntergeladen: n Verträge."
 
-> **Wichtig:** Die Datei enthält **persönliche Daten** (Kundennummer, Zählernummer, Marktlokation, Benachrichtigungsziel). Bewahre sie sicher auf und gib sie nicht weiter.
+> **Wichtig:** Die Datei enthält **persönliche Daten** (Kundennummer, Vertragsnummer, Zählernummer, Marktlokation, Kontaktdaten, Notiz, Benachrichtigungsziel). Bewahre sie sicher auf und gib sie nicht weiter.
 
 ## Aus einer Sicherung wiederherstellen
 
@@ -43,14 +43,14 @@ Die Regeln dahinter:
 
 - **Es werden nur fehlende Verträge angelegt.** „Vorhanden" heißt: gleicher **Name** und gleiche **Sparte**. Vorhandene Verträge werden **nie verändert**, auch nicht, wenn sich die Werte unterscheiden.
 - Kommt derselbe Vertrag zweimal in der Datei vor, wird er einmal angelegt.
-- Die Datei wird streng geprüft: nur bekannte Einstellungen, nur einfache Werte, höchstens 200 Verträge, jeder Text höchstens 2000 Zeichen. Das Panel nimmt Dateien bis 1 MB an („Die Datei ist zu groß." darüber). Ist die Datei kaputt („Das ist keine gültige Tariffy-Sicherung."), wird **nichts** angelegt, auch nicht die gültigen Verträge davor.
+- Die Datei wird streng geprüft: nur bekannte Einstellungen, nur einfache Werte, höchstens 200 Verträge, jeder Text höchstens 2000 Zeichen. Ein Kundenportal-Link, der nicht mit `https://` beginnt, und eine ungültige Kündigungs-E-Mail-Adresse werden beim Einlesen verworfen; der Rest des Vertrags wird trotzdem angelegt. Das Panel nimmt Dateien bis 1 MB an („Die Datei ist zu groß." darüber). Ist die Datei kaputt („Das ist keine gültige Tariffy-Sicherung."), wird **nichts** angelegt, auch nicht die gültigen Verträge davor.
 - Ein wiederhergestellter Vertrag ist ein **neuer Vertrag** mit neuen Sensoren und Buttons, aber denselben Daten wie vorher.
 
 ## Was in der Sicherung ist und was nicht
 
 **In der Sicherung** ist alles, was zum Vertrag gehört:
 
-- der Vertragsname und alle Einstellungen aus dem Vertragsformular, auch Kundennummer, Zählernummer, Marktlokation und Benachrichtigungsziel,
+- der Vertragsname und alle Einstellungen aus dem Vertragsformular, auch Kundennummer, Vertragsnummer, Zählernummer, Marktlokation, Kontaktdaten des Anbieters, Notiz und Benachrichtigungsziel,
 - die Historie, ein eventueller Archiv-Vermerk, Einmalposten, der Abschlagsverlauf und die Außenzähler,
 - der geplante Folgevertrag,
 - der interne Zustand, zum Beispiel bestätigte Erinnerungen und der eingefrorene Verbrauch der letzten Laufzeit.

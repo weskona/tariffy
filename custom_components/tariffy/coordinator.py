@@ -112,7 +112,9 @@ from .const import (
     CONF_ARBEITSPREIS_AUFSCHLAG,
     CONF_KOSTEN_STATISTIK,
     CONF_EINSPEISEVERGUETUNG,
+    CONF_JAHRESVERBRAUCH_HT,
     CONF_JAHRESVERBRAUCH_NACHT,
+    CONF_JAHRESVERBRAUCH_NT,
     CONF_JAHRESVERBRAUCH_TAG,
     CONF_TIER_LIMITS,
     CONF_TIER_PRICES,
@@ -2480,6 +2482,17 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if ohne_abschlag:
             abschlag = None
         verbrauch = _f(data.get(CONF_JAHRESVERBRAUCH))
+        # Zweitarif: Jahresverbrauch je Tarif (freiwillig). Ohne Gesamtwert gilt ihre Summe; ein
+        # eingetragener Gesamtwert bleibt wie bisher unveraendert.
+        verbrauch_ht = _f(data.get(CONF_JAHRESVERBRAUCH_HT))
+        verbrauch_nt = _f(data.get(CONF_JAHRESVERBRAUCH_NT))
+        if (
+            data.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT
+            and verbrauch is None
+            and verbrauch_ht is not None
+            and verbrauch_nt is not None
+        ):
+            verbrauch = round(verbrauch_ht + verbrauch_nt, 2)
         brennwert = _f(data.get(CONF_BRENNWERT))
         zustandszahl = _f(data.get(CONF_ZUSTANDSZAHL))
         sparte = data.get(CONF_SPARTE)
@@ -3024,6 +3037,18 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         else:
             tou_jahreskosten = None
 
+        # Zweitarif (HT/NT): Energiekosten eines Jahres aus den beiden Jahresverbraeuchen und Preisen, ohne
+        # Zaehler. Wie tou_jahreskosten ohne Grundpreis; nur mit beiden Verbraeuchen und beiden Preisen.
+        ht_nt_jahreskosten: float | None = None
+        if (
+            sparte == SPARTE_ELECTRICITY_HT_NT
+            and verbrauch_ht is not None
+            and verbrauch_nt is not None
+            and arbeitspreis_ht is not None
+            and arbeitspreis_nt is not None
+        ):
+            ht_nt_jahreskosten = round(verbrauch_ht * arbeitspreis_ht + verbrauch_nt * arbeitspreis_nt, 2)
+
         # Tiered / Staffelpreise
         ist_tiered = bool(data.get(CONF_TIERED))
         tier_limits, tier_prices = _extract_tiers(data)
@@ -3161,6 +3186,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_JAHRESVERBRAUCH_TAG: verbrauch_tag,
             CONF_JAHRESVERBRAUCH_NACHT: verbrauch_nacht,
             "tou_jahreskosten": tou_jahreskosten,
+            CONF_JAHRESVERBRAUCH_HT: verbrauch_ht,
+            CONF_JAHRESVERBRAUCH_NT: verbrauch_nt,
+            "ht_nt_jahreskosten": ht_nt_jahreskosten,
             "ist_tiered": ist_tiered,
             "tier_limits": tier_limits,
             "tier_prices": tier_prices,

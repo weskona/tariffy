@@ -88,7 +88,7 @@ All sensors of **Electricity** (with the high-tariff register as the main meter)
 
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
-| Unit price (low tariff / NT) | `arbeitspreis_nt` | currency/kWh | price of the low tariff, as entered | – |
+| Unit price (low tariff / NT) | `arbeitspreis_nt` | currency/kWh | price of the low tariff, as entered | `verbrauch_ht`, `verbrauch_nt`, `ht_nt_jahreskosten` (only with both annual usages) |
 | Meter number (low tariff / NT) | `zaehlernummer_nt` | – | meter number of the low-tariff register (category diagnostic) | – |
 | Consumption, high tariff (so far) | `verbrauch_ht_bisher` | kWh | measured consumption of the high-tariff register since the contract start | – |
 | Consumption, low tariff (so far) | `verbrauch_nt_bisher` | kWh | measured consumption of the low-tariff register since the contract start | – |

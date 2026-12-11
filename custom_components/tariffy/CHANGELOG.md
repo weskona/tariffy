@@ -7,6 +7,15 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.1] - 2026-12-11
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: An deinen Verträgen, Zahlen und Sensoren ändert sich nichts, solange du die neuen Felder nicht ausfüllst.
+
+### Added
+
+- **Kontaktdaten und Notiz für jeden Vertrag.** Das Vertragsformular hat neue, freiwillige Felder: **Vertragsnummer**, **Kundenportal (Link)**, **E-Mail-Adresse für die Kündigung**, **Postadresse für die Kündigung**, **Telefon des Anbieters** und **Notiz**. Sie dienen nur der Dokumentation, Tariffy rechnet nicht damit. Der Portal-Link muss mit `https://` beginnen (andere Links lehnt das Formular ab), die E-Mail-Adresse wird geprüft, und jedes Feld hat eine Längengrenze. Wie die Kundennummer sind es persönliche Angaben: Das Panel sendet sie nur an Administratoren, die Diagnose schwärzt sie, und sie gehören zur Sicherung. Eine Sicherungsdatei mit einem Link ohne `https://` oder einer ungültigen E-Mail-Adresse lässt sich trotzdem einlesen: Nur dieses eine Feld wird verworfen.
+- **Zweizählertarif (HT/NT): Jahresverbrauch je Tarif und eine Jahreskosten-Schätzung.** Neue, freiwillige Felder **Jahresverbrauch Hochtarif (HT)** und **Jahresverbrauch Niedertarif (NT)**. Sind beide ausgefüllt und beide Preise eingetragen, zeigt der Sensor *Arbeitspreis (Niedertarif / NT)* das Attribut `ht_nt_jahreskosten` (HT-Verbrauch × HT-Preis + NT-Verbrauch × NT-Preis, ohne Grundpreis) neben `verbrauch_ht` und `verbrauch_nt`. Ist das Feld *Jahresverbrauch* leer, gilt die Summe beider Werte als Jahresverbrauch; ein eingetragener Wert bleibt. Verträge ohne die neuen Felder ändern sich nicht, und Kosten bisher, Saldo und Prognose rechnen weiter mit dem gemessenen Verbrauch.
+
 ## [1.33.6-rc.1] - 2026-12-11
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version.

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.1] - 2026-12-11
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing changes in your contracts, figures or sensors unless you fill in the new fields.
+
+### Added
+
+- **Contact data and notes for every contract.** The contract form has new optional fields: **Contract number**, **Customer portal (link)**, **Cancellation e-mail address**, **Cancellation postal address**, **Provider phone number** and **Note**. They are for documentation only; Tariffy does not calculate with them. The portal link must start with `https://` (the form refuses other links), the e-mail address is checked, and every field has a length limit. Like the customer number they are personal details: the panel sends them to administrators only, the diagnostics redact them, and they are part of the backup. A backup file with a link that is not `https://` or an invalid e-mail address still loads: only that field is dropped.
+- **Dual tariff (HT/NT): annual usage per tariff and an annual cost estimate.** New optional fields **Annual consumption high tariff (HT)** and **Annual consumption low tariff (NT)**. With both filled in and both prices entered, the sensor *Unit price (low tariff / NT)* shows the attribute `ht_nt_jahreskosten` (HT usage × HT price + NT usage × NT price, without base price) next to `verbrauch_ht` and `verbrauch_nt`. If the field *Annual usage* is empty, the sum of both counts as the annual usage; an entered value stays. Contracts without the new fields are unchanged, and cost so far, balance and forecast still use the measured consumption.
+
 ## [1.33.6-rc.1] - 2026-12-11
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version.

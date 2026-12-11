@@ -88,7 +88,7 @@ Alle Sensoren von **Strom** (mit dem Hochtarif-Register als Hauptzähler) und zu
 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
-| Arbeitspreis (Niedertarif / NT) | `arbeitspreis_nt` | Währung/kWh | Preis des Niedertarifs, wie eingetragen | – |
+| Arbeitspreis (Niedertarif / NT) | `arbeitspreis_nt` | Währung/kWh | Preis des Niedertarifs, wie eingetragen | `verbrauch_ht`, `verbrauch_nt`, `ht_nt_jahreskosten` (nur mit beiden Jahresverbräuchen) |
 | Zählernummer (Niedertarif / NT) | `zaehlernummer_nt` | – | Zählernummer des Niedertarif-Registers (Kategorie Diagnose) | – |
 | Verbrauch Hochtarif (Bisher) | `verbrauch_ht_bisher` | kWh | gemessener Verbrauch des Hochtarif-Registers seit Vertragsbeginn | – |
 | Verbrauch Niedertarif (Bisher) | `verbrauch_nt_bisher` | kWh | gemessener Verbrauch des Niedertarif-Registers seit Vertragsbeginn | – |

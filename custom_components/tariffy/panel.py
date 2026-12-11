@@ -89,6 +89,9 @@ PROGNOSE_FELDER = (
 )
 
 CONTRACT_FIELDS = (
+    "jahresverbrauch_ht",
+    "jahresverbrauch_nt",
+    "ht_nt_jahreskosten",
     "sparte",
     "anbieter",
     "tarif",
@@ -227,7 +230,10 @@ CONTRACT_FIELDS = (
     "seit",
 )
 # Persoenliche Angaben: gehen nur an Administratoren (siehe contract_payload); das Benachrichtigungsziel nie
-PERSOENLICH = ("kundennummer", "zaehlernummer", "zaehlernummer_nt", "marktlokation")
+PERSOENLICH = (
+    "kundennummer", "zaehlernummer", "zaehlernummer_nt", "marktlokation",
+    "vertragsnummer", "portal_url", "kuendigung_email", "kuendigung_post", "telefon", "notiz",
+)
 NEXT_FIELDS = ("beginn", "ende", "anbieter", "tarif", "arbeitspreis", "abschlag")
 
 

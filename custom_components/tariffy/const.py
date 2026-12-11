@@ -32,6 +32,16 @@ CONF_MARKTLOKATION = "marktlokation"
 CONF_PREISGARANTIE = "preisgarantie"
 CONF_BONUS = "bonus"
 CONF_OEKOSTROM = "oekostrom"
+# Kontaktdaten und Unterlagen (alle Sparten, freiwillig, nur zur Dokumentation; siehe kontakt.py)
+CONF_VERTRAGSNUMMER = "vertragsnummer"
+CONF_PORTAL_URL = "portal_url"
+CONF_KUENDIGUNG_EMAIL = "kuendigung_email"
+CONF_KUENDIGUNG_POST = "kuendigung_post"
+CONF_TELEFON = "telefon"
+CONF_NOTIZ = "notiz"
+# Zweitarif (HT/NT): Jahresverbrauch je Tarif; CONF_JAHRESVERBRAUCH bleibt der Gesamtwert
+CONF_JAHRESVERBRAUCH_HT = "jahresverbrauch_ht"
+CONF_JAHRESVERBRAUCH_NT = "jahresverbrauch_nt"
 
 # Gas-spezifisch
 CONF_BRENNWERT = "brennwert"
