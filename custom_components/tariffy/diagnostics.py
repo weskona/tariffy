@@ -1,7 +1,7 @@
 """Diagnose-Download fuer einen Vertrag (Einstellungen > Geraete > Diagnose).
 
-Persoenliche Daten (Kundennummer, Zaehlernummer, Marktlokation,
-Benachrichtigungsziel) werden geschwaerzt.
+Persoenliche Daten (Kunden-, Vertrags- und Zaehlernummer, Marktlokation, Kontaktdaten,
+Notiz, Benachrichtigungsziel) werden geschwaerzt.
 """
 
 from __future__ import annotations
@@ -15,9 +15,15 @@ from homeassistant.core import HomeAssistant
 from . import TariffyConfigEntry
 from .const import (
     CONF_KENNZEICHEN,
+    CONF_KUENDIGUNG_EMAIL,
+    CONF_KUENDIGUNG_POST,
     CONF_KUNDENNUMMER,
     CONF_MARKTLOKATION,
     CONF_NOTIFY_TARGET,
+    CONF_NOTIZ,
+    CONF_PORTAL_URL,
+    CONF_TELEFON,
+    CONF_VERTRAGSNUMMER,
     CONF_VERBRAUCH_SENSOR,
     CONF_VERBRAUCH_SENSOR_NT,
     CONF_ZAEHLERNUMMER,
@@ -26,9 +32,15 @@ from .const import (
 
 TO_REDACT = {
     CONF_KENNZEICHEN,
+    CONF_KUENDIGUNG_EMAIL,
+    CONF_KUENDIGUNG_POST,
     CONF_KUNDENNUMMER,
     CONF_MARKTLOKATION,
     CONF_NOTIFY_TARGET,
+    CONF_NOTIZ,
+    CONF_PORTAL_URL,
+    CONF_TELEFON,
+    CONF_VERTRAGSNUMMER,
     CONF_ZAEHLERNUMMER,
     CONF_ZAEHLERNUMMER_NT,
 }

@@ -32,7 +32,7 @@ The normal Home Assistant backups include Tariffy completely. The section adds a
 
 The button **Download backup** saves all contracts in one file `tariffy-backup-<date>.json`: contract data, history, archived contracts, planned next contract and the internal state (for example acknowledged reminders). Afterwards the panel says at the top of the section "Backup downloaded: n contracts."
 
-> **Good to know:** **The file contains personal data** (customer number, meter number, market location ID, notification target). Keep it safe and do not pass it on.
+> **Good to know:** **The file contains personal data** (customer number, contract number, meter number, market location ID, contact details, note, notification target). Keep it safe and do not pass it on.
 
 ## Restore from a file
 

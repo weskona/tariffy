@@ -57,7 +57,13 @@ The **Category** selection offers these entries in this order:
 | Category | yes | See the table above. |
 | Provider | yes | Name of the energy provider or supplier. |
 | Customer number | no | Your customer number from the provider's documents. |
+| Contract number | no | Your contract number from the contract or the confirmation (up to 100 characters). |
 | Tariff name | no | Name of the tariff, for example "Eco Power Plus". |
+| Customer portal (link) | no | Link to the provider's customer portal. It must start with `https://`; the form refuses other links (for example `http://`). |
+| Cancellation e-mail address | no | The address to send the cancellation to. |
+| Cancellation postal address | no | Address for a written cancellation (multi-line, up to 500 characters). |
+| Provider phone number | no | The provider's phone number (up to 50 characters). |
+| Note | no | Anything you want to remember about the contract (up to 1000 characters). |
 | Group | no | Free name (up to 60 characters). Contracts with the same group name are added up in a table of their own in the **Costs** tab of the panel, for example the parts of one water bill. The contracts stay independent. Empty = no group. |
 | Icon | no | Own icon of the contract, for example `mdi:car`. Used in the panel and for the sensors of the contract (sensors with a status icon such as refund/balance due keep theirs). Empty = the icon of the category. |
 | Contract start | no | Date from which the contract is valid. Without a start there is no consumption tracking. |
@@ -66,6 +72,8 @@ The **Category** selection offers these entries in this order:
 | Notice period (months) | no | Months before contract end by which the cancellation must be received. If set, the reminder refers to this deadline instead of the contract end. |
 | Cancellation reminder | yes | **No reminder**, **1 month before** up to **4 months before** (default: 3 months). Refers to the contract end, or to the end of the notice period if one is entered. |
 | Notification target (notify service) | no | Home Assistant notification service for the reminder, for example `mobile_app_iphone`. The field only appears if Home Assistant knows at least one notify service; in the panel it is a drop-down with the existing services, and "Other value (type it in) ..." lets you type your own name. |
+
+The five fields contract number to note are **for documentation only**: Tariffy does not calculate with them. They apply to every category. Like the customer number they are personal details: the panel shows them to administrators only, and the diagnostics redact them.
 
 A date field is a normal date picker, the fields for months are number fields. How the reminder works exactly is described at [Contract end and switching](EN-Contract-End-and-Switching).
 

@@ -84,6 +84,8 @@ Die Sparte **Strom (Zweizählertarif, Hoch-/Niedertarif)** ist für einen Zähle
 - Zusätzliche Sensoren gibt es nur bei dieser Sparte: **Arbeitspreis (Niedertarif / NT)**, **Zählernummer (Niedertarif / NT)** und die vier Hochtarif-/Niedertarif-Sensoren für Verbrauch und Kosten.
 - Der Nachttarif (Economy 7) gehört zu **Strom**, nicht zum Zweizählertarif.
 
+**Jahresverbrauch je Tarif (optional).** Die Felder **Jahresverbrauch Hochtarif (HT)** und **Jahresverbrauch Niedertarif (NT)** nehmen den erwarteten Jahresverbrauch je Register auf. Sind beide ausgefüllt und beide Preise eingetragen, gibt es am Sensor **Arbeitspreis (Niedertarif / NT)** das Attribut `ht_nt_jahreskosten`: HT-Verbrauch × HT-Preis + NT-Verbrauch × NT-Preis, also die Energiekosten eines Jahres ohne Grundpreis (wie `tou_jahreskosten` beim Nachttarif). Auch die Attribute `verbrauch_ht` und `verbrauch_nt` stehen dort. Ist das Feld **Jahresverbrauch** leer, gilt die Summe beider Werte als Jahresverbrauch; ein eingetragener Wert bleibt unverändert. Diese Zahl ist eine Anzeige: **Kosten (Bisher)**, Saldo und Prognose rechnen weiter mit dem gemessenen Verbrauch. Bestehende Verträge ohne die neuen Felder ändern sich nicht.
+
 ## Tag-/Nachttarif
 
 Für Länder mit Tag-/Nachttarifen (Economy 7, Time of Use) zeigt das Formular drei Felder: **Nachttarif (z.B. Economy 7, TOU Nebenzeit)**, **Jahresverbrauch Tag** und **Jahresverbrauch Nacht**. Sie erscheinen, wenn in Home Assistant eines dieser Länder eingestellt ist: GB, US, CA, AU, NZ, IE. Der **Arbeitspreis** ist dann der Tagpreis.
