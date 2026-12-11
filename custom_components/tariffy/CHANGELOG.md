@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.33.6-rc.1] - 2026-12-11
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version.
+
+### Fixed
+
+- **Gas in kWh, therm oder MBtu: Die Kosten waren mit einem Zähler-Sensor viel zu hoch.** Das Formular belegt Brennwert und Zustandszahl mit 11,0 und 0,95 vor. Bei einem Gasvertrag mit der Einheit `kWh`, `therm` oder `MBtu` dürfen diese beiden Werte nicht gelten, und der eingetragene Jahresverbrauch ließ sie auch schon außen vor. Mit einem Zähler-Sensor wurden aber der Verbrauch bisher, die Prognose, die Abschlag-Empfehlung und die Historie trotzdem mit Brennwert × Zustandszahl multipliziert, mit den Voreinstellungen also etwa 10,5-mal zu viel (100 kWh zählten wie 1045 kWh). Jetzt gelten Brennwert und Zustandszahl nur noch für `m³`, `CCF` und `ft³`; `kWh` wird nicht umgerechnet, `therm` und `MBtu` rechnen mit ihren festen Faktoren (29,3071 und 293,071 kWh). **Verträge in `m³`, `CCF` und `ft³` ändern sich nicht.** Verträge in `kWh`, `therm` oder `MBtu` zeigen berichtigte Zahlen; wer für `kWh` Brennwert und Zustandszahl auf 1,0 gesetzt hatte, sieht keinen Unterschied. Die Wiki-Seite „Vertrag Gas“ erklärt es.
+
 ## [1.33.5] - 2026-12-10
 
 Dieses Release fasst die Release Candidates `1.33.5-rc.1` bis `1.33.5-rc.6` zusammen. **Bestehende Verträge laufen weiter**: an Deinen Verträgen, Zahlen und Sensoren ändert sich nichts. Die zwei neuen Optionen sind aus oder auf Standard: Die Karte für eigene Dashboards ist **aus**, der Seitenleisten-Eintrag behält den Namen „Tariffy Glow“.

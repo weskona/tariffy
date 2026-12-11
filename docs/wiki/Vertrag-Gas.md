@@ -23,6 +23,8 @@ Verbrauch in kWh          = Verbrauch (Bisher) × Brennwert × Zustandszahl
 Kosten (Bisher)           = Verbrauch in kWh × Arbeitspreis + Grundpreis × vergangene Monate
 ```
 
+Brennwert und Zustandszahl brauchst Du nur bei Volumen-Einheiten (`m³`, `CCF`, `ft³`). Bei `kWh` rechnet Tariffy gar nicht um, bei `therm` und `MBtu` mit festen Faktoren (1 therm = 29,3071 kWh, 1 MBtu = 293,071 kWh). Stehen Brennwert und Zustandszahl trotzdem im Vertrag, werden sie dann nicht verwendet. Bis Version 1.33.5 galt das nur für den eingetragenen Jahresverbrauch; mit einem Zähler-Sensor wurde der Verbrauch auch bei `kWh` mit Brennwert × Zustandszahl multipliziert und die Kosten fielen etwa zehnmal zu hoch aus.
+
 Saldo und Prognose rechnen genauso wie bei Strom (ein Monat zählt 30,44 Tage); die Formeln stehen auf [Vertrag Strom](Vertrag-Strom#so-rechnet-tariffy). Der Sensor **Verbrauch (Bisher)** zeigt weiterhin die Zählerdifferenz in m³, nicht in kWh.
 
 ## Die Formularfelder

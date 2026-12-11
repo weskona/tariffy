@@ -43,6 +43,7 @@ from .const import (
     CONF_BRENNWERT,
     CONF_EINMALPOSTEN,
     CONF_ENDE,
+    CONF_GAS_EINHEIT,
     EINMALPOSTEN_MAX,
     CONF_ERSTE_ZAHLUNG,
     CONF_GRUNDPREIS,
@@ -184,8 +185,13 @@ async def async_calc(
             menge = verbrauch
             brennwert = coord._f(entry.data.get(CONF_BRENNWERT))
             zustandszahl = coord._f(entry.data.get(CONF_ZUSTANDSZAHL))
-            if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                menge = verbrauch * brennwert * zustandszahl
+            gas_faktor = (
+                coord.gas_kwh_faktor(entry.data.get(CONF_GAS_EINHEIT, "m³"), brennwert, zustandszahl)
+                if sparte == GAS_SPARTE
+                else None
+            )
+            if gas_faktor:
+                menge = verbrauch * gas_faktor
             kosten = round(
                 menge * number["arbeitspreis"] + (number["grundpreis"] or 0) * months, 2
             )
