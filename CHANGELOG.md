@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.6-rc.1] - 2026-12-11
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
+
+### Fixed
+
+- **Gas in kWh, therm or MBtu: costs were far too high with a meter sensor.** The form fills calorific value and state number with 11.0 and 0.95. For a gas contract with the unit `kWh`, `therm` or `MBtu`, these two values must not be used, and the entered annual usage already ignored them. With a meter sensor, however, the consumption so far, the forecast, the instalment recommendation and the history were still multiplied by calorific value × state number, about 10.5 times too much with the default values (100 kWh counted as 1045 kWh). Now calorific value and state number apply only to `m³`, `CCF` and `ft³`; `kWh` is not converted and `therm` and `MBtu` use their fixed factors (29.3071 and 293.071 kWh). **Contracts in `m³`, `CCF` and `ft³` are not changed.** Contracts in `kWh`, `therm` or `MBtu` show corrected figures; if you had set calorific value to 1.0 and state number to 1.0 for `kWh`, nothing changes for you. The wiki page "Contract gas" explains it.
+
 ## [1.33.5] - 2026-12-10
 
 This release brings together the release candidates `1.33.5-rc.1` to `1.33.5-rc.6`. **Existing contracts keep working**: nothing changes in your contracts, figures or sensors. The two new options are off or at their default: the card for your own dashboards is **off**, the sidebar entry keeps the name "Tariffy Glow".

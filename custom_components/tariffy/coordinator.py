@@ -334,6 +334,27 @@ def _abschlag_bisher_gezahlt(
     return vorheriger_wert * monate_alt + abschlag * monate_neu
 
 
+# Umrechnung des Gasverbrauchs in kWh: therm, MBtu und kWh haben einen festen Wert, m³/CCF/ft³ brauchen Brennwert
+# und Zustandszahl (Rechnung des Versorgers).
+GAS_KWH_FAKTOR = {
+    "therm": 29.3071,  # 1 therm = 29.3071 kWh
+    "MBtu": 293.071,  # 1 MBtu = 293.071 kWh
+    "kWh": 1.0,
+}
+
+
+def gas_kwh_faktor(einheit: str | None, brennwert: float | None, zustandszahl: float | None) -> float | None:
+    """Faktor, mit dem der Gasverbrauch in der Einheit des Vertrags zu kWh wird (None: nicht zu berechnen).
+
+    Brennwert und Zustandszahl gelten nur fuer Volumen (m³, CCF, ft³). Bei kWh, therm und MBtu wird nicht mit ihnen
+    multipliziert, auch wenn sie im Vertrag stehen (das Formular belegt sie mit 11,0 und 0,95 vor)."""
+    if einheit in GAS_KWH_FAKTOR:
+        return GAS_KWH_FAKTOR[einheit]
+    if brennwert and zustandszahl:
+        return brennwert * zustandszahl
+    return None
+
+
 def _f(value: Any) -> float | None:
     if value in (None, ""):
         return None
@@ -2465,13 +2486,10 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # Gasverbrauch -> kWh (einheitenabhängig)
         gas_einheit = data.get(CONF_GAS_EINHEIT, "m³")
-        # Umrechnungsfaktoren zu kWh (ohne Brennwert)
-        # Therm und MBtu haben festen kWh-Wert, m³/CCF/ft³ brauchen Brennwert
-        GAS_KWH_FAKTOR = {
-            "therm": 29.3071,   # 1 therm = 29.3071 kWh
-            "MBtu": 293.071,    # 1 MBtu = 293.071 kWh
-            "kWh": 1.0,
-        }
+        # Faktor des Gasverbrauchs zu kWh (nur Gas; None: nicht zu berechnen)
+        gas_faktor = (
+            gas_kwh_faktor(gas_einheit, brennwert, zustandszahl) if sparte == GAS_SPARTE else None
+        )
         # Wasser direkt in Einheit (keine kWh-Umrechnung nötig)
         if sparte == WASSER_SPARTE:
             verbrauch_kwh = verbrauch  # bleibt in Wasser-Einheit (m³, L, gal, …)
@@ -2853,7 +2871,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         data, beginn, heute, ende, sensoren, verbrauch_bisher, verbrauch_hochgerechnet,
                         prognose_verwendet, profil_liste, preis_basis,
                         wechsel if wechsel_ok else None, preis_neu if wechsel_ok else None,
-                        (brennwert * zustandszahl) if (sparte == GAS_SPARTE and brennwert and zustandszahl) else 1.0,
+                        gas_faktor or 1.0,
                     )
                     if prognose_monate is not None and wechsel_ok and prognose_monate["preis_gemischt"] is not None:
                         prognose_preis = prognose_monate["preis_gemischt"]
@@ -2863,10 +2881,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             "arbeitspreis_gemischt": prognose_preis,
                         }
                 # Bei Gas: m³ hochgerechnet → kWh
-                if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                    verbrauch_kwh_real = round(
-                        verbrauch_hochgerechnet * brennwert * zustandszahl, 1
-                    )
+                if gas_faktor:
+                    verbrauch_kwh_real = round(verbrauch_hochgerechnet * gas_faktor, 1)
                 else:
                     verbrauch_kwh_real = verbrauch_hochgerechnet
 
@@ -2953,8 +2969,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _vergangene_tage_kb = (heute - beginn).days
             if _vergangene_tage_kb >= 0:
                 _vergangene_monate_kb = _vergangene_tage_kb / 30.44
-                if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                    _vb_abr = verbrauch_bisher * brennwert * zustandszahl
+                if gas_faktor:
+                    _vb_abr = verbrauch_bisher * gas_faktor
                 else:
                     _vb_abr = verbrauch_bisher
                 _ap_kb = (
@@ -3036,8 +3052,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         empfohlener_abschlag: float | None = None
         if verbrauch_letzte_laufzeit is not None and verbrauch_letzte_laufzeit > 0:
             # Gas: m³ → kWh
-            if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                _vll_kwh = verbrauch_letzte_laufzeit * brennwert * zustandszahl
+            if gas_faktor:
+                _vll_kwh = verbrauch_letzte_laufzeit * gas_faktor
             else:
                 _vll_kwh = verbrauch_letzte_laufzeit
             _ap = (
