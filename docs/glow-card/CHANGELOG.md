@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.25.1]
+
+### Hinzugefügt
+- **Menüknopf auf dem Handy:** Ist Tariffy Glow als Panel geöffnet und die Seitenleiste von Home Assistant ausgeblendet (schmaler Bildschirm), steht links neben dem Namen ein Knopf mit drei Strichen, der die Seitenleiste öffnet. Der Wisch nach rechts funktioniert weiter. Als Dashboard-Karte erscheint der Knopf nicht.
+
 ## [0.25.0]
 
 ### Hinzugefügt

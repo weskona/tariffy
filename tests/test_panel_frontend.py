@@ -191,11 +191,14 @@ def test_the_price_of_an_outdoor_meter_starts_with_the_fresh_water_price_and_can
     assert "delete values.preis" in save and "dlg.fresh" in save
 
 
-def test_the_glow_wrapper_opens_the_sidebar_by_a_swipe_not_by_a_menu_button():
-    """On a phone Tariffy Glow has no bar with a menu button; a swipe to the right fires hass-toggle-menu."""
+def test_the_glow_wrapper_opens_the_sidebar_by_a_swipe_and_a_menu_button():
+    """On a phone a swipe to the right and the card's menu button (next to the name) fire hass-toggle-menu."""
     wrapper = (FRONTEND / "tariffy-glow-panel.js").read_text(encoding="utf-8")
     assert "hass-toggle-menu" in wrapper and "touchstart" in wrapper
     assert "ha-menu-button" not in wrapper
+    assert "menuButton" in wrapper
+    card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert 'data-menu="1"' in card and "hass-toggle-menu" in card and "set menuButton" in card
 
 
 def test_an_earlier_term_without_amounts_shows_its_payments_when_the_dialog_opens():
