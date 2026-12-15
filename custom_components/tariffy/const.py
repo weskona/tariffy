@@ -115,6 +115,14 @@ CONF_VERSICHERUNGSART = "versicherungsart"
 CONF_KENNZEICHEN = "kennzeichen"
 CONF_KM_START = "km_start"
 CONF_KM_PRO_JAHR = "km_pro_jahr"
+# Kfz-Versicherung (Issue 189): Schadenfreiheitsklassen, Kasko und Selbstbeteiligung, nur zur Dokumentation
+CONF_SF_HAFTPFLICHT = "sf_haftpflicht"
+CONF_SF_KASKO = "sf_kasko"
+CONF_KASKO = "kasko"
+CONF_SB_TEILKASKO = "sb_teilkasko"
+CONF_SB_VOLLKASKO = "sb_vollkasko"
+KASKO_ARTEN = ["none", "partial", "full"]
+KFZ_FELDER = (CONF_SF_HAFTPFLICHT, CONF_KASKO, CONF_SF_KASKO, CONF_SB_TEILKASKO, CONF_SB_VOLLKASKO)
 VERSICHERUNGSART_KFZ = "car"
 VERSICHERUNGSARTEN = [
     VERSICHERUNGSART_KFZ,

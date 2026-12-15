@@ -74,6 +74,12 @@ from .const import (
     CONF_JAHRESVERBRAUCH,
     CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
+    CONF_KASKO,
+    CONF_SB_TEILKASKO,
+    CONF_SB_VOLLKASKO,
+    CONF_SF_HAFTPFLICHT,
+    CONF_SF_KASKO,
+    KASKO_ARTEN,
     CONF_GRUPPE,
     CONF_ICON,
     CONF_KM_AKTUELL,
@@ -833,11 +839,16 @@ def _hauskostenart_schema(d: dict[str, Any]) -> vol.Schema:
 
 
 def _kfz_schema(d: dict[str, Any]) -> vol.Schema:
-    """Schritt nur fuer eine Kfz-Versicherung: Kennzeichen, Kilometerstand bei Vertragsbeginn und
-    Kilometer pro Jahr. Alles optional und nur zur Dokumentation."""
+    """Schritt nur fuer eine Kfz-Versicherung: Kennzeichen, Kilometerstand bei Vertragsbeginn, Kilometer pro Jahr,
+    Schadenfreiheitsklassen, Kasko und Selbstbeteiligung. Alles optional und nur zur Dokumentation."""
     km = selector.NumberSelector(
         selector.NumberSelectorConfig(
             min=0, step=1, mode=selector.NumberSelectorMode.BOX, unit_of_measurement="km"
+        )
+    )
+    euro = selector.NumberSelector(
+        selector.NumberSelectorConfig(
+            min=0, step=1, mode=selector.NumberSelectorMode.BOX, unit_of_measurement="€"
         )
     )
     return vol.Schema(
@@ -845,6 +856,11 @@ def _kfz_schema(d: dict[str, Any]) -> vol.Schema:
             _opt(CONF_KENNZEICHEN, d.get(CONF_KENNZEICHEN)): selector.TextSelector(),
             _opt(CONF_KM_START, d.get(CONF_KM_START)): km,
             _opt(CONF_KM_PRO_JAHR, d.get(CONF_KM_PRO_JAHR)): km,
+            _opt(CONF_SF_HAFTPFLICHT, d.get(CONF_SF_HAFTPFLICHT)): selector.TextSelector(),
+            _opt(CONF_KASKO, d.get(CONF_KASKO)): _select(KASKO_ARTEN, translation_key=CONF_KASKO),
+            _opt(CONF_SF_KASKO, d.get(CONF_SF_KASKO)): selector.TextSelector(),
+            _opt(CONF_SB_TEILKASKO, d.get(CONF_SB_TEILKASKO)): euro,
+            _opt(CONF_SB_VOLLKASKO, d.get(CONF_SB_VOLLKASKO)): euro,
         }
     )
 

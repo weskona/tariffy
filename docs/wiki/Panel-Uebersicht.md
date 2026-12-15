@@ -127,7 +127,7 @@ Die Karte ist rot getönt. Daneben steht **Gas Heizung** mit dem Badge **Guthabe
 
 ## Auf dem Handy
 
-Ist das Panel schmal (unter etwa 600 Pixel Breite), stehen die Kacheln untereinander, die Filter-Chips umbrechen, und die Karten stehen in zwei Spalten, unter etwa 420 Pixel Breite (typisches Handy) in einer. Die Tab-Leiste lässt sich seitlich verschieben. Mit einem Tipp auf eine Karte öffnet sich dasselbe Fenster mit den Details wie am Desktop. Ist die Seitenleiste von Home Assistant ausgeblendet, öffnet ein Wisch nach rechts sie wieder.
+Ist das Panel schmal (unter etwa 600 Pixel Breite), stehen die Kacheln untereinander, die Filter-Chips umbrechen, und die Karten stehen in zwei Spalten, unter etwa 420 Pixel Breite (typisches Handy) in einer. Die Tab-Leiste lässt sich seitlich verschieben. Mit einem Tipp auf eine Karte öffnet sich dasselbe Fenster mit den Details wie am Desktop. Ist die Seitenleiste von Home Assistant ausgeblendet, öffnet sie ein Knopf mit drei Strichen links neben dem Namen (nur in Tariffy Glow) oder ein Wisch nach rechts wieder.
 
 <table align="center"><tr><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview.png" alt="Übersicht auf dem Handy: die Kacheln Fixkosten pro Monat und Braucht dich untereinander, darunter Nächste Termine und die Vertragskarten (dunkles Design)" width="300"><br><sub>Dunkel</sub></td><td align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/mobile-overview-light.png" alt="Übersicht auf dem Handy: die Kacheln Fixkosten pro Monat und Braucht dich untereinander, darunter Nächste Termine und die Vertragskarten (helles Design)" width="300"><br><sub>Hell</sub></td></tr></table>
 

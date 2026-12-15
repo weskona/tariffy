@@ -399,12 +399,22 @@
         "data": {
           "kennzeichen": "Licence plate",
           "km_start": "Odometer at contract start (km)",
-          "km_pro_jahr": "Allowed kilometres per year (km)"
+          "km_pro_jahr": "Allowed kilometres per year (km)",
+          "sf_haftpflicht": "No-claims class, liability",
+          "kasko": "Comprehensive cover (Kasko)",
+          "sf_kasko": "No-claims class, Kasko",
+          "sb_teilkasko": "Excess, partial cover (€)",
+          "sb_vollkasko": "Excess, fully comprehensive (€)"
         },
         "data_description": {
           "kennzeichen": "Personal: not shown in the side panel",
           "km_start": "Odometer reading at the start of the contract",
-          "km_pro_jahr": "Kilometres per year agreed in the contract"
+          "km_pro_jahr": "Kilometres per year agreed in the contract",
+          "sf_haftpflicht": "Free text, for example SF 12, SF ½ or S",
+          "kasko": "None, partial (Teilkasko) or fully comprehensive (Vollkasko); fully comprehensive includes partial",
+          "sf_kasko": "Free text; only with Kasko",
+          "sb_teilkasko": "Excess for partial cover; also for fully comprehensive, which includes it",
+          "sb_vollkasko": "Excess for fully comprehensive cover only"
         }
       },
       "reconfigure_pauschal": {
@@ -439,12 +449,22 @@
         "data": {
           "kennzeichen": "Licence plate",
           "km_start": "Odometer at contract start (km)",
-          "km_pro_jahr": "Allowed kilometres per year (km)"
+          "km_pro_jahr": "Allowed kilometres per year (km)",
+          "sf_haftpflicht": "No-claims class, liability",
+          "kasko": "Comprehensive cover (Kasko)",
+          "sf_kasko": "No-claims class, Kasko",
+          "sb_teilkasko": "Excess, partial cover (€)",
+          "sb_vollkasko": "Excess, fully comprehensive (€)"
         },
         "data_description": {
           "kennzeichen": "Personal: not shown in the side panel",
           "km_start": "Odometer reading at the start of the contract",
-          "km_pro_jahr": "Kilometres per year agreed in the contract"
+          "km_pro_jahr": "Kilometres per year agreed in the contract",
+          "sf_haftpflicht": "Free text, for example SF 12, SF ½ or S",
+          "kasko": "None, partial (Teilkasko) or fully comprehensive (Vollkasko); fully comprehensive includes partial",
+          "sf_kasko": "Free text; only with Kasko",
+          "sb_teilkasko": "Excess for partial cover; also for fully comprehensive, which includes it",
+          "sb_vollkasko": "Excess for fully comprehensive cover only"
         }
       },
       "wasser": {
@@ -944,6 +964,13 @@
         "historie_2": "Average of the last two years of the meter history",
         "historie_3": "Average of the last three years of the meter history",
         "profil": "Annual usage with monthly profile"
+      }
+    },
+    "kasko": {
+      "options": {
+        "none": "None",
+        "partial": "Partial cover (Teilkasko)",
+        "full": "Fully comprehensive (Vollkasko)"
       }
     }
   },

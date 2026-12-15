@@ -7,6 +7,19 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.2] - 2026-12-11
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Dialog zum Anlegen eines neuen Vertrags; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
+
+### Changed
+
+- **Vertrag anlegen im Panel ist für Strom, Strom HT/NT, Gas und Wasser jetzt ein Assistent in Schritten.** **+ Neuer Vertrag** fragt zuerst nach der Sparte (Kacheln) und führt dann in sechs Schritten durch das Anlegen: Anbieter und Tarif (mit Zählernummer, Marktlokations-ID und Kontaktdaten des Anbieters), Vertragskonditionen (Vertragsende und Erinnerungstext werden berechnet), Preise, Verbrauch sowie Darstellung und Erinnerung. Pflichtfelder sind markiert, **Weiter** bleibt gesperrt, bis sie ausgefüllt sind; ein Hinweis warnt (ohne zu sperren), wenn es schon einen Vertrag mit demselben Anbieter und Tarif gibt. Der Erinnerungstext nutzt dieselbe Regel wie die Integration: Erinnerungsdatum = Vertragsende minus Kündigungsfrist minus die gewählten Monate. Der Außenzähler beim Wasser wird gleich mit angelegt. Im Hintergrund läuft dasselbe Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben also gleich; meldet Home Assistant einen Fehler, springt der Assistent zur Seite mit dem Feld. Alle anderen Sparten behalten den bisherigen Dialog, die Sparte ist dort schon gewählt. Das Bearbeiten von Verträgen bleibt vorerst unverändert.
+
+### Added
+
+- **Kfz-Versicherung: Schadenfreiheitsklassen, Kasko und Selbstbeteiligung (Issue #189).** Der Schritt *Kfz-Versicherung* im Vertragsformular hat neue, freiwillige Felder: **Schadenfreiheitsklasse Haftpflicht**, **Kaskoversicherung** (keine, Teilkasko oder Vollkasko), **Schadenfreiheitsklasse Kasko** (freier Text wie `SF 12` oder `SF ½`), **Selbstbeteiligung Teilkasko** und **Selbstbeteiligung Vollkasko** (in €). Sie dienen nur der Dokumentation, Tariffy rechnet nichts damit, und andere Versicherungsarten zeigen sie nicht. Die Angaben stehen in den Vertragsdetails des klassischen Panels und von Tariffy Glow. Das Formular von Home Assistant zeigt alle fünf Felder gleichzeitig; trage nur die ein, die zutreffen (Vollkasko schließt Teilkasko ein). Bestehende Verträge ändern sich nicht.
+- **Tariffy Glow auf dem Handy: Menüknopf links neben dem Namen.** Ist Tariffy Glow als Panel geöffnet und die Seitenleiste von Home Assistant ausgeblendet (schmaler Bildschirm), steht links neben dem Namen ein Knopf mit drei Strichen, der die Seitenleiste öffnet. Der Wisch nach rechts funktioniert weiter. Als Dashboard-Karte erscheint der Knopf nicht.
+
 ## [1.34.0-rc.1] - 2026-12-11
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: An deinen Verträgen, Zahlen und Sensoren ändert sich nichts, solange du die neuen Felder nicht ausfüllst.
