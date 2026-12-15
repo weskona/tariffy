@@ -17,6 +17,7 @@ Release candidate of the next version. Please report problems with the bug repor
 
 ### Added
 
+- **Car insurance: no-claims classes, comprehensive cover and excess (issue #189).** The step *Car insurance* of the contract form has new optional fields: **No-claims class, liability**, **Comprehensive cover** (none, partial cover or fully comprehensive), **No-claims class, Kasko** (free text such as `SF 12` or `SF ½`), **Excess, partial cover** and **Excess, fully comprehensive** (in €). They only document the contract, Tariffy does not calculate with them, and other kinds of insurance do not show them. The details appear in the contract details of the classic panel and of Tariffy Glow. The form of Home Assistant shows all five fields at once; fill in only those that apply (fully comprehensive includes partial cover). Existing contracts do not change.
 - **Tariffy Glow on a phone: menu button next to the name.** When Tariffy Glow is open as a panel and the Home Assistant sidebar is hidden (narrow screen), a button with three bars appears to the left of the name and opens the sidebar. The swipe to the right keeps working. As a dashboard card the button does not appear.
 
 ## [1.34.0-rc.1] - 2026-12-11

@@ -33,7 +33,7 @@ Nur bei der Art **Auto (Kfz)** folgt der Schritt mit den Angaben zum Auto. Alle 
 1. Im Panel im Tab **Verträge** auf **Neuer Vertrag** klicken. Die allgemeinen Schritte stehen auf [Verträge anlegen](Vertraege-Anlegen).
 2. **Schritt 1:** Bezeichnung, Sparte **Versicherung**, Anbieter, Vertragsbeginn, Vertragsende, Kündigungsfrist und Erinnerung eintragen.
 3. **Versicherung:** Die **Art der Versicherung** wählen (oder leer lassen).
-4. **Nur bei Auto (Kfz):** **Kennzeichen**, **Kilometerstand bei Vertragsbeginn (km)** und **Erlaubte Kilometer pro Jahr (km)** eintragen, alles freiwillig.
+4. **Nur bei Auto (Kfz):** **Kennzeichen**, **Kilometerstand bei Vertragsbeginn (km)** und **Erlaubte Kilometer pro Jahr (km)** eintragen. Dazu kommen **Schadenfreiheitsklasse Haftpflicht**, **Kaskoversicherung** (keine, Teilkasko oder Vollkasko), **Schadenfreiheitsklasse Kasko** und die **Selbstbeteiligung** für Teilkasko und Vollkasko. Alles ist freiwillig; das Formular zeigt alle Felder, trage nur die ein, die zutreffen (Vollkasko schließt Teilkasko ein).
 5. **Kosten:** **Zahlweise** wählen (bei Versicherungen oft **Jährlich**) und den **Betrag pro Zahlung (€)** eintragen, zum Beispiel den Jahresbeitrag. Bei nicht monatlicher Zahlung setzt du **Erste Abbuchung am**.
 
 Nachträglich änderst du alles mit **Vertrag bearbeiten**; die Schritte sind dieselben.
@@ -55,10 +55,15 @@ Schritt 1 und der Kosten-Schritt sind auf [Vertrag: Internet und Mobilfunk](Vert
 | Kennzeichen | nein | Das Kennzeichen; gilt als persönlich (siehe unten) | leer |
 | Kilometerstand bei Vertragsbeginn (km) | nein | Kilometerstand zu Beginn des Vertrags | leer |
 | Erlaubte Kilometer pro Jahr (km) | nein | Im Vertrag vereinbarte Kilometer pro Jahr | leer |
+| Schadenfreiheitsklasse Haftpflicht | nein | Freier Text, zum Beispiel SF 12, SF ½ oder S | leer |
+| Kaskoversicherung | nein | Keine, Teilkasko oder Vollkasko | leer |
+| Schadenfreiheitsklasse Kasko | nein | Freier Text; nur mit Kasko | leer |
+| Selbstbeteiligung Teilkasko (€) | nein | Selbstbeteiligung der Teilkasko, auch bei Vollkasko | leer |
+| Selbstbeteiligung Vollkasko (€) | nein | Selbstbeteiligung nur der Vollkasko | leer |
 
 ## Was Tariffy anzeigt
 
-- **Im Panel** stehen in den Vertragsdetails die **Art der Versicherung**, der **Kilometerstand bei Beginn** und **Erlaubt pro Jahr**. Das **Kennzeichen** zeigt das Seitenleisten-Panel **nicht**: Es gilt wie die Kundennummer als persönlich. Im Diagnose-Download ist es geschwärzt.
+- **Im Panel** stehen in den Vertragsdetails die **Art der Versicherung**, der **Kilometerstand bei Beginn**, **Erlaubt pro Jahr** und, soweit eingetragen, die Schadenfreiheitsklassen, die Kaskoversicherung und die Selbstbeteiligungen. Das **Kennzeichen** zeigt das Seitenleisten-Panel **nicht**: Es gilt wie die Kundennummer als persönlich. Im Diagnose-Download ist es geschwärzt.
 - **Als Sensoren** legt Tariffy für eine Versicherung vier Sensoren an: **Art der Versicherung**, **Kennzeichen**, **Kilometerstand bei Vertragsbeginn** und **Erlaubte Kilometer pro Jahr**. Andere Sparten (außer Leasing, das die drei Fahrzeug-Sensoren bekommt) haben diese Sensoren nicht. Beachte: Der Sensor „Kennzeichen“ zeigt den Wert in Home Assistant an.
 - **Die Kosten** laufen wie bei jedem Pauschalvertrag: **Kosten bisher** sind die gebuchten Raten. Wird nicht monatlich gezahlt, zählt jede **Abbuchung** am Tag der Zahlung, kein monatlicher Anteil. Die Vertragsdetails zeigen die erste und die **nächste Zahlung**.
 

@@ -17,6 +17,7 @@ Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerfo
 
 ### Added
 
+- **Kfz-Versicherung: Schadenfreiheitsklassen, Kasko und Selbstbeteiligung (Issue #189).** Der Schritt *Kfz-Versicherung* im Vertragsformular hat neue, freiwillige Felder: **Schadenfreiheitsklasse Haftpflicht**, **Kaskoversicherung** (keine, Teilkasko oder Vollkasko), **Schadenfreiheitsklasse Kasko** (freier Text wie `SF 12` oder `SF ½`), **Selbstbeteiligung Teilkasko** und **Selbstbeteiligung Vollkasko** (in €). Sie dienen nur der Dokumentation, Tariffy rechnet nichts damit, und andere Versicherungsarten zeigen sie nicht. Die Angaben stehen in den Vertragsdetails des klassischen Panels und von Tariffy Glow. Das Formular von Home Assistant zeigt alle fünf Felder gleichzeitig; trage nur die ein, die zutreffen (Vollkasko schließt Teilkasko ein). Bestehende Verträge ändern sich nicht.
 - **Tariffy Glow auf dem Handy: Menüknopf links neben dem Namen.** Ist Tariffy Glow als Panel geöffnet und die Seitenleiste von Home Assistant ausgeblendet (schmaler Bildschirm), steht links neben dem Namen ein Knopf mit drei Strichen, der die Seitenleiste öffnet. Der Wisch nach rechts funktioniert weiter. Als Dashboard-Karte erscheint der Knopf nicht.
 
 ## [1.34.0-rc.1] - 2026-12-11

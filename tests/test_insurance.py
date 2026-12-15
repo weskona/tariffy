@@ -104,7 +104,9 @@ async def test_a_car_insurance_asks_for_the_car_details_and_then_for_the_costs(h
     result = await _start(hass, "insurance")
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {"versicherungsart": "car"})
     assert result["step_id"] == "versicherung_kfz"
-    assert _keys(result) == {"kennzeichen", "km_start", "km_pro_jahr"}
+    assert _keys(result) == {
+        "kennzeichen", "km_start", "km_pro_jahr", "sf_haftpflicht", "kasko", "sf_kasko", "sb_teilkasko", "sb_vollkasko",
+    }
     assert result["last_step"] is False
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {"kennzeichen": "B-XY 1234", "km_start": 12000, "km_pro_jahr": 10000}

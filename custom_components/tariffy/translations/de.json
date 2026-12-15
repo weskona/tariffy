@@ -399,12 +399,22 @@
         "data": {
           "kennzeichen": "Kennzeichen",
           "km_start": "Kilometerstand bei Vertragsbeginn (km)",
-          "km_pro_jahr": "Erlaubte Kilometer pro Jahr (km)"
+          "km_pro_jahr": "Erlaubte Kilometer pro Jahr (km)",
+          "sf_haftpflicht": "Schadenfreiheitsklasse Haftpflicht",
+          "kasko": "Kaskoversicherung",
+          "sf_kasko": "Schadenfreiheitsklasse Kasko",
+          "sb_teilkasko": "Selbstbeteiligung Teilkasko (€)",
+          "sb_vollkasko": "Selbstbeteiligung Vollkasko (€)"
         },
         "data_description": {
           "kennzeichen": "Gilt als persönlich: im Seitenleisten-Panel nicht sichtbar",
           "km_start": "Kilometerstand zu Beginn des Vertrags",
-          "km_pro_jahr": "Im Vertrag vereinbarte Kilometer pro Jahr"
+          "km_pro_jahr": "Im Vertrag vereinbarte Kilometer pro Jahr",
+          "sf_haftpflicht": "Freier Text, zum Beispiel SF 12, SF ½ oder S",
+          "kasko": "Keine, Teilkasko oder Vollkasko; Vollkasko schließt Teilkasko ein",
+          "sf_kasko": "Freier Text; nur mit Kasko",
+          "sb_teilkasko": "Selbstbeteiligung der Teilkasko; auch bei Vollkasko, die Teilkasko enthält",
+          "sb_vollkasko": "Selbstbeteiligung nur der Vollkasko"
         }
       },
       "reconfigure_pauschal": {
@@ -439,12 +449,22 @@
         "data": {
           "kennzeichen": "Kennzeichen",
           "km_start": "Kilometerstand bei Vertragsbeginn (km)",
-          "km_pro_jahr": "Erlaubte Kilometer pro Jahr (km)"
+          "km_pro_jahr": "Erlaubte Kilometer pro Jahr (km)",
+          "sf_haftpflicht": "Schadenfreiheitsklasse Haftpflicht",
+          "kasko": "Kaskoversicherung",
+          "sf_kasko": "Schadenfreiheitsklasse Kasko",
+          "sb_teilkasko": "Selbstbeteiligung Teilkasko (€)",
+          "sb_vollkasko": "Selbstbeteiligung Vollkasko (€)"
         },
         "data_description": {
           "kennzeichen": "Gilt als persönlich: im Seitenleisten-Panel nicht sichtbar",
           "km_start": "Kilometerstand zu Beginn des Vertrags",
-          "km_pro_jahr": "Im Vertrag vereinbarte Kilometer pro Jahr"
+          "km_pro_jahr": "Im Vertrag vereinbarte Kilometer pro Jahr",
+          "sf_haftpflicht": "Freier Text, zum Beispiel SF 12, SF ½ oder S",
+          "kasko": "Keine, Teilkasko oder Vollkasko; Vollkasko schließt Teilkasko ein",
+          "sf_kasko": "Freier Text; nur mit Kasko",
+          "sb_teilkasko": "Selbstbeteiligung der Teilkasko; auch bei Vollkasko, die Teilkasko enthält",
+          "sb_vollkasko": "Selbstbeteiligung nur der Vollkasko"
         }
       },
       "wasser": {
@@ -944,6 +964,13 @@
         "historie_2": "Mittel der letzten zwei Jahre der Zähler-Historie",
         "historie_3": "Mittel der letzten drei Jahre der Zähler-Historie",
         "profil": "Jahresverbrauch mit Monatsprofil"
+      }
+    },
+    "kasko": {
+      "options": {
+        "none": "Keine",
+        "partial": "Teilkasko",
+        "full": "Vollkasko"
       }
     }
   },
