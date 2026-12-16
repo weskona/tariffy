@@ -2,6 +2,14 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.26.0]
+
+### Hinzugefügt
+- **Vertrag bearbeiten im Schema des Anlegens (Strom, Strom HT/NT, Gas, Wasser):** Der Stift öffnet statt der zwei Formularschritte dieselben Schritte wie beim Anlegen, schon mit den gespeicherten Werten gefüllt: Anbieter und Tarif (mit Vertragsname, Zählernummer, Marktlokations-ID und Kontaktdaten), Konditionen, Preise, Verbrauch, Darstellung und Erinnerung sowie bei Strom und Gas mit einem Preis **Preisanpassung eintragen** (angekündigter neuer Arbeitspreis ab einem Datum, wirkt auf die Prognose). Über Chips oben springst du direkt zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, „Vertrag löschen“ auf dem letzten. Die Sparte lässt sich nicht ändern. Die Seite liest die Felder vorab aus einem Probe-Ablauf von Home Assistant (nichts wird gespeichert) und speichert in einem echten Ablauf; Fehler springen zum Schritt mit dem Feld. Alle anderen Sparten und der Folgevertrag behalten ihre bisherigen Dialoge, und falls das Formular etwas Unerwartetes enthält, öffnet sich der bisherige Dialog.
+
+### Behoben
+- **Neuer Vertrag:** Unter „Weitere Optionen“ auf der Seite „Preise“ stand ein Auswahlfeld für die Sparte, die schon feststeht. Es ist weg.
+
 ## [0.25.2]
 
 ### Hinzugefügt

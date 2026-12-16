@@ -7,6 +7,18 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.4] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Bearbeiten-Dialog von Tariffy Glow; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
+
+### Changed
+
+- **Tariffy Glow: Vertrag bearbeiten nutzt jetzt dieselben Schritte wie das Anlegen (Strom, Strom HT/NT, Gas, Wasser).** Der Stift öffnet statt zweier Formularschritte die Schritte, schon mit den gespeicherten Werten gefüllt: *Anbieter und Tarif* (mit Vertragsname, Zählernummer, Marktlokations-ID und Kontaktdaten), *Konditionen*, *Preise*, *Verbrauch*, *Darstellung und Erinnerung* und, bei Strom und Gas mit einem Preis, *Preisanpassung eintragen* (ein angekündigter neuer Arbeitspreis ab einem Datum; er wirkt wie bisher nur auf die Prognose). Über Chips oben springst du direkt zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, *Vertrag löschen* auf dem letzten. Die Sparte lässt sich nicht ändern. Im Hintergrund läuft dasselbe Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben also gleich, und ein Fehler springt zum Schritt mit dem Feld. Alle anderen Sparten und der Folgevertrag behalten ihre Dialoge; enthält das Formular etwas Unerwartetes, öffnet sich der bisherige Dialog.
+
+### Fixed
+
+- **Tariffy Glow, neuer Vertrag:** Unter *Weitere Optionen* auf der Seite *Preise* stand ein Auswahlfeld für die Sparte, obwohl sie schon gewählt ist. Es ist weg.
+
 ## [1.34.0-rc.3] - 2026-12-16
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Was Du gespeichert hast, ändert sich nicht; nur berechnete Werte im Historien-Dialog werden genauer ausgerechnet.

@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.4] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the editing dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
+
+### Changed
+
+- **Tariffy Glow: editing a contract now uses the same steps as creating one (electricity, electricity HT/NT, gas, water).** The pencil opens the steps already filled with the saved values instead of two form steps: *Provider and tariff* (with contract name, meter number, market location ID and contact data), *Terms*, *Prices*, *Consumption*, *Appearance and reminder* and, for electricity and gas with one price, *Enter a price change* (an announced new unit price from a date on; it affects the forecast only, as before). Chips at the top jump straight to any step, **Save** is available on every step and *Delete contract* on the last one. The category cannot be changed. The page uses the same Home Assistant form in the background, so validation and saved values are unchanged, and an error jumps to the step with the field. All other categories and the next-contract dialog keep their dialogs; if the form contains anything unexpected, the previous dialog opens.
+
+### Fixed
+
+- **Tariffy Glow, new contract:** under *More options* on the *Prices* page there was a category field although the category is already chosen. It is gone.
+
 ## [1.34.0-rc.3] - 2026-12-16
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing you have saved changes; only calculated values in the history dialog are worked out more exactly.
