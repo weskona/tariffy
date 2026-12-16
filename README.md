@@ -16,7 +16,6 @@
 [![Open issues](https://img.shields.io/github/issues/weskona/tariffy)](https://github.com/weskona/tariffy/issues)
 [![License: MIT](https://img.shields.io/github/license/weskona/tariffy)](LICENSE)
 ![Languages](https://img.shields.io/badge/languages-DE%20%7C%20EN-informational.svg)
-![Sidebar panel](https://img.shields.io/badge/sidebar%20panel-since%201.27-8b5cf6.svg)
 
 **[🇩🇪 Deutsche Version weiter unten](#-deutsch)**
 

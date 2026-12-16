@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.7] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep their figures unless you enter a price history yourself.**
+
+### Changed
+
+- **Price history (step 2): "Cost so far" now uses the price that applied in each period** (issue 183) for electricity, electricity HT/NT, gas and water. With entries of the price history between the contract start and today, the term is split at each entry; the consumption of each period comes from the statistics of the meter (the meter reading on that day) and is multiplied by the price of that period, the base price counts per period. **Before the first entry the contract's price applies**, so enter the earlier price from the contract start as well. The balance so far follows the new cost figure. **Without entries, with entries that start in the future only, and for everything that cannot be worked out unambiguously, the figure is exactly the one of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, or a missing meter statistic on one of the days. The block shows whether the history is used. Forecast and instalment recommendation do not use it yet (step 3).
+
 ## [1.34.0-rc.6] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts and all figures stay exactly as they are**: the new price history is empty for every contract and is not used in any calculation yet.
