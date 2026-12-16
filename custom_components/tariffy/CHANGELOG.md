@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.7] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge behalten ihre Zahlen, solange Du keinen Preisverlauf einträgst.**
+
+### Changed
+
+- **Preisverlauf (Stufe 2): „Kosten bisher“ rechnen mit dem Preis, der im jeweiligen Zeitraum galt** (Issue 183), für Strom, Strom HT/NT, Gas und Wasser. Mit Einträgen im Preisverlauf zwischen Vertragsbeginn und heute wird die Laufzeit an jedem Eintrag geteilt; der Verbrauch je Zeitraum kommt aus der Statistik des Zählers (Zählerstand an dem Tag) und wird mit dem Preis des Zeitraums multipliziert, der Grundpreis zählt je Zeitraum. **Vor dem ersten Eintrag gilt der Preis des Vertrags**, trage den früheren Preis also ab Vertragsbeginn mit ein. Der Saldo bisher folgt der neuen Kostenzahl. **Ohne Einträge, mit Einträgen, die erst in der Zukunft beginnen, und bei allem, was sich nicht eindeutig berechnen lässt, bleibt die Zahl genau wie vorher**: Börsenpreis-Tarife, Preis aus einer Kosten-Statistik, Staffelpreise, Tag/Nacht-Tarif, Wasser mit Außenzählern oder ohne festen Abwasserpreis, ein manueller Startwert oder eine fehlende Zählerstatistik an einem der Tage. Der Block zeigt, ob der Verlauf berücksichtigt wird. Prognose und Abschlag-Empfehlung nutzen ihn noch nicht (Stufe 3).
+
 ## [1.34.0-rc.6] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge und alle Zahlen bleiben genau wie sie sind**: Der neue Preisverlauf ist bei jedem Vertrag leer und wird noch in keiner Rechnung benutzt.

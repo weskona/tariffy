@@ -186,6 +186,7 @@ CONTRACT_FIELDS = (
     "historie",
     "einmalposten",
     "preisverlauf",
+    "preisverlauf_wirksam",
     "abschlagsverlauf",
     "aussenzaehler",
     "autarkie_aktiv",

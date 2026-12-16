@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.28.0]
+
+### Geändert
+- **Preisverlauf: „Kosten bisher“ rechnen damit.** Der Block „Preisverlauf“ sagt, ob der Verlauf berücksichtigt wird oder für den Vertrag noch nicht berechenbar ist; Hinweise und Dialog erklären, dass vor dem ersten Eintrag der Preis des Vertrags gilt (den früheren Preis also ab Vertragsbeginn eintragen). Prognose und Abschlag-Empfehlung nutzen den Verlauf noch nicht.
+
 ## [0.27.0]
 
 ### Hinzugefügt
