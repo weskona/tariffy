@@ -57,12 +57,12 @@ async def test_rows_are_saved_sorted_and_reach_the_panel(frontend_env, contract,
     ]
 
 
-async def test_a_history_of_the_future_changes_no_figure(frontend_env, contract, hass, hass_ws_client):  # noqa: F811
-    """Announced prices that have not started yet change nothing: every figure stays as without them."""
+async def test_a_history_after_the_end_of_the_term_changes_no_figure(frontend_env, contract, hass, hass_ws_client):  # noqa: F811
+    """Prices that start only after the end of the term change nothing: every figure stays as without them."""
     client = await hass_ws_client()
     entry, base = await contract.setup(STROM, **GOLDEN)
-    await _call(client, "preisverlauf_save", entry_id=entry.entry_id, values={"ab": "2026-12-01", "arbeitspreis": 0.99, "grundpreis": 99})
-    await _call(client, "preisverlauf_save", entry_id=entry.entry_id, values={"ab": "2027-01-01", "arbeitspreis": 0.01})
+    await _call(client, "preisverlauf_save", entry_id=entry.entry_id, values={"ab": "2027-01-01", "arbeitspreis": 0.99, "grundpreis": 99})
+    await _call(client, "preisverlauf_save", entry_id=entry.entry_id, values={"ab": "2027-06-01", "arbeitspreis": 0.01})
     await hass.async_block_till_done()
     now = entry.runtime_data.data
     assert now["preisverlauf_wirksam"] is False
@@ -185,11 +185,11 @@ async def test_costs_so_far_use_the_price_that_applied_in_each_period(frontend_e
     assert base["guthaben_bisher"] == pytest.approx(base["abschlag_bisher_gezahlt"] - expected, abs=0.01)
 
 
-async def _plain(contract, hass):
-    """The same contract without a price history."""
+async def _plain(contract, hass, daten=STROM):
+    """The same contract without a price history (a second entry, set up after the first one)."""
     from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-    entry = MockConfigEntry(domain="tariffy", title="Plain", data=STROM)
+    entry = MockConfigEntry(domain="tariffy", title=f"Plain {len(hass.config_entries.async_entries('tariffy'))}", data=daten)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -258,3 +258,93 @@ async def test_water_adds_the_wastewater_price_of_each_period(frontend_env, cont
              "grundpreis": 5.0, "abschlag": 40.0, "_preisverlauf": [{"ab": "2026-06-01", "arbeitspreis": 2.2, "arbeitspreis_abwasser": 3.4}]}
     entry, base = await contract.setup(water, **GOLDEN)
     assert base["kosten_bisher"] == round(_seg(1000.0, 5.0, 151, 5.0) + _seg(481.17, 5.6, 41, 5.0), 2)
+
+
+
+# ---- Stufe 3: Prognose und Abschlag-Empfehlung ----
+
+def _rest_kosten(base: dict, schnitte: list[tuple[date, float, float]], grund0: float = 11.51) -> float:
+    """Costs of the whole term by hand: costs so far plus, for every piece of the rest (split at the month starts and
+    at the given days), the share of the expected rest consumption at the price of the piece and the base price for the
+    remaining months by days. `schnitte`: [(from day, unit price, base price)] ascending."""
+    from custom_components.tariffy import forecast
+
+    heute, ende = date(2026, 7, 12), date(2026, 12, 31)
+    stuecke = forecast.segmente(heute, ende, [s[0] for s in schnitte[1:]])
+    tage = sum((b - v).days for v, b in stuecke)
+    rest = base["verbrauch_hochgerechnet"] - 1481.17
+    rest_monate = ((ende - date(2026, 1, 1)).days - 192) / 30.44
+    summe = base["kosten_bisher"]
+    for von, bis in stuecke:
+        preis, grund = [(p, g) for d, p, g in schnitte if d <= von][-1]
+        summe += rest * (bis - von).days / tage * preis + grund * rest_monate * (bis - von).days / tage
+    return round(summe, 2)
+
+
+async def test_an_announced_price_enters_the_forecast_and_the_instalment_recommendation(frontend_env, contract, hass):  # noqa: F811
+    rows = [{"ab": "2026-10-01", "arbeitspreis": 0.35, "grundpreis": 13.0}]
+    entry, base = await contract.setup({**STROM, "_preisverlauf": rows}, **GOLDEN)
+    plain = await _plain(contract, hass)
+    assert base["preisverlauf_prognose"] is True and base["preisverlauf_wirksam"] is False
+    assert base["kosten_bisher"] == plain["kosten_bisher"]  # the past is untouched
+    gesamt = _rest_kosten(base, [(date(2026, 7, 12), 0.2977, 11.51), (date(2026, 10, 1), 0.35, 13.0)])
+    assert base["prognose_real"] == pytest.approx(round(40.0 * 364 / 30.44, 2) - gesamt, abs=0.05)
+    assert base["abschlag_anpassung_empfohlen"] > plain["abschlag_anpassung_empfohlen"]
+    assert base["prognose_real"] < plain["prognose_real"]
+    assert sum(m["kosten"] for m in base["prognose_monate"]) > sum(m["kosten"] for m in plain["prognose_monate"] or [{"kosten": 0}])
+
+
+async def test_a_history_with_the_prices_of_the_contract_gives_the_forecast_without_one(frontend_env, contract, hass):  # noqa: F811
+    rows = [{"ab": "2026-10-01", "arbeitspreis": 0.2977, "grundpreis": 11.51}]
+    entry, base = await contract.setup({**STROM, "_preisverlauf": rows}, **GOLDEN)
+    plain = await _plain(contract, hass)
+    assert base["preisverlauf_prognose"] is True
+    for key in ("prognose_real", "abschlag_anpassung_empfohlen", "abschlag_naechste_laufzeit"):
+        assert base[key] == pytest.approx(plain[key], abs=0.02), key
+
+
+@pytest.mark.parametrize("extra", [{"tiered": True}, {"arbeitspreis_nacht": 0.2}, {"verbrauch_start_wert": 1000.0}])
+async def test_contracts_with_their_own_price_logic_keep_the_forecast(frontend_env, contract, hass, extra):  # noqa: F811
+    entry, base = await contract.setup({**STROM, **extra, "_preisverlauf": [{"ab": "2026-10-01", "arbeitspreis": 0.35}]}, **GOLDEN, average_price=0.30)
+    assert base["preisverlauf_prognose"] is False
+
+
+async def test_the_old_announced_price_change_is_part_of_the_history(frontend_env, contract, hass):  # noqa: F811
+    """A price change entered in the contract and a row of the history work together; with the same day the row wins."""
+    wechsel = {"preis_aenderung_datum": "2026-09-01", "arbeitspreis_neu": 0.30}
+    both = (await contract.setup({**STROM, **wechsel, "_preisverlauf": [{"ab": "2026-11-01", "arbeitspreis": 0.40}]}, **GOLDEN))[1]
+    only_old = await _plain(contract, hass, {**STROM, **wechsel})
+    assert only_old["prognose_preiswechsel"] is not None and only_old["preisverlauf_prognose"] is False
+    assert both["preisverlauf_prognose"] is True
+    gesamt = _rest_kosten(both, [(date(2026, 7, 12), 0.2977, 11.51), (date(2026, 9, 1), 0.30, 11.51), (date(2026, 11, 1), 0.40, 11.51)])
+    assert both["prognose_real"] == pytest.approx(round(40.0 * 364 / 30.44, 2) - gesamt, abs=0.05)
+    same_day = await _plain(contract, hass, {**STROM, **wechsel, "_preisverlauf": [{"ab": "2026-09-01", "arbeitspreis": 0.50}]})
+    gesamt = _rest_kosten(same_day, [(date(2026, 7, 12), 0.2977, 11.51), (date(2026, 9, 1), 0.50, 11.51)])
+    assert same_day["prognose_real"] == pytest.approx(round(40.0 * 364 / 30.44, 2) - gesamt, abs=0.05)
+
+
+async def test_past_and_future_rows_work_together(frontend_env, contract, hass, staende):  # noqa: F811
+    rows = [{"ab": "2026-04-01", "arbeitspreis": 0.35, "grundpreis": 13.0}, {"ab": "2026-10-01", "arbeitspreis": 0.40}]
+    entry, base = await contract.setup({**STROM, "_preisverlauf": rows}, **GOLDEN)
+    assert base["preisverlauf_wirksam"] is True and base["preisverlauf_prognose"] is True
+    gesamt = _rest_kosten(base, [(date(2026, 7, 12), 0.35, 13.0), (date(2026, 10, 1), 0.40, 13.0)], 13.0)
+    assert base["prognose_real"] == pytest.approx(round(40.0 * 364 / 30.44, 2) - gesamt, abs=0.05)
+
+
+async def test_a_missing_statistic_for_a_past_row_keeps_the_old_forecast(frontend_env, contract, hass):  # noqa: F811
+    async def nothing(_hass, _entity_id, at_date):
+        return (1000.0, 1000.0) if at_date == date(2026, 1, 1) else (None, None)
+
+    with patch("custom_components.tariffy.coordinator._get_historic_value", nothing):
+        entry, base = await contract.setup({**STROM, "_preisverlauf": [{"ab": "2026-04-01", "arbeitspreis": 0.35}, {"ab": "2026-10-01", "arbeitspreis": 0.40}]}, **GOLDEN)
+        plain = await _plain(contract, hass, STROM)
+    assert base["preisverlauf_prognose"] is False
+    assert base["prognose_real"] == plain["prognose_real"]
+
+
+async def test_gas_forecast_uses_the_conversion_factor(frontend_env, contract, hass):  # noqa: F811
+    gas = {**STROM, "sparte": "gas", "gas_einheit": "kWh", "arbeitspreis": 0.10, "grundpreis": 9.0, "abschlag": 120.0}
+    entry, base = await contract.setup({**gas, "_preisverlauf": [{"ab": "2026-10-01", "arbeitspreis": 0.20}]}, **GOLDEN)
+    plain = await _plain(contract, hass, gas)
+    assert base["preisverlauf_prognose"] is True
+    assert base["prognose_real"] < plain["prognose_real"] and base["abschlag_anpassung_empfohlen"] > plain["abschlag_anpassung_empfohlen"]
