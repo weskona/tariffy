@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.6] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge und alle Zahlen bleiben genau wie sie sind**: Der neue Preisverlauf ist bei jedem Vertrag leer und wird noch in keiner Rechnung benutzt.
+
+### Added
+
+- **Preisverlauf (Vorschau) für Strom, Strom HT/NT, Gas und Wasser** (Issue 183, Stufe 1). In den Vertragsdetails gibt es den eingeklappten Block **Preisverlauf**. Mit **Preis ab Datum eintragen** hältst Du fest, ab wann sich Arbeitspreis (Niedertarif, Abwasserpreis) oder Grundpreis ändern, auch in der Zukunft, zum Beispiel eine angekündigte Erhöhung; leere Felder bleiben unverändert. Jeder Tag gilt nur einmal, höchstens 40 Einträge, nur für Administratoren. **Zunächst wird der Verlauf nur gespeichert und angezeigt**: Kosten, Prognose und Abschlag-Empfehlung rechnen weiter mit dem aktuellen Preis des Vertrags. Er bleibt beim Bearbeiten erhalten, beginnt beim Tarifwechsel neu und steht in der Sicherung. Spätere Stufen nutzen ihn für die Kosten bis heute und die Prognose.
+
 ## [1.34.0-rc.5] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Deine Verträge, Sensoren und Zahlen ändern sich nicht.** Es ändert sich nur die Seitenleiste.

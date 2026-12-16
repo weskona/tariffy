@@ -27,6 +27,7 @@ from .const import (
     CONF_ABSCHLAG,
     CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
+    CONF_PREISVERLAUF,
     CONF_ANBIETER,
     CONF_ARBEITSPREIS,
     AUSSENZAEHLER_MAX,
@@ -45,6 +46,8 @@ from .const import (
     CONF_ENDE,
     CONF_GAS_EINHEIT,
     EINMALPOSTEN_MAX,
+    PREISVERLAUF_FELDER,
+    PREISVERLAUF_MAX,
     CONF_ERSTE_ZAHLUNG,
     CONF_GRUNDPREIS,
     CONF_HISTORIE,
@@ -306,6 +309,7 @@ _RENEW_RESET = (
     "_abschlag_ab_datum",
     "_abschlag_vorheriger_wert",
     CONF_ABSCHLAG_VERLAUF,  # der Verlauf gehoert zur alten Laufzeit
+    CONF_PREISVERLAUF,  # ebenso der Preisverlauf: die neue Laufzeit hat ihre eigenen Preise
     CONF_ABSCHLAG_GEPLANT,
     "_abschlag_warnung_bestaetigt",
     "_abschlag_warnung_notify_gesendet",
@@ -551,6 +555,66 @@ def delete_einmal(hass: HomeAssistant, entry: ConfigEntry, index: int) -> None:
     else:
         data.pop(CONF_EINMALPOSTEN, None)
     hass.config_entries.async_update_entry(entry, data=data)
+
+
+# ------------------------------------------------------------ Preisverlauf
+def _preis_zeile(entry: ConfigEntry, values: dict[str, Any]) -> dict[str, Any]:
+    """Eine Zeile des Preisverlaufs: {"ab": Datum, <Preisfeld>: Preis, ...}. Nur die Preisfelder der Sparte; leere
+    Felder bleiben weg (der Preis bleibt dann unveraendert); mindestens ein Preis."""
+    felder = PREISVERLAUF_FELDER.get(entry.data.get(CONF_SPARTE))
+    if not felder:
+        raise HistoryError("not_available")
+    try:
+        tag = date.fromisoformat(str(values.get("ab")))
+    except ValueError as err:
+        raise HistoryError("invalid_dates") from err
+    zeile: dict[str, Any] = {"ab": tag.isoformat()}
+    for feld in felder:
+        preis = _number(values.get(feld), "preis")
+        if preis is None:
+            continue
+        if preis == 0 and feld.startswith("arbeitspreis"):
+            raise HistoryError("invalid_preis")
+        zeile[feld] = round(preis, 6)
+    if len(zeile) == 1:
+        raise HistoryError("invalid_preis")
+    return zeile
+
+
+def _preis_speichern(hass: HomeAssistant, entry: ConfigEntry, liste: list[dict[str, Any]]) -> None:
+    data = dict(entry.data)
+    if liste:
+        data[CONF_PREISVERLAUF] = sorted(liste, key=lambda z: z["ab"])
+    else:
+        data.pop(CONF_PREISVERLAUF, None)
+    hass.config_entries.async_update_entry(entry, data=data)
+
+
+def save_preisverlauf(
+    hass: HomeAssistant, entry: ConfigEntry, values: dict[str, Any], index: int | None = None
+) -> None:
+    """Legt eine Zeile des Preisverlaufs an oder ersetzt die mit `index` (Position in der nach Datum sortierten
+    Liste). Jeder Tag gilt nur einmal."""
+    zeile = _preis_zeile(entry, values)
+    liste = [dict(z) for z in (entry.data.get(CONF_PREISVERLAUF) or []) if isinstance(z, dict)]
+    if index is not None:
+        if not 0 <= index < len(liste):
+            raise HistoryError("not_found")
+        del liste[index]
+    elif len(liste) >= PREISVERLAUF_MAX:
+        raise HistoryError("too_many")
+    if any(z.get("ab") == zeile["ab"] for z in liste):
+        raise HistoryError("duplicate_date")
+    liste.append(zeile)
+    _preis_speichern(hass, entry, liste)
+
+
+def delete_preisverlauf(hass: HomeAssistant, entry: ConfigEntry, index: int) -> None:
+    liste = [dict(z) for z in (entry.data.get(CONF_PREISVERLAUF) or []) if isinstance(z, dict)]
+    if not 0 <= index < len(liste):
+        raise HistoryError("not_found")
+    del liste[index]
+    _preis_speichern(hass, entry, liste)
 
 
 # ------------------------------------------------------- Aussenzaehler (Wasser)

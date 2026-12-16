@@ -37,6 +37,8 @@ from .const import (
     CONF_ABSCHLAG_AB_DATUM,
     CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
+    CONF_PREISVERLAUF,
+    PREISVERLAUF_FELDER,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
     CONF_ABSCHLAG_WARNUNG_BESTAETIGT,
@@ -229,6 +231,31 @@ def abschlag_plan(data: dict[str, Any]) -> list[tuple[date, float]]:
             continue
         je_tag[tag] = betrag
     return sorted(je_tag.items())
+
+
+def preisverlauf(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Der Preisverlauf des Vertrags (siehe const.CONF_PREISVERLAUF): aufsteigend nach Datum, je Tag eine Zeile mit
+    den Preisfeldern der Sparte. Unbrauchbare Zeilen (aus einer Sicherung) werden uebergangen. Stufe 1: nur zur
+    Anzeige, keine Rechnung nutzt ihn."""
+    roh = data.get(CONF_PREISVERLAUF)
+    felder = PREISVERLAUF_FELDER.get(data.get(CONF_SPARTE))
+    if not isinstance(roh, list) or not felder:
+        return []
+    je_tag: dict[date, dict[str, Any]] = {}
+    for eintrag in roh:
+        if not isinstance(eintrag, dict):
+            continue
+        tag = _parse_date(eintrag.get("ab"))
+        if tag is None:
+            continue
+        zeile: dict[str, Any] = {"ab": tag.isoformat()}
+        for feld in felder:
+            preis = _f(eintrag.get(feld))
+            if preis is not None and preis >= 0 and preis == preis:
+                zeile[feld] = round(preis, 6)
+        if len(zeile) > 1:
+            je_tag[tag] = zeile
+    return [je_tag[tag] for tag in sorted(je_tag)]
 
 
 def abschlag_geplant(data: dict[str, Any]) -> tuple[date, float] | None:
@@ -3276,6 +3303,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if (geplant := abschlag_geplant(data)) and not ohne_abschlag
                 else None
             ),
+            "preisverlauf": preisverlauf(data),
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,

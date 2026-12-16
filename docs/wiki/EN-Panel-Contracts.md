@@ -175,6 +175,14 @@ Every contract has the block **One-time items** in its details. There you enter 
 
 **Add item** creates an item, the pencil in its row edits it (it can be removed there too with **Delete item** and the question "Yes, delete"). From two items on, the row **Total over all terms** under the items shows the sum. An item dated before the start of the running term carries the note “earlier term”; it only counts in the total cost over all terms, not in the balance of the running contract. An item counts from its date (without a date at once). It changes the **Balance today** and the **Total cost** over all terms: a bonus lowers the cost, a bill raises it. **The forecast At contract end and the warning for a too low instalment still depend on the consumption only**, except for an item with the box **Count in the forecast** in the dialog: that item then carries the note "Counts in the forecast" and also counts in the forecast (meant for a credit or a balance due carried over, see [Payment history and one-off items](EN-Payment-History-and-One-off-Items)). One-off items apply to every kind of contract, are kept when you renew and on a tariff switch, and are part of the backup. For the streaming category the block does not appear as long as the contract has no one-off items. The field **New customer bonus** in the contract form stays as it was and is only displayed.
 
+## Price history (preview)
+
+For **electricity, electricity HT/NT, gas and water** the details have a collapsed block **Price history**. There you note **from when a price changes**, for example an increase announced by the provider for 1 January. Without entries it says "Nothing entered yet: the current price applies." and nothing changes.
+
+**Enter a price from a date** opens a dialog: **Valid from** (the day, also in the future) and the prices that change (unit price, with HT/NT also the low tariff, with water also the wastewater price, and the base price). **Empty fields stay unchanged.** Each day counts once, at most 40 entries. The pencil in a row edits an entry and deletes it there. An entry with a day in the future is marked "planned". Only administrators can enter.
+
+> **Important:** In this preview the price history is **only saved and shown**. Tariffy keeps calculating with the contract's current price, so costs, forecast and instalment recommendation do not change. A later version will use the history for the costs so far. The price history belongs to the term: it starts again with a tariff switch, it is kept when you edit the contract, and it is part of the backup.
+
 ## Outdoor meters
 
 For **water** the details have the block **Outdoor meters**. It records water that does not go into the sewer (garden, pool, irrigation): its consumption is part of the main meter and is charged without wastewater. Each row shows name, sensor, usage and cost ("12.0 m³ · 23.40 €"). **Add an outdoor meter** creates one, the pencil in the row edits it.

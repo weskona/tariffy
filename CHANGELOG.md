@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.6] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts and all figures stay exactly as they are**: the new price history is empty for every contract and is not used in any calculation yet.
+
+### Added
+
+- **Price history (preview) for electricity, electricity HT/NT, gas and water** (issue 183, step 1). The contract details have a collapsed block **Price history**. With **Enter a price from a date** you note from when the unit price (low tariff, wastewater price) or the base price changes, also in the future, for example an announced increase; empty fields stay unchanged. Each day counts once, up to 40 entries, administrators only. **For now the history is only saved and shown**: costs, forecast and instalment recommendation still use the contract's current price. It is kept when you edit a contract, it starts again with a tariff switch and it is part of the backup. Later steps will use it for the costs so far and the forecast.
+
 ## [1.34.0-rc.5] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Your contracts, sensors and figures do not change.** Only the sidebar changes.

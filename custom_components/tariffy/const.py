@@ -263,6 +263,19 @@ EINMALPOSTEN_MAX = 50
 CONF_ABSCHLAG_VERLAUF = "_abschlag_verlauf"
 ABSCHLAG_VERLAUF_MAX = 60
 
+# Preisverlauf (Stufe 1: wird nur festgehalten und angezeigt, keine Rechnung nutzt ihn): Liste von
+# {"ab": Datum, <Preisfeld>: Preis, ...}. Der Preis gilt ab diesem Tag; fehlt ein Feld, bleibt dessen Preis
+# unveraendert. Vergangene und kuenftige Tage sind erlaubt (angekuendigte Preisaenderung). Ohne Liste bleibt alles
+# wie bisher. Der aktuelle Preis steht weiter im Vertrag (arbeitspreis, grundpreis ...).
+CONF_PREISVERLAUF = "_preisverlauf"
+PREISVERLAUF_MAX = 40
+PREISVERLAUF_FELDER = {
+    "electricity": ("arbeitspreis", "grundpreis"),
+    "electricity_ht_nt": ("arbeitspreis", "arbeitspreis_nt", "grundpreis"),
+    "gas": ("arbeitspreis", "grundpreis"),
+    "water": ("arbeitspreis", "arbeitspreis_abwasser", "grundpreis"),
+}
+
 # Geplante Aenderung des Abschlags (interner Schluessel): {"ab": Datum in der Zukunft, "betrag": Monatsbetrag}.
 # Am Stichtag uebernimmt der Coordinator sie in den Vertrag (Abschlag oder Verlauf, rueckwirkend ab dem Stichtag);
 # davor aendert sich nichts. Ohne Eintrag bleibt alles wie bisher.
