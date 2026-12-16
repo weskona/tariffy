@@ -135,6 +135,17 @@ async def _verbrauch_aus_statistik(
     return round(total, 2), sensors
 
 
+def _laufzeit_monate(beginn: date, ende: date) -> float:
+    """Monate der Laufzeit von `beginn` bis einschliesslich `ende`: ganze Kalendermonate, ein Rest zaehlt nach
+    Tagen (durch 30,44). 01.01.2023 bis 31.03.2024 sind 15 Monate."""
+    ende_ex = ende + timedelta(days=1)
+    ganz = max(0, (ende_ex.year - beginn.year) * 12 + ende_ex.month - beginn.month)
+    while ganz > 0 and coord._plus_months(beginn, ganz) > ende_ex:
+        ganz -= 1
+    rest = max(0, (ende_ex - coord._plus_months(beginn, ganz)).days)
+    return round(ganz + rest / 30.44, 2)
+
+
 async def async_calc(
     hass: HomeAssistant, entry: ConfigEntry, values: dict[str, Any], rows: Any = None
 ) -> dict[str, Any]:
@@ -143,7 +154,7 @@ async def async_calc(
     Rueckgabe: `values` (die vier berechneten Felder), `source` (woher der Verbrauch
     kommt: "manual", "statistics" oder None), `sensors`, `months`."""
     beginn, ende = _dates(values)
-    months = round((ende - beginn).days / 30.44, 2)
+    months = _laufzeit_monate(beginn, ende)
     number = {name: _number(values.get(name), name, negative=name == "saldo") for name in NUMBER_FIELDS}
     sparte = entry.data.get(CONF_SPARTE)
     metered = sparte in METERED
@@ -161,9 +172,9 @@ async def async_calc(
     # Abschlaege nach Monaten (optional): was in der alten Laufzeit wann wirklich gezahlt wurde
     plan = _verlauf_zeilen(rows, _intervall(entry), ende) if rows else []
     abschlag_gezahlt = number["abschlag_gezahlt"]
-    if abschlag_gezahlt is None and plan and not metered:
-        # Pauschalvertrag: gezaehlt wird jede Abbuchung der alten Laufzeit (ab dem Beginn, im Zahlungsrhythmus) mit
-        # dem Betrag, der an ihrem Tag galt
+    if abschlag_gezahlt is None and plan:
+        # Gezaehlt wird jede Abbuchung der alten Laufzeit (ab dem Beginn, im Zahlungsrhythmus) mit dem Betrag, der an
+        # ihrem Tag galt: so, wie die Zahlungen eingetragen wurden (auch bei Vertraegen mit Zaehler)
         intervall = _intervall(entry)
         summe = 0.0
         for n in range(1200):
@@ -172,8 +183,6 @@ async def async_calc(
                 break
             summe += round(coord._abschlag_am(plan, plan[-1][1], termin) * intervall, 2)
         abschlag_gezahlt = round(summe, 2)
-    elif abschlag_gezahlt is None and plan:
-        abschlag_gezahlt = round(coord._abschlag_aus_plan(plan, plan[-1][1], (ende - beginn).days / 30.44, beginn), 2)
     elif abschlag_gezahlt is None and number["abschlag"] is not None:
         abschlag_gezahlt = round(number["abschlag"] * months, 2)
 

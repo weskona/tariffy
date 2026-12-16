@@ -7,6 +7,15 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.3] - 2026-12-16
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Was Du gespeichert hast, ändert sich nicht; nur berechnete Werte im Historien-Dialog werden genauer ausgerechnet.
+
+### Fixed
+
+- **Historie: „Gezahlte Abschläge“ einer früheren Laufzeit addierte die eingetragenen Zahlungen nicht richtig (Issue #169).** Bei einem Vertrag mit Zähler (Strom, Gas, Wasser) und Zahlungen unter *Abschläge nach Zahlungen* wurde die Summe nach Tagen gewichtet (30,44 Tage je Monat), statt jede Zahlung zu zählen. 14 Zahlungen zu 25,28 € und eine zu 150 € ergaben 500,79 € statt 503,92 €, und der Saldo wich um denselben Betrag ab. Jetzt zählt jede Zahlung der Laufzeit mit ihrem Betrag, die Summe ist genau die Summe Deiner Eingaben, so wie es bei Pauschalverträgen schon war.
+- **Historie: Die Dauer einer Laufzeit zählt ganze Kalendermonate.** 01.01. bis 31.03. des nächsten Jahres sind 15 Monate (vorher 14,95), ein Kalenderjahr 12 Monate (vorher 11,99). Das betrifft den Grundpreis in den berechneten *Kosten* und die berechneten gezahlten Abschläge ohne eingetragene Zahlungen, um wenige Cent bis etwa einen Euro je Laufzeit. **Gespeicherte Werte bleiben wie sie sind**; nur was der Dialog selbst ausrechnet (gekennzeichnet mit „Berechnet“) ändert sich, und erst, wenn Du die Laufzeit erneut speicherst.
+
 ## [1.34.0-rc.2] - 2026-12-11
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Dialog zum Anlegen eines neuen Vertrags; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.

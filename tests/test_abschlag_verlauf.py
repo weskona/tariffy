@@ -320,19 +320,19 @@ ALT_ROWS = [
 
 
 def _alt_gezahlt() -> float:
-    """By hand (days / 30.44): 178 until 1 Aug, 174.41 until 1 Sep, 215 until the end after 364 days."""
-    a, b, v = 153 / 30.44, 184 / 30.44, 364 / 30.44
-    return 178 * a + 174.41 * (b - a) + 215 * (v - b)
+    """By hand: one debit on the 1st of each month from March 2025 to February 2026 (12): five of 178, one of 174.41,
+    six of 215."""
+    return 5 * 178 + 174.41 + 6 * 215
 
 
 async def test_an_old_term_works_out_what_was_paid_from_the_months(contract, hass):
     entry, _ = await contract.setup(GAS, **TAG)
     calc = await history.async_calc(hass, entry, ALT, ALT_ROWS)
     assert calc["values"]["abschlag_gezahlt"] == pytest.approx(_alt_gezahlt(), abs=0.01)
-    assert _alt_gezahlt() == pytest.approx(2343.6, abs=0.2)
+    assert _alt_gezahlt() == pytest.approx(2354.41, abs=0.01)
     # without the months the old calculation: the typed instalment for the whole term
     plain = await history.async_calc(hass, entry, {**ALT, "abschlag": 215.0})
-    assert plain["values"]["abschlag_gezahlt"] == pytest.approx(215 * round(364 / 30.44, 2), abs=0.01)  # months rounded as before
+    assert plain["values"]["abschlag_gezahlt"] == pytest.approx(215 * 12, abs=0.01)  # twelve whole months
 
 
 async def test_an_old_term_can_have_a_month_without_a_debit(contract, hass):
@@ -340,8 +340,7 @@ async def test_an_old_term_can_have_a_month_without_a_debit(contract, hass):
     entry, _ = await contract.setup(GAS, **TAG)
     rows = [{"ab": "2025-03-01", "betrag": 178}, {"ab": "2025-08-01", "betrag": 0}, {"ab": "2025-09-01", "betrag": 215}]
     calc = await history.async_calc(hass, entry, ALT, rows)
-    a, b, v = 153 / 30.44, 184 / 30.44, 364 / 30.44
-    assert calc["values"]["abschlag_gezahlt"] == pytest.approx(178 * a + 0 * (b - a) + 215 * (v - b), abs=0.01)
+    assert calc["values"]["abschlag_gezahlt"] == pytest.approx(5 * 178 + 0 + 6 * 215, abs=0.01)
     # a zero as the very last row of an earlier term is fine too (the term is over)
     last = await history.async_calc(hass, entry, ALT, [{"ab": "2025-03-01", "betrag": 178}, {"ab": "2026-02-01", "betrag": 0}])
     assert last["values"]["abschlag_gezahlt"] > 0
@@ -384,7 +383,7 @@ async def test_a_term_without_months_is_as_before(frontend_env, contract, hass, 
     await _call(client, "history_save", entry_id=entry.entry_id, values={**ALT, "abschlag": 100.0})
     term = entry.data["_historie"][0]
     assert term["abschlag"] == 100.0 and "abschlag_verlauf" not in term
-    assert term["abschlag_gezahlt"] == pytest.approx(100 * round(364 / 30.44, 2), abs=0.01)
+    assert term["abschlag_gezahlt"] == pytest.approx(100 * 12, abs=0.01)
 
 
 @pytest.mark.parametrize(
@@ -428,3 +427,32 @@ async def test_an_old_quarterly_term_counts_four_payments(contract, hass):
     rows = [{"ab": "2025-03-01", "betrag": 300}, {"ab": "2025-09-01", "betrag": 330}]  # debits 1 Mar, 1 Jun, 1 Sep, 1 Dec
     calc = await history.async_calc(hass, entry, ALT, rows)
     assert calc["values"]["abschlag_gezahlt"] == 2 * 300 + 2 * 330
+
+
+async def test_fifteen_typed_payments_add_up_to_exactly_those_payments(contract, hass):
+    """Issue 169: 01.01.2023 to 31.03.2024, 14 payments of 25.28 and one of 150 are 503.92 (not 500.79)."""
+    entry, _ = await contract.setup(GAS, **TAG)
+    values = {"beginn": "2023-01-01", "ende": "2024-03-31", "arbeitspreis": 0.1435, "grundpreis": 11.46, "verbrauch": 19346.181}
+    rows = [{"ab": "2023-01-01", "betrag": 25.28}, {"ab": "2024-03-01", "betrag": 150}]
+    calc = await history.async_calc(hass, entry, values, rows)
+    assert calc["months"] == 15.0
+    assert calc["values"]["abschlag_gezahlt"] == pytest.approx(503.92, abs=0.001)
+    assert calc["values"]["kosten"] == pytest.approx(round(19346.181 * 0.1435 + 11.46 * 15, 2), abs=0.01)
+    assert calc["values"]["saldo"] == pytest.approx(503.92 - calc["values"]["kosten"], abs=0.01)
+
+
+@pytest.mark.parametrize(
+    ("beginn", "ende", "monate"),
+    [
+        ("2025-01-01", "2025-12-31", 12.0),
+        ("2025-03-15", "2026-03-14", 12.0),
+        ("2025-01-10", "2025-02-05", 0.89),  # not a whole month: the rest counts by days (27 days / 30.44)
+        ("2025-01-31", "2025-02-27", 1.0),  # 31 January plus one month is the end of February
+        ("2024-02-01", "2024-02-29", 1.0),  # leap February
+        ("2025-01-01", "2025-01-01", 0.03),  # one day
+    ],
+)
+def test_the_months_of_a_term_are_whole_calendar_months(beginn, ende, monate):
+    from datetime import date
+
+    assert history._laufzeit_monate(date.fromisoformat(beginn), date.fromisoformat(ende)) == pytest.approx(monate, abs=0.011)

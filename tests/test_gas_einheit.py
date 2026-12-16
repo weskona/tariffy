@@ -13,7 +13,7 @@ from .test_coordinator import SENSOR, TestGas
 from .test_history import GOLDEN, STROM, _calc  # noqa: F401  (fixture-Importe wie in test_history)
 
 MONATE = 192 / 30.44  # Grundpreis bis zum 12.7.2026
-MONATE_ALT = round(365 / 30.44, 2)  # die abgelaufene Laufzeit 2024
+MONATE_ALT = 12.0  # die abgelaufene Laufzeit 2024: zwölf ganze Monate
 
 
 async def _setup(setup_contract, **extra):
