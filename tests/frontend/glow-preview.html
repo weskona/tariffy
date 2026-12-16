@@ -43,12 +43,12 @@
         const v = message.values;
         const round = (x) => Math.round(x * 100) / 100;
         const verbrauch = v.verbrauch !== undefined ? v.verbrauch : 3200;
-        const paid = v.abschlag_gezahlt !== undefined ? v.abschlag_gezahlt : (v.abschlag !== undefined ? round(v.abschlag * 11.99) : null);
+        const paid = v.abschlag_gezahlt !== undefined ? v.abschlag_gezahlt : (v.abschlag !== undefined ? round(v.abschlag * 12) : null);
         const kosten = v.kosten !== undefined ? v.kosten
-          : (v.arbeitspreis !== undefined ? round(verbrauch * v.arbeitspreis + (v.grundpreis || 0) * 11.99) : null);
+          : (v.arbeitspreis !== undefined ? round(verbrauch * v.arbeitspreis + (v.grundpreis || 0) * 12) : null);
         const saldo = v.saldo !== undefined ? v.saldo : (kosten !== null && paid !== null ? round(paid - kosten) : null);
         return { values: { verbrauch, kosten, abschlag_gezahlt: paid, saldo },
-          source: v.verbrauch !== undefined ? "manual" : "statistics", sensors: ["sensor.strom_haus"], months: 11.99 };
+          source: v.verbrauch !== undefined ? "manual" : "statistics", sensors: ["sensor.strom_haus"], months: 12 };
       }
       if (message.type === "tariffy/backup_export") {
         return { backup: { tariffy_backup: 1, created: "2026-07-12T12:00:00+02:00", version: "1.28.0",

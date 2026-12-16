@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.3] - 2026-12-16
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing you have saved changes; only calculated values in the history dialog are worked out more exactly.
+
+### Fixed
+
+- **History: "Instalments paid" of an earlier term did not add up the entered payments (issue #169).** With a meter contract (electricity, gas, water) and payments entered under *Instalments by payment*, the total was weighted by days (30.44 days per month) instead of counting every payment. 14 payments of 25.28 € and one of 150 € gave 500.79 € instead of 503.92 €, and the balance was off by the same amount. Now every payment of the term counts with its amount, so the total is exactly the sum of your entries, as it already was for flat-rate contracts.
+- **History: the length of a term counts whole calendar months.** 1 January to 31 March of the next year is 15 months (before: 14.95), a calendar year is 12 months (before: 11.99). This affects the base price in the calculated *Cost* and the calculated instalments paid without entered payments, by a few cents up to about one euro per term. **Values you have saved stay as they are**; only the values the dialog works out (marked "Calculated") change, and only when you save the term again.
+
 ## [1.34.0-rc.2] - 2026-12-11
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the dialog for creating a new contract changes; nothing in your contracts, figures or sensors is touched.

@@ -21,7 +21,7 @@ STATS = {
     SENSOR_NT: {date(2024, 1, 1): (500.0, 500.0), date(2025, 1, 1): (800.0, 800.0)},
 }
 TERM = {"beginn": "2024-01-01", "ende": "2024-12-31", "arbeitspreis": 0.30, "grundpreis": 10.0, "abschlag": 90.0}
-MONTHS = round(365 / 30.44, 2)
+MONTHS = 12.0  # 1 January to 31 December: twelve whole months
 
 
 def _statistics(stats=STATS):
