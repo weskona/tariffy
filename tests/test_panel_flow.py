@@ -48,7 +48,7 @@ def test_every_field_has_a_label_and_every_error_a_text(language):
 
 @pytest.mark.parametrize("contract_id", sorted(RECONFIGURE))
 def test_every_reconfigure_field_can_be_drawn_by_the_panel(contract_id):
-    for step in RECONFIGURE[contract_id].values():
+    for step in RECONFIGURE[contract_id]["steps"]:
         for field in step["data_schema"]:
             assert _kind(field) in PANEL_KINDS, f"{field['name']}: extend _fieldSpec()"
 
@@ -57,7 +57,7 @@ def test_every_reconfigure_field_can_be_drawn_by_the_panel(contract_id):
 def test_every_reconfigure_field_and_option_has_a_text(language):
     texts = json.loads((TRANSLATIONS / f"{language}.json").read_text(encoding="utf-8"))
     for contract_id, steps in RECONFIGURE.items():
-        for step in steps.values():
+        for step in steps["steps"]:
             labels = texts["config"]["step"][step["step_id"]]["data"]
             for field in step["data_schema"]:
                 assert field["name"] in labels, f"{step['step_id']}.{field['name']} has no {language} label"
@@ -71,10 +71,24 @@ def test_every_reconfigure_field_and_option_has_a_text(language):
 
 
 def test_the_first_step_comes_before_the_data_of_the_sparte():
-    # the panel treats every reconfigure step except "reconfigure" as the last one (it asks before saving)
     for steps in RECONFIGURE.values():
         assert steps["first"]["step_id"] == "reconfigure"
         assert steps["second"]["step_id"].startswith("reconfigure_")
+
+
+def test_the_panel_walks_the_steps_up_to_the_cost_or_credit_step():
+    """The edit page reads every step of the form (EDIT_FINAL in the card): a sparte with more steps (insurance with
+    the car step, lease, house costs) ends at the cost step, every other sparte has the data of its sparte as the last one."""
+    for contract_id, steps in RECONFIGURE.items():
+        ids = [step["step_id"] for step in steps["steps"]]
+        assert ids[0] == "reconfigure"
+        assert ids[-1] in {
+            "reconfigure_energie", "reconfigure_energie_ht_nt", "reconfigure_gas", "reconfigure_wasser",
+            "reconfigure_pauschal", "reconfigure_kredit",
+        }, contract_id
+        assert len(ids) <= 5
+    insurance = [s["step_id"] for s in RECONFIGURE["contract-12"]["steps"]]
+    assert insurance == ["reconfigure", "reconfigure_versicherung", "reconfigure_versicherung_kfz", "reconfigure_pauschal"]
 
 
 def _panel_values(form: dict, **filled) -> dict:

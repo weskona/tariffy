@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.30.0]
+
+### Geändert
+- **Vertrag bearbeiten für alle Sparten im Schema des Anlegens.** Internet, Mobilfunk, Streaming, Sonstiges, Versicherung (bei Kfz mit dem Schritt *Fahrzeug*), Hauskosten, Leasing und Kredit öffnen den Stift jetzt als Seite mit Schritten und Chips oben, Speichern auf jedem Schritt und *Vertrag löschen* auf dem letzten (wie bei Strom, Gas und Wasser). Die Karte liest dafür alle Schritte des Home-Assistant-Formulars vorab aus einem abgebrochenen Probe-Ablauf und schickt beim Speichern alles in einem echten Ablauf; Prüfungen und gespeicherte Werte bleiben gleich, ein Fehler springt zum Schritt mit dem Feld. Bei einer Versicherung kommt die Seite *Fahrzeug* dazu oder entfällt mit der gewählten Art. Der Folgevertrag und das Anlegen dieser Sparten behalten ihre Dialoge; enthält das Formular etwas Unerwartetes, öffnet sich der bisherige Dialog.
+
 ## [0.29.0]
 
 ### Geändert

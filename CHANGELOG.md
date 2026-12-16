@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0-rc.2] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the editing dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
+
+### Changed
+
+- **Tariffy Glow: editing a contract uses the steps of creating for every category.** Until now this was only so for electricity, electricity HT/NT, gas and water. Now **internet, mobile, streaming, other, insurance, house costs, leasing and loan** open the pencil as steps as well: chips at the top jump to any step, **Save** is available on every step and *Delete contract* on the last one; the category cannot be changed. The steps follow the category: provider and tariff (loan: *Bank*), terms, then *Insurance* (with *Vehicle* for a car insurance, the page appears and disappears with the chosen kind), *House costs*, *Kilometres* (lease) or *Loan*, then *Costs* and *Appearance and reminder*. The page uses the same Home Assistant form in the background, so validation and saved values are unchanged, and an error jumps to the step with the field. The next-contract dialog and creating a contract in these categories keep their dialogs; if the form contains anything unexpected, the previous dialog opens.
+
 ## [1.35.0-rc.1] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep their figures unless you have entered a price history yourself.**
