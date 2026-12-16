@@ -512,6 +512,11 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         ht_nt_only=True,
         value_fn=lambda d: d.get(CONF_ARBEITSPREIS_NT),
+        attr_fn=lambda d: {
+            "verbrauch_ht": d.get("jahresverbrauch_ht"),
+            "verbrauch_nt": d.get("jahresverbrauch_nt"),
+            "ht_nt_jahreskosten": d.get("ht_nt_jahreskosten"),
+        },
     ),
     VertragSensorDescription(
         key="effektiver_arbeitspreis",

@@ -37,6 +37,8 @@ from .const import (
     CONF_ABSCHLAG_AB_DATUM,
     CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
+    CONF_PREISVERLAUF,
+    PREISVERLAUF_FELDER,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
     CONF_ABSCHLAG_WARNUNG_BESTAETIGT,
@@ -71,6 +73,11 @@ from .const import (
     CONF_KUENDIGUNG_BESTAETIGT,
     CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
+    CONF_KASKO,
+    CONF_SB_TEILKASKO,
+    CONF_SB_VOLLKASKO,
+    CONF_SF_HAFTPFLICHT,
+    CONF_SF_KASKO,
     CONF_GRUPPE,
     CONF_ICON,
     CONF_KM_AKTUELL,
@@ -112,7 +119,9 @@ from .const import (
     CONF_ARBEITSPREIS_AUFSCHLAG,
     CONF_KOSTEN_STATISTIK,
     CONF_EINSPEISEVERGUETUNG,
+    CONF_JAHRESVERBRAUCH_HT,
     CONF_JAHRESVERBRAUCH_NACHT,
+    CONF_JAHRESVERBRAUCH_NT,
     CONF_JAHRESVERBRAUCH_TAG,
     CONF_TIER_LIMITS,
     CONF_TIER_PRICES,
@@ -224,6 +233,80 @@ def abschlag_plan(data: dict[str, Any]) -> list[tuple[date, float]]:
     return sorted(je_tag.items())
 
 
+def preisverlauf(data: dict[str, Any]) -> list[dict[str, Any]]:
+    """Der Preisverlauf des Vertrags (siehe const.CONF_PREISVERLAUF): aufsteigend nach Datum, je Tag eine Zeile mit
+    den Preisfeldern der Sparte. Unbrauchbare Zeilen (aus einer Sicherung) werden uebergangen. Stufe 1: nur zur
+    Anzeige, keine Rechnung nutzt ihn."""
+    roh = data.get(CONF_PREISVERLAUF)
+    felder = PREISVERLAUF_FELDER.get(data.get(CONF_SPARTE))
+    if not isinstance(roh, list) or not felder:
+        return []
+    je_tag: dict[date, dict[str, Any]] = {}
+    for eintrag in roh:
+        if not isinstance(eintrag, dict):
+            continue
+        tag = _parse_date(eintrag.get("ab"))
+        if tag is None:
+            continue
+        zeile: dict[str, Any] = {"ab": tag.isoformat()}
+        for feld in felder:
+            preis = _f(eintrag.get(feld))
+            if preis is not None and preis >= 0 and preis == preis:
+                zeile[feld] = round(preis, 6)
+        if len(zeile) > 1:
+            je_tag[tag] = zeile
+    return [je_tag[tag] for tag in sorted(je_tag)]
+
+
+def preis_am(zeilen: list[dict[str, Any]], feld: str, tag: date, basis: float | None) -> float | None:
+    """Der Preis `feld` am Tag `tag` nach dem Preisverlauf (aufsteigend, siehe preisverlauf()): der Wert der letzten
+    Zeile mit `ab` bis zu diesem Tag, die das Feld enthaelt; davor (und ohne Verlauf) der Preis des Vertrags."""
+    wert = basis
+    for zeile in zeilen:
+        if zeile["ab"] > tag.isoformat():
+            break
+        if feld in zeile:
+            wert = zeile[feld]
+    return wert
+
+
+def preis_grenzen(zeilen: list[dict[str, Any]], beginn: date, heute: date) -> list[date]:
+    """Die Tage, an denen ein Abschnitt mit neuen Preisen beginnt: der Vertragsbeginn und jeder Tag des Preisverlaufs
+    zwischen Beginn und heute (ein Eintrag von heute gilt erst ab heute und ergibt noch keinen Abschnitt)."""
+    tage = {beginn}
+    for zeile in zeilen:
+        tag = _parse_date(zeile["ab"])
+        if tag is not None and beginn < tag < heute:
+            tage.add(tag)
+    return sorted(tage)
+
+
+def abschnitte_kosten(
+    zeilen: list[dict[str, Any]],
+    grenzen: list[date],
+    heute: date,
+    register: list[tuple[list[float], float, list[tuple[str, float | None]]]],
+    grundpreis: float | None,
+) -> float | None:
+    """Kosten bisher nach Abschnitten mit je eigenen Preisen. `register`: je Zaehlerregister (Verbrauch je Abschnitt,
+    Faktor auf die Abrechnungseinheit, [(Preisfeld, Preis des Vertrags)]); der Preis eines Abschnitts ist die Summe
+    seiner Felder (Wasser: Frischwasser und Abwasser). Der Grundpreis zaehlt je Abschnitt mit seinen Tagen / 30,44, wie
+    bei der Rechnung ohne Verlauf. None, wenn ein Preis fehlt."""
+    summe = 0.0
+    for i, start in enumerate(grenzen):
+        ende = grenzen[i + 1] if i + 1 < len(grenzen) else heute
+        for verbrauch, faktor, felder in register:
+            preis = 0.0
+            for feld, basis in felder:
+                wert = preis_am(zeilen, feld, start, basis)
+                if wert is None:
+                    return None
+                preis += wert
+            summe += verbrauch[i] * faktor * preis
+        summe += (preis_am(zeilen, "grundpreis", start, grundpreis) or 0.0) * (ende - start).days / 30.44
+    return round(summe, 2)
+
+
 def abschlag_geplant(data: dict[str, Any]) -> tuple[date, float] | None:
     """Die geplante Abschlagsaenderung (siehe const.CONF_ABSCHLAG_GEPLANT) oder None, wenn keine oder eine
     unbrauchbare eingetragen ist."""
@@ -332,6 +415,27 @@ def _abschlag_bisher_gezahlt(
         return vorheriger_wert * vergangene_monate
     monate_neu = vergangene_monate - monate_alt
     return vorheriger_wert * monate_alt + abschlag * monate_neu
+
+
+# Umrechnung des Gasverbrauchs in kWh: therm, MBtu und kWh haben einen festen Wert, m³/CCF/ft³ brauchen Brennwert
+# und Zustandszahl (Rechnung des Versorgers).
+GAS_KWH_FAKTOR = {
+    "therm": 29.3071,  # 1 therm = 29.3071 kWh
+    "MBtu": 293.071,  # 1 MBtu = 293.071 kWh
+    "kWh": 1.0,
+}
+
+
+def gas_kwh_faktor(einheit: str | None, brennwert: float | None, zustandszahl: float | None) -> float | None:
+    """Faktor, mit dem der Gasverbrauch in der Einheit des Vertrags zu kWh wird (None: nicht zu berechnen).
+
+    Brennwert und Zustandszahl gelten nur fuer Volumen (m³, CCF, ft³). Bei kWh, therm und MBtu wird nicht mit ihnen
+    multipliziert, auch wenn sie im Vertrag stehen (das Formular belegt sie mit 11,0 und 0,95 vor)."""
+    if einheit in GAS_KWH_FAKTOR:
+        return GAS_KWH_FAKTOR[einheit]
+    if brennwert and zustandszahl:
+        return brennwert * zustandszahl
+    return None
 
 
 def _f(value: Any) -> float | None:
@@ -972,6 +1076,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_date_nt: date | None = None
         # Aussenzaehler eines Wasservertrags: Offset je Sensor (Datum, sum, state)
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
+        # (sum, state) eines Zaehlers an einem vergangenen Tag (Preisverlauf): aendert sich nicht mehr
+        self._tag_staende: dict[tuple[str, date], tuple[float, float | None]] = {}
         # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
         self._monat_offsets: dict[tuple[str, date], tuple[float | None, float | None]] = {}
         # Statistik-Summen vergangener Tage (aendern sich nicht mehr) fuer die Prognose aus der Historie
@@ -1322,6 +1428,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_state_nt = None
         self._verbrauch_offset_date_nt = None
         self._aussen_offsets = {}
+        self._tag_staende = {}
         self.hass.config_entries.async_update_entry(
             self.entry, data=new_data, options={}
         )
@@ -1564,6 +1671,106 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return live
         _sum, last_state = await _get_latest_sum(self.hass, sensor_id)
         return last_state
+
+    async def _kosten_nach_preisverlauf(
+        self,
+        data: dict[str, Any],
+        zeilen: list[dict[str, Any]],
+        beginn: date,
+        heute: date,
+        register: list[tuple[str, Callable[[str, date], Any], float | None, float, list[tuple[str, float | None]]]],
+        grundpreis: float | None,
+    ) -> float | None:
+        """Kosten bisher mit dem Preisverlauf (Stufe 2): die Laufzeit wird an jedem Tag des Verlaufs geteilt, der
+        Verbrauch je Abschnitt kommt aus den Statistiken des Zaehlers (Stand am Tag, wie am Vertragsbeginn), der Rest
+        des Verbrauchs bis heute aus `verbrauch_bisher`. `register`: (Sensor, Offset-Getter, Verbrauch bisher, Faktor,
+        [(Preisfeld, Preis des Vertrags)]). None, wenn irgendetwas nicht eindeutig ist (kein Sensor, kein Stand an
+        einem Tag, ein Verbrauch der rueckwaerts laeuft): dann gilt die Rechnung ohne Verlauf, wie bisher."""
+        grenzen = preis_grenzen(zeilen, beginn, heute)
+        verbraeuche: list[tuple[list[float], float, list[tuple[str, float | None]]]] = []
+        for sensor, offset_getter, gesamt, faktor, felder in register:
+            if not sensor or gesamt is None:
+                return None
+            if len(grenzen) == 1:
+                verbraeuche.append(([gesamt], faktor, felder))
+                continue
+            offset_sum, offset_state = await offset_getter(sensor, beginn)
+            einheit = await _einheit_faktor(self.hass, sensor)
+            kumuliert = [0.0]
+            for tag in grenzen[1:]:
+                stand = self._tag_staende.get((sensor, tag))
+                if stand is None:
+                    summe, zustand = await _get_historic_value(self.hass, sensor, tag)
+                    if summe is None:
+                        return None
+                    stand = (summe, zustand)
+                    self._tag_staende[(sensor, tag)] = stand
+                wert = _pick_verbrauch_delta(stand[0], offset_sum, stand[1], offset_state, einheit)
+                if wert is None or wert < kumuliert[-1] - 0.005:
+                    return None
+                kumuliert.append(wert)
+            if gesamt < kumuliert[-1] - 0.005:
+                return None
+            kumuliert.append(gesamt)
+            verbraeuche.append(([kumuliert[i + 1] - kumuliert[i] for i in range(len(grenzen))], faktor, felder))
+        return abschnitte_kosten(zeilen, grenzen, heute, verbraeuche, grundpreis)
+
+    async def _kosten_mit_verlauf(
+        self,
+        data: dict[str, Any],
+        zeilen: list[dict[str, Any]],
+        sparte: str | None,
+        beginn: date,
+        heute: date,
+        gas_faktor: float | None,
+        grundpreis: float | None,
+        arbeitspreis: float | None,
+        verbrauch_bisher: float | None,
+        verbrauch_ht: float | None,
+        verbrauch_nt: float | None,
+        aussen: dict[str, Any],
+        arbeitspreis_abrechnung: float | None,
+    ) -> float | None:
+        """Kosten bisher mit dem Preisverlauf fuer Strom, Strom HT/NT, Gas und Wasser (Preis je Einheit). Alles, was
+        schon einen eigenen Preis rechnet (Boersenpreis, Preis aus der Kosten-Statistik, Staffel, Tag/Nacht, Wasser mit
+        Aussenzaehler oder ohne festen Abwasserpreis) oder keinen Zaehler-Verlauf hat (manueller Startwert), bleibt
+        bei der Rechnung ohne Verlauf (None)."""
+        if (
+            data.get(CONF_ARBEITSPREIS_SENSOR)
+            or arbeitspreis_abrechnung is not None
+            or data.get(CONF_KOSTEN_STATISTIK)
+            or data.get(CONF_TIERED)
+            or _f(data.get(CONF_ARBEITSPREIS_NACHT)) is not None
+            or _f(data.get(CONF_VERBRAUCH_START_WERT)) is not None
+            or _f(data.get(CONF_VERBRAUCH_START_WERT_NT)) is not None
+            or data.get(CONF_AUSSENZAEHLER)
+            or aussen
+            or arbeitspreis is None
+        ):
+            return None
+        sensor = data.get(CONF_VERBRAUCH_SENSOR)
+        if sparte in (SPARTE_ELECTRICITY, GAS_SPARTE):
+            register = [(sensor, self._get_verbrauch_offset, verbrauch_bisher, gas_faktor or 1.0, [("arbeitspreis", arbeitspreis)])]
+        elif sparte == SPARTE_ELECTRICITY_HT_NT:
+            preis_nt = _f(data.get(CONF_ARBEITSPREIS_NT))
+            if preis_nt is None:
+                return None
+            register = [
+                (sensor, self._get_verbrauch_offset, verbrauch_ht, 1.0, [("arbeitspreis", arbeitspreis)]),
+                (data.get(CONF_VERBRAUCH_SENSOR_NT), self._get_verbrauch_offset_nt, verbrauch_nt, 1.0, [("arbeitspreis_nt", preis_nt)]),
+            ]
+        elif sparte == WASSER_SPARTE:
+            abwasser = _f(data.get(CONF_ARBEITSPREIS_ABWASSER))
+            if data.get(CONF_ABWASSER_TYP, ABWASSER_TYP_PREIS) != ABWASSER_TYP_PREIS or abwasser is None:
+                return None
+            register = [(sensor, self._get_verbrauch_offset, verbrauch_bisher, 1.0, [("arbeitspreis", arbeitspreis), ("arbeitspreis_abwasser", abwasser)])]
+        else:
+            return None
+        try:
+            return await self._kosten_nach_preisverlauf(data, zeilen, beginn, heute, register, grundpreis)
+        except Exception as err:  # noqa: BLE001 - die Zahl ohne Verlauf bleibt immer moeglich
+            _LOGGER.debug("Tariffy '%s': Preisverlauf nicht berechnet (%s)", self.entry.title, err)
+            return None
 
     async def _get_aussen_offset(
         self, entity_id: str, beginn: date
@@ -2382,6 +2589,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         laufzeit_monate = (ende - beginn).days / 30.44 if (beginn and ende) else 12.0
 
         arbeitspreis = _f(data.get(CONF_ARBEITSPREIS))
+        arbeitspreis_roh = arbeitspreis  # der Preis des Vertrags, vor Statistik-Preisen und gewichteten Mischpreisen
 
         # ---- Dynamischer Tarif (Boersen-/Spotpreis, z.B. Tibber/aWATTar) ----
         # Der Arbeitspreis wird hier durch den Statistik-Mittelwert des
@@ -2459,19 +2667,27 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if ohne_abschlag:
             abschlag = None
         verbrauch = _f(data.get(CONF_JAHRESVERBRAUCH))
+        # Zweitarif: Jahresverbrauch je Tarif (freiwillig). Ohne Gesamtwert gilt ihre Summe; ein
+        # eingetragener Gesamtwert bleibt wie bisher unveraendert.
+        verbrauch_ht = _f(data.get(CONF_JAHRESVERBRAUCH_HT))
+        verbrauch_nt = _f(data.get(CONF_JAHRESVERBRAUCH_NT))
+        if (
+            data.get(CONF_SPARTE) == SPARTE_ELECTRICITY_HT_NT
+            and verbrauch is None
+            and verbrauch_ht is not None
+            and verbrauch_nt is not None
+        ):
+            verbrauch = round(verbrauch_ht + verbrauch_nt, 2)
         brennwert = _f(data.get(CONF_BRENNWERT))
         zustandszahl = _f(data.get(CONF_ZUSTANDSZAHL))
         sparte = data.get(CONF_SPARTE)
 
         # Gasverbrauch -> kWh (einheitenabhängig)
         gas_einheit = data.get(CONF_GAS_EINHEIT, "m³")
-        # Umrechnungsfaktoren zu kWh (ohne Brennwert)
-        # Therm und MBtu haben festen kWh-Wert, m³/CCF/ft³ brauchen Brennwert
-        GAS_KWH_FAKTOR = {
-            "therm": 29.3071,   # 1 therm = 29.3071 kWh
-            "MBtu": 293.071,    # 1 MBtu = 293.071 kWh
-            "kWh": 1.0,
-        }
+        # Faktor des Gasverbrauchs zu kWh (nur Gas; None: nicht zu berechnen)
+        gas_faktor = (
+            gas_kwh_faktor(gas_einheit, brennwert, zustandszahl) if sparte == GAS_SPARTE else None
+        )
         # Wasser direkt in Einheit (keine kWh-Umrechnung nötig)
         if sparte == WASSER_SPARTE:
             verbrauch_kwh = verbrauch  # bleibt in Wasser-Einheit (m³, L, gal, …)
@@ -2853,7 +3069,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         data, beginn, heute, ende, sensoren, verbrauch_bisher, verbrauch_hochgerechnet,
                         prognose_verwendet, profil_liste, preis_basis,
                         wechsel if wechsel_ok else None, preis_neu if wechsel_ok else None,
-                        (brennwert * zustandszahl) if (sparte == GAS_SPARTE and brennwert and zustandszahl) else 1.0,
+                        gas_faktor or 1.0,
                     )
                     if prognose_monate is not None and wechsel_ok and prognose_monate["preis_gemischt"] is not None:
                         prognose_preis = prognose_monate["preis_gemischt"]
@@ -2863,10 +3079,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                             "arbeitspreis_gemischt": prognose_preis,
                         }
                 # Bei Gas: m³ hochgerechnet → kWh
-                if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                    verbrauch_kwh_real = round(
-                        verbrauch_hochgerechnet * brennwert * zustandszahl, 1
-                    )
+                if gas_faktor:
+                    verbrauch_kwh_real = round(verbrauch_hochgerechnet * gas_faktor, 1)
                 else:
                     verbrauch_kwh_real = verbrauch_hochgerechnet
 
@@ -2948,13 +3162,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
         # Tatsächliche Kosten bisher (auf Basis realer Messung)
         kosten_bisher: float | None = None
+        preisverlauf_wirksam = False
         guthaben_bisher: float | None = None
         if verbrauch_bisher is not None and beginn is not None:
             _vergangene_tage_kb = (heute - beginn).days
             if _vergangene_tage_kb >= 0:
                 _vergangene_monate_kb = _vergangene_tage_kb / 30.44
-                if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                    _vb_abr = verbrauch_bisher * brennwert * zustandszahl
+                if gas_faktor:
+                    _vb_abr = verbrauch_bisher * gas_faktor
                 else:
                     _vb_abr = verbrauch_bisher
                 _ap_kb = (
@@ -2967,6 +3182,18 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         _vb_abr * _ap_kb + (grundpreis or 0) * _vergangene_monate_kb,
                         2,
                     )
+                    # Preisverlauf (Stufe 2): mit Eintraegen zwischen Beginn und heute rechnet "Kosten bisher" je
+                    # Abschnitt mit dem damals geltenden Preis. Geht das nicht eindeutig, bleibt es bei der Zahl oben.
+                    _verlauf = preisverlauf(data)
+                    if _verlauf and _vergangene_tage_kb > 0 and any(z["ab"] <= heute.isoformat() for z in _verlauf):
+                        _mit_verlauf = await self._kosten_mit_verlauf(
+                            data, _verlauf, sparte, beginn, heute, gas_faktor, grundpreis,
+                            arbeitspreis_roh, verbrauch_bisher, verbrauch_bisher_ht, verbrauch_bisher_nt,
+                            aussen, arbeitspreis_abrechnung,
+                        )
+                        if _mit_verlauf is not None:
+                            kosten_bisher = _mit_verlauf
+                            preisverlauf_wirksam = True
                     # Guthaben/Nachzahlung bisher: Abschlag, der bis heute
                     # tatsaechlich faellig war, gegen die echten Kosten bisher —
                     # anders als prognose_real KEINE Hochrechnung auf die
@@ -3008,6 +3235,18 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         else:
             tou_jahreskosten = None
 
+        # Zweitarif (HT/NT): Energiekosten eines Jahres aus den beiden Jahresverbraeuchen und Preisen, ohne
+        # Zaehler. Wie tou_jahreskosten ohne Grundpreis; nur mit beiden Verbraeuchen und beiden Preisen.
+        ht_nt_jahreskosten: float | None = None
+        if (
+            sparte == SPARTE_ELECTRICITY_HT_NT
+            and verbrauch_ht is not None
+            and verbrauch_nt is not None
+            and arbeitspreis_ht is not None
+            and arbeitspreis_nt is not None
+        ):
+            ht_nt_jahreskosten = round(verbrauch_ht * arbeitspreis_ht + verbrauch_nt * arbeitspreis_nt, 2)
+
         # Tiered / Staffelpreise
         ist_tiered = bool(data.get(CONF_TIERED))
         tier_limits, tier_prices = _extract_tiers(data)
@@ -3036,8 +3275,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         empfohlener_abschlag: float | None = None
         if verbrauch_letzte_laufzeit is not None and verbrauch_letzte_laufzeit > 0:
             # Gas: m³ → kWh
-            if sparte == GAS_SPARTE and brennwert and zustandszahl:
-                _vll_kwh = verbrauch_letzte_laufzeit * brennwert * zustandszahl
+            if gas_faktor:
+                _vll_kwh = verbrauch_letzte_laufzeit * gas_faktor
             else:
                 _vll_kwh = verbrauch_letzte_laufzeit
             _ap = (
@@ -3145,6 +3384,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_JAHRESVERBRAUCH_TAG: verbrauch_tag,
             CONF_JAHRESVERBRAUCH_NACHT: verbrauch_nacht,
             "tou_jahreskosten": tou_jahreskosten,
+            CONF_JAHRESVERBRAUCH_HT: verbrauch_ht,
+            CONF_JAHRESVERBRAUCH_NT: verbrauch_nt,
+            "ht_nt_jahreskosten": ht_nt_jahreskosten,
             "ist_tiered": ist_tiered,
             "tier_limits": tier_limits,
             "tier_prices": tier_prices,
@@ -3180,6 +3422,11 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_KENNZEICHEN: data.get(CONF_KENNZEICHEN),
             CONF_KM_START: _f(data.get(CONF_KM_START)),
             CONF_KM_PRO_JAHR: _f(data.get(CONF_KM_PRO_JAHR)),
+            CONF_SF_HAFTPFLICHT: data.get(CONF_SF_HAFTPFLICHT) or None,
+            CONF_KASKO: data.get(CONF_KASKO) or None,
+            CONF_SF_KASKO: data.get(CONF_SF_KASKO) or None,
+            CONF_SB_TEILKASKO: _f(data.get(CONF_SB_TEILKASKO)),
+            CONF_SB_VOLLKASKO: _f(data.get(CONF_SB_VOLLKASKO)),
             CONF_KM_SENSOR: data.get(CONF_KM_SENSOR),
             CONF_KM_AKTUELL: _f(data.get(CONF_KM_AKTUELL)),
             CONF_KM_GESAMT: _f(data.get(CONF_KM_GESAMT)),
@@ -3222,6 +3469,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if (geplant := abschlag_geplant(data)) and not ohne_abschlag
                 else None
             ),
+            "preisverlauf": preisverlauf(data),
+            "preisverlauf_wirksam": preisverlauf_wirksam,
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,

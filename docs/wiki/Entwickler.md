@@ -35,10 +35,8 @@ Alles, was Home Assistant lädt, liegt in `custom_components/tariffy/`:
 | `diagnostics.py` | Diagnose-Download mit Schwärzung persönlicher Daten |
 | `strings.json` | Texte des Formulars (Englisch, Grundlage der Übersetzungen) |
 | `translations/de.json`, `translations/en.json` | Deutsche und englische Texte |
-| `frontend/tariffy-panel.js` | Code des Panels |
-| `frontend/tariffy-i18n.js` | Texte des Panels (Deutsch und Englisch) |
-| `frontend/tariffy-icons.js` | Symbole des Panels |
-| `frontend/tariffy-style.js` | Stile des Panels |
+| `frontend/tariffy-glow.js` | Das Panel (die Glow-Karte, mit Texten, Symbolen und Stilen in einer Datei) |
+| `frontend/tariffy-glow-panel.js` | Kleiner Wrapper, der die Karte als Seitenleisten-Panel einbettet |
 | `brand/icon.png` | Symbol der Integration |
 | `CHANGELOG.md`, `README.md` | Eigene Fassungen für die Integration; beide Changelogs werden gepflegt (siehe [Releases und Beta](Releases-und-Beta#regeln-für-mitwirkende)) |
 
@@ -90,7 +88,7 @@ pytest tests/test_issue_templates.py
 Das Verzeichnis `tests/frontend/` enthält Beispieldaten und eine Vorschau des Panels:
 
 - `fixtures.json`: Das, was `tariffy/contracts` für sechs realistische Verträge liefert, erzeugt vom **echten Backend**. `tests/test_panel_fixtures.py` schlägt fehl, wenn die Datei veraltet ist.
-- `preview.html`: Lädt das Panel mit einem Mock-`hass`.
+- `glow-preview.html`: Lädt das Panel mit einem Mock-`hass`.
 
 Neu erzeugen:
 
@@ -104,7 +102,7 @@ Vorschau öffnen: Starte im Hauptverzeichnis des Repositorys einen Webserver und
 python -m http.server
 ```
 
-Dann `/tests/frontend/preview.html?lang=de` im Browser öffnen. Parameter: `lang=de|en`, `state=loading|empty|error`, `narrow=1` und `theme=light|dark`.
+Dann `/tests/frontend/glow-preview.html?lang=de` im Browser öffnen. Parameter: `lang=de|en`, `state=loading|empty|error`, `narrow=1` und `theme=light|dark`.
 
 ## Screenshots neu erzeugen
 

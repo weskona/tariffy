@@ -30,7 +30,7 @@ This page shows how to save your contracts to a file, restore them from it, take
 2. Under **Create a backup** click **Download backup**.
 3. Your browser saves the file `tariffy-backup-<date>.json`. Tariffy reports "Backup downloaded: n contracts."
 
-> **Important:** The file contains **personal data** (customer number, meter number, market location, notification target). Keep it safe and do not pass it on.
+> **Important:** The file contains **personal data** (customer number, contract number, meter number, market location, contact details, note, notification target). Keep it safe and do not pass it on.
 
 ## Restoring from a backup
 
@@ -43,14 +43,14 @@ The rules behind it:
 
 - **Only missing contracts are created.** "Existing" means the same **name** and the same **kind**. Existing contracts are **never changed**, not even if the values differ.
 - If the same contract appears twice in the file, it is created once.
-- The file is checked strictly: known settings only, simple values only, at most 200 contracts, every text at most 2000 characters. The panel accepts files up to 1 MB ("The file is too large." above that). If the file is broken ("This file is not a valid Tariffy backup."), **nothing** is created, not even the valid contracts before the broken one.
+- The file is checked strictly: known settings only, simple values only, at most 200 contracts, every text at most 2000 characters. A customer portal link that does not start with `https://` and an invalid cancellation e-mail address are dropped on import; the rest of the contract is still created. The panel accepts files up to 1 MB ("The file is too large." above that). If the file is broken ("This file is not a valid Tariffy backup."), **nothing** is created, not even the valid contracts before the broken one.
 - A restored contract is a **new contract** with new sensors and buttons, but with the same data as before.
 
 ## What is in the backup and what is not
 
 **In the backup** is everything that belongs to the contract:
 
-- the contract name and all settings from the contract form, including customer number, meter number, market location and notification target,
+- the contract name and all settings from the contract form, including customer number, contract number, meter number, market location, the provider's contact details, note and notification target,
 - the history, a possible archive marker, one-off items, the payment history and the outdoor meters,
 - the planned next contract,
 - the internal state, for example acknowledged reminders and the frozen consumption of the last term.

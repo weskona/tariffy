@@ -91,7 +91,7 @@ In jedes Feld kannst Du selbst einen Wert schreiben; er hat dann Vorrang, und de
 | Wert | Berechnung |
 |------|------------|
 | Verbrauch | Aus den Langzeitstatistiken des Zählers zwischen Beginn und Ende; beim Zweizählertarif werden beide Register addiert. Gibt es für die Zeit keine Statistik, trägst Du ihn selbst ein. Pauschalverträge haben keinen Verbrauch. |
-| Gezahlte Abschläge | Abschlag pro Monat mal Dauer in Monaten (Tage geteilt durch 30,44). Hast Du unter **Abschläge nach Zahlungen (freiwillig)** die tatsächlichen Zahlungen eingetragen, zählen diese. |
+| Gezahlte Abschläge | Abschlag pro Monat mal Dauer in Monaten (ganze Kalendermonate, ein Rest zählt nach Tagen geteilt durch 30,44; 01.01. bis 31.12. sind 12 Monate). Hast Du unter **Abschläge nach Zahlungen (freiwillig)** die tatsächlichen Zahlungen eingetragen, zählt jede dieser Zahlungen mit ihrem Betrag, die Summe ist genau die Summe Deiner Eingaben. |
 | Kosten | Verbrauch mal Arbeitspreis plus Grundpreis mal Monate; bei Gas wird der Verbrauch mit Brennwert und Zustandszahl des Vertrags in kWh umgerechnet. Bei Pauschalverträgen sind die Kosten das, was gezahlt wurde. |
 | Saldo | Gezahlte Abschläge minus Kosten (nur bei Verträgen mit Verbrauch). Positiv ist Guthaben, negativ Nachzahlung. |
 
@@ -105,10 +105,10 @@ Der Stift in der Zeile öffnet **Laufzeit bearbeiten**. Werte, die Du selbst ein
 
 Beispiel (die Werte aus dem Screenshot oben): Du trägst für den Vertrag „Strom Haus" die Laufzeit 01.01.2024 bis 31.12.2024 nach, Arbeitspreis 0,30 €/kWh, Grundpreis 10 €/Monat, Abschlag 90 €/Monat und einen Verbrauch von 3000 kWh.
 
-1. Dauer: 365 Tage / 30,44 = 11,99 Monate.
-2. **Gezahlte Abschläge** = 90 € × 11,99 = 1.079,10 €.
-3. **Kosten** = 3000 × 0,30 € + 10 € × 11,99 = 1.019,90 €.
-4. **Saldo** = 1.079,10 € − 1.019,90 € = +59,20 €, also ein Guthaben.
+1. Dauer: 01.01. bis 31.12.2024 sind 12 ganze Monate.
+2. **Gezahlte Abschläge** = 90 € × 12 = 1.080,00 €.
+3. **Kosten** = 3000 × 0,30 € + 10 € × 12 = 1.020,00 €.
+4. **Saldo** = 1.080,00 € − 1.020,00 € = +60,00 €, also ein Guthaben.
 
 Hättest Du den Verbrauch leer gelassen, würde Tariffy ihn aus den Statistiken des Zählers holen und alles daraus rechnen. In den Tests ergeben Zählerstände von 1000 und 4200 kWh am Anfang und am Tag nach dem Ende einen Verbrauch von 3200 kWh.
 

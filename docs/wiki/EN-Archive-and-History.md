@@ -91,7 +91,7 @@ You can type your own value into any field; it then takes precedence and the res
 | Value | Calculation |
 |-------|-------------|
 | Consumption | From the long-term statistics of the meter between start and end; for a dual-tariff contract both registers are added. If there are no statistics for that time, you enter it yourself. Flat-rate contracts have no consumption. |
-| Instalments paid | Instalment per month times the duration in months (days divided by 30.44). If you entered the real payments under **Instalments by payment (optional)**, those count. |
+| Instalments paid | Instalment per month times the duration in months (whole calendar months, a remainder counts by days divided by 30.44; 1 Jan to 31 Dec is 12 months). If you entered the real payments under **Instalments by payment (optional)**, every one of those payments counts with its amount, so the total is exactly the sum of your entries. |
 | Cost | Consumption times unit price plus base price times months; for gas the consumption is converted to kWh with the contract's calorific value and state number. For flat-rate contracts the cost is what was paid. |
 | Balance | Instalments paid minus cost (only for contracts with consumption). Positive is a credit, negative a balance due. |
 
@@ -105,10 +105,10 @@ The pencil in the row opens **Edit term**. Values you entered yourself stay; cal
 
 Example (the values from the screenshot above): for the contract "Strom Haus" you add the term 1 Jan 2024 to 31 Dec 2024, unit price 0.30 €/kWh, base price 10 €/month, instalment 90 €/month and a consumption of 3000 kWh.
 
-1. Duration: 365 days / 30.44 = 11.99 months.
-2. **Instalments paid** = 90 € × 11.99 = 1,079.10 €.
-3. **Cost** = 3000 × 0.30 € + 10 € × 11.99 = 1,019.90 €.
-4. **Balance** = 1,079.10 € − 1,019.90 € = +59.20 €, so a credit.
+1. Duration: 1 Jan to 31 Dec 2024 is 12 whole months.
+2. **Instalments paid** = 90 € × 12 = 1,080.00 €.
+3. **Cost** = 3000 × 0.30 € + 10 € × 12 = 1,020.00 €.
+4. **Balance** = 1,080.00 € − 1,020.00 € = +60.00 €, so a credit.
 
 Had you left the consumption empty, Tariffy would fetch it from the meter's statistics and calculate everything from that. In the tests, meter readings of 1000 and 4200 kWh at the start and on the day after the end give a consumption of 3200 kWh.
 

@@ -46,25 +46,24 @@ async def frontend_env(hass: HomeAssistant):
 
 
 class TestPanelRegistration:
-    async def test_panel_is_registered(self, frontend_env, contract, hass):
-        await contract.setup(STROM, **GOLDEN)
-        registered = hass.data["frontend_panels"]["tariffy"]
-        assert registered.sidebar_title == "Tariffy"
-        assert registered.sidebar_icon == "mdi:cash-multiple"
-        assert registered.require_admin is False
-        config = registered.config["_panel_custom"]
-        assert config["name"] == "tariffy-panel"
-        assert config["module_url"].startswith("/tariffy_static/tariffy-panel.js?v=")
-
-    async def test_the_glow_panel_is_registered_next_to_it(self, frontend_env, contract, hass):
+    async def test_the_glow_panel_is_the_only_one_in_the_sidebar(self, frontend_env, contract, hass):
         await contract.setup(STROM, **GOLDEN)
         registered = hass.data["frontend_panels"]["tariffy-glow"]
-        assert registered.sidebar_title == "Tariffy Glow"
+        assert registered.sidebar_title == "Tariffy"
         assert registered.require_admin is False
         config = registered.config["_panel_custom"]
         assert config["name"] == "tariffy-glow-panel"
         assert config["module_url"].startswith("/tariffy_static/tariffy-glow-panel.js?v=")
-        assert "tariffy" in hass.data["frontend_panels"]  # the classic panel stays
+
+    async def test_the_old_address_still_opens_the_glow_panel_without_a_sidebar_entry(self, frontend_env, contract, hass):
+        """/tariffy was the address of the former standard panel: bookmarks and links keep working."""
+        await contract.setup(STROM, **GOLDEN)
+        old = hass.data["frontend_panels"]["tariffy"]
+        assert old.sidebar_title is None and old.sidebar_icon is None
+        assert old.require_admin is False
+        config = old.config["_panel_custom"]
+        assert config["name"] == "tariffy-glow-panel"
+        assert config["module_url"].startswith("/tariffy_static/tariffy-glow-panel.js?v=")
 
     async def test_registered_once_for_several_contracts(self, frontend_env, contract, hass):
         await contract.setup(STROM, **GOLDEN)
@@ -81,22 +80,13 @@ class TestPanelRegistration:
     async def test_static_file_is_served(self, frontend_env, contract, hass_client):
         await contract.setup(STROM, **GOLDEN)
         client = await hass_client()
-        response = await client.get("/tariffy_static/tariffy-panel.js")
-        assert response.status == 200
-        assert "tariffy-panel" in await response.text()
-
-    async def test_the_parts_of_the_panel_are_served_too(self, frontend_env, contract, hass_client):
-        """The panel imports its texts, icons and styles from the same folder (with its version in the URL)."""
-        await contract.setup(STROM, **GOLDEN)
-        client = await hass_client()
-        for part, marker in (
-            ("tariffy-i18n.js", "export const I18N"),
-            ("tariffy-icons.js", "export const ICONS"),
-            ("tariffy-style.js", "export const STYLE"),
-        ):
-            response = await client.get(f"/tariffy_static/{part}?v=1.2.3")
-            assert response.status == 200, part
+        for name, marker in (("tariffy-glow-panel.js", "tariffy-glow-panel"), ("tariffy-glow.js", "tariffy-glow")):
+            response = await client.get(f"/tariffy_static/{name}")
+            assert response.status == 200, name
             assert marker in await response.text()
+        # the former standard panel is not shipped any more
+        for gone in ("tariffy-panel.js", "tariffy-i18n.js", "tariffy-icons.js", "tariffy-style.js"):
+            assert (await client.get(f"/tariffy_static/{gone}")).status == 404, gone
 
     async def test_panel_is_removed_with_the_last_contract(self, frontend_env, contract, hass):
         entry, _ = await contract.setup(STROM, **GOLDEN)
@@ -128,7 +118,7 @@ class TestPanelNeverBreaksTheIntegration:
         assert data["kosten_bisher"] is not None
         assert "panel could not be set up (boom)" in caplog.text
 
-    async def test_a_failing_glow_panel_leaves_the_classic_one(self, frontend_env, contract, hass, caplog):
+    async def test_a_failing_glow_panel_leaves_the_old_address(self, frontend_env, contract, hass, caplog):
         real = panel.panel_custom.async_register_panel
 
         async def register(hass_, **kwargs):
@@ -510,8 +500,8 @@ class TestGlowSidebarName:
 
     async def test_the_default_name_is_unchanged(self, frontend_env, contract, hass):
         await contract.setup(STROM, **GOLDEN)
-        assert self._title(hass) == "Tariffy Glow"
-        assert hass.data["frontend_panels"]["tariffy"].sidebar_title == "Tariffy"
+        assert self._title(hass) == "Tariffy"
+        assert hass.data["frontend_panels"]["tariffy"].sidebar_title is None  # the alias stays hidden
 
     async def test_a_chosen_name_renames_only_the_glow_panel(self, frontend_env, contract, hass, hass_ws_client):
         await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
@@ -523,7 +513,7 @@ class TestGlowSidebarName:
         panel_ = hass.data["frontend_panels"]["tariffy-glow"]
         assert panel_.config["_panel_custom"]["name"] == "tariffy-glow-panel"
         assert panel_.config["_panel_custom"]["module_url"].startswith("/tariffy_static/tariffy-glow-panel.js?v=")
-        assert hass.data["frontend_panels"]["tariffy"].sidebar_title == "Tariffy"
+        assert hass.data["frontend_panels"]["tariffy"].sidebar_title is None  # the alias stays hidden
 
     async def test_an_empty_name_goes_back_to_the_default(self, frontend_env, contract, hass, hass_ws_client):
         await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
@@ -531,7 +521,7 @@ class TestGlowSidebarName:
         await contract.setup(STROM, **GOLDEN)
         await self._set(client, glow_title="Finanzen")
         assert (await self._set(client, glow_title="   "))["result"]["glow_title"] == ""
-        assert self._title(hass) == "Tariffy Glow"
+        assert self._title(hass) == "Tariffy"
 
     async def test_the_name_is_plain_one_line_text_of_limited_length(self, frontend_env, contract, hass, hass_ws_client):
         await panel.async_setup_panel(hass)  # register everything before the web server starts (it then refuses new static paths)
@@ -576,7 +566,7 @@ class TestGlowSidebarName:
         client = await hass_ws_client(access_token=hass_read_only_access_token)
         await contract.setup(STROM, **GOLDEN)
         assert (await self._set(client, glow_title="Finanzen"))["success"] is False
-        assert self._title(hass) == "Tariffy Glow"
+        assert self._title(hass) == "Tariffy"
 
     async def test_two_quick_changes_do_not_overwrite_each_other(self, frontend_env, contract, hass, hass_ws_client):
         from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL, UrlManager
@@ -609,4 +599,4 @@ class TestGlowSidebarName:
 
         with patch.object(panel.panel_custom, "async_register_panel", flaky):
             assert (await self._set(client, glow_title="Haushalt"))["success"] is True
-        assert self._title(hass) == "Tariffy Glow"  # the entry did not vanish
+        assert self._title(hass) == "Tariffy"  # the entry did not vanish

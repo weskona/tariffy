@@ -23,6 +23,8 @@ Consumption in kWh        = Consumption (so far) × calorific value × state num
 Cost (so far)             = consumption in kWh × unit price + base price × months elapsed
 ```
 
+Calorific value and state number are needed only for volume units (`m³`, `CCF`, `ft³`). With `kWh` Tariffy does not convert at all, with `therm` and `MBtu` it uses fixed factors (1 therm = 29.3071 kWh, 1 MBtu = 293.071 kWh). If calorific value and state number are stored in the contract anyway, they are not used then. Up to version 1.33.5 this held only for the entered annual usage; with a meter sensor the consumption was multiplied by calorific value × state number even with `kWh`, and the costs came out about ten times too high.
+
 Balance and forecast are calculated like for electricity (a month counts as 30.44 days); the formulas are at [Contract electricity](EN-Contract-Electricity#how-tariffy-calculates). The sensor **Consumption (so far)** still shows the meter difference in m³, not in kWh.
 
 ## The form fields

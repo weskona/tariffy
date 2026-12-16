@@ -22,11 +22,12 @@ class TariffyGlowPanel extends HTMLElement {
 
   set panel(_panel) {}
 
-  // Auf einem schmalen Bildschirm (Handy) ist die Seitenleiste von Home Assistant ausgeblendet. Statt eines
-  // Menue-Knopfes oeffnet ein Wisch nach rechts die Leiste: Home Assistant hoert auf "hass-toggle-menu".
+  // Auf einem schmalen Bildschirm (Handy) ist die Seitenleiste von Home Assistant ausgeblendet. Der Menueknopf der Karte
+  // (links neben dem Namen) und ein Wisch nach rechts oeffnen sie: Home Assistant hoert auf "hass-toggle-menu".
   set narrow(narrow) {
     this._narrow = Boolean(narrow);
     this._syncSwipe();
+    if (this._card) this._card.menuButton = this._narrow;
   }
 
   _syncSwipe() {
@@ -92,6 +93,7 @@ class TariffyGlowPanel extends HTMLElement {
   _mount() {
     this._card = document.createElement("tariffy-glow");
     this._card.setConfig({ type: "custom:tariffy-glow" });
+    this._card.menuButton = Boolean(this._narrow);
     if (this._hass) this._card.hass = this._hass;
     this.replaceChildren(this._card);
   }

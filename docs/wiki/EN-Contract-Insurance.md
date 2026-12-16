@@ -33,7 +33,7 @@ Only the type **Car** is followed by the step with the details of the car. All o
 1. In the panel, click **New contract** in the **Contracts** tab. The general steps are on [Creating Contracts](EN-Creating-Contracts).
 2. **Step 1:** enter label, category **Insurance**, provider, contract start, contract end, notice period and reminder.
 3. **Insurance:** choose the **Type of insurance** (or leave it empty).
-4. **Only for Car:** enter **Licence plate**, **Odometer at contract start (km)** and **Allowed kilometres per year (km)**, all optional.
+4. **Only for Car:** enter **Licence plate**, **Odometer at contract start (km)** and **Allowed kilometres per year (km)**. There are also **No-claims class, liability**, **Comprehensive cover** (none, partial cover or fully comprehensive), **No-claims class, Kasko** and the **excess** for partial cover and fully comprehensive. All optional; the form shows every field, fill in only those that apply (fully comprehensive includes partial cover).
 5. **Cost:** choose the **payment interval** (for insurances often **Yearly**) and enter the **amount per payment (€)**, for example the yearly premium. For a payment that is not monthly, set **Date of the first debit**.
 
 Later you change everything with **Edit contract**; the steps are the same.
@@ -55,10 +55,15 @@ Step 1 and the cost step are described on [Contract: Internet and Mobile](EN-Con
 | Licence plate | no | The licence plate; counts as personal (see below) | empty |
 | Odometer at contract start (km) | no | Odometer reading at the start of the contract | empty |
 | Allowed kilometres per year (km) | no | Kilometres per year agreed in the contract | empty |
+| No-claims class, liability | no | Free text, for example SF 12, SF ½ or S | empty |
+| Comprehensive cover | no | None, partial cover or fully comprehensive | empty |
+| No-claims class, Kasko | no | Free text; only with Kasko | empty |
+| Excess, partial cover (€) | no | Excess of the partial cover, also with fully comprehensive | empty |
+| Excess, fully comprehensive (€) | no | Excess of the fully comprehensive cover only | empty |
 
 ## What Tariffy shows
 
-- **In the panel** the contract details show the **Type of insurance**, the **Odometer at start** and **Allowed per year**. The side panel does **not** show the **licence plate**: like the customer number it counts as personal. In the diagnostics download it is blacked out.
+- **In the panel** the contract details show the **Type of insurance**, the **Odometer at start**, **Allowed per year** and, if entered, the no-claims classes, the comprehensive cover and the excess amounts. The side panel does **not** show the **licence plate**: like the customer number it counts as personal. In the diagnostics download it is blacked out.
 - **As sensors** Tariffy creates four sensors for an insurance: **Type of insurance**, **Licence plate**, **Odometer at contract start** and **Allowed kilometres per year**. Other categories (except Leasing, which gets the three vehicle sensors) do not have these sensors. Note: the sensor "Licence plate" shows the value in Home Assistant.
 - **The costs** work like for any flat-rate contract: **cost so far** is the instalments booked. If you do not pay monthly, every **debit** counts on the day of the payment, not a monthly share. The contract details show the first and the **next payment**.
 

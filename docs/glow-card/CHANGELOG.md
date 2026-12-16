@@ -2,6 +2,45 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.28.0]
+
+### Geändert
+- **Preisverlauf: „Kosten bisher“ rechnen damit.** Der Block „Preisverlauf“ sagt, ob der Verlauf berücksichtigt wird oder für den Vertrag noch nicht berechenbar ist; Hinweise und Dialog erklären, dass vor dem ersten Eintrag der Preis des Vertrags gilt (den früheren Preis also ab Vertragsbeginn eintragen). Prognose und Abschlag-Empfehlung nutzen den Verlauf noch nicht.
+
+## [0.27.0]
+
+### Hinzugefügt
+- **Preisverlauf (Vorschau, Strom, Strom HT/NT, Gas, Wasser):** In den Vertragsdetails gibt es den eingeklappten Block „Preisverlauf“. Mit **Preis ab Datum eintragen** hältst du fest, ab wann sich Arbeitspreis, Niedertarif, Abwasserpreis oder Grundpreis ändern (auch in der Zukunft, leere Felder bleiben unverändert); Einträge lassen sich bearbeiten und löschen. Zunächst wird der Verlauf nur gespeichert und angezeigt, die Berechnungen nutzen weiter den aktuellen Preis.
+
+## [0.26.1]
+
+### Geändert
+- Der Seitenleisten-Eintrag heißt jetzt standardmäßig „Tariffy“ (das frühere Standard-Panel gibt es nicht mehr). Ein selbst gewählter Name bleibt erhalten; Platzhalter und Hinweistext der Einstellung nennen den neuen Standard.
+
+## [0.26.0]
+
+### Hinzugefügt
+- **Vertrag bearbeiten im Schema des Anlegens (Strom, Strom HT/NT, Gas, Wasser):** Der Stift öffnet statt der zwei Formularschritte dieselben Schritte wie beim Anlegen, schon mit den gespeicherten Werten gefüllt: Anbieter und Tarif (mit Vertragsname, Zählernummer, Marktlokations-ID und Kontaktdaten), Konditionen, Preise, Verbrauch, Darstellung und Erinnerung sowie bei Strom und Gas mit einem Preis **Preisanpassung eintragen** (angekündigter neuer Arbeitspreis ab einem Datum, wirkt auf die Prognose). Über Chips oben springst du direkt zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, „Vertrag löschen“ auf dem letzten. Die Sparte lässt sich nicht ändern. Die Seite liest die Felder vorab aus einem Probe-Ablauf von Home Assistant (nichts wird gespeichert) und speichert in einem echten Ablauf; Fehler springen zum Schritt mit dem Feld. Alle anderen Sparten und der Folgevertrag behalten ihre bisherigen Dialoge, und falls das Formular etwas Unerwartetes enthält, öffnet sich der bisherige Dialog.
+
+### Behoben
+- **Neuer Vertrag:** Unter „Weitere Optionen“ auf der Seite „Preise“ stand ein Auswahlfeld für die Sparte, die schon feststeht. Es ist weg.
+
+## [0.25.2]
+
+### Hinzugefügt
+- **Kfz-Versicherung:** Die Details eines Vertrags zeigen Schadenfreiheitsklasse Haftpflicht und Kasko, die Kaskoversicherung (keine, Teilkasko, Vollkasko) und die Selbstbeteiligungen, soweit eingetragen (Tariffy-Issue #189).
+
+## [0.25.1]
+
+### Hinzugefügt
+- **Menüknopf auf dem Handy:** Ist Tariffy Glow als Panel geöffnet und die Seitenleiste von Home Assistant ausgeblendet (schmaler Bildschirm), steht links neben dem Namen ein Knopf mit drei Strichen, der die Seitenleiste öffnet. Der Wisch nach rechts funktioniert weiter. Als Dashboard-Karte erscheint der Knopf nicht.
+
+## [0.25.0]
+
+### Hinzugefügt
+- **Neuer Vertrag mit Assistent (Strom, Strom HT/NT, Gas, Wasser):** „+ Neuer Vertrag“ fragt zuerst nach der Sparte (Kacheln nach Gruppen) und führt dann in sechs Schritten durch das Anlegen: Anbieter und Tarif (mit Zähler- und Marktlokationsnummer, Kontaktdaten des Anbieters), Vertragskonditionen (Ende und Erinnerungstext werden berechnet), Preise, Verbrauch, Darstellung und Erinnerung. Das Formular von Home Assistant bleibt die Grundlage: der Assistent liest die Felder vorab aus einem Probe-Ablauf, der nichts speichert, und legt den Vertrag am Ende in einem echten Ablauf an. Meldet Home Assistant einen Fehler, springt der Assistent zur passenden Seite. Pflichtfelder sind markiert, ein Hinweis warnt (ohne zu sperren) vor einem schon vorhandenen Vertrag desselben Anbieters und Tarifs. Der Außenzähler beim Wasser wird gleich mit angelegt.
+- Alle anderen Sparten behalten das bisherige Formular; die Sparte ist dort nur vorausgewählt.
+
 ## [0.24.2]
 
 ### Behoben

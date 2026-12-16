@@ -7,6 +7,48 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-17
+
+# ⚠️ WICHTIG – BITTE VOR DEM UPDATE LESEN ⚠️
+
+# 🔴 DAS STANDARD-PANEL ENTFÄLLT – TARIFFY HAT NUR NOCH DAS GLOW-PANEL 🔴
+
+# 🔴 MANCHE SUMMEN BEI „GEZAHLTE ABSCHLÄGE“ IN DER HISTORIE WERDEN ANDERS BERECHNET 🔴
+
+**1. Standard-Panel entfernt.** Bisher gab es zwei Einträge in der Seitenleiste (*Tariffy* und *Tariffy Glow*). **Ab dieser Version bleibt nur noch das Glow-Panel**, und es übernimmt den Namen **Tariffy** (ein selbst gewählter Name in den Einstellungen bleibt). Die alte Adresse `/tariffy` öffnet weiterhin das Glow-Panel, Lesezeichen und Links funktionieren also weiter. Im alten Panel war nichts gespeichert: Verträge, Einstellungen, Sicherungen und die Glow-Karte für Dashboards bleiben unberührt.
+
+**2. Neue Summen bei den Abschlägen.** In der Historie eines Vertrags mit Zähler (Strom, Gas, Wasser) und Zahlungen unter *Abschläge nach Zahlungen* ist **„Gezahlte Abschläge“ einer früheren Laufzeit jetzt genau die Summe der eingetragenen Zahlungen** (vorher nach Tagen gewichtet, das konnte um einige Euro abweichen). Die Dauer einer Laufzeit zählt jetzt ganze Kalendermonate (ein Kalenderjahr sind 12 Monate, vorher 11,99). **Gespeicherte Werte bleiben wie sie sind**; nur was der Dialog selbst ausrechnet (gekennzeichnet mit „Berechnet“) ändert sich, und erst, wenn Du die Laufzeit erneut speicherst.
+
+**Alles andere:** Bestehende Verträge behalten ihre Zahlen, solange Du keine der neuen Funktionen nutzt. Gasverträge in `kWh`, `therm` oder `MBtu` zeigen berichtigte Kosten (siehe unten).
+
+Dieses Release fasst die Release Candidates `1.34.0-rc.1` bis `1.34.0-rc.7` und `1.33.6-rc.1` zusammen.
+
+### Removed
+
+- **Das frühere Standard-Panel entfällt, Tariffy hat nur noch das Glow-Panel.** Siehe den Hinweis oben. Die Dateien des Standard-Panels werden nicht mehr ausgeliefert.
+
+### Added
+
+- **Preisverlauf für Strom, Strom HT/NT, Gas und Wasser (Issue 183).** In den Vertragsdetails gibt es den eingeklappten Block **Preisverlauf**. Mit **Preis ab Datum eintragen** hältst Du fest, ab wann sich Arbeitspreis (Niedertarif, Abwasserpreis) oder Grundpreis ändern, auch in der Zukunft, zum Beispiel eine angekündigte Erhöhung; leere Felder bleiben unverändert. Jeder Tag gilt nur einmal, höchstens 40 Einträge, nur für Administratoren. Er bleibt beim Bearbeiten erhalten, beginnt beim Tarifwechsel neu und steht in der Sicherung.
+- **„Kosten bisher“ rechnen mit dem Preis, der im jeweiligen Zeitraum galt.** Mit Einträgen im Preisverlauf zwischen Vertragsbeginn und heute wird die Laufzeit an jedem Eintrag geteilt; der Verbrauch je Zeitraum kommt aus der Statistik des Zählers (Zählerstand an dem Tag) und wird mit dem Preis des Zeitraums multipliziert, der Grundpreis zählt je Zeitraum. **Vor dem ersten Eintrag gilt der Preis des Vertrags**, trage den früheren Preis also ab Vertragsbeginn mit ein. Der Saldo bisher folgt der neuen Kostenzahl. **Ohne Einträge, mit Einträgen, die erst in der Zukunft beginnen, und bei allem, was sich nicht eindeutig berechnen lässt, bleibt die Zahl genau wie vorher**: Börsenpreis-Tarife, Preis aus einer Kosten-Statistik, Staffelpreise, Tag/Nacht-Tarif, Wasser mit Außenzählern oder ohne festen Abwasserpreis, ein manueller Startwert oder eine fehlende Zählerstatistik an einem der Tage. Der Block zeigt, ob der Verlauf berücksichtigt wird. Prognose und Abschlag-Empfehlung nutzen ihn noch nicht.
+- **Kontaktdaten und Notiz für jeden Vertrag.** Neue, freiwillige Felder: **Vertragsnummer**, **Kundenportal (Link)**, **E-Mail-Adresse für die Kündigung**, **Postadresse für die Kündigung**, **Telefon des Anbieters** und **Notiz**. Sie dienen nur der Dokumentation. Der Portal-Link muss mit `https://` beginnen, die E-Mail-Adresse wird geprüft, und jedes Feld hat eine Längengrenze. Wie die Kundennummer sind es persönliche Angaben: Das Panel sendet sie nur an Administratoren, die Diagnose schwärzt sie, und sie gehören zur Sicherung. Eine Sicherungsdatei mit ungültigem Link oder ungültiger E-Mail-Adresse lässt sich trotzdem einlesen: Nur dieses eine Feld wird verworfen.
+- **Zweizählertarif (HT/NT): Jahresverbrauch je Tarif und eine Jahreskosten-Schätzung.** Neue, freiwillige Felder **Jahresverbrauch Hochtarif (HT)** und **Jahresverbrauch Niedertarif (NT)**. Sind beide ausgefüllt und beide Preise eingetragen, zeigt der Sensor *Arbeitspreis (Niedertarif / NT)* das Attribut `ht_nt_jahreskosten` neben `verbrauch_ht` und `verbrauch_nt`. Ist das Feld *Jahresverbrauch* leer, gilt die Summe beider Werte als Jahresverbrauch. Verträge ohne die neuen Felder ändern sich nicht.
+- **Kfz-Versicherung: Schadenfreiheitsklassen, Kasko und Selbstbeteiligung (Issue #189).** Neue, freiwillige Felder **Schadenfreiheitsklasse Haftpflicht**, **Kaskoversicherung** (keine, Teilkasko oder Vollkasko), **Schadenfreiheitsklasse Kasko**, **Selbstbeteiligung Teilkasko** und **Selbstbeteiligung Vollkasko**. Sie dienen nur der Dokumentation. Bestehende Verträge ändern sich nicht.
+- **Tariffy Glow auf dem Handy: Menüknopf links neben dem Namen.** Ist Tariffy Glow als Panel geöffnet und die Seitenleiste von Home Assistant ausgeblendet (schmaler Bildschirm), steht links neben dem Namen ein Knopf mit drei Strichen, der die Seitenleiste öffnet. Der Wisch nach rechts funktioniert weiter.
+
+### Changed
+
+- **Vertrag anlegen ist für Strom, Strom HT/NT, Gas und Wasser ein Assistent in Schritten.** **+ Neuer Vertrag** fragt zuerst nach der Sparte (Kacheln) und führt dann in sechs Schritten durch das Anlegen: Anbieter und Tarif, Vertragskonditionen (Vertragsende und Erinnerungstext werden berechnet), Preise, Verbrauch sowie Darstellung und Erinnerung. Pflichtfelder sind markiert, **Weiter** bleibt gesperrt, bis sie ausgefüllt sind; ein Hinweis warnt, wenn es schon einen Vertrag mit demselben Anbieter und Tarif gibt. Im Hintergrund läuft dasselbe Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben also gleich. Alle anderen Sparten behalten den bisherigen Dialog.
+- **Vertrag bearbeiten nutzt dieselben Schritte wie das Anlegen (Strom, Strom HT/NT, Gas, Wasser).** Der Stift öffnet die Schritte, schon mit den gespeicherten Werten gefüllt. Über Chips oben springst Du direkt zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, *Vertrag löschen* auf dem letzten. Die Sparte lässt sich nicht ändern. Enthält das Formular etwas Unerwartetes, öffnet sich der bisherige Dialog.
+- **Der Seitenleisten-Eintrag heißt jetzt „Tariffy“** (ein selbst gewählter Name bleibt).
+
+### Fixed
+
+- **Gas in kWh, therm oder MBtu: Die Kosten waren mit einem Zähler-Sensor viel zu hoch.** Bei einem Gasvertrag mit der Einheit `kWh`, `therm` oder `MBtu` dürfen Brennwert und Zustandszahl nicht gelten, mit einem Zähler-Sensor wurden aber der Verbrauch bisher, die Prognose, die Abschlag-Empfehlung und die Historie trotzdem damit multipliziert, mit den Voreinstellungen etwa 10,5-mal zu viel. Jetzt gelten sie nur noch für `m³`, `CCF` und `ft³`; `kWh` wird nicht umgerechnet, `therm` und `MBtu` rechnen mit ihren festen Faktoren. **Verträge in `m³`, `CCF` und `ft³` ändern sich nicht.**
+- **Historie: „Gezahlte Abschläge“ einer früheren Laufzeit addierte die eingetragenen Zahlungen nicht richtig (Issue #169).** 14 Zahlungen zu 25,28 € und eine zu 150 € ergaben 500,79 € statt 503,92 €, und der Saldo wich um denselben Betrag ab. Jetzt zählt jede Zahlung der Laufzeit mit ihrem Betrag. **Gespeicherte Werte bleiben wie sie sind.**
+- **Historie: Die Dauer einer Laufzeit zählt ganze Kalendermonate.** 01.01. bis 31.03. des nächsten Jahres sind 15 Monate (vorher 14,95), ein Kalenderjahr 12 Monate (vorher 11,99). Das betrifft die berechneten *Kosten* und die berechneten gezahlten Abschläge ohne eingetragene Zahlungen um wenige Cent bis etwa einen Euro je Laufzeit, und erst, wenn Du die Laufzeit erneut speicherst.
+- **Tariffy Glow, neuer Vertrag:** Unter *Weitere Optionen* auf der Seite *Preise* stand ein Auswahlfeld für die Sparte, obwohl sie schon gewählt ist. Es ist weg.
+
 ## [1.33.5] - 2026-12-10
 
 Dieses Release fasst die Release Candidates `1.33.5-rc.1` bis `1.33.5-rc.6` zusammen. **Bestehende Verträge laufen weiter**: an Deinen Verträgen, Zahlen und Sensoren ändert sich nichts. Die zwei neuen Optionen sind aus oder auf Standard: Die Karte für eigene Dashboards ist **aus**, der Seitenleisten-Eintrag behält den Namen „Tariffy Glow“.

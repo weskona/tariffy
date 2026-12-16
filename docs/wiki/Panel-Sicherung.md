@@ -32,7 +32,7 @@ Die normalen Backups von Home Assistant sichern Tariffy schon vollständig mit. 
 
 Der Button **Sicherung herunterladen** speichert alle Verträge in einer Datei `tariffy-backup-<Datum>.json`: Vertragsdaten, Historie, archivierte Verträge, geplanten Folgevertrag und den internen Zustand (zum Beispiel bestätigte Erinnerungen). Danach meldet das Panel oben im Bereich „Sicherung heruntergeladen: n Verträge."
 
-> **Gut zu wissen:** **Die Datei enthält persönliche Daten** (Kundennummer, Zählernummer, Marktlokations-ID, Benachrichtigungsziel). Bewahre sie sicher auf und gib sie nicht weiter.
+> **Gut zu wissen:** **Die Datei enthält persönliche Daten** (Kundennummer, Vertragsnummer, Zählernummer, Marktlokations-ID, Kontaktdaten, Notiz, Benachrichtigungsziel). Bewahre sie sicher auf und gib sie nicht weiter.
 
 ## Aus Datei wiederherstellen
 

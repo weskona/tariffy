@@ -75,7 +75,7 @@ These are all buttons that change contracts, with their exact names in the panel
 | Button | Where | What it does | Asks first |
 |---|---|---|---|
 | "New contract" | top of the Contracts tab | Opens the form of Home Assistant in a dialog; the contract then appears in the panel by itself. | no, the dialog itself is the step |
-| "Edit contract" | pencil in the row | Opens the forms of "Reconfigure" in the dialog: the general data first, then the data of the category. | yes, before saving |
+| "Edit contract" | pencil in the row | For electricity, electricity HT/NT, gas and water: the same steps as when creating, filled with the saved values; the other categories open the forms of "Reconfigure". | no, with **Save** |
 | "Plan next contract" | calendar in the row | Enters a future tariff that takes over by itself on the switch date. | no |
 | "Edit next contract" | calendar in the row, when one is already entered | Changes the planned next contract. | no |
 | "Acknowledge warning" | under the expanded details | Acknowledges the instalment warning. | yes |
@@ -98,7 +98,7 @@ Both ask a **second time** so nothing is triggered by accident: for the warning 
 
 ## New contract
 
-The button **"New contract"** (with a plus, top of the Contracts tab) opens the form of Home Assistant as a dialog inside the panel: name, category and provider first (with **Next**), then the data of the category. The picture shows the second step for a gas contract (gas unit, unit price, calorific value, state number and more fields). With **Save** you create the contract ("The contract was created."), it appears in the panel by itself. The fields are the same as in the setup under Settings → Devices & services, see [Creating contracts](EN-Creating-Contracts).
+The button **"New contract"** (with a plus, top of the Contracts tab) opens a dialog inside the panel: you first pick the category (tiles). For **electricity, electricity HT/NT, gas and water** an assistant then guides you through six steps: provider and tariff (with meter number, market location ID and contact data), contract terms (end date and reminder text are calculated), prices, consumption, and appearance and reminder. Required fields are marked with *, **Next** stays disabled until they are filled in. All other categories show the form of Home Assistant as before: name, category and provider first (with **Next**), then the data of the category. The picture shows the second step for a gas contract (gas unit, unit price, calorific value, state number and more fields). With **Save** you create the contract ("The contract was created."), it appears in the panel by itself. The fields are the same as in the setup under Settings → Devices & services, see [Creating contracts](EN-Creating-Contracts).
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png" alt="Dialog New contract, second step for gas: gas unit, unit price, base price, monthly instalment, calorific value, state number, warning threshold and more fields, at the bottom the buttons Save and Cancel" width="520"></p>
 
@@ -106,7 +106,7 @@ The button **"New contract"** (with a plus, top of the Contracts tab) opens the 
 
 ## Edit a contract
 
-**"Edit contract"** (pencil) opens the forms of "Reconfigure" in the dialog "Edit contract · name": the general data first (with **Next**), then the data of the category. Everything the forms contain is replaced by what you save. Before saving the panel asks once more ("Save the changes? The contract data is replaced with what the form shows." with **Yes, save**).
+**"Edit contract"** (pencil) opens, for **electricity, electricity HT/NT, gas and water**, the same steps as when creating, already filled with the saved values: provider and tariff (with contract name, meter number, market location ID and contact data), terms, prices, consumption, appearance and, for electricity and gas with one price, **Enter a price change** (an announced new unit price from a date on; it affects the forecast). The chips at the top jump to any step, **Save** is available on every step and **Delete contract** on the last one. The category cannot be changed. All other categories open the forms of "Reconfigure" in the dialog "Edit contract · name": the general data first (with **Next**), then the data of the category; there the panel asks once more before saving ("Save the changes? …" with **Yes, save**). Everything the forms contain is replaced by what you save.
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Edit contract for Strom Haus, step with prices and consumption: unit price, base price, monthly instalment, consumption sensor, warning threshold and more fields" width="520"></p>
 
@@ -174,6 +174,14 @@ Every contract has the block **One-time items** in its details. There you enter 
 - a **negative** amount is a **bill**, for example a broker's fee.
 
 **Add item** creates an item, the pencil in its row edits it (it can be removed there too with **Delete item** and the question "Yes, delete"). From two items on, the row **Total over all terms** under the items shows the sum. An item dated before the start of the running term carries the note “earlier term”; it only counts in the total cost over all terms, not in the balance of the running contract. An item counts from its date (without a date at once). It changes the **Balance today** and the **Total cost** over all terms: a bonus lowers the cost, a bill raises it. **The forecast At contract end and the warning for a too low instalment still depend on the consumption only**, except for an item with the box **Count in the forecast** in the dialog: that item then carries the note "Counts in the forecast" and also counts in the forecast (meant for a credit or a balance due carried over, see [Payment history and one-off items](EN-Payment-History-and-One-off-Items)). One-off items apply to every kind of contract, are kept when you renew and on a tariff switch, and are part of the backup. For the streaming category the block does not appear as long as the contract has no one-off items. The field **New customer bonus** in the contract form stays as it was and is only displayed.
+
+## Price history (preview)
+
+For **electricity, electricity HT/NT, gas and water** the details have a collapsed block **Price history**. There you note **from when a price changes**, for example an increase announced by the provider for 1 January. Without entries it says "Nothing entered yet: the current price applies." and nothing changes.
+
+**Enter a price from a date** opens a dialog: **Valid from** (the day, also in the future) and the prices that change (unit price, with HT/NT also the low tariff, with water also the wastewater price, and the base price). **Empty fields stay unchanged.** Each day counts once, at most 40 entries. The pencil in a row edits an entry and deletes it there. An entry with a day in the future is marked "planned". Only administrators can enter.
+
+> **How it is calculated:** The **cost so far** splits the term at each entry and works out each period with the price that applied then (consumption from the meter's statistics, base price per period). **Before the first entry the contract's price applies**, so also enter the earlier price from the contract start, for example "from 01.01.2026: 0.30" and "from 01.06.2026: 0.35". The balance so far follows the new cost. Entries with a day in the future change nothing yet. With market-price tariffs, tiered prices, day/night rate, water with outdoor meters, a manual start value or a missing meter statistic Tariffy keeps calculating with the current price; the block then says "Cannot be worked out for this contract yet". **Forecast and instalment recommendation do not use the history yet.** Retroactive entries also change the costs of the past. The price history belongs to the term: it starts again with a tariff switch, it is kept when you edit the contract, and it is part of the backup.
 
 ## Outdoor meters
 

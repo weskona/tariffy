@@ -84,6 +84,8 @@ The category **Electricity (dual tariff, HT/NT)** is for a meter with two regist
 - Additional sensors exist only for this category: **Unit price (low tariff / NT)**, **Meter number (low tariff / NT)** and the four high-tariff/low-tariff sensors for consumption and cost.
 - The night rate (Economy 7) belongs to **Electricity**, not to the dual tariff.
 
+**Annual usage per tariff (optional).** The fields **Annual consumption high tariff (HT)** and **Annual consumption low tariff (NT)** take the expected annual consumption of each register. If both are filled in and both prices are entered, the sensor **Unit price (low tariff / NT)** gets the attribute `ht_nt_jahreskosten`: HT usage × HT price + NT usage × NT price, that is the energy cost of one year without base price (like `tou_jahreskosten` for the night rate). The attributes `verbrauch_ht` and `verbrauch_nt` are there too. If the field **Annual usage** is empty, the sum of both values counts as the annual usage; a value you entered stays as it is. This figure is a display: **Cost (so far)**, balance and forecast still use the measured consumption. Existing contracts without the new fields do not change.
+
 ## Day and night tariff
 
 For countries with day/night tariffs (Economy 7, time of use) the form shows three fields: **Night rate (e.g. Economy 7, TOU off-peak)**, **Annual daytime usage** and **Annual night-time usage**. They appear when one of these countries is set in Home Assistant: GB, US, CA, AU, NZ, IE. The **Unit price** is then the day price.

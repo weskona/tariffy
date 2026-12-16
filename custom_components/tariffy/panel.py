@@ -40,17 +40,14 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PANEL_URL_PATH = "tariffy"
-PANEL_ELEMENT = "tariffy-panel"
-PANEL_TITLE = "Tariffy"
-PANEL_ICON = "mdi:cash-multiple"
+# Das Panel ist die Glow-Karte (frontend/tariffy-glow.js, urspruenglich von deepblue120, jetzt hier gepflegt,
+# Aenderungen in docs/glow-card/CHANGELOG.md), eingebettet ueber einen kleinen Wrapper. Das fruehere Standard-Panel
+# gibt es nicht mehr. Seine Adresse /tariffy bleibt als Alias ohne Sidebar-Eintrag erhalten (Lesezeichen, Links).
+PANEL_URL_PATH = "tariffy"  # alias of the Glow panel, hidden from the sidebar
 STATIC_URL = "/tariffy_static"
-PANEL_FILE = "tariffy-panel.js"
-# Zweites Sidebar-Panel: die Glow-Karte (frontend/tariffy-glow.js, urspruenglich von deepblue120,
-# jetzt hier gepflegt, Aenderungen in docs/glow-card/CHANGELOG.md), eingebettet ueber einen kleinen Wrapper. Das bisherige Panel bleibt.
 GLOW_URL_PATH = "tariffy-glow"
 GLOW_ELEMENT = "tariffy-glow-panel"
-GLOW_TITLE = "Tariffy Glow"
+GLOW_TITLE = "Tariffy"
 GLOW_ICON = "mdi:view-dashboard-variant"
 GLOW_FILE = "tariffy-glow-panel.js"
 SIGNAL_CONTRACTS = f"{DOMAIN}_contracts_updated"
@@ -89,6 +86,9 @@ PROGNOSE_FELDER = (
 )
 
 CONTRACT_FIELDS = (
+    "jahresverbrauch_ht",
+    "jahresverbrauch_nt",
+    "ht_nt_jahreskosten",
     "sparte",
     "anbieter",
     "tarif",
@@ -97,6 +97,11 @@ CONTRACT_FIELDS = (
     "hauskostenart",
     "km_start",
     "km_pro_jahr",
+    "sf_haftpflicht",
+    "kasko",
+    "sf_kasko",
+    "sb_teilkasko",
+    "sb_vollkasko",
     "km_sensor",
     "km_aktuell",
     "km_gesamt",
@@ -180,6 +185,8 @@ CONTRACT_FIELDS = (
     "verlaengerbar",
     "historie",
     "einmalposten",
+    "preisverlauf",
+    "preisverlauf_wirksam",
     "abschlagsverlauf",
     "aussenzaehler",
     "autarkie_aktiv",
@@ -227,7 +234,10 @@ CONTRACT_FIELDS = (
     "seit",
 )
 # Persoenliche Angaben: gehen nur an Administratoren (siehe contract_payload); das Benachrichtigungsziel nie
-PERSOENLICH = ("kundennummer", "zaehlernummer", "zaehlernummer_nt", "marktlokation")
+PERSOENLICH = (
+    "kundennummer", "zaehlernummer", "zaehlernummer_nt", "marktlokation",
+    "vertragsnummer", "portal_url", "kuendigung_email", "kuendigung_post", "telefon", "notiz",
+)
 NEXT_FIELDS = ("beginn", "ende", "anbieter", "tarif", "arbeitspreis", "abschlag")
 
 
@@ -541,6 +551,55 @@ async def ws_abschlag_verlauf_save(hass: HomeAssistant, connection, msg: dict[st
         return
     try:
         history.save_abschlag_verlauf(hass, entry, msg["rows"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/preisverlauf_save",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_preisverlauf_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Legt eine Zeile des Preisverlaufs an oder ersetzt sie (nur festhalten, keine Rechnung nutzt sie)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_preisverlauf(hass, entry, msg["values"], msg.get("index"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/preisverlauf_delete",
+        vol.Required("entry_id"): str,
+        vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_preisverlauf_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Loescht eine Zeile des Preisverlaufs."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.delete_preisverlauf(hass, entry, msg["index"])
     except history.HistoryError as err:
         connection.send_error(msg["id"], err.code, err.code)
         return
@@ -866,6 +925,8 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_renew)
             websocket_api.async_register_command(hass, ws_abschlag_verlauf_save)
             websocket_api.async_register_command(hass, ws_abschlag_geplant_save)
+            websocket_api.async_register_command(hass, ws_preisverlauf_save)
+            websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
             websocket_api.async_register_command(hass, ws_aussen_save)
@@ -898,10 +959,10 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             await panel_custom.async_register_panel(
                 hass,
                 frontend_url_path=PANEL_URL_PATH,
-                webcomponent_name=PANEL_ELEMENT,
-                sidebar_title=PANEL_TITLE,
-                sidebar_icon=PANEL_ICON,
-                module_url=f"{STATIC_URL}/{PANEL_FILE}?v={version}",
+                webcomponent_name=GLOW_ELEMENT,
+                sidebar_title=None,
+                sidebar_icon=None,
+                module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
                 embed_iframe=False,
                 require_admin=False,
             )

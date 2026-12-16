@@ -32,6 +32,16 @@ CONF_MARKTLOKATION = "marktlokation"
 CONF_PREISGARANTIE = "preisgarantie"
 CONF_BONUS = "bonus"
 CONF_OEKOSTROM = "oekostrom"
+# Kontaktdaten und Unterlagen (alle Sparten, freiwillig, nur zur Dokumentation; siehe kontakt.py)
+CONF_VERTRAGSNUMMER = "vertragsnummer"
+CONF_PORTAL_URL = "portal_url"
+CONF_KUENDIGUNG_EMAIL = "kuendigung_email"
+CONF_KUENDIGUNG_POST = "kuendigung_post"
+CONF_TELEFON = "telefon"
+CONF_NOTIZ = "notiz"
+# Zweitarif (HT/NT): Jahresverbrauch je Tarif; CONF_JAHRESVERBRAUCH bleibt der Gesamtwert
+CONF_JAHRESVERBRAUCH_HT = "jahresverbrauch_ht"
+CONF_JAHRESVERBRAUCH_NT = "jahresverbrauch_nt"
 
 # Gas-spezifisch
 CONF_BRENNWERT = "brennwert"
@@ -105,6 +115,14 @@ CONF_VERSICHERUNGSART = "versicherungsart"
 CONF_KENNZEICHEN = "kennzeichen"
 CONF_KM_START = "km_start"
 CONF_KM_PRO_JAHR = "km_pro_jahr"
+# Kfz-Versicherung (Issue 189): Schadenfreiheitsklassen, Kasko und Selbstbeteiligung, nur zur Dokumentation
+CONF_SF_HAFTPFLICHT = "sf_haftpflicht"
+CONF_SF_KASKO = "sf_kasko"
+CONF_KASKO = "kasko"
+CONF_SB_TEILKASKO = "sb_teilkasko"
+CONF_SB_VOLLKASKO = "sb_vollkasko"
+KASKO_ARTEN = ["none", "partial", "full"]
+KFZ_FELDER = (CONF_SF_HAFTPFLICHT, CONF_KASKO, CONF_SF_KASKO, CONF_SB_TEILKASKO, CONF_SB_VOLLKASKO)
 VERSICHERUNGSART_KFZ = "car"
 VERSICHERUNGSARTEN = [
     VERSICHERUNGSART_KFZ,
@@ -244,6 +262,19 @@ EINMALPOSTEN_MAX = 50
 # Eintrag beginnt; der letzte Eintrag ist der aktuelle Abschlag. Ohne Liste bleibt alles wie bisher.
 CONF_ABSCHLAG_VERLAUF = "_abschlag_verlauf"
 ABSCHLAG_VERLAUF_MAX = 60
+
+# Preisverlauf (Stufe 1: wird nur festgehalten und angezeigt, keine Rechnung nutzt ihn): Liste von
+# {"ab": Datum, <Preisfeld>: Preis, ...}. Der Preis gilt ab diesem Tag; fehlt ein Feld, bleibt dessen Preis
+# unveraendert. Vergangene und kuenftige Tage sind erlaubt (angekuendigte Preisaenderung). Ohne Liste bleibt alles
+# wie bisher. Der aktuelle Preis steht weiter im Vertrag (arbeitspreis, grundpreis ...).
+CONF_PREISVERLAUF = "_preisverlauf"
+PREISVERLAUF_MAX = 40
+PREISVERLAUF_FELDER = {
+    "electricity": ("arbeitspreis", "grundpreis"),
+    "electricity_ht_nt": ("arbeitspreis", "arbeitspreis_nt", "grundpreis"),
+    "gas": ("arbeitspreis", "grundpreis"),
+    "water": ("arbeitspreis", "arbeitspreis_abwasser", "grundpreis"),
+}
 
 # Geplante Aenderung des Abschlags (interner Schluessel): {"ab": Datum in der Zukunft, "betrag": Monatsbetrag}.
 # Am Stichtag uebernimmt der Coordinator sie in den Vertrag (Abschlag oder Verlauf, rueckwirkend ab dem Stichtag);
