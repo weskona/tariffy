@@ -39,6 +39,10 @@ Tariffy verwaltet Deine Energie- und Dienstleistungsverträge in Home Assistant:
 
 ## Version und Status
 
-Dieses Wiki beschreibt Tariffy **1.33.5** (Stable). Das Panel in der Seitenleiste gibt es seit 1.27. Neue Funktionen kommen zuerst als Beta-Version, siehe [Releases und Beta](Releases-und-Beta).
+# ⚠️ Neu in 1.34: Das Standard-Panel entfällt – Tariffy hat nur noch das Glow-Panel
+
+Und: Die Summe „Gezahlte Abschläge“ in der Historie wird jetzt aus den eingetragenen Zahlungen berechnet. Details im [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md).
+
+Dieses Wiki beschreibt Tariffy **1.34.0** (Stable). Das Panel in der Seitenleiste gibt es seit 1.27. Neue Funktionen kommen zuerst als Beta-Version, siehe [Releases und Beta](Releases-und-Beta).
 
 Quellcode, Releases und Changelog: [weskona/tariffy](https://github.com/weskona/tariffy) · [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md) · [Fehler melden](https://github.com/weskona/tariffy/issues)
