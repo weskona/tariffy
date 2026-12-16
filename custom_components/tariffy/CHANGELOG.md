@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.0-rc.1] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge behalten ihre Zahlen, solange Du keinen Preisverlauf einträgst.**
+
+### Changed
+
+- **Preisverlauf (Stufe 3): Prognose und Abschlag-Empfehlung nutzen ihn** (Issue 183), für Strom, Strom HT/NT, Gas und Wasser. Der Rest der Laufzeit wird an jedem Eintrag des Preisverlaufs geteilt (auch an angekündigten Preisen in der Zukunft); jedes Stück rechnet mit dem Arbeitspreis und dem Grundpreis, die dann gelten, der erwartete Verbrauch kommt weiter aus der gewählten Prognose-Methode. Die Gesamtkosten der Laufzeit sind die Kosten bisher plus diese Stücke; der Prognose-Saldo, die Abschlag-Empfehlung und der Abschlag für die nächste Laufzeit folgen. Eine im Vertrag eingetragene Preisanpassung (*Preisanpassung eintragen*) zählt jetzt wie ein Eintrag des Verlaufs; steht für denselben Tag ein Eintrag im Verlauf, gilt dieser. Einträge nach dem Ende der Laufzeit ändern nichts. **Ohne Einträge und bei allem, was sich nicht eindeutig berechnen lässt, bleiben die Zahlen genau wie vorher**: Börsenpreis-Tarife, Preis aus einer Kosten-Statistik, Staffelpreise, Tag/Nacht-Tarif, Wasser mit Außenzählern oder ohne festen Abwasserpreis, ein manueller Startwert, PV-Autarkie, HT/NT und Wasser mit der Prognose-Methode *Historie* oder eine fehlende Zählerstatistik bei einem Eintrag in der Vergangenheit. Der Block zeigt getrennt, ob der Verlauf bei den Kosten bisher und bei Prognose und Empfehlung berücksichtigt wird.
+
 ## [1.34.0] - 2026-12-17
 
 # ⚠️ WICHTIG – BITTE VOR DEM UPDATE LESEN ⚠️

@@ -1772,6 +1772,138 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.debug("Tariffy '%s': Preisverlauf nicht berechnet (%s)", self.entry.title, err)
             return None
 
+    async def _verlauf_vorbereiten(
+        self,
+        data: dict[str, Any],
+        sparte: str | None,
+        beginn: date,
+        heute: date,
+        ende_prognose: date,
+        gas_faktor: float | None,
+        grundpreis: float | None,
+        arbeitspreis: float | None,
+        arbeitspreis_roh: float | None,
+        verbrauch_bisher: float | None,
+        verbrauch_ht: float | None,
+        verbrauch_nt: float | None,
+        aussen: dict[str, Any],
+        arbeitspreis_abrechnung: float | None,
+        wechsel: date | None,
+        preis_neu: float | None,
+    ) -> dict[str, Any] | None:
+        """Der Preisverlauf fuer Prognose und Abschlag-Empfehlung (Stufe 3). Ergebnis: die Tage, an denen sich der Rest
+        der Laufzeit teilt, der Preis je Abrechnungseinheit und der Grundpreis je Tag, dazu die Kosten bisher. None,
+        wenn der Verlauf nicht eindeutig anwendbar ist (dieselben Faelle wie bei Kosten bisher, Stufe 2) oder keinen
+        Eintrag vor dem Ende der Laufzeit hat: dann bleibt die Prognose genau wie vorher. Ein angekuendigter Preiswechsel
+        (`wechsel`, `preis_neu`) zaehlt wie ein Eintrag des Verlaufs, sofern dort fuer den Tag keiner steht."""
+        zeilen = preisverlauf(data)
+        if not zeilen or beginn is None or not heute < ende_prognose:
+            return None
+        if not [z for z in zeilen if z["ab"] < ende_prognose.isoformat()]:
+            return None
+        if (
+            data.get(CONF_ARBEITSPREIS_SENSOR)
+            or arbeitspreis_abrechnung is not None
+            or data.get(CONF_KOSTEN_STATISTIK)
+            or data.get(CONF_TIERED)
+            or _f(data.get(CONF_ARBEITSPREIS_NACHT)) is not None
+            or _f(data.get(CONF_VERBRAUCH_START_WERT)) is not None
+            or _f(data.get(CONF_VERBRAUCH_START_WERT_NT)) is not None
+            or data.get(CONF_AUSSENZAEHLER)
+            or aussen
+            or arbeitspreis_roh is None
+            or arbeitspreis != arbeitspreis_roh  # kein Statistik- oder Mischpreis
+            or verbrauch_bisher is None
+        ):
+            return None
+        gewichte: list[tuple[float, list[tuple[str, float | None]]]]
+        plain: float
+        if sparte in (SPARTE_ELECTRICITY, GAS_SPARTE):
+            gewichte = [(1.0, [("arbeitspreis", arbeitspreis_roh)])]
+            plain = verbrauch_bisher * (gas_faktor or 1.0) * arbeitspreis_roh
+        elif sparte == SPARTE_ELECTRICITY_HT_NT:
+            preis_nt = _f(data.get(CONF_ARBEITSPREIS_NT))
+            if preis_nt is None or verbrauch_ht is None or verbrauch_nt is None or verbrauch_ht + verbrauch_nt <= 0:
+                return None
+            summe = verbrauch_ht + verbrauch_nt
+            gewichte = [
+                (verbrauch_ht / summe, [("arbeitspreis", arbeitspreis_roh)]),
+                (verbrauch_nt / summe, [("arbeitspreis_nt", preis_nt)]),
+            ]
+            plain = verbrauch_ht * arbeitspreis_roh + verbrauch_nt * preis_nt
+        elif sparte == WASSER_SPARTE:
+            abwasser = _f(data.get(CONF_ARBEITSPREIS_ABWASSER))
+            if data.get(CONF_ABWASSER_TYP, ABWASSER_TYP_PREIS) != ABWASSER_TYP_PREIS or abwasser is None:
+                return None
+            gewichte = [(1.0, [("arbeitspreis", arbeitspreis_roh), ("arbeitspreis_abwasser", abwasser)])]
+            plain = verbrauch_bisher * (arbeitspreis_roh + abwasser)
+        else:
+            return None
+        if (
+            wechsel is not None
+            and preis_neu is not None
+            and sparte in (SPARTE_ELECTRICITY, GAS_SPARTE)
+            and heute < wechsel < ende_prognose
+            and not any(z["ab"] == wechsel.isoformat() for z in zeilen)
+        ):
+            zeilen_prognose = sorted(
+                [*zeilen, {"ab": wechsel.isoformat(), "arbeitspreis": preis_neu}], key=lambda z: z["ab"]
+            )
+        else:
+            zeilen_prognose = zeilen
+        # Kosten bisher: mit Eintraegen bis heute je Abschnitt (Stufe 2), sonst der Preis des Vertrags
+        if any(z["ab"] <= heute.isoformat() for z in zeilen):
+            kosten_bisher = await self._kosten_mit_verlauf(
+                data, zeilen, sparte, beginn, heute, gas_faktor, grundpreis, arbeitspreis_roh,
+                verbrauch_bisher, verbrauch_ht, verbrauch_nt, aussen, arbeitspreis_abrechnung,
+            )
+        else:
+            kosten_bisher = round(plain + (grundpreis or 0) * (heute - beginn).days / 30.44, 2)
+        if kosten_bisher is None:
+            return None
+
+        def preis_fn(tag: date) -> float | None:
+            gesamt = 0.0
+            for gewicht, felder in gewichte:
+                for feld, basis in felder:
+                    wert = preis_am(zeilen_prognose, feld, tag, basis)
+                    if wert is None:
+                        return None
+                    gesamt += gewicht * wert
+            return gesamt
+
+        def grund_fn(tag: date) -> float:
+            return preis_am(zeilen_prognose, "grundpreis", tag, grundpreis) or 0.0
+
+        tage = [d for d in (_parse_date(z["ab"]) for z in zeilen_prognose) if d is not None and heute < d < ende_prognose]
+        return {"tage": tage, "preis_fn": preis_fn, "grund_fn": grund_fn, "kosten_bisher": kosten_bisher}
+
+    @staticmethod
+    def _verlauf_gesamtkosten(
+        vorbereitet: dict[str, Any],
+        monate: dict[str, Any],
+        kwh_faktor: float,
+        laufzeit_monate: float,
+        vergangene_tage: int,
+    ) -> float | None:
+        """Kosten der ganzen Laufzeit mit dem Preisverlauf: Kosten bisher plus der Rest der Laufzeit je Stueck mit
+        dem Preis des Tages (Verbrauch nach der gewaehlten Prognose-Methode), der Grundpreis fuer die Restmonate nach
+        Tagen verteilt. Ohne Preiswechsel ergibt das genau die Rechnung ohne Verlauf."""
+        stuecke = monate.get("stuecke") or []
+        verbrauch = monate.get("verbrauch") or []
+        tage_gesamt = sum((b - v).days for v, b in stuecke)
+        if not stuecke or tage_gesamt <= 0:
+            return None
+        rest_monate = max(0.0, laufzeit_monate - vergangene_tage / 30.44)
+        summe = float(vorbereitet["kosten_bisher"])
+        for (von, bis), menge in zip(stuecke, verbrauch):
+            preis = vorbereitet["preis_fn"](von)
+            if preis is None:
+                return None
+            summe += menge * kwh_faktor * preis
+            summe += vorbereitet["grund_fn"](von) * rest_monate * (bis - von).days / tage_gesamt
+        return round(summe, 2)
+
     async def _get_aussen_offset(
         self, entity_id: str, beginn: date
     ) -> tuple[float | None, float | None]:
@@ -2236,13 +2368,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         verwendet: str,
         profil: list[float] | None,
         preis: float | None,
-        wechsel: date | None,
+        wechsel: date | list[date] | None,
         preis_neu: float | None,
         kwh_faktor: float,
+        preis_fn: Callable[[date], float | None] | None = None,
     ) -> dict[str, Any] | None:
         """Der Rest der Laufzeit je Monat: erwarteter Verbrauch und Arbeitskosten, verteilt nach der gewaehlten
         Methode (Historie, Profil, sonst nach Tagen). Mit einer Preisaenderung innerhalb der Laufzeit teilt sich
-        der Monat am Wechseltag; `preis_gemischt` ist der Durchschnittspreis ueber die ganze Laufzeit."""
+        der Monat am Wechseltag; `preis_gemischt` ist der Durchschnittspreis ueber die ganze Laufzeit. Mit dem
+        Preisverlauf (Stufe 3) teilt sich der Rest an jedem Tag des Verlaufs (`wechsel` als Liste) und `preis_fn`
+        liefert den Preis je Abrechnungseinheit eines Tages."""
         ende_eff = ende if ende is not None else beginn + timedelta(days=365)
         stuecke = forecast.segmente(heute, ende_eff, wechsel)
         rest = hoch - bisher
@@ -2262,10 +2397,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not anteil:
             return None
         verbrauch = [rest * a for a in anteil]
-        preise: list[float | None] = [
-            preis_neu if (wechsel is not None and preis_neu is not None and v >= wechsel) else preis
-            for v, _b in stuecke
-        ]
+        if preis_fn is not None:
+            preise: list[float | None] = [preis_fn(v) for v, _b in stuecke]
+        else:
+            preise = [
+                preis_neu if (isinstance(wechsel, date) and preis_neu is not None and v >= wechsel) else preis
+                for v, _b in stuecke
+            ]
         monate = forecast.monatsliste(
             stuecke, [v * kwh_faktor for v in verbrauch], preise
         )
@@ -2273,10 +2411,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         for eintrag, roh in zip(monate, forecast.monatsliste(stuecke, verbrauch, [None] * len(stuecke))):
             eintrag["verbrauch"] = roh["verbrauch"]
         gemischt = None
-        if wechsel is not None and preis_neu is not None and preis is not None and hoch > 0:
+        if isinstance(wechsel, date) and preis_neu is not None and preis is not None and hoch > 0:
             neu = sum(v for v, (s, _b) in zip(verbrauch, stuecke) if s >= wechsel)
             gemischt = round(preis + (preis_neu - preis) * neu / hoch, 6)
-        return {"monate": monate, "verteilung": verteilung, "preis_gemischt": gemischt}
+        return {
+            "monate": monate, "verteilung": verteilung, "preis_gemischt": gemischt,
+            "stuecke": stuecke, "verbrauch": verbrauch,
+        }
 
     async def _verbrauch_letzte_12_monate(self, sensoren: list[str], heute: date) -> float | None:
         """Verbrauch der letzten 365 Tage (bis gestern) aus der Langzeitstatistik, ueber alle Zaehler summiert.
@@ -2791,6 +2932,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         profil_liste: list[float] | None = None
         prognose_monate: dict[str, Any] | None = None
         prognose_wechsel: dict[str, Any] | None = None
+        verlauf_kosten: float | None = None  # Kosten der ganzen Laufzeit mit dem Preisverlauf (Stufe 3)
         prognose_preis: float | None = None  # der Mischpreis der Prognose, wenn er sich verschiebt
         prognose_verwendet = PROGNOSE_LINEAR
         abschlag_anpassung_empfohlen: float | None = None
@@ -3048,8 +3190,26 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     and arbeitspreis == _f(data.get(CONF_ARBEITSPREIS))  # kein dynamischer Tarif
                     and heute < wechsel < ende_prognose
                 )
+                # Preisverlauf (Stufe 3): Prognose und Abschlag-Empfehlung mit dem Preis, der in jedem Stueck der
+                # Restlaufzeit gilt. Geht das nicht eindeutig, bleibt alles wie vorher; ein angekuendigter
+                # Preiswechsel ist dann Teil des Verlaufs.
+                verlauf_vorb: dict[str, Any] | None = None
                 if (
-                    (data.get(CONF_PROGNOSE_METHODE) not in (None, "", PROGNOSE_LINEAR) or wechsel_ok)
+                    autark is None
+                    and prognose_preis is None
+                    and verbrauch_sensor
+                    and verbrauch_bisher is not None
+                    and verbrauch_hochgerechnet is not None
+                ):
+                    verlauf_vorb = await self._verlauf_vorbereiten(
+                        data, sparte, beginn, heute, ende_prognose, gas_faktor, grundpreis, arbeitspreis,
+                        arbeitspreis_roh, verbrauch_bisher, verbrauch_bisher_ht, verbrauch_bisher_nt,
+                        aussen, arbeitspreis_abrechnung, wechsel, preis_neu,
+                    )
+                if verlauf_vorb is not None:
+                    wechsel_ok = False
+                if (
+                    (data.get(CONF_PROGNOSE_METHODE) not in (None, "", PROGNOSE_LINEAR) or wechsel_ok or verlauf_vorb is not None)
                     and autark is None
                     and verbrauch_sensor
                     and verbrauch_bisher is not None
@@ -3068,9 +3228,15 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     prognose_monate = await self._prognose_monate(
                         data, beginn, heute, ende, sensoren, verbrauch_bisher, verbrauch_hochgerechnet,
                         prognose_verwendet, profil_liste, preis_basis,
-                        wechsel if wechsel_ok else None, preis_neu if wechsel_ok else None,
+                        verlauf_vorb["tage"] if verlauf_vorb is not None else (wechsel if wechsel_ok else None),
+                        preis_neu if wechsel_ok else None,
                         gas_faktor or 1.0,
+                        preis_fn=verlauf_vorb["preis_fn"] if verlauf_vorb is not None else None,
                     )
+                    if prognose_monate is not None and verlauf_vorb is not None:
+                        verlauf_kosten = self._verlauf_gesamtkosten(
+                            verlauf_vorb, prognose_monate, gas_faktor or 1.0, laufzeit_monate, vergangene_tage
+                        )
                     if prognose_monate is not None and wechsel_ok and prognose_monate["preis_gemischt"] is not None:
                         prognose_preis = prognose_monate["preis_gemischt"]
                         prognose_wechsel = {
@@ -3103,6 +3269,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         + (grundpreis or 0) * laufzeit_monate,
                         2,
                     )
+                    if verlauf_kosten is not None:
+                        geschaetzte_kosten_real = verlauf_kosten
                     if abschlag is not None:
                         # Abschlaege ueber die gesamte Laufzeit: das, was bis
                         # heute wirklich gezahlt wurde (eine Abschlags-Aenderung
@@ -3471,6 +3639,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             "preisverlauf": preisverlauf(data),
             "preisverlauf_wirksam": preisverlauf_wirksam,
+            "preisverlauf_prognose": verlauf_kosten is not None,
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,

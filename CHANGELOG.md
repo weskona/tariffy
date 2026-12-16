@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0-rc.1] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep their figures unless you have entered a price history yourself.**
+
+### Changed
+
+- **Price history (step 3): forecast and instalment recommendation use it** (issue 183) for electricity, electricity HT/NT, gas and water. The rest of the term is split at each entry of the price history (also at announced prices in the future); every piece is worked out with the unit price and the base price that apply then, the expected consumption still comes from the chosen forecast method. The total costs of the term are the cost so far plus these pieces, so the forecast balance, the instalment recommendation and the instalment for the next term follow. A price change entered in the contract (*Enter a price change*) now counts like an entry of the history; if the history has an entry for the same day, it wins. Entries after the end of the term change nothing. **Without entries, and for everything that cannot be worked out unambiguously, the figures are exactly those of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, PV self-sufficiency, dual tariff and water with the forecast method *History*, or a missing meter statistic for an entry in the past. The block shows separately whether the history is used for the cost so far and for forecast and recommendation.
+
 ## [1.34.0] - 2026-12-17
 
 # ⚠️ IMPORTANT – PLEASE READ BEFORE UPDATING ⚠️

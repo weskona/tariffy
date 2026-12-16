@@ -140,8 +140,8 @@ def profil_prognose(
     return {**ergebnis, "ref_bisher": round(ref_bisher, 1), "ref_rest": round(ref_rest, 1)}
 
 
-def segmente(heute: date, ende: date, wechsel: date | None = None) -> list[tuple[date, date]]:
-    """Der Rest der Laufzeit [heute, ende) in Stuecke, geteilt an jedem Monatsanfang und am Preiswechsel."""
+def segmente(heute: date, ende: date, wechsel: date | list[date] | None = None) -> list[tuple[date, date]]:
+    """Der Rest der Laufzeit [heute, ende) in Stuecke, geteilt an jedem Monatsanfang und an jedem Preiswechsel."""
     if not heute < ende:
         return []
     grenzen = {heute, ende}
@@ -150,8 +150,15 @@ def segmente(heute: date, ende: date, wechsel: date | None = None) -> list[tuple
         if tag > heute:
             grenzen.add(tag)
         tag = date(tag.year + (tag.month == 12), tag.month % 12 + 1, 1)
-    if wechsel is not None and heute < wechsel < ende:
-        grenzen.add(wechsel)
+    if wechsel is None:
+        wechsel_liste: list[date] = []
+    elif isinstance(wechsel, date):
+        wechsel_liste = [wechsel]
+    else:
+        wechsel_liste = list(wechsel)
+    for tag_wechsel in wechsel_liste:
+        if heute < tag_wechsel < ende:
+            grenzen.add(tag_wechsel)
     ordnung = sorted(grenzen)
     return list(zip(ordnung, ordnung[1:]))
 
