@@ -242,17 +242,11 @@ const EN = {
   "Die Datei ist zu groß.": "The file is too large.",
   "Abbrechen": "Cancel",
   "Name des Vertrags": "Contract name",
+  "Konditionen": "Terms",
+  "Preisanpassung": "Price change",
+  "Hat dein Anbieter einen neuen Arbeitspreis angekündigt? Trag ihn mit dem Datum ein. Er wirkt nur auf die Prognose, nicht auf die bisherigen Kosten.": "Has your provider announced a new unit price? Enter it with the date. It only affects the forecast, not past costs.",
+  "Ändere, was sich geändert hat, und speichere. Über die Schritte oben kannst du springen. Die Sparte lässt sich nicht ändern.": "Change what has changed and save. You can jump between the steps above. The category cannot be changed.",
   "Preisanpassung eintragen": "Enter a price change",
-  "Arbeitspreis {a}": "Unit price {a}",
-  "Grundpreis {g} €": "Base price {g} €",
-  "ohne Abschlag": "no instalment",
-  "Abschlag {s} €": "Instalment {s} €",
-  "Zähler-Sensor eingerichtet": "Meter sensor set up",
-  "Jahresverbrauch {v}": "Annual consumption {v}",
-  "nicht angegeben": "not given",
-  "Erinnerung {n} Monate vor dem Ende": "Reminder {n} months before the end",
-  "ab {d}: {p}": "from {d}: {p}",
-  "keine eingetragen": "none entered",
   "Sparte: {s} (lässt sich nicht ändern)": "Category: {s} (cannot be changed)",
   "Menü öffnen": "Open menu",
   "übersprungen: gibt es schon": "skipped: exists already",
@@ -993,6 +987,10 @@ textarea.yaml{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px
 .ferr{font-size:12.5px;color:var(--red)}
 .fld textarea{resize:vertical;min-height:64px}
 .wzstep{font-size:12px;color:var(--dim)}
+.edchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.edchip{font:inherit;font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.edchip.on{border-color:var(--green,#3ecf8e);color:var(--green,#3ecf8e);background:rgba(62,207,142,.12)}
+.edchip.bad{border-color:var(--red,#ef6b6b);color:var(--red,#ef6b6b)}
 .wzhead{display:flex;align-items:center;gap:12px}
 .wzhead .dn{flex:1;min-width:0;display:flex;flex-direction:column}
 .wzhead .dn b{font-size:19px;font-weight:600}
@@ -2366,9 +2364,8 @@ class TariffyGlow extends HTMLElement {
     if (hintRem) hintRem.textContent = this._wzReminderText(dlg);
     const abs = [...el.querySelectorAll("[data-fname]")].find((i) => i.dataset.fname === "abschlag");
     if (abs) abs.disabled = Boolean(dlg.values.ohne_abschlag);
-    el.querySelectorAll("[data-sum]").forEach((n) => { n.textContent = this._edSummary(dlg, Number(n.dataset.sum)); });
     const next = el.querySelector('[data-d="wz-next"]');
-    if (next) { const miss = this._wzMissing(dlg, dlg.page); next.disabled = dlg.stage === "saving" || miss.length > 0; }
+    if (next) { const miss = dlg.edit ? [] : this._wzMissing(dlg, dlg.page); next.disabled = dlg.stage === "saving" || miss.length > 0; }
   }
 
   _wzField(dlg, name, vis) {
@@ -2498,6 +2495,7 @@ class TariffyGlow extends HTMLElement {
         }
         dlg.page = page;
       } else dlg.message = text;
+      this._edJump(dlg);
       this._renderDialog();
     };
     try {
@@ -2559,7 +2557,7 @@ class TariffyGlow extends HTMLElement {
     const dlg = {
       mode: "editpage", edit: true, sparte: c.sparte, id: c.entry_id, name: c.title, stage: "loading", fields: [], shown: [], userFields: [], step2Fields: [],
       byName: {}, values: {}, fieldErrors: {}, message: null, flowId: null, localize: () => "", category: "config", endeManual: true, open: new Set(), closed: new Set(),
-      sections: new Set(["s0"]), asking: null, layout: [], pageOf: {}, note: null, refocus: false,
+      page: 0, asking: null, layout: [], pageOf: {}, note: null, refocus: false,
     };
     this._dlg = dlg;
     this._renderDialog();
@@ -2603,28 +2601,6 @@ class TariffyGlow extends HTMLElement {
     return [T("Anbieter und Tarif"), T("Vertragskonditionen"), T("Preise"), T("Verbrauch"), T("Darstellung und Erinnerung"), T("Preisanpassung eintragen")];
   }
 
-  // Die Zeile unter dem Titel eines zugeklappten Abschnitts
-  _edSummary(dlg, i) {
-    const v = dlg.values, nf = (x) => String(x ?? "").trim().replace(".", ","), has = (x) => String(x ?? "").trim() !== "";
-    if (i === 0) return [v.anbieter, v.tarif].map((x) => String(x ?? "").trim()).filter(Boolean).join(" · ");
-    if (i === 1) {
-      const b = this._ymd(v.beginn), e = this._ymd(v.ende);
-      return `${b ? this._date(v.beginn) : "–"} – ${e ? this._date(v.ende) : T("offen")}`;
-    }
-    if (i === 2) {
-      const parts = [];
-      if (has(v.arbeitspreis)) parts.push(T("Arbeitspreis {a}", { a: nf(v.arbeitspreis) }));
-      if (has(v.grundpreis)) parts.push(T("Grundpreis {g} €", { g: nf(v.grundpreis) }));
-      if (v.ohne_abschlag) parts.push(T("ohne Abschlag"));
-      else if (has(v.abschlag)) parts.push(T("Abschlag {s} €", { s: nf(v.abschlag) }));
-      return parts.join(" · ");
-    }
-    if (i === 3) return has(v.verbrauch_sensor) ? T("Zähler-Sensor eingerichtet") : has(v.jahresverbrauch) ? T("Jahresverbrauch {v}", { v: nf(v.jahresverbrauch) }) : T("nicht angegeben");
-    if (i === 4) { const n = Number(String(v.erinnerung_monate ?? "").replace(",", ".")); return n > 0 ? T("Erinnerung {n} Monate vor dem Ende", { n }) : T("Keine Erinnerung."); }
-    if (i === 5) return has(v.preis_aenderung_datum) && has(v.arbeitspreis_neu) ? T("ab {d}: {p}", { d: this._date(v.preis_aenderung_datum), p: nf(v.arbeitspreis_neu) }) : T("keine eingetragen");
-    return "";
-  }
-
   _renderEditPage() {
     const dlg = this._dlg;
     tokens = [];
@@ -2644,25 +2620,25 @@ class TariffyGlow extends HTMLElement {
       buttons = btn("close", T("Schließen"), "go");
     } else {
       dlg.shown = [];
+      const pages = dlg.layout.map((blocks, i) => (blocks.length ? i : -1)).filter((i) => i >= 0);
+      if (!pages.includes(dlg.page)) dlg.page = pages[0] || 0;
+      const pos = pages.indexOf(dlg.page);
       const leaf = `<span class="wzleaf" data-leaf${dlg.values.oekostrom ? "" : " hidden"}><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-4 5-7 9-9"/></svg></span>`;
-      const head = `<div class="wzhead">${this._icon(dlg.sparte)}${leaf}<div class="dn"><b id="dlg-title">${esc(T("Vertrag bearbeiten · {name}", { name: dlg.name }))}</b><span data-sub></span></div>
-        <button type="button" class="ib2" data-d="close" aria-label="${esc(T("Schließen"))}" title="${esc(T("Schließen"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-        <div class="fnote">${esc(T("Sparte: {s} (lässt sich nicht ändern)", { s: SPARTE_NAME[dlg.sparte] || dlg.sparte }))}</div>`;
-      const titles = this._edTitles();
-      const sections = dlg.layout.map((blocks, i) => {
-        if (!blocks.length) return "";
-        const bad = Object.keys(dlg.fieldErrors).some((n) => dlg.pageOf[n] === i);
-        const open = dlg.sections.has(`s${i}`) || bad;
-        return `<details class="wzacc edsec" data-sec="s${i}"${open ? " open" : ""}><summary><span><b>${esc(titles[i])}</b><small data-sum="${i}">${esc(this._edSummary(dlg, i))}</small></span></summary><div class="wzaccb"><div class="fields">${blocks.map((b) => this._wzBlock(dlg, b)).join("")}</div></div></details>`;
-      }).join("");
+      const head = `<span class="wzstep">${esc(T("Vertrag bearbeiten · {name}", { name: dlg.name }))}</span><div class="wzhead">${this._icon(dlg.sparte)}${leaf}<div class="dn"><b id="dlg-title">${esc(this._edTitles()[dlg.page])}</b><span data-sub></span></div>
+        <button type="button" class="ib2" data-d="close" aria-label="${esc(T("Schließen"))}" title="${esc(T("Schließen"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
+      const names = [T("Anbieter"), T("Konditionen"), T("Preise"), T("Verbrauch"), T("Darstellung"), T("Preisanpassung")];
+      const chips = `<div class="edchips" role="tablist">${pages.map((i) => `<button type="button" class="edchip${i === dlg.page ? " on" : ""}${Object.keys(dlg.fieldErrors).some((n) => dlg.pageOf[n] === i) ? " bad" : ""}" role="tab" aria-selected="${i === dlg.page}" data-chip="${i}">${i + 1} · ${esc(names[i])}</button>`).join("")}</div>`;
+      const intro = dlg.page === 5 ? T("Hat dein Anbieter einen neuen Arbeitspreis angekündigt? Trag ihn mit dem Datum ein. Er wirkt nur auf die Prognose, nicht auf die bisherigen Kosten.") : pos === 0 ? T("Ändere, was sich geändert hat, und speichere. Über die Schritte oben kannst du springen. Die Sparte lässt sich nicht ändern.") : "";
+      const blocks = dlg.layout[dlg.page].map((b) => this._wzBlock(dlg, b)).join("");
       dlg.fields = dlg.shown;
-      body = `${head}<div class="edsecs">${sections}</div>`;
+      body = `${head}${chips}${intro ? `<p class="hint">${esc(intro)}</p>` : ""}<div class="fields">${blocks}</div>`;
       if (dlg.message) body += `<div class="err" role="alert">${esc(dlg.message)}</div>`;
+      const first = pos === 0, last = pos === pages.length - 1;
       if (dlg.asking === "delete") {
         const q = T("Den Vertrag „{name}“ endgültig löschen? Das lässt sich nicht rückgängig machen. Zur Bestätigung den Namen eintippen.", { name: dlg.name });
         buttons = `<div class="ask"><span>${esc(q)}</span><input class="confirm-name" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(dlg.name)}" aria-label="${esc(q)}"><button type="button" class="btn red" data-d="yes-delete" disabled>${esc(T("Endgültig löschen"))}</button>${btn("cancel-ask", T("Abbrechen"))}</div>`;
       } else {
-        buttons = btn("ed-save", T(busy ? "Wird gespeichert …" : "Speichern"), "go") + btn("close", T("Abbrechen")) + btn("ask-delete", T("Vertrag löschen"), "red");
+        buttons = (last ? btn("ask-delete", T("Vertrag löschen"), "red") : "") + btn("close", T("Abbrechen")) + (first ? "" : btn("ed-back", T("Zurück"))) + (last ? "" : btn("ed-next", T("Weiter"), "go")) + btn("ed-save", T(busy ? "Wird gespeichert …" : "Speichern"), last ? "go" : "");
       }
     }
     body += `<div class="acts wzacts">${buttons}</div>`;
@@ -2673,8 +2649,24 @@ class TariffyGlow extends HTMLElement {
     if (!el.isConnected) this.shadowRoot.appendChild(el);
     this._bindDialog(dlg, el, busy);
     el.querySelectorAll("details[data-acc]").forEach((d) => d.addEventListener("toggle", () => { if (d.open) { dlg.open.add(d.dataset.acc); dlg.closed.delete(d.dataset.acc); } else { dlg.open.delete(d.dataset.acc); dlg.closed.add(d.dataset.acc); } }));
-    el.querySelectorAll("details[data-sec]").forEach((d) => d.addEventListener("toggle", () => { if (d.open) dlg.sections.add(d.dataset.sec); else dlg.sections.delete(d.dataset.sec); }));
+    el.querySelectorAll("[data-chip]").forEach((b) => b.addEventListener("click", () => { dlg.page = Number(b.dataset.chip); dlg.message = null; this._renderDialog(); }));
     if (dlg.stage === "form") this._wzSync(dlg, el);
+  }
+
+  _edGo(step) {
+    const dlg = this._dlg;
+    if (!dlg || dlg.stage !== "form") return;
+    const pages = dlg.layout.map((blocks, i) => (blocks.length ? i : -1)).filter((i) => i >= 0);
+    const at = pages.indexOf(dlg.page) + step;
+    if (at < 0 || at >= pages.length) return;
+    dlg.page = pages[at];
+    dlg.message = null;
+    this._renderDialog();
+  }
+
+  _edJump(dlg) {
+    const bad = Object.keys(dlg.fieldErrors).map((n) => dlg.pageOf[n]).filter((i) => i !== undefined);
+    if (bad.length) dlg.page = Math.min(...bad);
   }
 
   async _edSubmit() {
@@ -2683,7 +2675,7 @@ class TariffyGlow extends HTMLElement {
     const user = this._collectFields(dlg, dlg.userFields), step = this._collectFields(dlg, dlg.step2Fields);
     dlg.fieldErrors = { ...user.errors, ...step.errors };
     dlg.message = null;
-    if (Object.keys(dlg.fieldErrors).length) { this._renderDialog(); return; }
+    if (Object.keys(dlg.fieldErrors).length) { this._edJump(dlg); this._renderDialog(); return; }
     dlg.stage = "saving";
     this._renderDialog();
     const api = FLOWS.edit.api;
@@ -2698,6 +2690,7 @@ class TariffyGlow extends HTMLElement {
           if (name === "base") dlg.message = msg; else dlg.fieldErrors[name] = msg;
         }
       } else dlg.message = text;
+      this._edJump(dlg);
       this._renderDialog();
     };
     try {
@@ -3506,6 +3499,8 @@ class TariffyGlow extends HTMLElement {
       "plan-remove": () => this._callSide(dlg, { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id }),
       close: () => this._closeFlow(),
       "ed-save": () => this._edSubmit(),
+      "ed-next": () => this._edGo(1),
+      "ed-back": () => this._edGo(-1),
       "wz-back": () => this._wzBack(),
       "wz-next": () => this._wzNext(),
       "ask-delete": () => { dlg.asking = "delete"; this._renderDialog(); },

@@ -208,8 +208,8 @@ def test_an_earlier_term_without_amounts_shows_its_payments_when_the_dialog_open
     assert "} else if (term) {" in block and "this._termRebuild(dlg, null)" in block
 
 
-def test_the_glow_edit_page_is_one_page_with_sections_and_falls_back_to_the_old_dialog():
-    """Strom, Gas, Wasser: the pencil opens one page; anything unexpected opens the previous dialog; the category is locked."""
+def test_the_glow_edit_dialog_uses_the_create_steps_and_falls_back_to_the_old_dialog():
+    """Strom, Gas, Wasser: the pencil opens the create steps with chips; anything unexpected opens the previous dialog; the category is locked."""
     card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
     assert "async _openEdit(c)" in card and 'mode: "editpage"' in card
     assert 'this._openFlow(c, "edit")' in card  # the fallback and the other categories
@@ -217,3 +217,4 @@ def test_the_glow_edit_page_is_one_page_with_sections_and_falls_back_to_the_old_
     assert 'const hidden = new Set(["sparte"' in card  # the category is never a field of the page
     assert "Preisanpassung eintragen" in card and "preis_aenderung_datum" in card
     assert "reconfigure_successful" in card
+    assert 'data-chip="' in card and '"ed-next"' in card and '"ed-back"' in card  # chips jump between the steps
