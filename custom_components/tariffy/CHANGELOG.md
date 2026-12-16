@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.0-rc.2] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Bearbeiten-Dialog von Tariffy Glow; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
+
+### Changed
+
+- **Tariffy Glow: Vertrag bearbeiten nutzt für jede Sparte die Schritte des Anlegens.** Bisher galt das nur für Strom, Strom HT/NT, Gas und Wasser. Jetzt öffnen auch **Internet, Mobilfunk, Streaming, Sonstiges, Versicherung, Hauskosten, Leasing und Kredit** den Stift als Schritte: Über Chips oben springst Du zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, *Vertrag löschen* auf dem letzten; die Sparte lässt sich nicht ändern. Die Schritte folgen der Sparte: Anbieter und Tarif (beim Kredit: *Bank*), Konditionen, dann *Versicherung* (bei Kfz mit *Fahrzeug*, die Seite kommt und geht mit der gewählten Art), *Hauskosten*, *Kilometer* (Leasing) oder *Kredit*, dazu *Kosten* und *Darstellung und Erinnerung*. Im Hintergrund läuft dasselbe Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben also gleich, und ein Fehler springt zum Schritt mit dem Feld. Der Folgevertrag und das Anlegen in diesen Sparten behalten ihre Dialoge; enthält das Formular etwas Unerwartetes, öffnet sich der bisherige Dialog.
+
 ## [1.35.0-rc.1] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge behalten ihre Zahlen, solange Du keinen Preisverlauf einträgst.**

@@ -114,8 +114,9 @@
       if (method === "POST" && step) {
         const key = `contract-${step[1]}`;
         reconfigureSteps[key] = (reconfigureSteps[key] || 0) + 1;
-        if (reconfigureSteps[key] === 1 || params.get("flowfail") === "1") {
-          const form = JSON.parse(JSON.stringify(fixtures.reconfigure[key].second));
+        const list = fixtures.reconfigure[key].steps || [fixtures.reconfigure[key].first, fixtures.reconfigure[key].second];
+        if (reconfigureSteps[key] < list.length || params.get("flowfail") === "1") {
+          const form = JSON.parse(JSON.stringify(list[Math.min(reconfigureSteps[key], list.length - 1)]));
           if (params.get("flowfail") === "1") form.errors = { [form.data_schema[0].name]: "invalid_number" };
           return form;
         }

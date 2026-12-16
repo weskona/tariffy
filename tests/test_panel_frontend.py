@@ -67,3 +67,13 @@ def test_the_glow_price_history_is_collapsed_admin_only_and_saved_through_the_ba
     assert "_pvTile(c)" in card and '<details class="pvd">' in card and "details class=\"pvd\" open" not in card
     assert "tariffy/preisverlauf_save" in card and "tariffy/preisverlauf_delete" in card
     assert "if (!items.length && !this._isAdmin) return \"\";" in card  # nothing shows for a viewer without entries
+
+
+def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
+    """Issue: editing uses the steps for every category; the card reads the steps of the form up to the cost or credit step."""
+    card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert 'const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit"])' in card
+    assert "_edLayoutOther(dlg)" in card and "midSteps" in card
+    assert 'sent.versicherungsart = "car"' in card  # the probe asks as a car insurance, so the car step is known
+    assert 'case "kfz": return v.versicherungsart === "car";' in card
+    assert 'if (!WIZ_SPARTEN.has(c.sparte)) { this._openFlow(c, "edit"); return; }' not in card
