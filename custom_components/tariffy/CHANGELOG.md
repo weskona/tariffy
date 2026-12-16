@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.34.0-rc.5] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Deine Verträge, Sensoren und Zahlen ändern sich nicht.** Es ändert sich nur die Seitenleiste.
+
+### Removed
+
+- **Das frühere Standard-Panel entfällt, Tariffy hat nur noch das Glow-Panel.** Bisher gab es zwei Einträge in der Seitenleiste (*Tariffy* und *Tariffy Glow*), jetzt bleibt einer. Das Glow-Panel übernimmt den Namen **Tariffy** (ein selbst gewählter Name in den Einstellungen bleibt). Die alte Adresse `/tariffy` öffnet weiterhin das Glow-Panel (ohne zweiten Eintrag in der Seitenleiste), Lesezeichen und Links funktionieren also weiter. Die Dateien des Standard-Panels werden nicht mehr ausgeliefert. Darin war nichts gespeichert: Verträge, Einstellungen, Sicherungen und die Glow-Karte für Dashboards bleiben unberührt.
+
 ## [1.34.0-rc.4] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Bearbeiten-Dialog von Tariffy Glow; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.

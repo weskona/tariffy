@@ -111,12 +111,13 @@ def test_the_texts_of_the_steps_and_the_list_exist_in_both_languages():
 
 
 def test_the_panel_names_every_listed_type_in_both_languages():
-    source = (ROOT / "frontend" / "tariffy-i18n.js").read_text(encoding="utf-8")
-    blocks = re.findall(r"hauskostenart: \{(.*?)\n    \},", source, flags=re.S)
-    assert len(blocks) == 2  # English and German
-    for block in blocks:
-        assert set(re.findall(r"(\w+): \"", block)) == set(HAUSKOSTENARTEN)
-    assert source.count(" hauskosten: \"") == 2  # the category name in both languages
+    source = (ROOT / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
+    block = re.search(r"const HOUSE = \{(.*?)\};\n", source, flags=re.S).group(1)
+    assert re.findall(r"get (\w+)\(\)", block) == list(HAUSKOSTENARTEN)
+    # every German name has an English one in the card's dictionary
+    for text in re.findall(r'T\("([^"]+)"\)', block):
+        assert f'  "{text}": "' in source, text
+    assert '  "Hauskosten": "' in source  # the category name in both languages
 
 
 async def test_house_costs_count_like_a_flat_rate_contract(frontend_env, contract, hass):  # noqa: F811

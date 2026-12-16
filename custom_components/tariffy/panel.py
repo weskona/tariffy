@@ -40,17 +40,14 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
-PANEL_URL_PATH = "tariffy"
-PANEL_ELEMENT = "tariffy-panel"
-PANEL_TITLE = "Tariffy"
-PANEL_ICON = "mdi:cash-multiple"
+# Das Panel ist die Glow-Karte (frontend/tariffy-glow.js, urspruenglich von deepblue120, jetzt hier gepflegt,
+# Aenderungen in docs/glow-card/CHANGELOG.md), eingebettet ueber einen kleinen Wrapper. Das fruehere Standard-Panel
+# gibt es nicht mehr. Seine Adresse /tariffy bleibt als Alias ohne Sidebar-Eintrag erhalten (Lesezeichen, Links).
+PANEL_URL_PATH = "tariffy"  # alias of the Glow panel, hidden from the sidebar
 STATIC_URL = "/tariffy_static"
-PANEL_FILE = "tariffy-panel.js"
-# Zweites Sidebar-Panel: die Glow-Karte (frontend/tariffy-glow.js, urspruenglich von deepblue120,
-# jetzt hier gepflegt, Aenderungen in docs/glow-card/CHANGELOG.md), eingebettet ueber einen kleinen Wrapper. Das bisherige Panel bleibt.
 GLOW_URL_PATH = "tariffy-glow"
 GLOW_ELEMENT = "tariffy-glow-panel"
-GLOW_TITLE = "Tariffy Glow"
+GLOW_TITLE = "Tariffy"
 GLOW_ICON = "mdi:view-dashboard-variant"
 GLOW_FILE = "tariffy-glow-panel.js"
 SIGNAL_CONTRACTS = f"{DOMAIN}_contracts_updated"
@@ -909,10 +906,10 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             await panel_custom.async_register_panel(
                 hass,
                 frontend_url_path=PANEL_URL_PATH,
-                webcomponent_name=PANEL_ELEMENT,
-                sidebar_title=PANEL_TITLE,
-                sidebar_icon=PANEL_ICON,
-                module_url=f"{STATIC_URL}/{PANEL_FILE}?v={version}",
+                webcomponent_name=GLOW_ELEMENT,
+                sidebar_title=None,
+                sidebar_icon=None,
+                module_url=f"{STATIC_URL}/{GLOW_FILE}?v={version}",
                 embed_iframe=False,
                 require_admin=False,
             )

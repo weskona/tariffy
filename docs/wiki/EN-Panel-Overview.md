@@ -19,9 +19,9 @@ The **Tariffy panel** is a page of its own in the Home Assistant sidebar. This p
 
 ## Open the panel
 
-The entry **Tariffy Glow** (icon `mdi:view-dashboard-variant`) appears in the sidebar as soon as at least one contract is loaded. An administrator can change the name (see [Name in the sidebar](#name-in-the-sidebar-from-1335)). There is nothing to install or set up: the panel is part of the integration. If you do not want the entry in the sidebar, you can hide it in your own profile.
+The entry **Tariffy** (icon `mdi:view-dashboard-variant`) appears in the sidebar as soon as at least one contract is loaded. An administrator can change the name (see [Name in the sidebar](#name-in-the-sidebar-from-1335)). There is nothing to install or set up: the panel is part of the integration. If you do not want the entry in the sidebar, you can hide it in your own profile.
 
-> **Note:** Until the classic panel is retired, a second sidebar entry **Tariffy** may still be there next to it. It belongs to the classic panel, which these pages no longer describe. Your contracts and sensors are the same in both.
+> **Note (from 1.34):** The former standard panel is gone; Tariffy has only this panel now. The entry is now called **Tariffy** (it was "Tariffy Glow" if you had not set your own name). The old address `/tariffy` still opens this panel. Your contracts and sensors do not change.
 
 After an update, restart Home Assistant and **hard-reload** the browser page once (Ctrl+F5; on a phone: reload the page or clear the app cache). Otherwise the browser still shows the old panel file.
 
@@ -168,4 +168,4 @@ The interface can also be used as a normal dashboard card, without the panel: `t
 
 ### Name in the sidebar (from 1.33.5)
 
-The sidebar entry is called **Tariffy Glow** by default and can get your own name, for example "Household costs" or "Finances". An administrator enters it in the **Settings** tab (tile *Name in the sidebar*, then **Save**). It applies to **all** users, because Home Assistant has one sidebar entry for everybody (each user can only hide or reorder entries), and it only changes the label, not the function. Leave it empty or press **Default** for "Tariffy Glow". The name is stored in `.storage/tariffy.settings`; at most 40 characters of plain text.
+The sidebar entry is called **Tariffy** by default and can get your own name, for example "Household costs" or "Finances". An administrator enters it in the **Settings** tab (tile *Name in the sidebar*, then **Save**). It applies to **all** users, because Home Assistant has one sidebar entry for everybody (each user can only hide or reorder entries), and it only changes the label, not the function. Leave it empty or press **Default** for "Tariffy". The name is stored in `.storage/tariffy.settings`; at most 40 characters of plain text.

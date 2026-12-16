@@ -75,7 +75,7 @@ These are all buttons that change contracts, with their exact names in the panel
 | Button | Where | What it does | Asks first |
 |---|---|---|---|
 | "New contract" | top of the Contracts tab | Opens the form of Home Assistant in a dialog; the contract then appears in the panel by itself. | no, the dialog itself is the step |
-| "Edit contract" | pencil in the row | Opens the forms of "Reconfigure" in the dialog: the general data first, then the data of the category. | yes, before saving |
+| "Edit contract" | pencil in the row | For electricity, electricity HT/NT, gas and water: the same steps as when creating, filled with the saved values; the other categories open the forms of "Reconfigure". | no, with **Save** |
 | "Plan next contract" | calendar in the row | Enters a future tariff that takes over by itself on the switch date. | no |
 | "Edit next contract" | calendar in the row, when one is already entered | Changes the planned next contract. | no |
 | "Acknowledge warning" | under the expanded details | Acknowledges the instalment warning. | yes |
@@ -106,7 +106,7 @@ The button **"New contract"** (with a plus, top of the Contracts tab) opens a di
 
 ## Edit a contract
 
-**"Edit contract"** (pencil) opens the forms of "Reconfigure" in the dialog "Edit contract · name": the general data first (with **Next**), then the data of the category. Everything the forms contain is replaced by what you save. Before saving the panel asks once more ("Save the changes? The contract data is replaced with what the form shows." with **Yes, save**).
+**"Edit contract"** (pencil) opens, for **electricity, electricity HT/NT, gas and water**, the same steps as when creating, already filled with the saved values: provider and tariff (with contract name, meter number, market location ID and contact data), terms, prices, consumption, appearance and, for electricity and gas with one price, **Enter a price change** (an announced new unit price from a date on; it affects the forecast). The chips at the top jump to any step, **Save** is available on every step and **Delete contract** on the last one. The category cannot be changed. All other categories open the forms of "Reconfigure" in the dialog "Edit contract · name": the general data first (with **Next**), then the data of the category; there the panel asks once more before saving ("Save the changes? …" with **Yes, save**). Everything the forms contain is replaced by what you save.
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Edit contract for Strom Haus, step with prices and consumption: unit price, base price, monthly instalment, consumption sensor, warning threshold and more fields" width="520"></p>
 

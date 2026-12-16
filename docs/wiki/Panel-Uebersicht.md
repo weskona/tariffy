@@ -19,9 +19,9 @@ Das **Tariffy-Panel** ist eine eigene Seite in der Seitenleiste von Home Assista
 
 ## Panel öffnen
 
-In der Seitenleiste erscheint der Eintrag **Tariffy Glow** (Symbol `mdi:view-dashboard-variant`), sobald mindestens ein Vertrag geladen ist. Den Namen kann ein Administrator ändern (siehe [Name in der Seitenleiste](#name-in-der-seitenleiste-ab-1335)). Es gibt nichts zu installieren oder einzurichten: Das Panel gehört zur Integration. Wer den Eintrag nicht in der Seitenleiste möchte, kann ihn im eigenen Profil ausblenden.
+In der Seitenleiste erscheint der Eintrag **Tariffy** (Symbol `mdi:view-dashboard-variant`), sobald mindestens ein Vertrag geladen ist. Den Namen kann ein Administrator ändern (siehe [Name in der Seitenleiste](#name-in-der-seitenleiste-ab-1335)). Es gibt nichts zu installieren oder einzurichten: Das Panel gehört zur Integration. Wer den Eintrag nicht in der Seitenleiste möchte, kann ihn im eigenen Profil ausblenden.
 
-> **Hinweis:** Bis das klassische Panel ausläuft, kann daneben noch ein zweiter Eintrag **Tariffy** in der Seitenleiste stehen. Er gehört zum klassischen Panel, das diese Seiten nicht mehr beschreiben. Deine Verträge und Sensoren sind in beiden dieselben.
+> **Hinweis (ab 1.34):** Das frühere Standard-Panel gibt es nicht mehr, Tariffy hat nur noch dieses Panel. Der Eintrag heißt jetzt **Tariffy** (vorher „Tariffy Glow“, wenn du keinen eigenen Namen gesetzt hast). Die alte Adresse `/tariffy` öffnet weiterhin dieses Panel. Deine Verträge und Sensoren ändern sich nicht.
 
 Nach einem Update startest Du Home Assistant neu und lädst die Browserseite einmal **hart neu** (Strg+F5, am Handy: Seite neu laden oder den App-Cache leeren). Sonst zeigt der Browser noch die alte Panel-Datei.
 
@@ -168,4 +168,4 @@ Die Oberfläche lässt sich auch als normale Dashboard-Karte ohne das Panel nutz
 
 ### Name in der Seitenleiste (ab 1.33.5)
 
-Der Seitenleisten-Eintrag heißt standardmäßig **Tariffy Glow** und kann einen eigenen Namen bekommen, zum Beispiel „Haushaltskosten“ oder „Finanzen“. Ein Administrator gibt ihn im Tab **Einstellungen** ein (Kachel *Name in der Seitenleiste*, dann **Speichern**). Er gilt für **alle** Benutzer, weil Home Assistant einen Seitenleisten-Eintrag für alle hat (jeder Benutzer kann Einträge nur ausblenden oder umsortieren), und er ändert nur die Beschriftung, nicht die Funktion. Leer lassen oder **Standard** drücken ergibt wieder „Tariffy Glow“. Der Name liegt in `.storage/tariffy.settings`, höchstens 40 Zeichen reiner Text.
+Der Seitenleisten-Eintrag heißt standardmäßig **Tariffy** und kann einen eigenen Namen bekommen, zum Beispiel „Haushaltskosten“ oder „Finanzen“. Ein Administrator gibt ihn im Tab **Einstellungen** ein (Kachel *Name in der Seitenleiste*, dann **Speichern**). Er gilt für **alle** Benutzer, weil Home Assistant einen Seitenleisten-Eintrag für alle hat (jeder Benutzer kann Einträge nur ausblenden oder umsortieren), und er ändert nur die Beschriftung, nicht die Funktion. Leer lassen oder **Standard** drücken ergibt wieder „Tariffy“. Der Name liegt in `.storage/tariffy.settings`, höchstens 40 Zeichen reiner Text.

@@ -75,7 +75,7 @@ Das sind alle Schaltflächen, die Verträge ändern, mit ihrem genauen Namen im 
 | Schaltfläche | Wo | Was sie tut | Nachfrage |
 |---|---|---|---|
 | "Neuer Vertrag" | oben im Tab Verträge | Öffnet das Formular von Home Assistant in einem Dialog, der Vertrag erscheint danach von selbst im Panel. | nein, der Dialog selbst ist der Schritt |
-| "Vertrag bearbeiten" | Stift in der Zeile | Öffnet die Formulare von „Neu konfigurieren" im Dialog: erst die allgemeinen Daten, dann die der Sparte. | ja, vor dem Speichern |
+| "Vertrag bearbeiten" | Stift in der Zeile | Öffnet bei Strom, Strom HT/NT, Gas und Wasser dieselben Schritte wie beim Anlegen, mit den gespeicherten Werten gefüllt; die anderen Sparten die Formulare von „Neu konfigurieren". | nein, mit **Speichern** |
 | "Folgevertrag planen" | Kalender in der Zeile | Trägt einen künftigen Tarif ein, der am Wechseldatum von selbst übernimmt. | nein |
 | "Folgevertrag bearbeiten" | Kalender in der Zeile, wenn schon einer eingetragen ist | Ändert den geplanten Folgevertrag. | nein |
 | "Warnung bestätigen" | unter den aufgeklappten Details | Quittiert die Abschlag-Warnung. | ja |
@@ -106,7 +106,7 @@ Der Button **"Neuer Vertrag"** (mit Plus, oben im Tab Verträge) öffnet einen D
 
 ## Vertrag bearbeiten
 
-**"Vertrag bearbeiten"** (Stift) öffnet die Formulare von „Neu konfigurieren" im Dialog „Vertrag bearbeiten · Name": erst die allgemeinen Daten (mit **Weiter**), dann die Daten der Sparte. Alles, was die Formulare enthalten, wird durch das ersetzt, was Du speicherst. Vor dem Speichern fragt das Panel noch einmal nach („Änderungen speichern? Die Vertragsdaten werden durch das ersetzt, was das Formular zeigt." mit **Ja, speichern**).
+**"Vertrag bearbeiten"** (Stift) öffnet bei **Strom, Strom HT/NT, Gas und Wasser** dieselben Schritte wie beim Anlegen, schon mit den gespeicherten Werten gefüllt: Anbieter und Tarif (mit Vertragsname, Zählernummer, Marktlokations-ID und Kontaktdaten), Konditionen, Preise, Verbrauch, Darstellung und, bei Strom und Gas mit einem Preis, **Preisanpassung eintragen** (ein angekündigter neuer Arbeitspreis ab einem Datum, er wirkt auf die Prognose). Über die Chips oben springst Du zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, **Vertrag löschen** auf dem letzten. Die Sparte lässt sich nicht ändern. Alle anderen Sparten öffnen die Formulare von „Neu konfigurieren" im Dialog „Vertrag bearbeiten · Name": erst die allgemeinen Daten (mit **Weiter**), dann die Daten der Sparte; dort fragt das Panel vor dem Speichern noch einmal nach („Änderungen speichern? …" mit **Ja, speichern**). Alles, was die Formulare enthalten, wird durch das ersetzt, was Du speicherst.
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png" alt="Dialog Vertrag bearbeiten für Strom Haus, Schritt mit Preisen und Verbrauch: Arbeitspreis, Grundpreis, monatlicher Abschlag, Verbrauchssensor, Warnschwelle und weitere Felder" width="520"></p>
 

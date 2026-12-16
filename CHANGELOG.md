@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0-rc.5] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Your contracts, sensors and figures do not change.** Only the sidebar changes.
+
+### Removed
+
+- **The former standard panel is gone, Tariffy has only the Glow panel now.** Until now two sidebar entries existed (*Tariffy* and *Tariffy Glow*); only one is left. The Glow panel takes over the name **Tariffy** (a name you chose yourself in the settings stays). The old address `/tariffy` still opens the Glow panel (without a second sidebar entry), so bookmarks and links keep working. The files of the standard panel are no longer shipped. Nothing was stored in them: contracts, settings, backups and the glow card for dashboards are untouched.
+
 ## [1.34.0-rc.4] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the editing dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
