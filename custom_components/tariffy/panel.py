@@ -185,6 +185,7 @@ CONTRACT_FIELDS = (
     "verlaengerbar",
     "historie",
     "einmalposten",
+    "preisverlauf",
     "abschlagsverlauf",
     "aussenzaehler",
     "autarkie_aktiv",
@@ -559,6 +560,55 @@ async def ws_abschlag_verlauf_save(hass: HomeAssistant, connection, msg: dict[st
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "tariffy/preisverlauf_save",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_preisverlauf_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Legt eine Zeile des Preisverlaufs an oder ersetzt sie (nur festhalten, keine Rechnung nutzt sie)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_preisverlauf(hass, entry, msg["values"], msg.get("index"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/preisverlauf_delete",
+        vol.Required("entry_id"): str,
+        vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_preisverlauf_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Loescht eine Zeile des Preisverlaufs."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.delete_preisverlauf(hass, entry, msg["index"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "tariffy/einmal_save",
         vol.Required("entry_id"): str,
         vol.Required("values"): HISTORY_VALUES,
@@ -874,6 +924,8 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_renew)
             websocket_api.async_register_command(hass, ws_abschlag_verlauf_save)
             websocket_api.async_register_command(hass, ws_abschlag_geplant_save)
+            websocket_api.async_register_command(hass, ws_preisverlauf_save)
+            websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
             websocket_api.async_register_command(hass, ws_aussen_save)

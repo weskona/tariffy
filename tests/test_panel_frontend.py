@@ -59,3 +59,11 @@ def test_the_glow_edit_dialog_uses_the_create_steps_and_falls_back_to_the_old_di
     assert "Preisanpassung eintragen" in card and "preis_aenderung_datum" in card
     assert "reconfigure_successful" in card
     assert 'data-chip="' in card and '"ed-next"' in card and '"ed-back"' in card  # chips jump between the steps
+
+
+def test_the_glow_price_history_is_collapsed_admin_only_and_saved_through_the_backend():
+    """Issue 183, step 1: a collapsed block in the details, one dialog, the two commands of the backend."""
+    card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert "_pvTile(c)" in card and '<details class="pvd">' in card and "details class=\"pvd\" open" not in card
+    assert "tariffy/preisverlauf_save" in card and "tariffy/preisverlauf_delete" in card
+    assert "if (!items.length && !this._isAdmin) return \"\";" in card  # nothing shows for a viewer without entries
