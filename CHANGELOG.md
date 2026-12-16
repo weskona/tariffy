@@ -7,80 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.34.0-rc.7] - 2026-12-17
+## [1.34.0] - 2026-12-17
 
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep their figures unless you enter a price history yourself.**
+# ⚠️ IMPORTANT – PLEASE READ BEFORE UPDATING ⚠️
 
-### Changed
+# 🔴 THE STANDARD PANEL IS GONE – TARIFFY NOW HAS ONLY THE GLOW PANEL 🔴
 
-- **Price history (step 2): "Cost so far" now uses the price that applied in each period** (issue 183) for electricity, electricity HT/NT, gas and water. With entries of the price history between the contract start and today, the term is split at each entry; the consumption of each period comes from the statistics of the meter (the meter reading on that day) and is multiplied by the price of that period, the base price counts per period. **Before the first entry the contract's price applies**, so enter the earlier price from the contract start as well. The balance so far follows the new cost figure. **Without entries, with entries that start in the future only, and for everything that cannot be worked out unambiguously, the figure is exactly the one of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, or a missing meter statistic on one of the days. The block shows whether the history is used. Forecast and instalment recommendation do not use it yet (step 3).
+# 🔴 SOME "INSTALMENTS PAID" TOTALS IN THE HISTORY ARE CALCULATED DIFFERENTLY 🔴
 
-## [1.34.0-rc.6] - 2026-12-17
+**1. Standard panel removed.** Until now Tariffy had two sidebar entries (*Tariffy* and *Tariffy Glow*). **From this version on only the Glow panel is left**, and it takes over the name **Tariffy** (a name you chose yourself in the settings stays). The old address `/tariffy` still opens the Glow panel, so bookmarks and links keep working. Nothing was stored in the old panel: contracts, settings, backups and the Glow card for dashboards are untouched.
 
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts and all figures stay exactly as they are**: the new price history is empty for every contract and is not used in any calculation yet.
+**2. New sums for instalments.** In the history of a meter contract (electricity, gas, water) with payments entered under *Instalments by payment*, **"Instalments paid" of an earlier term is now exactly the sum of your entered payments** (before it was weighted by days and could be off by a few euros). The length of a term now counts whole calendar months (a calendar year is 12 months, before 11.99). **Values you have saved stay as they are**; only what the dialog works out itself (marked "Calculated") changes, and only when you save the term again.
 
-### Added
+**Everything else:** existing contracts keep their figures unless you use one of the new features. Gas contracts in `kWh`, `therm` or `MBtu` show corrected costs (see below).
 
-- **Price history (preview) for electricity, electricity HT/NT, gas and water** (issue 183, step 1). The contract details have a collapsed block **Price history**. With **Enter a price from a date** you note from when the unit price (low tariff, wastewater price) or the base price changes, also in the future, for example an announced increase; empty fields stay unchanged. Each day counts once, up to 40 entries, administrators only. **For now the history is only saved and shown**: costs, forecast and instalment recommendation still use the contract's current price. It is kept when you edit a contract, it starts again with a tariff switch and it is part of the backup. Later steps will use it for the costs so far and the forecast.
-
-## [1.34.0-rc.5] - 2026-12-17
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Your contracts, sensors and figures do not change.** Only the sidebar changes.
+This release brings together the release candidates `1.34.0-rc.1` to `1.34.0-rc.7` and `1.33.6-rc.1`.
 
 ### Removed
 
-- **The former standard panel is gone, Tariffy has only the Glow panel now.** Until now two sidebar entries existed (*Tariffy* and *Tariffy Glow*); only one is left. The Glow panel takes over the name **Tariffy** (a name you chose yourself in the settings stays). The old address `/tariffy` still opens the Glow panel (without a second sidebar entry), so bookmarks and links keep working. The files of the standard panel are no longer shipped. Nothing was stored in them: contracts, settings, backups and the glow card for dashboards are untouched.
+- **The former standard panel is gone, Tariffy has only the Glow panel now.** See the notice above. The files of the standard panel are no longer shipped.
 
-## [1.34.0-rc.4] - 2026-12-17
+### Added
 
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the editing dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
+- **Price history for electricity, electricity HT/NT, gas and water (issue 183).** In the contract details there is a collapsed block **Price history**. With **Enter a price from a date** you note from when the unit price (low tariff, wastewater price) or the base price changes, also in the future, for example an announced increase; empty fields stay unchanged. Each day counts once, up to 40 entries, administrators only. It is kept when you edit a contract, it starts again with a tariff switch and it is part of the backup.
+- **"Cost so far" uses the price that applied in each period.** With entries of the price history between the contract start and today, the term is split at each entry; the consumption of each period comes from the statistics of the meter (the meter reading on that day) and is multiplied by the price of that period, the base price counts per period. **Before the first entry the contract's price applies**, so enter the earlier price from the contract start as well. The balance so far follows the new cost figure. **Without entries, with entries that start in the future only, and for everything that cannot be worked out unambiguously, the figure is exactly the one of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, or a missing meter statistic on one of the days. The block shows whether the history is used. Forecast and instalment recommendation do not use it yet.
+- **Contact data and notes for every contract.** New optional fields: **Contract number**, **Customer portal (link)**, **Cancellation e-mail address**, **Cancellation postal address**, **Provider phone number** and **Note**. They are for documentation only. The portal link must start with `https://`, the e-mail address is checked, and every field has a length limit. Like the customer number they are personal details: the panel sends them to administrators only, the diagnostics redact them, and they are part of the backup. A backup file with an invalid link or e-mail address still loads: only that field is dropped.
+- **Dual tariff (HT/NT): annual usage per tariff and an annual cost estimate.** New optional fields **Annual consumption high tariff (HT)** and **Annual consumption low tariff (NT)**. With both filled in and both prices entered, the sensor *Unit price (low tariff / NT)* shows the attribute `ht_nt_jahreskosten` next to `verbrauch_ht` and `verbrauch_nt`. If the field *Annual usage* is empty, the sum of both counts as the annual usage. Contracts without the new fields are unchanged.
+- **Car insurance: no-claims classes, comprehensive cover and excess (issue #189).** New optional fields **No-claims class, liability**, **Comprehensive cover** (none, partial cover or fully comprehensive), **No-claims class, Kasko**, **Excess, partial cover** and **Excess, fully comprehensive**. They only document the contract. Existing contracts do not change.
+- **Tariffy Glow on a phone: menu button next to the name.** When Tariffy Glow is open as a panel and the Home Assistant sidebar is hidden (narrow screen), a button with three bars appears to the left of the name and opens the sidebar. The swipe to the right keeps working.
 
 ### Changed
 
-- **Tariffy Glow: editing a contract now uses the same steps as creating one (electricity, electricity HT/NT, gas, water).** The pencil opens the steps already filled with the saved values instead of two form steps: *Provider and tariff* (with contract name, meter number, market location ID and contact data), *Terms*, *Prices*, *Consumption*, *Appearance and reminder* and, for electricity and gas with one price, *Enter a price change* (an announced new unit price from a date on; it affects the forecast only, as before). Chips at the top jump straight to any step, **Save** is available on every step and *Delete contract* on the last one. The category cannot be changed. The page uses the same Home Assistant form in the background, so validation and saved values are unchanged, and an error jumps to the step with the field. All other categories and the next-contract dialog keep their dialogs; if the form contains anything unexpected, the previous dialog opens.
+- **Creating a contract is a step-by-step assistant for electricity, electricity HT/NT, gas and water.** **+ New contract** asks for the category (tiles), then guides you through six steps: provider and tariff, contract terms (end date and reminder text are calculated), prices, consumption, and appearance and reminder. Required fields are marked and **Next** stays disabled until they are filled in; a hint warns if a contract with the same provider and tariff already exists. The assistant uses the same Home Assistant form in the background, so validation and saved values are unchanged. All other categories keep the previous dialog.
+- **Editing a contract uses the same steps as creating one (electricity, electricity HT/NT, gas, water).** The pencil opens the steps already filled with the saved values. Chips at the top jump to any step, **Save** is available on every step and *Delete contract* on the last one. The category cannot be changed. If the form contains anything unexpected, the previous dialog opens.
+- **The sidebar entry is now called "Tariffy"** (a name you chose yourself stays).
 
 ### Fixed
 
+- **Gas in kWh, therm or MBtu: costs were far too high with a meter sensor.** For a gas contract with the unit `kWh`, `therm` or `MBtu`, calorific value and state number must not be used, but with a meter sensor the consumption so far, the forecast, the instalment recommendation and the history were still multiplied by them, about 10.5 times too much with the default values. Now they apply only to `m³`, `CCF` and `ft³`; `kWh` is not converted and `therm` and `MBtu` use their fixed factors. **Contracts in `m³`, `CCF` and `ft³` are not changed.**
+- **History: "Instalments paid" of an earlier term did not add up the entered payments (issue #169).** 14 payments of 25.28 € and one of 150 € gave 500.79 € instead of 503.92 €, and the balance was off by the same amount. Now every payment of the term counts with its amount. **Values you have saved stay as they are.**
+- **History: the length of a term counts whole calendar months.** 1 January to 31 March of the next year is 15 months (before: 14.95), a calendar year is 12 months (before: 11.99). This affects the calculated *Cost* and the calculated instalments paid without entered payments by a few cents up to about one euro per term, and only when you save the term again.
 - **Tariffy Glow, new contract:** under *More options* on the *Prices* page there was a category field although the category is already chosen. It is gone.
-
-## [1.34.0-rc.3] - 2026-12-16
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing you have saved changes; only calculated values in the history dialog are worked out more exactly.
-
-### Fixed
-
-- **History: "Instalments paid" of an earlier term did not add up the entered payments (issue #169).** With a meter contract (electricity, gas, water) and payments entered under *Instalments by payment*, the total was weighted by days (30.44 days per month) instead of counting every payment. 14 payments of 25.28 € and one of 150 € gave 500.79 € instead of 503.92 €, and the balance was off by the same amount. Now every payment of the term counts with its amount, so the total is exactly the sum of your entries, as it already was for flat-rate contracts.
-- **History: the length of a term counts whole calendar months.** 1 January to 31 March of the next year is 15 months (before: 14.95), a calendar year is 12 months (before: 11.99). This affects the base price in the calculated *Cost* and the calculated instalments paid without entered payments, by a few cents up to about one euro per term. **Values you have saved stay as they are**; only the values the dialog works out (marked "Calculated") change, and only when you save the term again.
-
-## [1.34.0-rc.2] - 2026-12-11
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the dialog for creating a new contract changes; nothing in your contracts, figures or sensors is touched.
-
-### Changed
-
-- **Creating a contract in the panel is now a step-by-step assistant for electricity, electricity HT/NT, gas and water.** **+ New contract** first asks for the category (tiles), then guides you through six steps: provider and tariff (with meter number, market location ID and the provider's contact data), contract terms (the end date and the reminder text are calculated for you), prices, consumption, and appearance and reminder. Required fields are marked and **Next** stays disabled until they are filled in; a hint warns (without blocking) if a contract with the same provider and tariff already exists. The reminder text uses the same rule as the integration: reminder date = end of the contract minus notice period minus the months you chose. The water outdoor meter is created together with the contract. The assistant uses the same form of Home Assistant in the background, so validation and saved values are unchanged; if Home Assistant reports an error, the assistant jumps to the page with the field. All other categories keep the previous dialog, with the category already selected. Editing contracts is unchanged for now.
-
-### Added
-
-- **Car insurance: no-claims classes, comprehensive cover and excess (issue #189).** The step *Car insurance* of the contract form has new optional fields: **No-claims class, liability**, **Comprehensive cover** (none, partial cover or fully comprehensive), **No-claims class, Kasko** (free text such as `SF 12` or `SF ½`), **Excess, partial cover** and **Excess, fully comprehensive** (in €). They only document the contract, Tariffy does not calculate with them, and other kinds of insurance do not show them. The details appear in the contract details of the classic panel and of Tariffy Glow. The form of Home Assistant shows all five fields at once; fill in only those that apply (fully comprehensive includes partial cover). Existing contracts do not change.
-- **Tariffy Glow on a phone: menu button next to the name.** When Tariffy Glow is open as a panel and the Home Assistant sidebar is hidden (narrow screen), a button with three bars appears to the left of the name and opens the sidebar. The swipe to the right keeps working. As a dashboard card the button does not appear.
-
-## [1.34.0-rc.1] - 2026-12-11
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing changes in your contracts, figures or sensors unless you fill in the new fields.
-
-### Added
-
-- **Contact data and notes for every contract.** The contract form has new optional fields: **Contract number**, **Customer portal (link)**, **Cancellation e-mail address**, **Cancellation postal address**, **Provider phone number** and **Note**. They are for documentation only; Tariffy does not calculate with them. The portal link must start with `https://` (the form refuses other links), the e-mail address is checked, and every field has a length limit. Like the customer number they are personal details: the panel sends them to administrators only, the diagnostics redact them, and they are part of the backup. A backup file with a link that is not `https://` or an invalid e-mail address still loads: only that field is dropped.
-- **Dual tariff (HT/NT): annual usage per tariff and an annual cost estimate.** New optional fields **Annual consumption high tariff (HT)** and **Annual consumption low tariff (NT)**. With both filled in and both prices entered, the sensor *Unit price (low tariff / NT)* shows the attribute `ht_nt_jahreskosten` (HT usage × HT price + NT usage × NT price, without base price) next to `verbrauch_ht` and `verbrauch_nt`. If the field *Annual usage* is empty, the sum of both counts as the annual usage; an entered value stays. Contracts without the new fields are unchanged, and cost so far, balance and forecast still use the measured consumption.
-
-## [1.33.6-rc.1] - 2026-12-11
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version.
-
-### Fixed
-
-- **Gas in kWh, therm or MBtu: costs were far too high with a meter sensor.** The form fills calorific value and state number with 11.0 and 0.95. For a gas contract with the unit `kWh`, `therm` or `MBtu`, these two values must not be used, and the entered annual usage already ignored them. With a meter sensor, however, the consumption so far, the forecast, the instalment recommendation and the history were still multiplied by calorific value × state number, about 10.5 times too much with the default values (100 kWh counted as 1045 kWh). Now calorific value and state number apply only to `m³`, `CCF` and `ft³`; `kWh` is not converted and `therm` and `MBtu` use their fixed factors (29.3071 and 293.071 kWh). **Contracts in `m³`, `CCF` and `ft³` are not changed.** Contracts in `kWh`, `therm` or `MBtu` show corrected figures; if you had set calorific value to 1.0 and state number to 1.0 for `kWh`, nothing changes for you. The wiki page "Contract gas" explains it.
 
 ## [1.33.5] - 2026-12-10
 
