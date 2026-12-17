@@ -20,7 +20,7 @@ There are two ways that lead to the same form:
 1. **In the panel:** the **Contracts** tab, button **New contract** (administrators only).
 2. **In Home Assistant:** **Settings → Devices & services → Add integration → Tariffy**.
 
-The first form is called **Add contract** ("General contract data.") and is the same for all categories. The **Category** decides which form follows. In the panel the forms appear in a dialog; the button is called **Next** on every step except the last one, and **Save** on the last. Every contract becomes its own device, as described in [Getting started](EN-Getting-Started).
+The first form is called **Add contract** ("General contract data.") and is the same for all categories. The **Category** decides which form follows. In the panel the forms appear in a dialog; the button is called **Next** on every step except the last one, and **Save** on the last. For every category the dialog walks through the creation page by page (*Step n of m*, required fields marked *, **Next** stays disabled until they are filled, **Create contract** on the last page). For an insurance the page *Vehicle* only appears for car insurance; the contract is named after the tariff (loan: the label, otherwise the bank). Every contract becomes its own device, as described in [Getting started](EN-Getting-Started).
 
 ![Dialog New contract, second step for gas: gas unit, unit price, base price, monthly instalment, calorific value, state number, warning threshold and more fields, at the bottom the buttons Save and Cancel](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
 

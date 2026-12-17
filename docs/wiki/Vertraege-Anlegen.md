@@ -20,7 +20,7 @@ Es gibt zwei Wege, die zum selben Formular führen:
 1. **Im Panel:** Tab **Verträge**, Button **Neuer Vertrag** (nur Administratoren).
 2. **In Home Assistant:** **Einstellungen → Geräte & Dienste → Integration hinzufügen → Tariffy**.
 
-Das erste Formular heißt **Neuen Vertrag anlegen** („Allgemeine Vertragsdaten.“) und ist für alle Sparten gleich. Mit der **Sparte** entscheidest Du, welches Formular danach folgt. Im Panel erscheinen die Formulare in einem Dialog; die Schaltfläche heißt auf allen Schritten außer dem letzten **Weiter**, auf dem letzten **Speichern**. Jeder Vertrag wird ein eigenes Gerät, wie in [Erste Schritte](Erste-Schritte) beschrieben.
+Das erste Formular heißt **Neuen Vertrag anlegen** („Allgemeine Vertragsdaten.“) und ist für alle Sparten gleich. Mit der **Sparte** entscheidest Du, welches Formular danach folgt. Im Panel erscheinen die Formulare in einem Dialog; die Schaltfläche heißt auf allen Schritten außer dem letzten **Weiter**, auf dem letzten **Speichern**. Für jede Sparte führt der Dialog Seite für Seite durch das Anlegen (*Schritt n von m*, Pflichtfelder mit *, **Weiter** ist gesperrt, bis sie gefüllt sind, auf der letzten Seite **Vertrag anlegen**). Bei der Versicherung kommt die Seite *Fahrzeug* nur für Kfz dazu; der Vertrag heißt wie der Tarif (beim Kredit wie die Bezeichnung, sonst die Bank). Jeder Vertrag wird ein eigenes Gerät, wie in [Erste Schritte](Erste-Schritte) beschrieben.
 
 ![Dialog Neuer Vertrag, zweiter Schritt für Gas: Gaseinheit, Arbeitspreis, Grundpreis, monatlicher Abschlag, Brennwert, Zustandszahl, Warnschwelle und weitere Felder, unten die Buttons Speichern und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
 

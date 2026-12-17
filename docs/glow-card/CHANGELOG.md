@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.31.0]
+
+### Geändert
+- **Neuer Vertrag im Schema der Schritte für alle Sparten.** Internet, Mobilfunk, Streaming, Sonstiges, Versicherung (bei Kfz mit dem Schritt *Fahrzeug*), Hauskosten, Leasing und Kredit führen jetzt wie Strom, Gas und Wasser Schritt für Schritt durch das Anlegen: Sparte wählen, dann Seiten mit „Schritt n von m“, einer kurzen Erklärung und Pflichtfeldern (*), **Weiter** gesperrt, bis sie gefüllt sind, auf der letzten Seite **Vertrag anlegen**. Name des Vertrags ist der Tarif (beim Kredit die Bezeichnung, sonst die Bank, ein Tarif ist dort keine Pflicht; Kreditsumme, Laufzeit und Soll- oder Effektivzins sind Pflicht). Hinter den Kulissen läuft dasselbe Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben gleich. Der Folgevertrag behält seinen Dialog.
+
 ## [0.30.0]
 
 ### Geändert
