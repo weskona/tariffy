@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0-rc.4] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the next-contract dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
+
+### Changed
+
+- **Tariffy Glow: planning the next contract uses the steps.** The long form becomes pages with chips at the top (like editing): *Switch*, *New plan*, *Prices* and, where there is something to take over, *Handover*; **Save** is available on every step and under the fields it says what applies now. Only the switch date is required. **A switch date left empty no longer removes the plan**; there is a button **Remove next contract** on the last step (with a confirmation). Home Assistant's own form runs in the background, so validation and saved values are unchanged; if the form contains anything unexpected, the previous dialog opens. Renewing (*Renew contract*) keeps its dialog.
+
 ## [1.35.0-rc.3] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the dialog for creating a contract in Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.

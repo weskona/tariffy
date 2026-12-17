@@ -82,7 +82,7 @@ Das sind alle Schaltflächen, die Verträge ändern, mit ihrem genauen Namen im 
 | "Kündigung bestätigen" | unter den aufgeklappten Details | Quittiert die Kündigungs-Erinnerung. | ja |
 | "Vertrag löschen" | im Bearbeiten-Dialog | Löscht den Vertrag. | ja, der Name muss getippt werden |
 | "Endgültig löschen" | in der Löschabfrage | Führt das Löschen aus, erst aktiv, wenn der Name stimmt. | siehe oben |
-| "Geplanten Vertrag entfernen" | im Folgevertrag-Dialog (nur wenn einer eingetragen ist) | Löscht nur den Plan, nicht den aktuellen Vertrag. | ja |
+| "Folgevertrag entfernen" | im Folgevertrag-Dialog (nur wenn einer eingetragen ist) | Löscht nur den Plan, nicht den aktuellen Vertrag. | ja |
 | "Kündigung als erledigt markieren" | Häkchen im Folgevertrag-Dialog (nur wenn eine Kündigungs-Erinnerung fällig ist) | Bestätigt die Kündigung im selben Schritt wie das Speichern des Folgevertrags. | nein |
 
 Weitere Schaltflächen mit Namen: **Vertrag verlängern** (Symbol, [siehe unten](#pauschalvertrag-verlängern)), **Archivieren** (nur wenn der Vertrag abgelaufen ist, [siehe unten](#archivieren)), **Gezahlte Abschläge eintragen** (später **Abschläge bearbeiten**), **Änderung planen**, **Posten hinzufügen** und **Außenzähler hinzufügen**.
@@ -122,14 +122,14 @@ Der Button **"Neuer Vertrag"** (mit Plus, oben im Tab Verträge) öffnet einen D
 
 ## Folgevertrag planen
 
-**"Folgevertrag planen"** (Kalender-Symbol; **"Folgevertrag bearbeiten"**, wenn schon einer eingetragen ist) öffnet dasselbe Formular wie „Konfigurieren" in Home Assistant als Dialog mit dem Titel „Folgevertrag · Name". Du trägst Wechseldatum und die neuen Werte ein (Anbieter, Kundennummer, Tarifname, Abschlag, Grundpreis, Vertragsende). Felder, die Du leer lässt, behalten den aktuellen Wert. Zum Wechseldatum übernimmt Home Assistant den Folgevertrag von selbst (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel) und [Folgevertrag-oder-Verlaengern](Folgevertrag-oder-Verlaengern)).
+**"Folgevertrag planen"** (Kalender-Symbol; **"Folgevertrag bearbeiten"**, wenn schon einer eingetragen ist) öffnet dasselbe Formular wie „Konfigurieren" in Home Assistant, in Schritten mit Chips oben (wie beim Bearbeiten): *Wechsel* (Wechseldatum, Vertragsende), *Neuer Tarif* (Anbieter, Tarif, Kundennummer), *Preise* (je nach Sparte Arbeitspreis, Grundpreis, Abschlag …) und, wenn es etwas zu übernehmen gibt (Saldo, Kündigung), *Übernahme*. Nur das **Wechseldatum** ist Pflicht (*); unter den Feldern steht, was bisher gilt. **Speichern** gibt es auf jedem Schritt. Ein leeres Wechseldatum entfernt den Plan nicht mehr, dafür gibt es den Button unten. Felder, die Du leer lässt, behalten den aktuellen Wert. Zum Wechseldatum übernimmt Home Assistant den Folgevertrag von selbst (siehe [Vertragsende-und-Wechsel](Vertragsende-und-Wechsel) und [Folgevertrag-oder-Verlaengern](Folgevertrag-oder-Verlaengern)).
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png" alt="Dialog Folgevertrag für Internet: Wechseldatum, Anbieter neu, Kundennummer, Tarifname, Abschlag neu, Grundpreis neu, Vertragsende neu und das Häkchen Kündigung als erledigt markieren" width="520"></p>
 
 *Abbildung: Der Dialog „Folgevertrag" für den Vertrag Internet, mit dem Häkchen „Kündigung als erledigt markieren".*
 
 - Ist eine Kündigungs-Erinnerung fällig, gibt es das Häkchen **"Kündigung als erledigt markieren"** (standardmäßig an). Es bestätigt die Kündigung im selben Schritt, in dem Du den Folgevertrag speicherst. Schlägt das fehl, steht dort der Hinweis, stattdessen „Kündigung bestätigen" zu benutzen.
-- **"Geplanten Vertrag entfernen"** löscht nur den Plan, nicht den aktuellen Vertrag. Es fragt vorher nach („Den geplanten Folgevertrag entfernen? Der aktuelle Vertrag bleibt unverändert." mit **Ja, entfernen**).
+- **"Folgevertrag entfernen"** (auf dem letzten Schritt) löscht nur den Plan, nicht den aktuellen Vertrag. Es fragt vorher nach („Den geplanten Folgevertrag entfernen? Der aktuelle Vertrag bleibt unverändert." mit **Ja, entfernen**).
 - Einen Wechsel „jetzt" gibt es im Panel absichtlich nicht: Er würde den aktuellen Vertrag sofort ersetzen, obwohl der neue erst am geplanten Datum beginnt. Der Wechsel passiert zum Datum automatisch.
 
 ## Pauschalvertrag verlängern

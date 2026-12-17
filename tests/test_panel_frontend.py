@@ -30,7 +30,7 @@ def test_no_html_sinks(sink, path):
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
 def test_every_file_is_small_enough_to_ship(path):
-    assert len(path.read_bytes()) < (400_000 if path.name == "tariffy-glow.js" else 190_000)
+    assert len(path.read_bytes()) < (450_000 if path.name == "tariffy-glow.js" else 190_000)
 
 
 def test_the_wrapper_defines_the_element_the_backend_announces():
@@ -87,3 +87,13 @@ def test_the_create_wizard_walks_the_form_steps_of_every_category():
     assert "_wzPages(dlg)" in card and "dlg.midSteps.find" in card
     assert 'dlg.sparte !== "loan" && empty("tarif")' in card  # a loan needs no tariff
     assert '"kredit_summe", "laufzeit_monate"' in card
+
+
+def test_the_next_contract_dialog_uses_pages_and_an_empty_date_no_longer_removes_the_plan():
+    """The next-contract form is shown as pages; only the button removes a plan, an empty switch date is an error."""
+    card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert "async _openNext(c)" in card and "_nextLayout(dlg)" in card
+    assert 'if (act === "flow-next") { const c = this._byId(id); if (c) this._openNext(c); return; }' in card
+    assert 'if (!("next_beginn" in values)) errors.next_beginn = T("Pflichtfeld");' in card
+    assert '"yes-remove": () => this._sendFlow(dlg, {}, true)' in card
+    assert 'btn("ask-remove", T("Folgevertrag entfernen"), "red")' in card

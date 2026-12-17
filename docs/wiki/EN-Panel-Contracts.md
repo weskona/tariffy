@@ -82,7 +82,7 @@ These are all buttons that change contracts, with their exact names in the panel
 | "Acknowledge cancellation" | under the expanded details | Acknowledges the cancellation reminder. | yes |
 | "Delete contract" | in the edit dialog | Deletes the contract. | yes, the name has to be typed |
 | "Delete for good" | in the delete question | Carries out the deletion, active only when the name matches. | see above |
-| "Remove planned contract" | in the next-contract dialog (only if one is entered) | Removes only the plan, not the current contract. | yes |
+| "Remove next contract" | in the next-contract dialog (only if one is entered) | Removes only the plan, not the current contract. | yes |
 | "Mark the cancellation as done" | box in the next-contract dialog (only when a cancellation reminder is due) | Acknowledges the cancellation in the same step as saving the next contract. | no |
 
 Further named buttons: **Renew contract** (icon, [see below](#renew-a-flat-rate-contract)), **Archive** (only when the contract has expired, [see below](#archive)), **Enter instalments paid** (later **Edit instalments**), **Plan a change**, **Add item** and **Add an outdoor meter**.
@@ -122,14 +122,14 @@ The button **"New contract"** (with a plus, top of the Contracts tab) opens a di
 
 ## Plan the next contract
 
-**"Plan next contract"** (calendar icon; **"Edit next contract"** if one is already entered) shows the same form as "Configure" in Home Assistant as a dialog, titled "Next contract · name". You enter the switch date and the new values (provider, customer number, tariff name, instalment, base price, contract end). Fields you leave empty keep the current value. On the switch date Home Assistant takes over the next contract by itself (see [Contract end and switching](EN-Contract-End-and-Switching) and [Next contract or renew](EN-Next-Contract-or-Renew)).
+**"Plan next contract"** (calendar icon; **"Edit next contract"** if one is already entered) shows the same form as "Configure" in Home Assistant, in steps with chips at the top (like editing): *Switch* (switch date, contract end), *New plan* (provider, tariff, customer number), *Prices* (depending on the category unit price, base price, instalment …) and, if there is something to take over (balance, cancellation), *Handover*. Only the **switch date** is required (*); under the fields it says what applies now. **Save** is available on every step. An empty switch date no longer removes the plan; use the button at the bottom for that. Fields you leave empty keep the current value. On the switch date Home Assistant takes over the next contract by itself (see [Contract end and switching](EN-Contract-End-and-Switching) and [Next contract or renew](EN-Next-Contract-or-Renew)).
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png" alt="Dialog Next contract for Internet: switch date, new provider, customer number, tariff name, new instalment, new base price, new contract end and the tick Mark the cancellation as done" width="520"></p>
 
 *Figure: The dialog "Next contract" for the contract Internet, with the box "Mark the cancellation as done" (German labels in this screenshot).*
 
 - If a cancellation reminder is due, there is the box **"Mark the cancellation as done"** (on by default). It acknowledges the cancellation in the same step in which you save the next contract. If that fails, a note tells you to use "Acknowledge cancellation" instead.
-- **"Remove planned contract"** removes only the plan, not the current contract. It asks first ("Remove the planned next contract? The current contract stays as it is." with **Yes, remove**).
+- **"Remove next contract"** (on the last step) removes only the plan, not the current contract. It asks first ("Remove the planned next contract? The current contract stays as it is." with **Yes, remove**).
 - There is deliberately no "switch now" in the panel: it would replace the current contract at once although the new one only starts on the planned date. The switch happens by itself on that date.
 
 ## Renew a flat-rate contract

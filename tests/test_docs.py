@@ -95,7 +95,7 @@ GERMAN = (
     "Kündigung bestätigen",
     "Vertrag löschen",
     "Endgültig löschen",
-    "Geplanten Vertrag entfernen",
+    "Folgevertrag entfernen",
     "Kündigung als erledigt markieren",
 )
 ENGLISH = (
@@ -107,7 +107,7 @@ ENGLISH = (
     "Acknowledge cancellation",
     "Delete contract",
     "Delete for good",
-    "Remove planned contract",
+    "Remove next contract",
     "Mark the cancellation as done",
 )
 

@@ -118,7 +118,7 @@ At a switch the new contract normally starts at zero: the credit or amount due o
 - **Settling it:** when the annual or final bill arrives, enter it as a one-off item and settle the carry-over with it. If you get a credit of 100 € paid out, the item is **−100**; if you pay an amount due of 80 € afterwards, it is **+80**. The balance is then back at what the new contract itself results in. In the panel you can also change or delete the carry-over under **One-off items**.
 - The tick applies to this switch only and is used up with it. At the next switch you tick it again if you want it.
 
-With **Remove planned contract** (asks first) you take the plan back; the running contract stays unchanged. A planned contract shows as a note "Next contract from <date>: <name>" and on the sensor "Next switch" (value: the switch date, attributes: the new values).
+With **Remove next contract** (asks first) you take the plan back; the running contract stays unchanged. A planned contract shows as a note "Next contract from <date>: <name>" and on the sensor "Next switch" (value: the switch date, attributes: the new values).
 
 ## Short form for streaming
 

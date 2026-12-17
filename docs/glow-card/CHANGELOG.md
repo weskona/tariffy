@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.32.0]
+
+### Geändert
+- **Folgevertrag planen in Schritten.** Chips oben (*Wechsel*, *Neuer Tarif*, *Preise*, bei Bedarf *Übernahme*), *Speichern* auf jedem Schritt, „Bisher: …“ unter den Feldern, Pflicht nur das Wechseldatum. Ein leeres Wechseldatum entfernt den Plan nicht mehr; der Button *Folgevertrag entfernen* sitzt auf dem letzten Schritt. Dasselbe Home-Assistant-Formular im Hintergrund; bei etwas Unerwartetem öffnet sich der bisherige Dialog.
+
 ## [0.31.0]
 
 ### Geändert
