@@ -69,6 +69,10 @@ Step 1 and the cost step are described on [Contract: Internet and Mobile](EN-Con
 
 > **Good to know:** if you change the type from "Car" to something else when editing, licence plate, odometer and kilometres per year are dropped and the car step is skipped.
 
+## Next contract of a car insurance
+
+In the **next contract** (calendar icon) a car insurance has the step **Vehicle**: **Licence plate**, **Allowed kilometres per year**, **No-claims class liability**, **Comprehensive cover**, **No-claims class comprehensive** and both **excess** amounts. Enter only what changes (for example the new no-claims class); empty fields keep the value of the current contract. On the switch date Tariffy takes over the new values. Even without an entry the no-claims classes, the comprehensive cover and the excess amounts are kept at the switch (up to version 1.35.0-rc.4 they were lost). The *odometer at contract start* belongs to the old term and is not carried over.
+
 ## Premium rises: renew
 
 Insurance premiums often rise at the turn of the year. For this the **Contracts** tab has the icon **Renew contract** (administrators only). The dialog suggests a start on the day after the current end, a new end one year later, and interval and amount as before. You enter the new premium and see at once by how many percent the contract gets dearer or cheaper (compared per month). With **Renew** the current term goes to the **history**; that gives one entry per year and you see how the premium rises. More on [Next Contract or Renew](EN-Next-Contract-or-Renew).

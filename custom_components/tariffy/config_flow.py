@@ -1033,7 +1033,8 @@ def _wasser_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schem
 
 
 def _next_schema(
-    d: dict[str, Any], *, energie: bool, gas: bool = False, ht_nt: bool = False, ohne_abschlag: bool = False
+    d: dict[str, Any], *, energie: bool, gas: bool = False, ht_nt: bool = False, ohne_abschlag: bool = False,
+    kfz: bool = False,
 ) -> vol.Schema:
     def k(b: str) -> str:
         return NEXT_PREFIX + b
@@ -1100,6 +1101,22 @@ def _next_schema(
     else:
         fields[_opt(k(CONF_ABSCHLAG), d.get(k(CONF_ABSCHLAG)))] = _preis(0.01)
         fields[_opt(k(CONF_GRUNDPREIS), d.get(k(CONF_GRUNDPREIS)))] = _preis(0.01)
+    if kfz:
+        # Kfz-Versicherung: die Angaben des Fahrzeugs, die sich zum neuen Vertrag aendern koennen (zum Beispiel die
+        # Schadenfreiheitsklasse); leere Felder behalten den Wert des laufenden Vertrags
+        km = selector.NumberSelector(
+            selector.NumberSelectorConfig(min=0, step=1, mode=selector.NumberSelectorMode.BOX, unit_of_measurement="km")
+        )
+        euro = selector.NumberSelector(
+            selector.NumberSelectorConfig(min=0, step=1, mode=selector.NumberSelectorMode.BOX, unit_of_measurement="€")
+        )
+        fields[_opt(k(CONF_KENNZEICHEN), d.get(k(CONF_KENNZEICHEN)))] = selector.TextSelector()
+        fields[_opt(k(CONF_KM_PRO_JAHR), d.get(k(CONF_KM_PRO_JAHR)))] = km
+        fields[_opt(k(CONF_SF_HAFTPFLICHT), d.get(k(CONF_SF_HAFTPFLICHT)))] = selector.TextSelector()
+        fields[_opt(k(CONF_KASKO), d.get(k(CONF_KASKO)))] = _select(KASKO_ARTEN, translation_key=CONF_KASKO)
+        fields[_opt(k(CONF_SF_KASKO), d.get(k(CONF_SF_KASKO)))] = selector.TextSelector()
+        fields[_opt(k(CONF_SB_TEILKASKO), d.get(k(CONF_SB_TEILKASKO)))] = euro
+        fields[_opt(k(CONF_SB_VOLLKASKO), d.get(k(CONF_SB_VOLLKASKO)))] = euro
     fields[_opt(k(CONF_ENDE), d.get(k(CONF_ENDE)))] = selector.DateSelector()
     if energie:
         # Saldo (Guthaben/Nachzahlung) der Vorlaufzeit als Einmalposten "Uebertrag" mitnehmen; standardmaessig aus
@@ -1589,6 +1606,8 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
             data_schema=_next_schema(
                 user_input or dict(self.config_entry.options), energie=energie, gas=gas, ht_nt=ht_nt,
                 ohne_abschlag=bool(self.config_entry.data.get(CONF_OHNE_ABSCHLAG)),
+                kfz=self.config_entry.data.get(CONF_SPARTE) == SPARTE_INSURANCE
+                and self.config_entry.data.get(CONF_VERSICHERUNGSART) == VERSICHERUNGSART_KFZ,
             ),
             errors=errors,
         )

@@ -69,6 +69,10 @@ Schritt 1 und der Kosten-Schritt sind auf [Vertrag: Internet und Mobilfunk](Vert
 
 > **Gut zu wissen:** Wechselst du beim Bearbeiten die Art von „Auto (Kfz)“ auf etwas anderes, entfallen Kennzeichen, Kilometerstand und Kilometer pro Jahr, und der Kfz-Schritt wird übersprungen.
 
+## Folgevertrag einer Kfz-Versicherung
+
+Im **Folgevertrag** (Kalender-Symbol) hat eine Kfz-Versicherung den Schritt **Fahrzeug**: **Kennzeichen**, **Erlaubte Kilometer pro Jahr**, **Schadenfreiheitsklasse Haftpflicht**, **Kaskoversicherung**, **Schadenfreiheitsklasse Kasko** und beide **Selbstbeteiligungen**. Trage nur ein, was sich ändert (zum Beispiel die neue Schadenfreiheitsklasse); leere Felder behalten den Wert des laufenden Vertrags. Zum Wechseldatum übernimmt Tariffy die neuen Werte. Auch ohne Eintrag bleiben die Schadenfreiheitsklassen, die Kaskoversicherung und die Selbstbeteiligungen beim Wechsel erhalten (bis Version 1.35.0-rc.4 gingen sie dabei verloren). Das Kilometerstand-Feld *bei Vertragsbeginn* gehört zur alten Laufzeit und wird nicht übernommen.
+
 ## Beitrag erhöht sich: verlängern
 
 Versicherungsbeiträge steigen oft zum Jahreswechsel. Im Tab **Verträge** gibt es dafür das Symbol **Vertrag verlängern** (nur Administratoren). Der Dialog schlägt Beginn am Tag nach dem bisherigen Ende, ein neues Ende ein Jahr später sowie Zahlweise und Betrag wie bisher vor. Du trägst den neuen Beitrag ein und siehst sofort, um wie viel Prozent der Vertrag teurer oder günstiger wird (verglichen pro Monat). Mit **Verlängern** kommt die bisherige Laufzeit in die **Historie**; so entsteht pro Jahr ein Eintrag, und du siehst, wie der Beitrag steigt. Mehr dazu auf [Folgevertrag oder Verlängern](Folgevertrag-oder-Verlaengern).

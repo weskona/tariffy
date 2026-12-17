@@ -97,3 +97,8 @@ def test_the_next_contract_dialog_uses_pages_and_an_empty_date_no_longer_removes
     assert 'if (!("next_beginn" in values)) errors.next_beginn = T("Pflichtfeld");' in card
     assert '"yes-remove": () => this._sendFlow(dlg, {}, true)' in card
     assert 'btn("ask-remove", T("Folgevertrag entfernen"), "red")' in card
+
+
+def test_the_next_contract_dialog_has_a_vehicle_step_for_a_car_insurance():
+    card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert 'key: "fahrzeug"' in card and '"next_sf_haftpflicht"' in card and '{ cur: "fahrzeug" }' in card

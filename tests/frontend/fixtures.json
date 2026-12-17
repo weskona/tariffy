@@ -6295,6 +6295,97 @@
           }
         },
         {
+          "name": "next_kennzeichen",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        {
+          "name": "next_km_pro_jahr",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "number": {
+              "min": 0.0,
+              "mode": "box",
+              "step": 1.0,
+              "unit_of_measurement": "km"
+            }
+          }
+        },
+        {
+          "name": "next_sf_haftpflicht",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        {
+          "name": "next_kasko",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "select": {
+              "custom_value": false,
+              "mode": "dropdown",
+              "multiple": false,
+              "options": [
+                "none",
+                "partial",
+                "full"
+              ],
+              "sort": false,
+              "translation_key": "kasko"
+            }
+          }
+        },
+        {
+          "name": "next_sf_kasko",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "text": {
+              "multiline": false,
+              "multiple": false
+            }
+          }
+        },
+        {
+          "name": "next_sb_teilkasko",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "number": {
+              "min": 0.0,
+              "mode": "box",
+              "step": 1.0,
+              "unit_of_measurement": "€"
+            }
+          }
+        },
+        {
+          "name": "next_sb_vollkasko",
+          "optional": true,
+          "required": false,
+          "selector": {
+            "number": {
+              "min": 0.0,
+              "mode": "box",
+              "step": 1.0,
+              "unit_of_measurement": "€"
+            }
+          }
+        },
+        {
           "name": "next_ende",
           "optional": true,
           "required": false,

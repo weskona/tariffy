@@ -869,6 +869,13 @@
           "next_gas_einheit": "Gas unit new",
           "next_brennwert": "Calorific value new",
           "next_zustandszahl": "State number new",
+          "next_kennzeichen": "Licence plate new",
+          "next_km_pro_jahr": "Allowed kilometres per year new (km)",
+          "next_sf_haftpflicht": "No-claims class liability new",
+          "next_kasko": "Comprehensive cover new",
+          "next_sf_kasko": "No-claims class comprehensive new",
+          "next_sb_teilkasko": "Excess partial cover new (€)",
+          "next_sb_vollkasko": "Excess fully comprehensive new (€)",
           "next_ende": "Contract end new / valid until",
           "next_saldo_uebernehmen": "Carry over the balance (credit / amount due) of the previous term"
         }

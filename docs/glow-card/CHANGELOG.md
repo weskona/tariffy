@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.33.0]
+
+### Geändert
+- **Folgevertrag einer Kfz-Versicherung: neuer Schritt *Fahrzeug*.** Kennzeichen, erlaubte Kilometer pro Jahr, Schadenfreiheitsklassen, Kasko und Selbstbeteiligungen lassen sich für den neuen Vertrag ändern; „Bisher: …“ zeigt die laufenden Klassen. Der Schritt erscheint nur, wenn das Formular die Felder enthält (Kfz).
+
 ## [0.32.0]
 
 ### Geändert
