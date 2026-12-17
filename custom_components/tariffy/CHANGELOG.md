@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.0-rc.4] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Folgevertrag-Dialog von Tariffy Glow; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
+
+### Changed
+
+- **Tariffy Glow: Folgevertrag planen nutzt die Schritte.** Aus dem langen Formular werden Seiten mit Chips oben (wie beim Bearbeiten): *Wechsel*, *Neuer Tarif*, *Preise* und, wo es etwas zu übernehmen gibt, *Übernahme*; **Speichern** gibt es auf jedem Schritt, und unter den Feldern steht, was bisher gilt. Pflicht ist nur das Wechseldatum. **Ein leeres Wechseldatum entfernt den Plan nicht mehr**; dafür gibt es auf dem letzten Schritt den Button **Folgevertrag entfernen** (mit Rückfrage). Im Hintergrund läuft das Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben also gleich; enthält es etwas Unerwartetes, öffnet sich der bisherige Dialog. Das Verlängern (*Vertrag verlängern*) behält seinen Dialog.
+
 ## [1.35.0-rc.3] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Dialog zum Anlegen eines Vertrags in Tariffy Glow; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.

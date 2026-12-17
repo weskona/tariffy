@@ -118,7 +118,7 @@ Beim Wechsel beginnt der neue Vertrag normalerweise bei null: Das Guthaben oder 
 - **Ausgleich:** Kommt die Jahres- oder Endrechnung, trägst Du sie als Einmalposten ein und gleichst den Übertrag damit aus. Bekommst Du ein Guthaben von 100 € ausgezahlt, ist der Posten **−100**; zahlst Du eine Nachzahlung von 80 € nach, ist er **+80**. Danach steht der Saldo wieder bei dem, was der neue Vertrag selbst ergibt. Den Übertrag kannst Du im Panel unter **Einmalposten** auch ändern oder löschen.
 - Der Haken gilt nur für diesen Wechsel und wird danach verbraucht. Beim nächsten Wechsel setzt Du ihn bei Bedarf neu.
 
-Über **Geplanten Vertrag entfernen** (mit Rückfrage) nimmst Du die Planung zurück; der laufende Vertrag bleibt unverändert. Ein geplanter Vertrag erscheint als Hinweis „Folgevertrag ab <Datum>: <Name>" und am Sensor „Nächster Wechsel" (Wert: das Wechseldatum, Attribute: die neuen Werte).
+Über **Folgevertrag entfernen** (mit Rückfrage) nimmst Du die Planung zurück; der laufende Vertrag bleibt unverändert. Ein geplanter Vertrag erscheint als Hinweis „Folgevertrag ab <Datum>: <Name>" und am Sensor „Nächster Wechsel" (Wert: das Wechseldatum, Attribute: die neuen Werte).
 
 ## Kurzform für Streaming
 
