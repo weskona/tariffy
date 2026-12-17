@@ -94,9 +94,9 @@ If you already know what comes next, enter the next contract. Tariffy then takes
 
 Alternatively you can do it in Home Assistant under **Settings → Devices & services → Tariffy → [Contract] → Options**; it is the same form the panel opens. For a loan the panel shows no icon for a next contract, it has a follow-up financing instead (see [Contract-Loan](EN-Contract-Loan)).
 
-![Dialog Next contract for Internet: switch date, new provider, customer number, tariff name, new instalment, new base price, new contract end and the tick Mark the cancellation as done](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
+![Dialog Next contract for Internet, step Prices: chips Switch, New plan, Prices and Handover at the top, below them new instalment and new base price with a note on what applies now, at the bottom Cancel, Back, Next and Save](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
 
-*Figure: The dialog "Next contract · Internet" with mock data (German interface). The date format follows your browser.*
+*Figure: The dialog "Next contract · Internet", step "Prices", with mock data (German interface). The date format follows your browser.*
 
 The fields of the form (for electricity, gas and water, unit price, consumption values and more are added depending on the contract):
 

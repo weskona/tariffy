@@ -94,9 +94,9 @@ Weißt Du schon, wie es weitergeht, trägst Du den Folgevertrag ein. Tariffy üb
 
 Alternativ geht es in Home Assistant unter **Einstellungen → Geräte & Dienste → Tariffy → [Vertrag] → Optionen**; es ist dasselbe Formular, das das Panel öffnet. Für einen Kredit zeigt das Panel kein Symbol für einen Folgevertrag, er hat stattdessen eine Anschlussfinanzierung (siehe [Vertrag-Kredit](Vertrag-Kredit)).
 
-![Dialog Folgevertrag für Internet: Wechseldatum, Anbieter neu, Kundennummer, Tarifname, Abschlag neu, Grundpreis neu, Vertragsende neu und das Häkchen Kündigung als erledigt markieren](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
+![Dialog Folgevertrag für Internet, Schritt Preise: oben die Chips Wechsel, Neuer Tarif, Preise und Übernahme, darunter Abschlag neu und Grundpreis neu mit dem Hinweis, was bisher gilt, unten Abbrechen, Zurück, Weiter und Speichern](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
 
-*Abbildung: Der Dialog „Folgevertrag · Internet" mit Mock-Daten. Das Datumsformat richtet sich nach Deinem Browser.*
+*Abbildung: Der Dialog „Folgevertrag · Internet“, Schritt „Preise“, mit Mock-Daten. Das Datumsformat richtet sich nach Deinem Browser.*
 
 Die Felder im Formular (bei Strom, Gas und Wasser kommen je nach Vertrag Arbeitspreis, Verbrauchswerte und weitere hinzu):
 
