@@ -1950,6 +1950,1977 @@
     }
   ],
   "create": {
+    "chains": {
+      "electricity": [
+        {
+          "data_schema": [
+            {
+              "default": 0.0,
+              "name": "arbeitspreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "arbeitspreis_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "arbeitspreis_aufschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "kosten_statistik",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "statistic": {
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "grundpreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "ohne_abschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "jahresverbrauch",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWh"
+                }
+              }
+            },
+            {
+              "name": "verbrauch_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "verbrauch_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "abschlag_warnung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "default": 50.0,
+              "name": "abschlag_warnung_schwelle",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "default": "linear",
+              "name": "prognose_methode",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "linear",
+                    "historie",
+                    "historie_2",
+                    "historie_3",
+                    "profil"
+                  ],
+                  "sort": false,
+                  "translation_key": "prognose_methode"
+                }
+              }
+            },
+            {
+              "name": "prognose_profil",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "preis_aenderung_datum",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "arbeitspreis_neu",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "pv_autarkie",
+              "required": true,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "gesamtverbrauch_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "autarkie_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "autarkie_manuell",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "einspeiseverguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "bonus",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "oekostrom",
+              "required": true,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "zaehlernummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "marktlokation",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "preisgarantie",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "energie",
+          "type": "form"
+        }
+      ],
+      "electricity_ht_nt": [
+        {
+          "data_schema": [
+            {
+              "default": 0.0,
+              "name": "arbeitspreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "arbeitspreis_nt",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "arbeitspreis_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "arbeitspreis_aufschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "grundpreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "jahresverbrauch",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWh"
+                }
+              }
+            },
+            {
+              "name": "jahresverbrauch_ht",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWh"
+                }
+              }
+            },
+            {
+              "name": "jahresverbrauch_nt",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWh"
+                }
+              }
+            },
+            {
+              "name": "verbrauch_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "verbrauch_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "verbrauch_sensor_nt",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "verbrauch_start_wert_nt",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "abschlag_warnung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "default": 50.0,
+              "name": "abschlag_warnung_schwelle",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "default": "linear",
+              "name": "prognose_methode",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "linear",
+                    "historie",
+                    "historie_2",
+                    "historie_3",
+                    "profil"
+                  ],
+                  "sort": false,
+                  "translation_key": "prognose_methode"
+                }
+              }
+            },
+            {
+              "name": "prognose_profil",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "pv_autarkie",
+              "required": true,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "gesamtverbrauch_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "autarkie_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "autarkie_manuell",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "gesamtverbrauch_sensor_nt",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "einspeiseverguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "bonus",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "oekostrom",
+              "required": true,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "zaehlernummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "zaehlernummer_nt",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "marktlokation",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "preisgarantie",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "energie_ht_nt",
+          "type": "form"
+        }
+      ],
+      "gas": [
+        {
+          "data_schema": [
+            {
+              "default": "m³",
+              "name": "gas_einheit",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "m³",
+                    "CCF",
+                    "therm",
+                    "ft³",
+                    "MBtu",
+                    "kWh"
+                  ],
+                  "sort": false
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "arbeitspreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "grundpreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "jahresverbrauch",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "m³"
+                }
+              }
+            },
+            {
+              "name": "verbrauch_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "verbrauch_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": "linear",
+              "name": "prognose_methode",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "linear",
+                    "historie",
+                    "historie_2",
+                    "historie_3",
+                    "profil"
+                  ],
+                  "sort": false,
+                  "translation_key": "prognose_methode"
+                }
+              }
+            },
+            {
+              "name": "prognose_profil",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "preis_aenderung_datum",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "arbeitspreis_neu",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": "11.0",
+              "name": "brennwert",
+              "required": true,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": "0.95",
+              "name": "zustandszahl",
+              "required": true,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "abschlag_warnung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "default": 50.0,
+              "name": "abschlag_warnung_schwelle",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "name": "bonus",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "oekostrom",
+              "required": true,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "zaehlernummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "marktlokation",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "preisgarantie",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "gas",
+          "type": "form"
+        }
+      ],
+      "hauskosten": [
+        {
+          "data_schema": [
+            {
+              "name": "hauskostenart",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": true,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "waste",
+                    "street_cleaning",
+                    "rainwater",
+                    "property_tax",
+                    "chimney_sweep",
+                    "winter_service",
+                    "caretaker"
+                  ],
+                  "sort": false,
+                  "translation_key": "hauskostenart"
+                }
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": false,
+          "preview": null,
+          "step_id": "hauskosten",
+          "type": "form"
+        },
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "insurance": [
+        {
+          "data_schema": [
+            {
+              "name": "versicherungsart",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "car",
+                    "house",
+                    "household",
+                    "liability",
+                    "health",
+                    "life",
+                    "legal",
+                    "accident",
+                    "other"
+                  ],
+                  "sort": false,
+                  "translation_key": "versicherungsart"
+                }
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": false,
+          "preview": null,
+          "step_id": "versicherung",
+          "type": "form"
+        },
+        {
+          "data_schema": [
+            {
+              "name": "kennzeichen",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "km_start",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "km_pro_jahr",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "sf_haftpflicht",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "kasko",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "none",
+                    "partial",
+                    "full"
+                  ],
+                  "sort": false,
+                  "translation_key": "kasko"
+                }
+              }
+            },
+            {
+              "name": "sf_kasko",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "sb_teilkasko",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "€"
+                }
+              }
+            },
+            {
+              "name": "sb_vollkasko",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "€"
+                }
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": false,
+          "preview": null,
+          "step_id": "versicherung_kfz",
+          "type": "form"
+        },
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "internet": [
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "leasing": [
+        {
+          "data_schema": [
+            {
+              "name": "kennzeichen",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "km_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "km_aktuell",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "km_start",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "km_pro_jahr",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "km_gesamt",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "km_toleranz_oben",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "km_toleranz_unten",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0,
+                  "unit_of_measurement": "km"
+                }
+              }
+            },
+            {
+              "name": "preis_mehrkm",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.001
+                }
+              }
+            },
+            {
+              "name": "preis_minderkm",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.001
+                }
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": false,
+          "preview": null,
+          "step_id": "leasing",
+          "type": "form"
+        },
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "loan": [
+        {
+          "data_schema": [
+            {
+              "default": 0.0,
+              "name": "kredit_summe",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "sollzins",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "max": 100.0,
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "effektivzins",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "max": 100.0,
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": 12,
+              "name": "laufzeit_monate",
+              "required": true,
+              "selector": {
+                "number": {
+                  "max": 600.0,
+                  "min": 1.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "name": "kredit_rate",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "schlussrate",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "kredit",
+          "type": "form"
+        }
+      ],
+      "mobile": [
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "other": [
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "streaming": [
+        {
+          "data_schema": [
+            {
+              "default": "monthly",
+              "name": "zahlweise",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "monthly",
+                    "quarterly",
+                    "halfyearly",
+                    "yearly"
+                  ],
+                  "sort": false,
+                  "translation_key": "zahlweise"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "name": "erste_zahlung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": null,
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "pauschal",
+          "type": "form"
+        }
+      ],
+      "water": [
+        {
+          "data_schema": [
+            {
+              "default": "m³",
+              "name": "wasser_einheit",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "m³",
+                    "L",
+                    "gal",
+                    "ft³",
+                    "CCF"
+                  ],
+                  "sort": false
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "arbeitspreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "grundpreis",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": 0.0,
+              "name": "abschlag",
+              "required": true,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": "price_per_unit",
+              "name": "abwasser_typ",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "price_per_unit",
+                    "percentage",
+                    "flat_rate"
+                  ],
+                  "sort": false
+                }
+              }
+            },
+            {
+              "name": "arbeitspreis_abwasser",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "jahresverbrauch",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "verbrauch_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "verbrauch_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "default": "linear",
+              "name": "prognose_methode",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "linear",
+                    "historie",
+                    "historie_2",
+                    "historie_3",
+                    "profil"
+                  ],
+                  "sort": false,
+                  "translation_key": "prognose_methode"
+                }
+              }
+            },
+            {
+              "name": "prognose_profil",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "abschlag_warnung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "default": 50.0,
+              "name": "abschlag_warnung_schwelle",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "name": "zaehlernummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "wasser",
+          "type": "form"
+        }
+      ]
+    },
     "first": {
       "data_schema": [
         {
@@ -3183,6 +5154,41 @@
         "step_id": "gas",
         "type": "form"
       },
+      "hauskosten": {
+        "data_schema": [
+          {
+            "name": "hauskostenart",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": true,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "waste",
+                  "street_cleaning",
+                  "rainwater",
+                  "property_tax",
+                  "chimney_sweep",
+                  "winter_service",
+                  "caretaker"
+                ],
+                "sort": false,
+                "translation_key": "hauskostenart"
+              }
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": null,
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": false,
+        "preview": null,
+        "step_id": "hauskosten",
+        "type": "form"
+      },
       "insurance": {
         "data_schema": [
           {
@@ -3221,6 +5227,416 @@
         "type": "form"
       },
       "internet": {
+        "data_schema": [
+          {
+            "default": "monthly",
+            "name": "zahlweise",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "monthly",
+                  "quarterly",
+                  "halfyearly",
+                  "yearly"
+                ],
+                "sort": false,
+                "translation_key": "zahlweise"
+              }
+            }
+          },
+          {
+            "default": 0.0,
+            "name": "abschlag",
+            "required": true,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "name": "erste_zahlung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": null,
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "pauschal",
+        "type": "form"
+      },
+      "leasing": {
+        "data_schema": [
+          {
+            "name": "kennzeichen",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "km_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "km_aktuell",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0,
+                "unit_of_measurement": "km"
+              }
+            }
+          },
+          {
+            "name": "km_start",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0,
+                "unit_of_measurement": "km"
+              }
+            }
+          },
+          {
+            "name": "km_pro_jahr",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0,
+                "unit_of_measurement": "km"
+              }
+            }
+          },
+          {
+            "name": "km_gesamt",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0,
+                "unit_of_measurement": "km"
+              }
+            }
+          },
+          {
+            "name": "km_toleranz_oben",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0,
+                "unit_of_measurement": "km"
+              }
+            }
+          },
+          {
+            "name": "km_toleranz_unten",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0,
+                "unit_of_measurement": "km"
+              }
+            }
+          },
+          {
+            "name": "preis_mehrkm",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.001
+              }
+            }
+          },
+          {
+            "name": "preis_minderkm",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.001
+              }
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": null,
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": false,
+        "preview": null,
+        "step_id": "leasing",
+        "type": "form"
+      },
+      "loan": {
+        "data_schema": [
+          {
+            "default": 0.0,
+            "name": "kredit_summe",
+            "required": true,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "name": "sollzins",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 100.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "effektivzins",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 100.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "default": 12,
+            "name": "laufzeit_monate",
+            "required": true,
+            "selector": {
+              "number": {
+                "max": 600.0,
+                "min": 1.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
+            "default": "monthly",
+            "name": "zahlweise",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "monthly",
+                  "quarterly",
+                  "halfyearly",
+                  "yearly"
+                ],
+                "sort": false,
+                "translation_key": "zahlweise"
+              }
+            }
+          },
+          {
+            "name": "kredit_rate",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "name": "schlussrate",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "name": "erste_zahlung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": {},
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "kredit",
+        "type": "form"
+      },
+      "mobile": {
+        "data_schema": [
+          {
+            "default": "monthly",
+            "name": "zahlweise",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "monthly",
+                  "quarterly",
+                  "halfyearly",
+                  "yearly"
+                ],
+                "sort": false,
+                "translation_key": "zahlweise"
+              }
+            }
+          },
+          {
+            "default": 0.0,
+            "name": "abschlag",
+            "required": true,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "name": "erste_zahlung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": null,
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "pauschal",
+        "type": "form"
+      },
+      "other": {
+        "data_schema": [
+          {
+            "default": "monthly",
+            "name": "zahlweise",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "monthly",
+                  "quarterly",
+                  "halfyearly",
+                  "yearly"
+                ],
+                "sort": false,
+                "translation_key": "zahlweise"
+              }
+            }
+          },
+          {
+            "default": 0.0,
+            "name": "abschlag",
+            "required": true,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "name": "erste_zahlung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": null,
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "pauschal",
+        "type": "form"
+      },
+      "streaming": {
         "data_schema": [
           {
             "default": "monthly",

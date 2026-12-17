@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0-rc.3] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the dialog for creating a contract in Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
+
+### Changed
+
+- **Tariffy Glow: creating a contract uses the steps for every category.** Until now only electricity, electricity HT/NT, gas and water were created step by step. Now **internet, mobile, streaming, other, insurance (a car insurance with the step *Vehicle*), house costs, leasing and loan** follow: choose the category, then pages with *Step n of m*, a short explanation and required fields (*); **Next** stays disabled until they are filled, the last page has **Create contract**. The contract is named after the tariff (loan: the label, otherwise the bank; a tariff is not required there, but loan amount, term and nominal or effective interest rate are). Home Assistant's own form runs in the background, so validation and saved values are unchanged. The next-contract dialog keeps its dialog.
+
 ## [1.35.0-rc.2] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the editing dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.

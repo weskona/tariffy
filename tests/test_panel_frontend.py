@@ -77,3 +77,13 @@ def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
     assert 'sent.versicherungsart = "car"' in card  # the probe asks as a car insurance, so the car step is known
     assert 'case "kfz": return v.versicherungsart === "car";' in card
     assert 'if (!WIZ_SPARTEN.has(c.sparte)) { this._openFlow(c, "edit"); return; }' not in card
+
+
+def test_the_create_wizard_walks_the_form_steps_of_every_category():
+    """Creating a contract uses the pages for every category; the card walks the steps of the form and posts each one."""
+    card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert 'const CREATE_FINAL = new Set(["pauschal", "kredit"])' in card
+    assert "this._openFlow(null, \"create\"" not in card  # no category falls back to the plain dialog any more
+    assert "_wzPages(dlg)" in card and "dlg.midSteps.find" in card
+    assert 'dlg.sparte !== "loan" && empty("tarif")' in card  # a loan needs no tariff
+    assert '"kredit_summe", "laufzeit_monate"' in card
