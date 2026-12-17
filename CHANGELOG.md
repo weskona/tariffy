@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0-rc.5] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the next contract of a car insurance changes; contracts of other categories are untouched.
+
+### Changed
+
+- **Car insurance: the next contract has the car details.** The next-contract form (Home Assistant and Tariffy Glow, there as the new step *Vehicle*) now also takes **licence plate, allowed kilometres per year, no-claims class liability, comprehensive cover, no-claims class comprehensive and both excess amounts**. Empty fields keep the value of the current contract; the other categories and kinds of insurance do not get these fields.
+
+### Fixed
+
+- **Car insurance: the no-claims classes, the comprehensive cover and the excess amounts are no longer lost at a tariff switch.** Until now only the licence plate and the kilometres per year were kept; the other details disappeared when the next contract took over. They stay now (or take the value planned in the next contract).
+
 ## [1.35.0-rc.4] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the next-contract dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.

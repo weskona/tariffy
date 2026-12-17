@@ -349,6 +349,8 @@ BASIS_FELDER = [
     CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
     CONF_HAUSKOSTENART,
+    # Kfz-Versicherung: bleibt beim Wechsel erhalten, der Folgevertrag kann sie aendern
+    *KFZ_FELDER,
 ]
 
 # Kredit / Finanzierung (Sparte "loan"): getrennt von den Vertraegen, zaehlt nicht in deren Summen.

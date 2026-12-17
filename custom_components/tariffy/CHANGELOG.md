@@ -7,6 +7,18 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.0-rc.5] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Folgevertrag einer Kfz-Versicherung; Verträge anderer Sparten bleiben unberührt.
+
+### Changed
+
+- **Kfz-Versicherung: Der Folgevertrag kennt die Fahrzeugangaben.** Das Folgevertrag-Formular (Home Assistant und Tariffy Glow, dort als neuer Schritt *Fahrzeug*) nimmt jetzt auch **Kennzeichen, erlaubte Kilometer pro Jahr, Schadenfreiheitsklasse Haftpflicht, Kaskoversicherung, Schadenfreiheitsklasse Kasko und beide Selbstbeteiligungen** auf. Leere Felder behalten den Wert des laufenden Vertrags; die anderen Sparten und Versicherungsarten bekommen diese Felder nicht.
+
+### Fixed
+
+- **Kfz-Versicherung: Schadenfreiheitsklassen, Kaskoversicherung und Selbstbeteiligungen gehen beim Tarifwechsel nicht mehr verloren.** Bisher blieben nur Kennzeichen und Kilometer pro Jahr erhalten; die übrigen Angaben verschwanden, sobald der Folgevertrag übernahm. Jetzt bleiben sie (oder nehmen den im Folgevertrag geplanten Wert).
+
 ## [1.35.0-rc.4] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Folgevertrag-Dialog von Tariffy Glow; an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
