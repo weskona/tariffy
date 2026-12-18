@@ -7,6 +7,19 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.1-rc.1] - 2026-12-18
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur die Darstellung von Tariffy Glow (Karte 0.34.0); an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
+
+### Changed
+
+- **Tariffy Glow: Die Auswahl der Informationsdichte heißt *Kompakt | Erweitert*** statt *Aktuell | Erweitert*.
+- **Tariffy Glow auf dem Handy: Die Filter der Übersicht sind zwei Auswahllisten**, *Vertragsart* und *Label*, statt vieler Knöpfe. Auf breiten Bildschirmen bleiben die Knöpfe. Neu ist der Filter **Ohne Label**: er zeigt die Verträge ohne Label (nur, wenn es überhaupt Labels gibt).
+
+### Fixed
+
+- **Tariffy Glow auf dem Handy: Die Sortierleiste in Übersicht und Verträgen bricht um**, statt die Seite breiter als den Bildschirm zu machen. Dadurch öffnete sich das Vertrags-Popup zu groß und man musste es herauszoomen; es passt sich jetzt der Bildschirmbreite und -höhe an.
+
 ## [1.35.0] - 2026-12-18
 
 # ⚠️ WICHTIG – BITTE VOR DEM UPDATE LESEN ⚠️
