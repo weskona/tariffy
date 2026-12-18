@@ -15,6 +15,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.const import EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -33,11 +34,8 @@ from .const import (
     CONF_GRUNDPREIS,
     CONF_JAHRESVERBRAUCH,
     CONF_ICON,
-    CONF_KENNZEICHEN,
     CONF_KM_PRO_JAHR,
     CONF_KM_START,
-    CONF_KUNDENNUMMER,
-    CONF_MARKTLOKATION,
     CONF_OEKOSTROM,
     CONF_OHNE_ABSCHLAG,
     CONF_PREISGARANTIE,
@@ -45,7 +43,6 @@ from .const import (
     CONF_TARIF,
     CONF_VERBRAUCH_SENSOR,
     CONF_VERSICHERUNGSART,
-    CONF_ZAEHLERNUMMER,
     CONF_ZUSTANDSZAHL,
     DOMAIN,
     ENERGIE_SPARTEN,
@@ -59,7 +56,6 @@ from .const import (
     SPARTE_LOAN,
     VERSICHERUNGSARTEN,
     CONF_ARBEITSPREIS_NT,
-    CONF_ZAEHLERNUMMER_NT,
 )
 from .coordinator import TariffyCoordinator
 
@@ -87,6 +83,10 @@ _CURRENCY_ICON: dict[str, str] = {
     "VND": "mdi:currency-vnd",
 }
 
+# Sensoren fruherer Versionen, die Vertragskennungen trugen (Review von HACS): Schluessel der unique_id
+ENTFERNTE_SENSOREN = ("kundennummer", "kennzeichen", "zaehlernummer", "zaehlernummer_nt")
+
+
 def _fmt_date(d: date | None) -> str | None:
     return d.strftime("%d.%m.%Y") if d else None
 
@@ -97,7 +97,6 @@ def _next_attrs(nxt: dict[str, Any]) -> dict[str, Any]:
     return {
         "anbieter": nxt.get(NEXT_PREFIX + CONF_ANBIETER),
         "tarif": nxt.get(NEXT_PREFIX + CONF_TARIF),
-        "kundennummer": nxt.get(NEXT_PREFIX + CONF_KUNDENNUMMER),
         "arbeitspreis": nxt.get(NEXT_PREFIX + CONF_ARBEITSPREIS),
         "grundpreis": nxt.get(NEXT_PREFIX + CONF_GRUNDPREIS),
         "abschlag": nxt.get(NEXT_PREFIX + CONF_ABSCHLAG),
@@ -110,10 +109,8 @@ def _arbeitspreis_attrs(d: dict[str, Any]) -> dict[str, Any]:
     return {
         "anbieter": d.get(CONF_ANBIETER),
         "tarif": d.get(CONF_TARIF),
-        "kundennummer": d.get(CONF_KUNDENNUMMER),
         "sparte": d.get(CONF_SPARTE),
         "jahresverbrauch": d.get(CONF_JAHRESVERBRAUCH),
-        "marktlokation": d.get(CONF_MARKTLOKATION),
         "oekostrom": d.get(CONF_OEKOSTROM),
         "bonus": d.get(CONF_BONUS),
         "preisgarantie_bis": (
@@ -256,13 +253,6 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         value_fn=lambda d: d.get(CONF_ANBIETER),
     ),
     VertragSensorDescription(
-        key=CONF_KUNDENNUMMER,
-        translation_key="kundennummer",
-        icon="mdi:card-account-details",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda d: d.get(CONF_KUNDENNUMMER),
-    ),
-    VertragSensorDescription(
         key=CONF_VERSICHERUNGSART,
         translation_key="versicherungsart",
         icon="mdi:shield-check",
@@ -270,15 +260,6 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         options=VERSICHERUNGSARTEN,
         versicherung_only=True,
         value_fn=lambda d: d.get(CONF_VERSICHERUNGSART) or None,
-    ),
-    VertragSensorDescription(
-        key=CONF_KENNZEICHEN,
-        translation_key="kennzeichen",
-        icon="mdi:car-info",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        versicherung_only=True,
-        leasing_too=True,
-        value_fn=lambda d: d.get(CONF_KENNZEICHEN) or None,
     ),
     VertragSensorDescription(
         key=CONF_KM_START,
@@ -297,22 +278,6 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         versicherung_only=True,
         leasing_too=True,
         value_fn=lambda d: d.get(CONF_KM_PRO_JAHR),
-    ),
-    VertragSensorDescription(
-        key=CONF_ZAEHLERNUMMER,
-        translation_key="zaehlernummer",
-        icon="mdi:counter",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        energie_only=True,
-        value_fn=lambda d: d.get(CONF_ZAEHLERNUMMER),
-    ),
-    VertragSensorDescription(
-        key=CONF_ZAEHLERNUMMER_NT,
-        translation_key="zaehlernummer_nt",
-        icon="mdi:counter",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        ht_nt_only=True,
-        value_fn=lambda d: d.get(CONF_ZAEHLERNUMMER_NT),
     ),
     VertragSensorDescription(
         key=CONF_TARIF,
@@ -756,6 +721,13 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     coordinator = entry.runtime_data
+    # Kunden-, Zaehlernummer und Kennzeichen sind keine Sensoren mehr (jeder Benutzer von Home Assistant koennte sie lesen);
+    # sie stehen im Panel fuer Administratoren. Die Eintraege frueherer Versionen werden aus der Registry entfernt.
+    registry = er.async_get(hass)
+    for key in ENTFERNTE_SENSOREN:
+        entity_id = registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}")
+        if entity_id:
+            registry.async_remove(entity_id)
     sparte = coordinator.data.get(CONF_SPARTE)
     ist_energie = sparte in ENERGIE_SPARTEN
     ist_gas = sparte == GAS_SPARTE

@@ -70,7 +70,7 @@ Without a usable odometer (no sensor, no value, or a reading below the start val
   - "No odometer yet: choose a sensor or enter the odometer in the contract."
   - "The projection needs at least two weeks of driving."
   - "At this pace you will be about … km over the allowance at return.", "… under the allowance at return." or "At this pace you stay within the allowance at return."
-- **Sensors:** **Kilometres driven** (in km, with the attributes `km_stand`, `km_erlaubt`, `km_soll`, `abweichung_soll`, `km_rest`, `km_rest_je_tag`, `km_je_tag`, `prozent_der_erlaubten`), **Projected kilometres at return** and **Expected extra/shortfall kilometre cost**. Plus the car sensors of the insurance: **Licence plate**, **Odometer at contract start**, **Allowed kilometres per year**. The sensors exist for leasing only; their names and entity IDs are in the [Sensor Reference](EN-Sensor-Reference).
+- **Sensors:** **Kilometres driven** (in km, with the attributes `km_stand`, `km_erlaubt`, `km_soll`, `abweichung_soll`, `km_rest`, `km_rest_je_tag`, `km_je_tag`, `prozent_der_erlaubten`), **Projected kilometres at return** and **Expected extra/shortfall kilometre cost**. Plus the car sensors of the insurance: **Odometer at contract start**, **Allowed kilometres per year**. The sensors exist for leasing only; their names and entity IDs are in the [Sensor Reference](EN-Sensor-Reference).
 
 ## Worked example
 

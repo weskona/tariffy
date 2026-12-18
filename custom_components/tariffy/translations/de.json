@@ -1007,12 +1007,6 @@
       "anbieter": {
         "name": "Anbieter"
       },
-      "kundennummer": {
-        "name": "Kundennummer"
-      },
-      "zaehlernummer": {
-        "name": "Zählernummer"
-      },
       "tarif": {
         "name": "Tarif"
       },
@@ -1085,9 +1079,6 @@
       "arbeitspreis_nt": {
         "name": "Arbeitspreis (Niedertarif / NT)"
       },
-      "zaehlernummer_nt": {
-        "name": "Zählernummer (Niedertarif / NT)"
-      },
       "verbrauch_ht_bisher": {
         "name": "Verbrauch Hochtarif (Bisher)"
       },
@@ -1113,9 +1104,6 @@
           "accident": "Unfall",
           "other": "Sonstige"
         }
-      },
-      "kennzeichen": {
-        "name": "Kennzeichen"
       },
       "km_start": {
         "name": "Kilometerstand bei Vertragsbeginn"

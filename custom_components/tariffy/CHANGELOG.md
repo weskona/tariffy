@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.0-rc.6] - 2026-12-17
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bitte lesen: Vier Sensoren fallen weg** (siehe unten); alles andere läuft unverändert weiter.
+
+### Removed
+
+- **Die Sensoren *Kundennummer*, *Kennzeichen*, *Zählernummer* und *Zählernummer (Niedertarif / NT)* entfallen**, und die Attribute `kundennummer` und `marktlokation` verschwinden von den Sensoren *Arbeitspreis* und *Nächster Wechsel*. Der Review von HACS hat darauf hingewiesen, dass jeder Benutzer von Home Assistant diese Kennungen lesen könnte, während Panel und Diagnose sie Nicht-Administratoren schon vorenthalten. **Die Entitäten früherer Versionen werden beim Laden des Vertrags aus der Registry gelöscht**; Automationen, Templates oder Dashboards, die sie nutzten, melden „Entität nicht gefunden“. Die Werte selbst bleiben in deinen Verträgen, in der Sicherung und im Panel (Block *Vertrag*, nur Administratoren); an den Zahlen ändert sich nichts.
+
 ## [1.35.0-rc.5] - 2026-12-17
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur der Folgevertrag einer Kfz-Versicherung; Verträge anderer Sparten bleiben unberührt.
