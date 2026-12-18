@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.1-rc.1] - 2026-12-18
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the display of Tariffy Glow changes (card 0.34.0); nothing in your contracts, figures or sensors is touched.
+
+### Changed
+
+- **Tariffy Glow: the density switch is called *Compact | Extended*** instead of *Current | Extended*.
+- **Tariffy Glow on a phone: the overview filters are two selection lists**, *Contract type* and *Label*, instead of many buttons. On wide screens the buttons stay. New is the filter **No label**, which shows the contracts without a label (only if there are labels at all).
+
+### Fixed
+
+- **Tariffy Glow on a phone: the sort bar of the overview and the contracts wraps** instead of making the page wider than the screen. Because of this the contract pop-up opened too large and had to be zoomed out; it now adapts to the width and height of the screen.
+
 ## [1.35.0] - 2026-12-18
 
 # ⚠️ IMPORTANT – PLEASE READ BEFORE UPDATING ⚠️
