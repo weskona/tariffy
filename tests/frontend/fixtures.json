@@ -160,6 +160,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -335,6 +336,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -497,6 +499,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -650,6 +653,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": true,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -803,6 +807,7 @@
       "mindestlaufzeit_bis": "2026-10-01",
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -956,6 +961,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -1116,6 +1122,7 @@
         "ende": "2028-12-31",
         "tarif": "Flat 20 GB"
       },
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -1301,6 +1308,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -1454,6 +1462,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": "2026-08-01",
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -1607,6 +1616,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": 0.1,
       "preis_minderkm": 0.06,
@@ -1760,6 +1770,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": "2026-10-01",
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -1913,6 +1924,7 @@
       "mindestlaufzeit_bis": null,
       "naechste_zahlung": null,
       "next": null,
+      "oekostrom": false,
       "ohne_abschlag": false,
       "preis_mehrkm": null,
       "preis_minderkm": null,
@@ -1947,6 +1959,191 @@
       "wasserpreis_voll": null,
       "wechsel": null,
       "zahlweise": "monthly"
+    },
+    {
+      "ablesung_faellig": false,
+      "abrechnungsjahr": "kalenderjahr",
+      "abrechnungsjahr_bis": "2026-12-31",
+      "abrechnungsjahr_tage": 193,
+      "abrechnungsjahr_von": "2026-01-01",
+      "abschlag": null,
+      "abschlag_anpassung_empfohlen": null,
+      "abschlag_bisher_gezahlt": null,
+      "abschlag_jahr": null,
+      "abschlag_je_zahlung": null,
+      "abschlag_kurz_vor_ende": null,
+      "abschlag_naechste_laufzeit": null,
+      "abschlag_warnung_aktiv": false,
+      "abschlag_warnung_zu_bestaetigen": false,
+      "abschlagsverlauf": [],
+      "abwasser_kosten": null,
+      "abwasserpflichtiger_verbrauch": null,
+      "anbieter": "Netzbetreiber Nord",
+      "anlage_kwp": null,
+      "arbeitspreis": null,
+      "arbeitspreis_abwasser": null,
+      "arbeitspreis_gesamt_wasser": null,
+      "arbeitspreis_ht": null,
+      "arbeitspreis_nacht": null,
+      "arbeitspreis_nt": null,
+      "archivierbar": false,
+      "archiviert": false,
+      "archiviert_am": null,
+      "ausgezahlt_bisher": 0.0,
+      "aussenzaehler": null,
+      "autarkie_aktiv": null,
+      "autarkie_bisher": null,
+      "autarkie_bisher_nt": null,
+      "autarkie_naeherung": null,
+      "autarkie_variante": null,
+      "beginn": "2025-06-01",
+      "currency": "EUR",
+      "effektiver_arbeitspreis": null,
+      "einmal_summe": null,
+      "einmalposten": [],
+      "einspeise_sensor": "sensor.pv_einspeisung_gesamt",
+      "einspeisung_abschlag_empfohlen": null,
+      "einspeisung_bisher": 5820.0,
+      "einspeisung_hochgerechnet": 11006.74,
+      "einspeisung_methode": "linear",
+      "einspeisung_saldo": 414.47,
+      "einspeisung_saldo_prognose": 783.83,
+      "einspeisung_zaehlerstand": 6020.0,
+      "empfohlener_abschlag": null,
+      "ende": "2045-05-31",
+      "entry_id": "contract-13",
+      "erinnerung_aktiv": false,
+      "erinnerung_bestaetigt": false,
+      "erinnerung_datum": null,
+      "erinnerung_monate": 0,
+      "erinnerung_uhrzeit": null,
+      "erste_zahlung": null,
+      "garten_kosten": null,
+      "garten_verbrauch": null,
+      "grundpreis": null,
+      "gruppe": null,
+      "guthaben_bisher": 414.47,
+      "hauskostenart": null,
+      "historie": [],
+      "ht_nt_jahreskosten": null,
+      "icon": null,
+      "jahresablesung": null,
+      "jahreskosten": null,
+      "jahresverbrauch_ht": null,
+      "jahresverbrauch_nt": null,
+      "kasko": null,
+      "km_aktuell": null,
+      "km_gesamt": null,
+      "km_pro_jahr": null,
+      "km_sensor": null,
+      "km_start": null,
+      "km_toleranz_oben": null,
+      "km_toleranz_unten": null,
+      "kosten_bisher": null,
+      "kosten_gesamt": null,
+      "kosten_gesamt_vollstaendig": true,
+      "kosten_ht_bisher": null,
+      "kosten_jahr": null,
+      "kosten_monat": null,
+      "kosten_nt_bisher": null,
+      "kredit_effektivzins": null,
+      "kredit_erste_zahlung": null,
+      "kredit_gesamtkosten": null,
+      "kredit_gezahlt": null,
+      "kredit_naechste_betrag": null,
+      "kredit_naechste_zahlung": null,
+      "kredit_rate": null,
+      "kredit_rate_abweichung": null,
+      "kredit_rate_berechnet": null,
+      "kredit_rate_passt": null,
+      "kredit_restschuld": null,
+      "kredit_restsumme": null,
+      "kredit_schlussrate": null,
+      "kredit_sollzins": null,
+      "kredit_summe": null,
+      "kredit_tilgung_anteil": null,
+      "kredit_tilgung_bisher": null,
+      "kredit_tilgung_prozent": null,
+      "kredit_zahlungen_geleistet": null,
+      "kredit_zahlungen_gesamt": null,
+      "kredit_zins_anteil": null,
+      "kredit_zinsen_bisher": null,
+      "kredit_zinsen_gesamt": null,
+      "kuendigung_bis": null,
+      "kuendigungsfrist": null,
+      "kuendigungsfrist_tage": null,
+      "laufzeit_monate": null,
+      "laufzeiten_anzahl": 1,
+      "leasing_gutschrift": null,
+      "leasing_km_abweichung": null,
+      "leasing_km_abweichung_ende": null,
+      "leasing_km_erlaubt": null,
+      "leasing_km_gefahren": null,
+      "leasing_km_hochgerechnet": null,
+      "leasing_km_je_tag": null,
+      "leasing_km_kosten": null,
+      "leasing_km_prozent": null,
+      "leasing_km_rest": null,
+      "leasing_km_rest_je_tag": null,
+      "leasing_km_soll": null,
+      "leasing_km_stand": null,
+      "leasing_mehr_km": null,
+      "leasing_minder_km": null,
+      "leasing_nachzahlung": null,
+      "messstelle_bisher": 52.88,
+      "messstelle_prognose": 100.01,
+      "messstelle_tag": 0.274,
+      "mindestlaufzeit": null,
+      "mindestlaufzeit_bis": null,
+      "naechste_zahlung": null,
+      "next": null,
+      "oekostrom": null,
+      "ohne_abschlag": true,
+      "preis_mehrkm": null,
+      "preis_minderkm": null,
+      "preisverlauf": null,
+      "preisverlauf_prognose": null,
+      "preisverlauf_wirksam": null,
+      "prognose_monat": null,
+      "prognose_ohne_autarkie": null,
+      "prognose_real": null,
+      "restlaufzeit": 6898,
+      "saldo_uebernehmen": false,
+      "sb_teilkasko": null,
+      "sb_vollkasko": null,
+      "seit": "2025-06-01",
+      "sf_haftpflicht": null,
+      "sf_kasko": null,
+      "sparte": "feed_in",
+      "stufe_grenze_kwp": null,
+      "tarif": "EEG-Vergütung 2025",
+      "title": "Solaranlage Einspeisung",
+      "uebertrag": null,
+      "verbrauch_bisher": null,
+      "verbrauch_bisher_ht": null,
+      "verbrauch_bisher_nt": null,
+      "verbrauch_einheit": null,
+      "verbrauch_gesamt_bisher": null,
+      "verbrauch_gesamt_hochgerechnet": null,
+      "verbrauch_hochgerechnet": null,
+      "verbrauch_letzte_laufzeit": null,
+      "verbrauch_letzte_laufzeit_monate": null,
+      "verbrauch_pv_gedeckt_bisher": null,
+      "verbrauch_pv_gedeckt_hochgerechnet": null,
+      "verguetung": 0.0803,
+      "verguetung_2": null,
+      "verguetung_bisher": 467.35,
+      "verguetung_hinweis": null,
+      "verguetung_prognose": 883.84,
+      "verguetung_quelle": "fest",
+      "verguetung_satz": 0.0803,
+      "verguetung_sensor": null,
+      "verguetung_stufen": false,
+      "verlaengerbar": false,
+      "versicherungsart": null,
+      "wasserpreis_voll": null,
+      "wechsel": null,
+      "zahlweise": null
     }
   ],
   "create": {
@@ -2634,6 +2831,195 @@
           "last_step": null,
           "preview": null,
           "step_id": "energie_ht_nt",
+          "type": "form"
+        }
+      ],
+      "feed_in": [
+        {
+          "data_schema": [
+            {
+              "name": "einspeise_sensor",
+              "required": true,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "verguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "verguetung_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "anlage_kwp",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWp"
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": 10.0
+              },
+              "name": "stufe_grenze_kwp",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWp"
+                }
+              }
+            },
+            {
+              "name": "verguetung_2",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "einspeise_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWh"
+                }
+              }
+            },
+            {
+              "name": "messstelle_tag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "zaehlernummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "marktlokation",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": "kalenderjahr",
+              "name": "abrechnungsjahr",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "kalenderjahr",
+                    "vertragsjahr"
+                  ],
+                  "sort": false,
+                  "translation_key": "abrechnungsjahr"
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "ohne_abschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "abschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "saldo_uebernehmen",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "cflow-1",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "einspeisung",
           "type": "form"
         }
       ],
@@ -3952,6 +4338,7 @@
                 "streaming",
                 "loan",
                 "leasing",
+                "feed_in",
                 "insurance",
                 "hauskosten",
                 "other"
@@ -4897,6 +5284,193 @@
         "last_step": null,
         "preview": null,
         "step_id": "energie_ht_nt",
+        "type": "form"
+      },
+      "feed_in": {
+        "data_schema": [
+          {
+            "name": "einspeise_sensor",
+            "required": true,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "verguetung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "verguetung_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "anlage_kwp",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any",
+                "unit_of_measurement": "kWp"
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": 10.0
+            },
+            "name": "stufe_grenze_kwp",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any",
+                "unit_of_measurement": "kWp"
+              }
+            }
+          },
+          {
+            "name": "verguetung_2",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "einspeise_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any",
+                "unit_of_measurement": "kWh"
+              }
+            }
+          },
+          {
+            "name": "messstelle_tag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "zaehlernummer",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "marktlokation",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "default": "kalenderjahr",
+            "name": "abrechnungsjahr",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "kalenderjahr",
+                  "vertragsjahr"
+                ],
+                "sort": false,
+                "translation_key": "abrechnungsjahr"
+              }
+            }
+          },
+          {
+            "default": false,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
+            }
+          },
+          {
+            "name": "abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "default": false,
+            "name": "saldo_uebernehmen",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": {},
+        "flow_id": "cflow-1",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "einspeisung",
         "type": "form"
       },
       "gas": {
@@ -6403,6 +6977,39 @@
       "step_id": "init",
       "type": "form"
     },
+    "contract-13": {
+      "data_schema": [
+        {
+          "default": "2026-07-12",
+          "name": "ablese_datum",
+          "required": true,
+          "selector": {
+            "date": {}
+          }
+        },
+        {
+          "default": 6020.0,
+          "name": "ablese_stand",
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0.0,
+              "mode": "box",
+              "step": "any",
+              "unit_of_measurement": "kWh"
+            }
+          }
+        }
+      ],
+      "description_placeholders": null,
+      "errors": {},
+      "flow_id": "flow-13",
+      "handler": "contract-13",
+      "last_step": null,
+      "preview": null,
+      "step_id": "jahresablesung",
+      "type": "form"
+    },
     "contract-2": {
       "data_schema": [
         {
@@ -7379,6 +7986,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -8005,6 +8613,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -8633,6 +9242,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -9106,6 +9716,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -9633,6 +10244,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -9978,6 +10590,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -10377,6 +10990,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -10724,6 +11338,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -11229,6 +11844,1012 @@
         }
       ]
     },
+    "contract-13": {
+      "first": {
+        "data_schema": [
+          {
+            "default": "Solaranlage Einspeisung",
+            "name": "name",
+            "required": true,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "default": "feed_in",
+            "name": "sparte",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "electricity",
+                  "electricity_ht_nt",
+                  "gas",
+                  "water",
+                  "internet",
+                  "mobile",
+                  "streaming",
+                  "loan",
+                  "leasing",
+                  "feed_in",
+                  "insurance",
+                  "hauskosten",
+                  "other"
+                ],
+                "sort": false,
+                "translation_key": "sparte"
+              }
+            }
+          },
+          {
+            "default": "Netzbetreiber Nord",
+            "name": "anbieter",
+            "required": true,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "kundennummer",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "vertragsnummer",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": "EEG-Vergütung 2025"
+            },
+            "name": "tarif",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "portal_url",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false,
+                "type": "url"
+              }
+            }
+          },
+          {
+            "name": "kuendigung_email",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false,
+                "type": "email"
+              }
+            }
+          },
+          {
+            "name": "kuendigung_post",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "telefon",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false,
+                "type": "tel"
+              }
+            }
+          },
+          {
+            "name": "notiz",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "icon",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "icon": {}
+            }
+          },
+          {
+            "name": "gruppe",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": "2025-06-01"
+            },
+            "name": "beginn",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "description": {
+              "suggested_value": "2045-05-31"
+            },
+            "name": "ende",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "mindestlaufzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 120.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
+            "name": "kuendigungsfrist",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 120.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
+            "name": "kuendigungsfrist_tage",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "max": 365.0,
+                "min": 0.0,
+                "mode": "box",
+                "step": 1.0
+              }
+            }
+          },
+          {
+            "default": "0",
+            "name": "erinnerung_monate",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "0",
+                  "1",
+                  "2",
+                  "3",
+                  "4"
+                ],
+                "sort": false,
+                "translation_key": "erinnerung"
+              }
+            }
+          },
+          {
+            "name": "erinnerung_uhrzeit",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "time": {}
+            }
+          },
+          {
+            "name": "erinnerung_titel",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "erinnerung_text",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": true,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "notify_target",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "select": {
+                "custom_value": true,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  {
+                    "label": "notify.mobile_app_pixel",
+                    "value": "mobile_app_pixel"
+                  }
+                ],
+                "sort": false
+              }
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": {},
+        "flow_id": "rflow-13",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "reconfigure",
+        "type": "form"
+      },
+      "second": {
+        "data_schema": [
+          {
+            "default": "sensor.pv_einspeisung_gesamt",
+            "name": "einspeise_sensor",
+            "required": true,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": 0.0803
+            },
+            "name": "verguetung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "verguetung_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "anlage_kwp",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any",
+                "unit_of_measurement": "kWp"
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": 10.0
+            },
+            "name": "stufe_grenze_kwp",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any",
+                "unit_of_measurement": "kWp"
+              }
+            }
+          },
+          {
+            "name": "verguetung_2",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "einspeise_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any",
+                "unit_of_measurement": "kWh"
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": 0.274
+            },
+            "name": "messstelle_tag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "zaehlernummer",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "name": "marktlokation",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "text": {
+                "multiline": false,
+                "multiple": false
+              }
+            }
+          },
+          {
+            "default": "kalenderjahr",
+            "name": "abrechnungsjahr",
+            "required": true,
+            "selector": {
+              "select": {
+                "custom_value": false,
+                "mode": "dropdown",
+                "multiple": false,
+                "options": [
+                  "kalenderjahr",
+                  "vertragsjahr"
+                ],
+                "sort": false,
+                "translation_key": "abrechnungsjahr"
+              }
+            }
+          },
+          {
+            "default": true,
+            "name": "ohne_abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
+            }
+          },
+          {
+            "name": "abschlag",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": 0.01
+              }
+            }
+          },
+          {
+            "default": false,
+            "name": "saldo_uebernehmen",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "boolean": {}
+            }
+          }
+        ],
+        "description_placeholders": null,
+        "errors": {},
+        "flow_id": "rflow-13",
+        "handler": "tariffy",
+        "last_step": null,
+        "preview": null,
+        "step_id": "reconfigure_einspeisung",
+        "type": "form"
+      },
+      "steps": [
+        {
+          "data_schema": [
+            {
+              "default": "Solaranlage Einspeisung",
+              "name": "name",
+              "required": true,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": "feed_in",
+              "name": "sparte",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "electricity",
+                    "electricity_ht_nt",
+                    "gas",
+                    "water",
+                    "internet",
+                    "mobile",
+                    "streaming",
+                    "loan",
+                    "leasing",
+                    "feed_in",
+                    "insurance",
+                    "hauskosten",
+                    "other"
+                  ],
+                  "sort": false,
+                  "translation_key": "sparte"
+                }
+              }
+            },
+            {
+              "default": "Netzbetreiber Nord",
+              "name": "anbieter",
+              "required": true,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "kundennummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "vertragsnummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": "EEG-Vergütung 2025"
+              },
+              "name": "tarif",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "portal_url",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false,
+                  "type": "url"
+                }
+              }
+            },
+            {
+              "name": "kuendigung_email",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false,
+                  "type": "email"
+                }
+              }
+            },
+            {
+              "name": "kuendigung_post",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": true,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "telefon",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false,
+                  "type": "tel"
+                }
+              }
+            },
+            {
+              "name": "notiz",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": true,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "icon",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "icon": {}
+              }
+            },
+            {
+              "name": "gruppe",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": "2025-06-01"
+              },
+              "name": "beginn",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "description": {
+                "suggested_value": "2045-05-31"
+              },
+              "name": "ende",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "mindestlaufzeit",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "max": 120.0,
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "name": "kuendigungsfrist",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "max": 120.0,
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "name": "kuendigungsfrist_tage",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "max": 365.0,
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 1.0
+                }
+              }
+            },
+            {
+              "default": "0",
+              "name": "erinnerung_monate",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "0",
+                    "1",
+                    "2",
+                    "3",
+                    "4"
+                  ],
+                  "sort": false,
+                  "translation_key": "erinnerung"
+                }
+              }
+            },
+            {
+              "name": "erinnerung_uhrzeit",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "time": {}
+              }
+            },
+            {
+              "name": "erinnerung_titel",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "erinnerung_text",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": true,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "notify_target",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "select": {
+                  "custom_value": true,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    {
+                      "label": "notify.mobile_app_pixel",
+                      "value": "mobile_app_pixel"
+                    }
+                  ],
+                  "sort": false
+                }
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "rflow-13",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "reconfigure",
+          "type": "form"
+        },
+        {
+          "data_schema": [
+            {
+              "default": "sensor.pv_einspeisung_gesamt",
+              "name": "einspeise_sensor",
+              "required": true,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": 0.0803
+              },
+              "name": "verguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "verguetung_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "anlage_kwp",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWp"
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": 10.0
+              },
+              "name": "stufe_grenze_kwp",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWp"
+                }
+              }
+            },
+            {
+              "name": "verguetung_2",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "einspeise_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any",
+                  "unit_of_measurement": "kWh"
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": 0.274
+              },
+              "name": "messstelle_tag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "zaehlernummer",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "name": "marktlokation",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "text": {
+                  "multiline": false,
+                  "multiple": false
+                }
+              }
+            },
+            {
+              "default": "kalenderjahr",
+              "name": "abrechnungsjahr",
+              "required": true,
+              "selector": {
+                "select": {
+                  "custom_value": false,
+                  "mode": "dropdown",
+                  "multiple": false,
+                  "options": [
+                    "kalenderjahr",
+                    "vertragsjahr"
+                  ],
+                  "sort": false,
+                  "translation_key": "abrechnungsjahr"
+                }
+              }
+            },
+            {
+              "default": true,
+              "name": "ohne_abschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            },
+            {
+              "name": "abschlag",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": 0.01
+                }
+              }
+            },
+            {
+              "default": false,
+              "name": "saldo_uebernehmen",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "boolean": {}
+              }
+            }
+          ],
+          "description_placeholders": null,
+          "errors": {},
+          "flow_id": "rflow-13",
+          "handler": "tariffy",
+          "last_step": null,
+          "preview": null,
+          "step_id": "reconfigure_einspeisung",
+          "type": "form"
+        }
+      ]
+    },
     "contract-2": {
       "first": {
         "data_schema": [
@@ -11262,6 +12883,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -11827,6 +13449,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -12394,6 +14017,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -12912,6 +14536,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -13432,6 +15057,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -14020,7 +15646,7 @@
             }
           },
           {
-            "default": false,
+            "default": true,
             "name": "oekostrom",
             "required": true,
             "selector": {
@@ -14111,6 +15737,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -14699,7 +16326,7 @@
               }
             },
             {
-              "default": false,
+              "default": true,
               "name": "oekostrom",
               "required": true,
               "selector": {
@@ -14792,6 +16419,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -15157,6 +16785,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -15524,6 +17153,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -15883,6 +17513,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -16244,6 +17875,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -16603,6 +18235,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -16964,6 +18597,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -17587,6 +19221,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"
@@ -18212,6 +19847,7 @@
                   "streaming",
                   "loan",
                   "leasing",
+                  "feed_in",
                   "insurance",
                   "hauskosten",
                   "other"
@@ -18637,6 +20273,7 @@
                     "streaming",
                     "loan",
                     "leasing",
+                    "feed_in",
                     "insurance",
                     "hauskosten",
                     "other"

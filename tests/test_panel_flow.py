@@ -43,7 +43,7 @@ def test_every_field_has_a_label_and_every_error_a_text(language):
         for field in form["data_schema"]:
             assert field["name"] in step["data"], f"{form['step_id']}.{field['name']} has no {language} label"
     assert "invalid_number" in texts["error"]
-    assert {form["step_id"] for form in FORMS.values()} == {"init", "init_streaming"}  # both forms are in the fixtures
+    assert {form["step_id"] for form in FORMS.values()} == {"init", "init_streaming", "jahresablesung"}  # both forms are in the fixtures
 
 
 @pytest.mark.parametrize("contract_id", sorted(RECONFIGURE))
@@ -84,7 +84,7 @@ def test_the_panel_walks_the_steps_up_to_the_cost_or_credit_step():
         assert ids[0] == "reconfigure"
         assert ids[-1] in {
             "reconfigure_energie", "reconfigure_energie_ht_nt", "reconfigure_gas", "reconfigure_wasser",
-            "reconfigure_pauschal", "reconfigure_kredit",
+            "reconfigure_pauschal", "reconfigure_kredit", "reconfigure_einspeisung",
         }, contract_id
         assert len(ids) <= 5
     insurance = [s["step_id"] for s in RECONFIGURE["contract-12"]["steps"]]

@@ -7,6 +7,18 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.36.0-rc.1] - 2026-12-18
+
+Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: An deinen vorhandenen Verträgen, Zahlen und Sensoren ändert sich nichts. Die neue Sparte **Einspeisung** gibt es nur für Verträge, die du selbst anlegst.
+
+### Added
+
+- **Neue Sparte *Einspeisung* (Issue 200).** Verfolgt die Einspeisevergütung deiner Solaranlage: eingespeiste Energie (aus einem zählenden Sensor, geschützt gegen Zähler-Resets, nicht erreichbare Sensoren und unmögliche Sprünge), Satz je kWh (fest oder aus einem Sensor; ein ungültiger Sensorwert fällt auf den zuletzt gültigen und dann den festen Satz zurück, nie auf 0), optional zwei Stufen nach Anlagengröße (kWp), Messstellenbetrieb, Prognose für das Abrechnungsjahr (nach dem Vorjahr, sonst linear) und der Saldo. **Plus heißt: Du bekommst Geld, minus: Du musst zahlen.** Das Abrechnungsjahr ist das Kalenderjahr (oder das Vertragsjahr); der Vertrag läuft über die ganze Laufzeit weiter, jedes fertige Jahr wird **automatisch abgeschlossen** in die Historie gelegt, auf Wunsch mit Übernahme des Saldos. Die Einnahmen zählen nicht in die Kosten deiner anderen Verträge. **Jahresablesung:** Der Netzbetreiber rechnet meist bis zum Zählerstand eines Tages im Dezember ab; trage diesen Tag und Zählerstand ein (in Tariffy Glow oder im Optionsformular des Vertrags), dann endet das Jahr dort, die Resttage bis 31.12. zählen im nächsten Jahr, auch wenn Du sie erst nach dem Jahreswechsel einträgst. Ab 1. Dezember erscheint ein Hinweis, solange nichts eingetragen ist. Sieben Sensoren, Anlegen und Bearbeiten in Tariffy Glow (Karte 0.35.0), Wiki-Seite *Vertrag: Einspeisung*. Kennungen von Verträgen sind keine Sensoren oder Attribute. **Vorjahre auf Knopfdruck:** Eine Schaltfläche in der Historie berechnet frühere Abrechnungsjahre aus den Langzeitstatistiken des Einspeisezählers (erst Vorschau, Kennzeichnung *berechnet*, vorhandene Jahre werden nie überschrieben); mit dem Stift je Jahr trägst Du Ablesetag und Zählerstand für frühere Jahre nach (Stand aus der Sensor-Historie vorgeschlagen).
+
+### Fixed
+
+- **Tariffy Glow: Das grüne Blatt eines Ökostrom-Vertrags steht wieder in der Vertragsübersicht.** Das Panel bekam die Einstellung (`oekostrom`) nicht, deshalb erschien das Blatt nur im Dialog zum Anlegen und Bearbeiten. Jetzt steht es neben dem Namen des Vertrags in der Liste, in den Details und auf den Kacheln. Nur Anzeige; keine Zahl ändert sich.
+
 ## [1.35.1-rc.1] - 2026-12-18
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur die Darstellung von Tariffy Glow (Karte 0.34.0); an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.

@@ -826,6 +826,78 @@
         "data_description": {
           "hauskostenart": "Optional: zum Beispiel Abfallgebühren; Du kannst auch eigene eintippen"
         }
+      },
+      "einspeisung": {
+        "title": "Einspeisung",
+        "description": "Zähler und Vergütung der Einspeisung (Issue 200). Pflicht sind der Zähler und ein Satz, fest oder aus einem Sensor. Zwei Vergütungsstufen, Messstellenbetrieb und Abschlag sind freiwillig. Das Abrechnungsjahr wechselt von selbst; das fertige Jahr kommt in die Historie.",
+        "data": {
+          "einspeise_sensor": "Einspeisezähler (Sensor, kWh)",
+          "verguetung": "Vergütung (€ je kWh)",
+          "verguetung_sensor": "Vergütung aus Sensor (optional)",
+          "anlage_kwp": "Anlagengröße (kWp, nur für zwei Stufen)",
+          "stufe_grenze_kwp": "Grenze für Satz 1 (kWp)",
+          "verguetung_2": "Vergütung Satz 2 (€ je kWh)",
+          "einspeise_start_wert": "Zählerstand bei Vertragsbeginn (kWh)",
+          "messstelle_tag": "Messstellenbetrieb (€ je Tag)",
+          "zaehlernummer": "Zählernummer",
+          "marktlokation": "Marktlokations-ID (MaLo)",
+          "abrechnungsjahr": "Abrechnungsjahr",
+          "ohne_abschlag": "Kein Abschlag (Auszahlung am Jahresende)",
+          "abschlag": "Abschlag / Auszahlung (€ pro Monat)",
+          "saldo_uebernehmen": "Saldo ins nächste Jahr übernehmen"
+        },
+        "data_description": {
+          "einspeise_sensor": "Sensor, der die ins Netz eingespeiste Energie zählt (kWh, Wh oder MWh).",
+          "verguetung": "Fester Satz je eingespeister kWh, zwischen 0 und 1. Leer lassen, wenn der Satz aus einem Sensor kommt.",
+          "verguetung_sensor": "Hat Vorrang, solange er einen gültigen Wert liefert (0 bis 1 € je kWh). Sonst gilt der letzte gültige Wert, danach der feste Satz.",
+          "anlage_kwp": "Nur, wenn der Satz je nach Anlagengröße gestaffelt ist.",
+          "stufe_grenze_kwp": "Der Anteil der Anlage bis zu dieser Größe bekommt Satz 1, der Rest Satz 2 (meist 10 kWp).",
+          "verguetung_2": "Satz für den Teil der Anlage über der Grenze. Braucht die Anlagengröße.",
+          "einspeise_start_wert": "Freiwillig: Ohne Angabe liest Tariffy den Stand aus den Statistiken des Sensors.",
+          "messstelle_tag": "Freiwillig: wird von der Vergütung abgezogen.",
+          "zaehlernummer": "Gilt als persönlich: wird nur Administratoren angezeigt",
+          "marktlokation": "Gilt als persönlich: wird nur Administratoren angezeigt",
+          "abrechnungsjahr": "Kalenderjahr: 01.01. bis 31.12. Vertragsjahr: ab dem Jahrestag des Beginns. Zum Jahreswechsel kommt das fertige Jahr automatisch in die Historie.",
+          "ohne_abschlag": "Der Netzbetreiber zahlt erst am Ende des Jahres aus.",
+          "abschlag": "Freiwillig: der monatliche Abschlag, den du bekommst.",
+          "saldo_uebernehmen": "Wenn der Netzbetreiber verrechnet statt auszahlt: Das neue Jahr startet mit dem Rest des alten. Sonst startet es bei 0."
+        }
+      },
+      "reconfigure_einspeisung": {
+        "title": "Einspeisung",
+        "description": "Zähler und Vergütung der Einspeisung (Issue 200). Pflicht sind der Zähler und ein Satz, fest oder aus einem Sensor. Zwei Vergütungsstufen, Messstellenbetrieb und Abschlag sind freiwillig. Das Abrechnungsjahr wechselt von selbst; das fertige Jahr kommt in die Historie.",
+        "data": {
+          "einspeise_sensor": "Einspeisezähler (Sensor, kWh)",
+          "verguetung": "Vergütung (€ je kWh)",
+          "verguetung_sensor": "Vergütung aus Sensor (optional)",
+          "anlage_kwp": "Anlagengröße (kWp, nur für zwei Stufen)",
+          "stufe_grenze_kwp": "Grenze für Satz 1 (kWp)",
+          "verguetung_2": "Vergütung Satz 2 (€ je kWh)",
+          "einspeise_start_wert": "Zählerstand bei Vertragsbeginn (kWh)",
+          "messstelle_tag": "Messstellenbetrieb (€ je Tag)",
+          "zaehlernummer": "Zählernummer",
+          "marktlokation": "Marktlokations-ID (MaLo)",
+          "abrechnungsjahr": "Abrechnungsjahr",
+          "ohne_abschlag": "Kein Abschlag (Auszahlung am Jahresende)",
+          "abschlag": "Abschlag / Auszahlung (€ pro Monat)",
+          "saldo_uebernehmen": "Saldo ins nächste Jahr übernehmen"
+        },
+        "data_description": {
+          "einspeise_sensor": "Sensor, der die ins Netz eingespeiste Energie zählt (kWh, Wh oder MWh).",
+          "verguetung": "Fester Satz je eingespeister kWh, zwischen 0 und 1. Leer lassen, wenn der Satz aus einem Sensor kommt.",
+          "verguetung_sensor": "Hat Vorrang, solange er einen gültigen Wert liefert (0 bis 1 € je kWh). Sonst gilt der letzte gültige Wert, danach der feste Satz.",
+          "anlage_kwp": "Nur, wenn der Satz je nach Anlagengröße gestaffelt ist.",
+          "stufe_grenze_kwp": "Der Anteil der Anlage bis zu dieser Größe bekommt Satz 1, der Rest Satz 2 (meist 10 kWp).",
+          "verguetung_2": "Satz für den Teil der Anlage über der Grenze. Braucht die Anlagengröße.",
+          "einspeise_start_wert": "Freiwillig: Ohne Angabe liest Tariffy den Stand aus den Statistiken des Sensors.",
+          "messstelle_tag": "Freiwillig: wird von der Vergütung abgezogen.",
+          "zaehlernummer": "Gilt als persönlich: wird nur Administratoren angezeigt",
+          "marktlokation": "Gilt als persönlich: wird nur Administratoren angezeigt",
+          "abrechnungsjahr": "Kalenderjahr: 01.01. bis 31.12. Vertragsjahr: ab dem Jahrestag des Beginns. Zum Jahreswechsel kommt das fertige Jahr automatisch in die Historie.",
+          "ohne_abschlag": "Der Netzbetreiber zahlt erst am Ende des Jahres aus.",
+          "abschlag": "Freiwillig: der monatliche Abschlag, den du bekommst.",
+          "saldo_uebernehmen": "Wenn der Netzbetreiber verrechnet statt auszahlt: Das neue Jahr startet mit dem Rest des alten. Sonst startet es bei 0."
+        }
       }
     },
     "abort": {
@@ -842,7 +914,10 @@
       "preis_wechsel": "Trage das Datum der Preisänderung und den neuen Preis zusammen ein oder lasse beides leer.",
       "portal_url_https": "Gib einen Link ein, der mit https:// beginnt.",
       "email_ungueltig": "Gib eine gültige E-Mail-Adresse ein.",
-      "kontakt_zu_lang": "Diese Eingabe ist zu lang."
+      "kontakt_zu_lang": "Diese Eingabe ist zu lang.",
+      "verguetung_fehlt": "Trage einen Satz je kWh ein oder wähle einen Sensor.",
+      "verguetung_ungueltig": "Der Satz muss zwischen 0 und 1 € je kWh liegen.",
+      "stufen_unvollstaendig": "Für zwei Vergütungsstufen braucht es die Anlagengröße."
     }
   },
   "options": {
@@ -893,10 +968,24 @@
           "next_kundennummer": "Kundennummer (neu)",
           "next_grundpreis": "Grundpreis neu (€/Monat)"
         }
+      },
+      "jahresablesung": {
+        "title": "Jahresablesung",
+        "description": "Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Ablesetag und den Zählerstand ein, den Du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.",
+        "data": {
+          "ablese_datum": "Ablesetag",
+          "ablese_stand": "Zählerstand (kWh)"
+        },
+        "data_description": {
+          "ablese_datum": "Der Tag, an dem Du den Zähler abgelesen hast (nicht in der Zukunft, im Abrechnungsjahr).",
+          "ablese_stand": "Vom Sensor vorausgefüllt, bitte mit dem Zähler vergleichen."
+        }
       }
     },
     "error": {
-      "invalid_number": "Keine gültige Zahl. Bitte Punkt oder Komma als Dezimaltrennzeichen verwenden (z.B. 11.2 oder 11,2)."
+      "invalid_number": "Keine gültige Zahl. Bitte Punkt oder Komma als Dezimaltrennzeichen verwenden (z.B. 11.2 oder 11,2).",
+      "invalid_date": "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.",
+      "invalid_stand": "Der Zählerstand ist kleiner als der Stand am Jahresanfang oder höher, als die Anlage einspeisen kann."
     }
   },
   "selector": {
@@ -913,7 +1002,8 @@
         "electricity_ht_nt": "Strom (Zweizählertarif, Hoch-/Niedertarif)",
         "loan": "Kredit / Finanzierung",
         "leasing": "Leasing",
-        "hauskosten": "Hauskosten"
+        "hauskosten": "Hauskosten",
+        "feed_in": "Einspeisung (Vergütung)"
       }
     },
     "erinnerung": {
@@ -978,6 +1068,12 @@
         "none": "Keine",
         "partial": "Teilkasko",
         "full": "Vollkasko"
+      }
+    },
+    "abrechnungsjahr": {
+      "options": {
+        "kalenderjahr": "Kalenderjahr (01.01.–31.12.)",
+        "vertragsjahr": "Vertragsjahr (ab Jahrestag des Beginns)"
       }
     }
   },
@@ -1131,6 +1227,27 @@
       },
       "leasing_km_kosten": {
         "name": "Erwartete Mehr-/Minderkilometer-Kosten"
+      },
+      "einspeisung_bisher": {
+        "name": "Eingespeist bisher"
+      },
+      "einspeisung_hochgerechnet": {
+        "name": "Einspeisung Abrechnungsjahr (Prognose)"
+      },
+      "verguetung_satz": {
+        "name": "Vergütungssatz"
+      },
+      "verguetung_bisher": {
+        "name": "Vergütung bisher"
+      },
+      "einspeisung_saldo": {
+        "name": "Saldo Einspeisung"
+      },
+      "einspeisung_saldo_prognose": {
+        "name": "Saldo Einspeisung zum Jahresende (Prognose)"
+      },
+      "einspeisung_abschlag_empfohlen": {
+        "name": "Empfohlener Abschlag Einspeisung"
       }
     },
     "button": {

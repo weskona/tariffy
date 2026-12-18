@@ -72,7 +72,7 @@ def test_the_glow_price_history_is_collapsed_admin_only_and_saved_through_the_ba
 def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
     """Issue: editing uses the steps for every category; the card reads the steps of the form up to the cost or credit step."""
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
-    assert 'const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit"])' in card
+    assert 'const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit", "reconfigure_einspeisung"])' in card
     assert "_edLayoutOther(dlg)" in card and "midSteps" in card
     assert 'sent.versicherungsart = "car"' in card  # the probe asks as a car insurance, so the car step is known
     assert 'case "kfz": return v.versicherungsart === "car";' in card
@@ -82,7 +82,7 @@ def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
 def test_the_create_wizard_walks_the_form_steps_of_every_category():
     """Creating a contract uses the pages for every category; the card walks the steps of the form and posts each one."""
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
-    assert 'const CREATE_FINAL = new Set(["pauschal", "kredit"])' in card
+    assert 'const CREATE_FINAL = new Set(["pauschal", "kredit", "einspeisung"])' in card
     assert "this._openFlow(null, \"create\"" not in card  # no category falls back to the plain dialog any more
     assert "_wzPages(dlg)" in card and "dlg.midSteps.find" in card
     assert 'dlg.sparte !== "loan" && empty("tarif")' in card  # a loan needs no tariff

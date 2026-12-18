@@ -41,6 +41,7 @@ Die Auswahl **Sparte** bietet diese Einträge in dieser Reihenfolge an:
 | Streaming | Pauschale | **Kosten** | [Vertrag Streaming](Vertrag-Streaming) |
 | Kredit / Finanzierung | eigener Tilgungsplan, zählt nicht in die Summen der Verträge | **Kredit / Finanzierung** | [Vertrag Kredit](Vertrag-Kredit) |
 | Leasing | Pauschale plus Kilometer | **Leasing**, dann **Kosten** | [Vertrag Leasing](Vertrag-Leasing) |
+| Einspeisung | Einspeisevergütung (Einnahme) | **Einspeisung** | [Vertrag Einspeisung](Vertrag-Einspeisung) |
 | Versicherung | Pauschale | **Versicherung**, bei Kfz **Kfz-Versicherung**, dann **Kosten** | [Vertrag Versicherung](Vertrag-Versicherung) |
 | Hauskosten | Pauschale plus Art | **Hauskosten** (Art), dann **Kosten** | [Vertrag Hauskosten](Vertrag-Hauskosten) |
 | Sonstiges | Pauschale | **Kosten** | [Vertrag Sonstiges](Vertrag-Sonstiges) |

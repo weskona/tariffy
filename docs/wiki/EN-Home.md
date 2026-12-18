@@ -28,7 +28,7 @@ Tariffy manages your energy and service contracts in Home Assistant: electricity
 | Topic | Pages |
 |---|---|
 | Start | [Getting started](EN-Getting-Started) · [Creating contracts](EN-Creating-Contracts) |
-| Contracts by type | [Electricity](EN-Contract-Electricity) · [Gas](EN-Contract-Gas) · [Water](EN-Contract-Water) · [Internet and mobile](EN-Contract-Internet-and-Mobile) · [Streaming](EN-Contract-Streaming) · [Insurance](EN-Contract-Insurance) · [Leasing](EN-Contract-Leasing) · [Loan](EN-Contract-Loan) · [House costs](EN-Contract-House-Costs) · [Other](EN-Contract-Other) |
+| Contracts by type | [Electricity](EN-Contract-Electricity) · [Gas](EN-Contract-Gas) · [Water](EN-Contract-Water) · [Internet and mobile](EN-Contract-Internet-and-Mobile) · [Streaming](EN-Contract-Streaming) · [Insurance](EN-Contract-Insurance) · [Leasing](EN-Contract-Leasing) · [Loan](EN-Contract-Loan) · [House costs](EN-Contract-House-Costs) · [Other](EN-Contract-Other) · [Feed-in](EN-Contract-Feed-In) |
 | Consumption | [Measuring consumption](EN-Measuring-Consumption) · [PV self-sufficiency](EN-PV-Self-Sufficiency) |
 | Payments and costs | [Payments and costs](EN-Payments-and-Costs) · [Forecast](EN-Forecast) · [Payment history and one-off items](EN-Payment-History-and-One-off-Items) |
 | Contract end and switching | [Contract end and switching](EN-Contract-End-and-Switching) · [Next contract or renew](EN-Next-Contract-or-Renew) · [Archive and history](EN-Archive-and-History) |
