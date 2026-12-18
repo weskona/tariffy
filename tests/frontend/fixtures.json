@@ -1990,6 +1990,7 @@
       "archiviert": false,
       "archiviert_am": null,
       "ausgezahlt_bisher": 0.0,
+      "ausgezahlt_gesamt": 0.0,
       "aussenzaehler": null,
       "autarkie_aktiv": null,
       "autarkie_bisher": null,
@@ -2004,6 +2005,7 @@
       "einspeise_sensor": "sensor.pv_einspeisung_gesamt",
       "einspeisung_abschlag_empfohlen": null,
       "einspeisung_bisher": 5820.0,
+      "einspeisung_gesamt_kwh": 5820.0,
       "einspeisung_hochgerechnet": 11006.74,
       "einspeisung_methode": "linear",
       "einspeisung_saldo": 414.47,
@@ -2027,6 +2029,8 @@
       "historie": [],
       "ht_nt_jahreskosten": null,
       "icon": null,
+      "jahre_gesamt": 1,
+      "jahre_ohne_menge": 0,
       "jahresablesung": null,
       "jahreskosten": null,
       "jahresverbrauch_ht": null,
@@ -2091,6 +2095,7 @@
       "leasing_minder_km": null,
       "leasing_nachzahlung": null,
       "messstelle_bisher": 52.88,
+      "messstelle_gesamt": 52.88,
       "messstelle_prognose": 100.01,
       "messstelle_tag": 0.274,
       "mindestlaufzeit": null,
@@ -2108,6 +2113,7 @@
       "prognose_ohne_autarkie": null,
       "prognose_real": null,
       "restlaufzeit": 6898,
+      "saldo_gesamt": 414.47,
       "saldo_uebernehmen": false,
       "sb_teilkasko": null,
       "sb_vollkasko": null,
@@ -2133,6 +2139,7 @@
       "verguetung": 0.0803,
       "verguetung_2": null,
       "verguetung_bisher": 467.35,
+      "verguetung_gesamt": 467.35,
       "verguetung_hinweis": null,
       "verguetung_prognose": 883.84,
       "verguetung_quelle": "fest",
@@ -2143,7 +2150,7 @@
       "versicherungsart": null,
       "wasserpreis_voll": null,
       "wechsel": null,
-      "zahlweise": null
+      "zahlweise": "monthly"
     }
   ],
   "create": {

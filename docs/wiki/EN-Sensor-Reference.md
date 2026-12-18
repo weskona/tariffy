@@ -173,6 +173,7 @@ Only the **Feed-in** type has these sensors, and from the sensors for all contra
 | Remuneration so far | `verguetung_bisher` | currency | kWh fed in times rate |
 | Feed-in balance | `einspeisung_saldo` | currency | payment minus metering fee, plus carry-over, minus amounts already paid out |
 | Feed-in balance at year end (forecast) | `einspeisung_saldo_prognose` | currency | balance at the end of the billing year |
+| Feed-in total | `einspeisung_gesamt` | kWh | everything fed in since contract start (attributes: total remuneration, total balance, billing years) |
 | Recommended feed-in instalment | `einspeisung_abschlag_empfohlen` | currency/month | only with an instalment |
 
 More in [Contract-Feed-In](EN-Contract-Feed-In).

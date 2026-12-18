@@ -1231,6 +1231,9 @@
       "einspeisung_bisher": {
         "name": "Fed in so far"
       },
+      "einspeisung_gesamt": {
+        "name": "Fed in in total"
+      },
       "einspeisung_hochgerechnet": {
         "name": "Feed-in billing year (forecast)"
       },

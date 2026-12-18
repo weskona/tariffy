@@ -173,6 +173,7 @@ Nur die Sparte **Einspeisung** hat diese Sensoren, dazu aus den Sensoren für al
 | Vergütung bisher | `verguetung_bisher` | Währung | eingespeiste kWh mal Satz |
 | Saldo Einspeisung | `einspeisung_saldo` | Währung | Vergütung minus Messstellenbetrieb, plus Übertrag, minus Ausgezahltes |
 | Saldo Einspeisung zum Jahresende (Prognose) | `einspeisung_saldo_prognose` | Währung | Saldo am Ende des Abrechnungsjahres |
+| Einspeisung gesamt | `einspeisung_gesamt` | kWh | alles Eingespeiste seit Vertragsbeginn (Attribute: Vergütung gesamt, Saldo gesamt, Abrechnungsjahre) |
 | Empfohlener Abschlag Einspeisung | `einspeisung_abschlag_empfohlen` | Währung/Monat | nur mit Abschlag |
 
 Mehr in [Vertrag-Einspeisung](Vertrag-Einspeisung).

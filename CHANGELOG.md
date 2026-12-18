@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.36.0-rc.2] - 2026-12-18
+
+Second release candidate. Fixes after feedback on 1.36.0-rc.1. **Existing contracts keep working**: only Feed-in contracts are affected.
+
+### Added
+- **Feed-in: contract end and minimum term are optional.** Without an end the contract runs open-ended (no remaining term, no reminder). The form suggests start + 20 years.
+- **Feed-in: "Advance payment from date".** Changes of the monthly advance payment can be entered with a date; year closing and the previous-years preview use this history per year.
+- **Feed-in: "Annual statement" dialog (pencil per year).** Enter reading day, meter reading, fed-in kWh, remuneration, metering fee and paid advances exactly as on the statement; empty fields stay calculated. Marked "per statement", never overwritten automatically, resettable.
+- **Feed-in: "Total since start" tile** and new sensor **Feed-in total** (kWh, with remuneration, balance and years as attributes).
+
+### Fixed
+- **Feed-in: first previous year** is now computed from the start value (reading at year end minus start value) when set, cross-checked against the statistics (hint on deviation). Years not fully covered by statistics are marked "(from dd.mm.)" instead of using a later value as year start.
+- Paid advances of previous years are taken from the advance history, not from today's advance.
+- Layout of the Feed-in details: single-line rows, three aligned columns, saldos green/red, no "-0,00 €".
+
 ## [1.36.0-rc.1] - 2026-12-18
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing in your existing contracts, figures or sensors changes. The new contract type **Feed-in** only exists for contracts you create yourself.

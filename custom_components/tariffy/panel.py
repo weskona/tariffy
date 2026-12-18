@@ -87,6 +87,13 @@ PROGNOSE_FELDER = (
 
 # Nur bei einer Einspeisung (Sparte feed_in) Teil der Nutzdaten; alle anderen Vertraege behalten genau ihre bisherigen Felder.
 FEED_IN_FELDER = (
+    "einspeisung_gesamt_kwh",
+    "verguetung_gesamt",
+    "messstelle_gesamt",
+    "ausgezahlt_gesamt",
+    "saldo_gesamt",
+    "jahre_gesamt",
+    "jahre_ohne_menge",
     "einspeise_sensor",
     "verguetung_sensor",
     "verguetung",
@@ -666,6 +673,31 @@ async def ws_vorjahre_uebernehmen(hass: HomeAssistant, connection, msg: dict[str
 
 @websocket_api.require_admin
 @websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/jahr_abrechnung_save",
+        vol.Required("entry_id"): str,
+        vol.Required("jahr"): str,
+        vol.Optional("values"): {vol.Optional(k): vol.Any(None, str, int, float) for k in ("eingespeist", "verguetung", "messstelle", "ausgezahlt")},
+        vol.Optional("reset"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_jahr_abrechnung_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: Werte der Jahresabrechnung des Netzbetreibers fuer ein gebuchtes Jahr (oder zurueck auf berechnet)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    ergebnis = await entry.runtime_data.async_jahr_abrechnung_setzen(msg["jahr"], msg.get("values"), bool(msg.get("reset")))
+    if isinstance(ergebnis, str):
+        connection.send_error(msg["id"], ergebnis, ergebnis)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True, **ergebnis})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
     {vol.Required("type"): "tariffy/ablesung_vorschlag", vol.Required("entry_id"): str, vol.Required("datum"): str}
 )
 @websocket_api.async_response
@@ -1055,6 +1087,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_vorjahre_vorschau)
             websocket_api.async_register_command(hass, ws_vorjahre_uebernehmen)
             websocket_api.async_register_command(hass, ws_ablesung_vorschlag)
+            websocket_api.async_register_command(hass, ws_jahr_abrechnung_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
