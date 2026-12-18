@@ -2,6 +2,31 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.33.0]
+
+### Geändert
+- **Folgevertrag einer Kfz-Versicherung: neuer Schritt *Fahrzeug*.** Kennzeichen, erlaubte Kilometer pro Jahr, Schadenfreiheitsklassen, Kasko und Selbstbeteiligungen lassen sich für den neuen Vertrag ändern; „Bisher: …“ zeigt die laufenden Klassen. Der Schritt erscheint nur, wenn das Formular die Felder enthält (Kfz).
+
+## [0.32.0]
+
+### Geändert
+- **Folgevertrag planen in Schritten.** Chips oben (*Wechsel*, *Neuer Tarif*, *Preise*, bei Bedarf *Übernahme*), *Speichern* auf jedem Schritt, „Bisher: …“ unter den Feldern, Pflicht nur das Wechseldatum. Ein leeres Wechseldatum entfernt den Plan nicht mehr; der Button *Folgevertrag entfernen* sitzt auf dem letzten Schritt. Dasselbe Home-Assistant-Formular im Hintergrund; bei etwas Unerwartetem öffnet sich der bisherige Dialog.
+
+## [0.31.0]
+
+### Geändert
+- **Neuer Vertrag im Schema der Schritte für alle Sparten.** Internet, Mobilfunk, Streaming, Sonstiges, Versicherung (bei Kfz mit dem Schritt *Fahrzeug*), Hauskosten, Leasing und Kredit führen jetzt wie Strom, Gas und Wasser Schritt für Schritt durch das Anlegen: Sparte wählen, dann Seiten mit „Schritt n von m“, einer kurzen Erklärung und Pflichtfeldern (*), **Weiter** gesperrt, bis sie gefüllt sind, auf der letzten Seite **Vertrag anlegen**. Name des Vertrags ist der Tarif (beim Kredit die Bezeichnung, sonst die Bank, ein Tarif ist dort keine Pflicht; Kreditsumme, Laufzeit und Soll- oder Effektivzins sind Pflicht). Hinter den Kulissen läuft dasselbe Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben gleich. Der Folgevertrag behält seinen Dialog.
+
+## [0.30.0]
+
+### Geändert
+- **Vertrag bearbeiten für alle Sparten im Schema des Anlegens.** Internet, Mobilfunk, Streaming, Sonstiges, Versicherung (bei Kfz mit dem Schritt *Fahrzeug*), Hauskosten, Leasing und Kredit öffnen den Stift jetzt als Seite mit Schritten und Chips oben, Speichern auf jedem Schritt und *Vertrag löschen* auf dem letzten (wie bei Strom, Gas und Wasser). Die Karte liest dafür alle Schritte des Home-Assistant-Formulars vorab aus einem abgebrochenen Probe-Ablauf und schickt beim Speichern alles in einem echten Ablauf; Prüfungen und gespeicherte Werte bleiben gleich, ein Fehler springt zum Schritt mit dem Feld. Bei einer Versicherung kommt die Seite *Fahrzeug* dazu oder entfällt mit der gewählten Art. Der Folgevertrag und das Anlegen dieser Sparten behalten ihre Dialoge; enthält das Formular etwas Unerwartetes, öffnet sich der bisherige Dialog.
+
+## [0.29.0]
+
+### Geändert
+- **Preisverlauf: Prognose und Abschlag-Empfehlung rechnen damit.** Der Block „Preisverlauf“ nennt getrennt, ob der Verlauf in „Kosten bisher“ und in Prognose und Abschlag-Empfehlung berücksichtigt wird oder für den Vertrag noch nicht berechenbar ist; der Hinweistext erklärt, dass der Rest der Laufzeit mit dem Preis rechnet, der dann gilt.
+
 ## [0.28.0]
 
 ### Geändert

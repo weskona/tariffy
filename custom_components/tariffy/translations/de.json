@@ -869,6 +869,13 @@
           "next_gas_einheit": "Gas-Einheit neu",
           "next_brennwert": "Brennwert neu",
           "next_zustandszahl": "Zustandszahl neu",
+          "next_kennzeichen": "Kennzeichen neu",
+          "next_km_pro_jahr": "Erlaubte Kilometer pro Jahr neu (km)",
+          "next_sf_haftpflicht": "Schadenfreiheitsklasse Haftpflicht neu",
+          "next_kasko": "Kaskoversicherung neu",
+          "next_sf_kasko": "Schadenfreiheitsklasse Kasko neu",
+          "next_sb_teilkasko": "Selbstbeteiligung Teilkasko neu (€)",
+          "next_sb_vollkasko": "Selbstbeteiligung Vollkasko neu (€)",
           "next_ende": "Vertragsende neu / Laufzeit bis",
           "next_saldo_uebernehmen": "Guthaben / Nachzahlung der Vorlaufzeit übernehmen"
         }
@@ -1000,12 +1007,6 @@
       "anbieter": {
         "name": "Anbieter"
       },
-      "kundennummer": {
-        "name": "Kundennummer"
-      },
-      "zaehlernummer": {
-        "name": "Zählernummer"
-      },
       "tarif": {
         "name": "Tarif"
       },
@@ -1078,9 +1079,6 @@
       "arbeitspreis_nt": {
         "name": "Arbeitspreis (Niedertarif / NT)"
       },
-      "zaehlernummer_nt": {
-        "name": "Zählernummer (Niedertarif / NT)"
-      },
       "verbrauch_ht_bisher": {
         "name": "Verbrauch Hochtarif (Bisher)"
       },
@@ -1106,9 +1104,6 @@
           "accident": "Unfall",
           "other": "Sonstige"
         }
-      },
-      "kennzeichen": {
-        "name": "Kennzeichen"
       },
       "km_start": {
         "name": "Kilometerstand bei Vertragsbeginn"

@@ -7,6 +7,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-18
+
+# ⚠️ IMPORTANT – PLEASE READ BEFORE UPDATING ⚠️
+
+# 🔴 FOUR SENSORS ARE REMOVED: CUSTOMER NUMBER, LICENCE PLATE, METER NUMBER, METER NUMBER (NT) 🔴
+
+# 🔴 AUTOMATIONS, TEMPLATES AND DASHBOARDS THAT USE THEM SHOW "ENTITY NOT FOUND" 🔴
+
+**Why.** Every Home Assistant user can read the state and the attributes of a sensor, and the recorder stores them. Contract identifiers belong to the administrator only. The panel and the diagnostics already withheld them from non-administrators; now the sensors do not carry them any more either.
+
+**What is gone.** The sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)*, and the attributes `kundennummer` and `marktlokation` of the sensors *Unit price* and *Next switch*. **When the contract loads, the old entities are deleted from the entity registry**; their history is gone with them. If an automation, a template or a dashboard used one of them, change it before you update.
+
+**What stays.** The values themselves stay in your contracts, in the backup and in the panel (block *Contract*), where **only administrators** see them. Nothing in your figures changes.
+
+**Everything else:** existing contracts keep their figures unless you use one of the new features or enter a price history yourself.
+
+This release brings together the release candidates `1.35.0-rc.1` to `1.35.0-rc.6`.
+
+### Removed
+
+- **The sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)* are removed**, and the attributes `kundennummer` and `marktlokation` are gone from the sensors *Unit price* and *Next switch*. See the notice above.
+
+### Added
+
+- **Car insurance: the next contract has the car details.** The next-contract form (Home Assistant and Tariffy Glow, there as the new step *Vehicle*) takes **licence plate, allowed kilometres per year, no-claims class liability, comprehensive cover, no-claims class comprehensive and both excess amounts**. Empty fields keep the value of the current contract; the other categories and kinds of insurance do not get these fields.
+
+### Changed
+
+- **Price history (step 3): forecast and instalment recommendation use it** (issue 183) for electricity, electricity HT/NT, gas and water. The rest of the term is split at each entry of the price history (also at announced prices in the future); every piece is worked out with the unit price and the base price that apply then, the expected consumption still comes from the chosen forecast method. The total costs of the term are the cost so far plus these pieces, so the forecast balance, the instalment recommendation and the instalment for the next term follow. A price change entered in the contract (*Enter a price change*) now counts like an entry of the history; if the history has an entry for the same day, it wins. Entries after the end of the term change nothing. **Without entries, and for everything that cannot be worked out unambiguously, the figures are exactly those of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, PV self-sufficiency, dual tariff and water with the forecast method *History*, or a missing meter statistic for an entry in the past.
+- **Tariffy Glow: creating a contract uses the steps for every category.** Choose the category, then pages with *Step n of m*, a short explanation and required fields (*); **Next** stays disabled until they are filled, the last page has **Create contract**. Internet, mobile, streaming, other, insurance (a car insurance with the step *Vehicle*), house costs, leasing and loan follow electricity, gas and water. The contract is named after the tariff (loan: the label, otherwise the bank; a tariff is not required there, but loan amount, term and nominal or effective interest rate are). Home Assistant's own form runs in the background, so validation and saved values are unchanged.
+- **Tariffy Glow: editing a contract uses the steps of creating for every category.** Chips at the top jump to any step, **Save** is available on every step and *Delete contract* on the last one; the category cannot be changed. If the form contains anything unexpected, the previous dialog opens.
+- **Tariffy Glow: planning the next contract uses the steps.** The long form becomes pages with chips at the top: *Switch*, *New plan*, *Prices* and, where there is something to take over, *Handover* (car insurance: *Vehicle*); **Save** is available on every step. Only the switch date is required. **A switch date left empty no longer removes the plan**; there is a button **Remove next contract** on the last step (with a confirmation). Renewing (*Renew contract*) keeps its dialog.
+
+### Fixed
+
+- **Car insurance: the no-claims classes, the comprehensive cover and the excess amounts are no longer lost at a tariff switch.** Until now only the licence plate and the kilometres per year were kept; the other details disappeared when the next contract took over. They stay now (or take the value planned in the next contract).
+
 ## [1.34.0] - 2026-12-17
 
 # ⚠️ IMPORTANT – PLEASE READ BEFORE UPDATING ⚠️

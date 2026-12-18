@@ -94,9 +94,9 @@ If you already know what comes next, enter the next contract. Tariffy then takes
 
 Alternatively you can do it in Home Assistant under **Settings → Devices & services → Tariffy → [Contract] → Options**; it is the same form the panel opens. For a loan the panel shows no icon for a next contract, it has a follow-up financing instead (see [Contract-Loan](EN-Contract-Loan)).
 
-![Dialog Next contract for Internet: switch date, new provider, customer number, tariff name, new instalment, new base price, new contract end and the tick Mark the cancellation as done](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
+![Dialog Next contract for Internet, step Prices: chips Switch, New plan, Prices and Handover at the top, below them new instalment and new base price with a note on what applies now, at the bottom Cancel, Back, Next and Save](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/next-contract-dialog.png)
 
-*Figure: The dialog "Next contract · Internet" with mock data (German interface). The date format follows your browser.*
+*Figure: The dialog "Next contract · Internet", step "Prices", with mock data (German interface). The date format follows your browser.*
 
 The fields of the form (for electricity, gas and water, unit price, consumption values and more are added depending on the contract):
 
@@ -118,7 +118,7 @@ At a switch the new contract normally starts at zero: the credit or amount due o
 - **Settling it:** when the annual or final bill arrives, enter it as a one-off item and settle the carry-over with it. If you get a credit of 100 € paid out, the item is **−100**; if you pay an amount due of 80 € afterwards, it is **+80**. The balance is then back at what the new contract itself results in. In the panel you can also change or delete the carry-over under **One-off items**.
 - The tick applies to this switch only and is used up with it. At the next switch you tick it again if you want it.
 
-With **Remove planned contract** (asks first) you take the plan back; the running contract stays unchanged. A planned contract shows as a note "Next contract from <date>: <name>" and on the sensor "Next switch" (value: the switch date, attributes: the new values).
+With **Remove next contract** (asks first) you take the plan back; the running contract stays unchanged. A planned contract shows as a note "Next contract from <date>: <name>" and on the sensor "Next switch" (value: the switch date, attributes: the new values).
 
 ## Short form for streaming
 

@@ -20,6 +20,8 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.tariffy import panel
 from custom_components.tariffy.const import DOMAIN
 
+from homeassistant.data_entry_flow import FlowResultType
+
 from .test_reconfigure import _form_defaults
 
 FIXTURE = Path(__file__).parent / "frontend" / "fixtures.json"
@@ -193,6 +195,17 @@ CONTRACTS = [
         {},
         {},
     ),
+    (
+        "Kfz-Versicherung",
+        {
+            "sparte": "insurance", "versicherungsart": "car", "anbieter": "Autoversicherung AG", "tarif": "Kfz Komfort",
+            "abschlag": 42.5, "zahlweise": "monthly", "beginn": "2026-01-01", "ende": "2026-12-31",
+            "kennzeichen": "HH-AB 123", "km_pro_jahr": 12000.0, "sf_haftpflicht": "SF 12", "kasko": "full",
+            "sf_kasko": "SF 10", "sb_teilkasko": 150.0, "sb_vollkasko": 300.0, "erinnerung_monate": "3",
+        },
+        {},
+        {},
+    ),
 ]
 
 
@@ -256,17 +269,28 @@ async def _build(hass: HomeAssistant, freezer) -> tuple[list[dict], dict[str, di
         first = await hass.config_entries.flow.async_init(
             DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
         )
-        second = await hass.config_entries.flow.async_configure(
-            first["flow_id"], _form_defaults(first)
-        )
+        results = [first]
+        # an insurance, a lease or a house cost has more steps before the cost step; the panel walks them all
+        # (an insurance is asked as a car insurance, so that the car step is known as well)
+        result = await hass.config_entries.flow.async_configure(first["flow_id"], _form_defaults(first))
+        results.append(result)
+        while result["type"] is FlowResultType.FORM and result["step_id"] not in (
+            "reconfigure_energie", "reconfigure_energie_ht_nt", "reconfigure_gas", "reconfigure_wasser",
+            "reconfigure_pauschal", "reconfigure_kredit",
+        ):
+            values = _form_defaults(result)
+            if result["step_id"] == "reconfigure_versicherung":
+                values["versicherungsart"] = "car"
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
+            results.append(result)
         steps = []
-        for number, result in enumerate((first, second), start=1):
+        for number, result in enumerate(results, start=1):
             form = config_serialiser._prepare_result_json(result)
             form["flow_id"] = f"rflow-{index}"
             form["handler"] = DOMAIN
             steps.append(form)
         hass.config_entries.flow.async_abort(first["flow_id"])
-        reconfigure[f"contract-{index}"] = {"first": steps[0], "second": steps[1]}
+        reconfigure[f"contract-{index}"] = {"first": steps[0], "second": steps[1], "steps": steps}
 
     # "New contract": the first step (name and sparte), then the step the chosen sparte leads to.
     first = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
@@ -274,15 +298,32 @@ async def _build(hass: HomeAssistant, freezer) -> tuple[list[dict], dict[str, di
     start["flow_id"], start["handler"] = "cflow-1", DOMAIN
     hass.config_entries.flow.async_abort(first["flow_id"])
     steps: dict[str, dict] = {}
-    for sparte in ("electricity", "electricity_ht_nt", "gas", "water", "internet", "insurance"):
+    chains: dict[str, list[dict]] = {}
+    for sparte in (
+        "electricity", "electricity_ht_nt", "gas", "water", "internet", "mobile", "streaming", "other",
+        "insurance", "hauskosten", "leasing", "loan",
+    ):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
         values = {**_form_defaults(result), "name": "Neuer Vertrag", "sparte": sparte, "anbieter": "Anbieter"}
         result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
-        form = config_serialiser._prepare_result_json(result)
-        form["flow_id"], form["handler"] = "cflow-1", DOMAIN
+        chain = []
+        # an insurance, a lease or a house cost has more steps before the cost step (insurance asked as car insurance)
+        while True:
+            form = config_serialiser._prepare_result_json(result)
+            form["flow_id"], form["handler"] = "cflow-1", DOMAIN
+            chain.append(form)
+            if result["type"] is not FlowResultType.FORM or result["step_id"] in (
+                "energie", "energie_ht_nt", "gas", "wasser", "pauschal", "kredit",
+            ):
+                break
+            values = _form_defaults(result)
+            if result["step_id"] == "versicherung":
+                values["versicherungsart"] = "car"
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
         hass.config_entries.flow.async_abort(result["flow_id"])
-        steps[sparte] = form
-    create = {"first": start, "steps": steps}
+        steps[sparte] = chain[0]
+        chains[sparte] = chain
+    create = {"first": start, "steps": steps, "chains": chains}
     return contracts, flows, reconfigure, create
 
 

@@ -20,11 +20,11 @@ Es gibt zwei Wege, die zum selben Formular führen:
 1. **Im Panel:** Tab **Verträge**, Button **Neuer Vertrag** (nur Administratoren).
 2. **In Home Assistant:** **Einstellungen → Geräte & Dienste → Integration hinzufügen → Tariffy**.
 
-Das erste Formular heißt **Neuen Vertrag anlegen** („Allgemeine Vertragsdaten.“) und ist für alle Sparten gleich. Mit der **Sparte** entscheidest Du, welches Formular danach folgt. Im Panel erscheinen die Formulare in einem Dialog; die Schaltfläche heißt auf allen Schritten außer dem letzten **Weiter**, auf dem letzten **Speichern**. Jeder Vertrag wird ein eigenes Gerät, wie in [Erste Schritte](Erste-Schritte) beschrieben.
+Das erste Formular heißt **Neuen Vertrag anlegen** („Allgemeine Vertragsdaten.“) und ist für alle Sparten gleich. Mit der **Sparte** entscheidest Du, welches Formular danach folgt. Im Panel erscheinen die Formulare in einem Dialog; die Schaltfläche heißt auf allen Schritten außer dem letzten **Weiter**, auf dem letzten **Speichern**. Für jede Sparte führt der Dialog Seite für Seite durch das Anlegen (*Schritt n von m*, Pflichtfelder mit *, **Weiter** ist gesperrt, bis sie gefüllt sind, auf der letzten Seite **Vertrag anlegen**). Bei der Versicherung kommt die Seite *Fahrzeug* nur für Kfz dazu; der Vertrag heißt wie der Tarif (beim Kredit wie die Bezeichnung, sonst die Bank). Jeder Vertrag wird ein eigenes Gerät, wie in [Erste Schritte](Erste-Schritte) beschrieben.
 
-![Dialog Neuer Vertrag, zweiter Schritt für Gas: Gaseinheit, Arbeitspreis, Grundpreis, monatlicher Abschlag, Brennwert, Zustandszahl, Warnschwelle und weitere Felder, unten die Buttons Speichern und Abbrechen](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
+![Dialog Neuer Vertrag für Gas, Schritt 4 von 6 „Preise“: Arbeitspreis und Monatlicher Abschlag als Pflichtfelder, Grundpreis, ein eingeklappter Block Abschlag-Warnung, unten Zurück und Weiter](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
 
-*Abbildung: Der Dialog „Neuer Vertrag“ im Panel, hier der zweite Schritt einer Gas-Sparte mit den Buttons „Speichern“ und „Abbrechen“.*
+*Abbildung: Der Dialog „Neuer Vertrag“ im Panel, hier der Schritt „Preise“ einer Gas-Sparte. Der letzte Schritt hat den Button „Vertrag anlegen“.*
 
 ## Alle Sparten im Überblick
 
@@ -89,9 +89,9 @@ So änderst Du einen bestehenden Vertrag:
 4. Im Panel fragt Tariffy ein letztes Mal nach: „Änderungen speichern? Die Vertragsdaten werden durch das ersetzt, was das Formular zeigt.“ Bestätige mit **Ja, speichern**.
 5. Home Assistant lädt den Vertrag neu und rechnet mit den neuen Werten.
 
-![Dialog Vertrag bearbeiten für Strom Haus, Schritt mit Preisen und Verbrauch: Arbeitspreis, Grundpreis, monatlicher Abschlag, Verbrauchssensor, Warnschwelle und weitere Felder](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
+![Dialog Vertrag bearbeiten für Strom Haus, Schritt Preise: oben die Chips der Schritte, darunter Arbeitspreis, Grundpreis, monatlicher Abschlag und weitere Felder, unten Abbrechen, Zurück, Weiter und Speichern](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
 
-*Abbildung: Der Dialog „Vertrag bearbeiten · Strom Haus“ (Strom-Details) mit den Buttons „Speichern“, „Abbrechen“ und „Vertrag löschen“.*
+*Abbildung: Der Dialog „Vertrag bearbeiten · Strom Haus“, Schritt „Preise“, mit Chips oben und „Speichern“ auf jedem Schritt; „Vertrag löschen“ steht auf dem letzten Schritt.*
 
 Was beim Bearbeiten erhalten bleibt und was sich ändert:
 

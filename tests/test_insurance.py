@@ -202,14 +202,14 @@ async def test_an_insurance_has_sensors_for_them(hass, setup_contract):
     assert data["km_start"] == 12000.0
     registry = er.async_get(hass)
     unique_ids = {e.unique_id for e in er.async_entries_for_config_entry(registry, entry.entry_id)}
-    for key in NEW_FIELDS:
+    for key in NEW_FIELDS - {"kennzeichen"}:  # the plate is no sensor any more (every user could read it)
         assert f"{entry.entry_id}_{key}" in unique_ids
+    assert f"{entry.entry_id}_kennzeichen" not in unique_ids
     states = {
         key: hass.states.get(registry.async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}"))
-        for key in NEW_FIELDS
+        for key in NEW_FIELDS - {"kennzeichen"}
     }
     assert states["versicherungsart"].state == "car"
-    assert states["kennzeichen"].state == "B-XY 1234"
     assert float(states["km_start"].state) == 12000.0
     assert states["km_pro_jahr"].attributes["unit_of_measurement"] == "km"
 

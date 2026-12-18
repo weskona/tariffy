@@ -32,6 +32,7 @@
   let notFound = Number(params.get("reload") || 0);
   const reconfigureSteps = {};
   let createSteps = 0;
+  let createChain = [];
   panel.hass = {
     user: { is_admin: params.get("admin") !== "0" },
     themes: { darkMode: params.get("theme") !== "light" },
@@ -96,9 +97,9 @@
       }
       if (method === "POST" && path === "config/config_entries/flow/cflow-1") {
         createSteps += 1;
-        if (createSteps === 1) {
-          return JSON.parse(JSON.stringify(fixtures.create.steps[body.sparte] || fixtures.create.steps.internet));
-        }
+        if (createSteps === 1) createChain = fixtures.create.chains[body.sparte] || fixtures.create.chains.internet;
+        // the chain holds every form the sparte asks for; the last one is answered with the new entry
+        if (createSteps <= createChain.length) return JSON.parse(JSON.stringify(createChain[createSteps - 1]));
         return { type: "create_entry", flow_id: "cflow-1", handler: "tariffy", title: "Neuer Vertrag", result: "entry" };
       }
       if (method === "DELETE" && path.startsWith("config/config_entries/entry/")) {
@@ -114,8 +115,9 @@
       if (method === "POST" && step) {
         const key = `contract-${step[1]}`;
         reconfigureSteps[key] = (reconfigureSteps[key] || 0) + 1;
-        if (reconfigureSteps[key] === 1 || params.get("flowfail") === "1") {
-          const form = JSON.parse(JSON.stringify(fixtures.reconfigure[key].second));
+        const list = fixtures.reconfigure[key].steps || [fixtures.reconfigure[key].first, fixtures.reconfigure[key].second];
+        if (reconfigureSteps[key] < list.length || params.get("flowfail") === "1") {
+          const form = JSON.parse(JSON.stringify(list[Math.min(reconfigureSteps[key], list.length - 1)]));
           if (params.get("flowfail") === "1") form.errors = { [form.data_schema[0].name]: "invalid_number" };
           return form;
         }

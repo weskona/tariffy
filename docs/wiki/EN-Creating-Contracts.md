@@ -20,11 +20,11 @@ There are two ways that lead to the same form:
 1. **In the panel:** the **Contracts** tab, button **New contract** (administrators only).
 2. **In Home Assistant:** **Settings → Devices & services → Add integration → Tariffy**.
 
-The first form is called **Add contract** ("General contract data.") and is the same for all categories. The **Category** decides which form follows. In the panel the forms appear in a dialog; the button is called **Next** on every step except the last one, and **Save** on the last. Every contract becomes its own device, as described in [Getting started](EN-Getting-Started).
+The first form is called **Add contract** ("General contract data.") and is the same for all categories. The **Category** decides which form follows. In the panel the forms appear in a dialog; the button is called **Next** on every step except the last one, and **Save** on the last. For every category the dialog walks through the creation page by page (*Step n of m*, required fields marked *, **Next** stays disabled until they are filled, **Create contract** on the last page). For an insurance the page *Vehicle* only appears for car insurance; the contract is named after the tariff (loan: the label, otherwise the bank). Every contract becomes its own device, as described in [Getting started](EN-Getting-Started).
 
-![Dialog New contract, second step for gas: gas unit, unit price, base price, monthly instalment, calorific value, state number, warning threshold and more fields, at the bottom the buttons Save and Cancel](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
+![Dialog New contract for gas, step 4 of 6 Prices: unit price and monthly instalment as required fields, base price, a collapsed block for the instalment warning, at the bottom Back and Next](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/new-contract-dialog.png)
 
-*Figure: The "New contract" dialog in the panel (German panel), here the second step of a gas contract with the buttons "Speichern" (Save) and "Abbrechen" (Cancel).*
+*Figure: The "New contract" dialog in the panel (German panel), here the step "Preise" (Prices) of a gas contract. The last step has the button "Vertrag anlegen" (Create contract).*
 
 ## All categories at a glance
 
@@ -89,9 +89,9 @@ This is how you change an existing contract:
 4. In the panel Tariffy asks one last time: "Save the changes? The contract data is replaced with what the form shows." Confirm with **Yes, save**.
 5. Home Assistant reloads the contract and works with the new values.
 
-![Dialog Edit contract for Strom Haus, step with prices and consumption: unit price, base price, monthly instalment, consumption sensor, warning threshold and more fields](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
+![Dialog Edit contract for Strom Haus, step Prices: chips of the steps at the top, below them unit price, base price, monthly instalment and more fields, at the bottom Cancel, Back, Next and Save](https://raw.githubusercontent.com/wiki/weskona/tariffy/images/edit-contract-dialog.png)
 
-*Figure: The dialog "Edit contract · Strom Haus" (electricity details, German panel) with the buttons "Speichern" (Save), "Abbrechen" (Cancel) and "Vertrag löschen" (Delete contract).*
+*Figure: The dialog "Edit contract · Strom Haus", step "Preise" (Prices; German panel), with chips at the top and "Speichern" (Save) on every step; "Vertrag löschen" (Delete contract) is on the last step.*
 
 What is kept when editing and what changes:
 

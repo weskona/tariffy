@@ -7,6 +7,43 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.35.0] - 2026-12-18
+
+# ⚠️ WICHTIG – BITTE VOR DEM UPDATE LESEN ⚠️
+
+# 🔴 VIER SENSOREN ENTFALLEN: KUNDENNUMMER, KENNZEICHEN, ZÄHLERNUMMER, ZÄHLERNUMMER (NT) 🔴
+
+# 🔴 AUTOMATIONEN, TEMPLATES UND DASHBOARDS, DIE SIE NUTZEN, MELDEN „ENTITÄT NICHT GEFUNDEN“ 🔴
+
+**Warum.** Zustand und Attribute eines Sensors kann jeder Benutzer von Home Assistant lesen, und der Recorder speichert sie. Vertragskennungen gehören nur dem Administrator. Panel und Diagnose hielten sie Nicht-Administratoren schon vor; jetzt tragen auch die Sensoren sie nicht mehr.
+
+**Was wegfällt.** Die Sensoren *Kundennummer*, *Kennzeichen*, *Zählernummer* und *Zählernummer (Niedertarif / NT)*, dazu die Attribute `kundennummer` und `marktlokation` der Sensoren *Arbeitspreis* und *Nächster Wechsel*. **Beim Laden des Vertrags werden die alten Entitäten aus der Registry gelöscht**; ihre Historie geht damit verloren. Wenn eine Automation, ein Template oder ein Dashboard einen davon nutzt, ändere das vor dem Update.
+
+**Was bleibt.** Die Werte selbst bleiben in deinen Verträgen, in der Sicherung und im Panel (Block *Vertrag*), wo sie **nur Administratoren** sehen. An den Zahlen ändert sich nichts.
+
+**Alles andere:** Bestehende Verträge behalten ihre Zahlen, solange Du keine der neuen Funktionen nutzt oder einen Preisverlauf einträgst.
+
+Dieses Release fasst die Release Candidates `1.35.0-rc.1` bis `1.35.0-rc.6` zusammen.
+
+### Removed
+
+- **Die Sensoren *Kundennummer*, *Kennzeichen*, *Zählernummer* und *Zählernummer (Niedertarif / NT)* entfallen**, und die Attribute `kundennummer` und `marktlokation` verschwinden von den Sensoren *Arbeitspreis* und *Nächster Wechsel*. Siehe den Hinweis oben.
+
+### Added
+
+- **Kfz-Versicherung: Der Folgevertrag kennt die Fahrzeugangaben.** Das Folgevertrag-Formular (Home Assistant und Tariffy Glow, dort als neuer Schritt *Fahrzeug*) nimmt **Kennzeichen, erlaubte Kilometer pro Jahr, Schadenfreiheitsklasse Haftpflicht, Kaskoversicherung, Schadenfreiheitsklasse Kasko und beide Selbstbeteiligungen** auf. Leere Felder behalten den Wert des laufenden Vertrags; die anderen Sparten und Versicherungsarten bekommen diese Felder nicht.
+
+### Changed
+
+- **Preisverlauf (Stufe 3): Prognose und Abschlag-Empfehlung nutzen ihn** (Issue 183), für Strom, Strom HT/NT, Gas und Wasser. Der Rest der Laufzeit wird an jedem Eintrag des Preisverlaufs geteilt (auch an angekündigten Preisen in der Zukunft); jedes Stück rechnet mit dem Arbeitspreis und dem Grundpreis, die dann gelten, der erwartete Verbrauch kommt weiter aus der gewählten Prognose-Methode. Die Gesamtkosten der Laufzeit sind die Kosten bisher plus diese Stücke; der Prognose-Saldo, die Abschlag-Empfehlung und der Abschlag für die nächste Laufzeit folgen. Eine im Vertrag eingetragene Preisanpassung (*Preisanpassung eintragen*) zählt jetzt wie ein Eintrag des Verlaufs; steht für denselben Tag ein Eintrag im Verlauf, gilt dieser. Einträge nach dem Ende der Laufzeit ändern nichts. **Ohne Einträge und bei allem, was sich nicht eindeutig berechnen lässt, bleiben die Zahlen genau wie vorher**: Börsenpreis-Tarife, Preis aus einer Kosten-Statistik, Staffelpreise, Tag/Nacht-Tarif, Wasser mit Außenzählern oder ohne festen Abwasserpreis, ein manueller Startwert, PV-Autarkie, HT/NT und Wasser mit der Prognose-Methode *Historie* oder eine fehlende Zählerstatistik bei einem Eintrag in der Vergangenheit.
+- **Tariffy Glow: Neuer Vertrag nutzt für jede Sparte die Schritte.** Sparte wählen, dann Seiten mit *Schritt n von m*, einer kurzen Erklärung und Pflichtfeldern (*); **Weiter** bleibt gesperrt, bis sie gefüllt sind, die letzte Seite hat **Vertrag anlegen**. Internet, Mobilfunk, Streaming, Sonstiges, Versicherung (bei Kfz mit dem Schritt *Fahrzeug*), Hauskosten, Leasing und Kredit folgen Strom, Gas und Wasser. Der Vertrag heißt wie der Tarif (beim Kredit wie die Bezeichnung, sonst wie die Bank; ein Tarif ist dort keine Pflicht, wohl aber Kreditsumme, Laufzeit und Soll- oder Effektivzins). Im Hintergrund läuft das Formular von Home Assistant, Prüfungen und gespeicherte Werte bleiben also gleich.
+- **Tariffy Glow: Vertrag bearbeiten nutzt für jede Sparte die Schritte des Anlegens.** Über Chips oben springst Du zu jedem Schritt, **Speichern** gibt es auf jedem Schritt, *Vertrag löschen* auf dem letzten; die Sparte lässt sich nicht ändern. Enthält das Formular etwas Unerwartetes, öffnet sich der bisherige Dialog.
+- **Tariffy Glow: Folgevertrag planen nutzt die Schritte.** Aus dem langen Formular werden Seiten mit Chips oben: *Wechsel*, *Neuer Tarif*, *Preise* und, wo es etwas zu übernehmen gibt, *Übernahme* (Kfz-Versicherung: *Fahrzeug*); **Speichern** gibt es auf jedem Schritt. Pflicht ist nur das Wechseldatum. **Ein leeres Wechseldatum entfernt den Plan nicht mehr**; dafür gibt es auf dem letzten Schritt den Button **Folgevertrag entfernen** (mit Rückfrage). Das Verlängern (*Vertrag verlängern*) behält seinen Dialog.
+
+### Fixed
+
+- **Kfz-Versicherung: Schadenfreiheitsklassen, Kaskoversicherung und Selbstbeteiligungen gehen beim Tarifwechsel nicht mehr verloren.** Bisher blieben nur Kennzeichen und Kilometer pro Jahr erhalten; die übrigen Angaben verschwanden, sobald der Folgevertrag übernahm. Jetzt bleiben sie (oder nehmen den im Folgevertrag geplanten Wert).
+
 ## [1.34.0] - 2026-12-17
 
 # ⚠️ WICHTIG – BITTE VOR DEM UPDATE LESEN ⚠️
