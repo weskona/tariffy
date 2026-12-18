@@ -1697,11 +1697,54 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
             ),
         )
 
+    async def async_step_jahresablesung(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Einspeisung: die Jahresablesung des Netzbetreibers (Tag und Zaehlerstand) eintragen."""
+        coordinator = self.config_entry.runtime_data
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            datum = user_input.get("ablese_datum")
+            stand = user_input.get("ablese_stand")
+            try:
+                tag = date.fromisoformat(str(datum)[:10]) if datum else None
+            except ValueError:
+                tag = None
+            if tag is None:
+                errors["ablese_datum"] = "invalid_date"
+            else:
+                code = await coordinator.async_jahresablesung_setzen(
+                    tag, float(stand) if stand not in (None, "") else None
+                )
+                if code:
+                    errors["ablese_stand" if code == "invalid_stand" else "ablese_datum"] = code
+                else:
+                    await coordinator.async_refresh()
+                    return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        vorschlag = (coordinator.data or {}).get("einspeisung_zaehlerstand")
+        return self.async_show_form(
+            step_id="jahresablesung",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("ablese_datum", default=dt_util.now().date().isoformat()): selector.DateSelector(),
+                    vol.Required(
+                        "ablese_stand",
+                        **({"default": vorschlag} if vorschlag is not None else {}),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0, step="any", mode=selector.NumberSelectorMode.BOX, unit_of_measurement="kWh"
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         if self.config_entry.data.get(CONF_SPARTE) == SPARTE_FEED_IN:
-            return self.async_abort(reason="no_next_feed_in")  # der Vertrag laeuft ueber die ganze Festschreibung durch
+            return await self.async_step_jahresablesung(user_input)  # kein Folgevertrag: der Vertrag laeuft durch
         gas = self.config_entry.data.get(CONF_SPARTE) == GAS_SPARTE
         if self.config_entry.data.get(CONF_SPARTE) == SPARTE_STREAMING:
             return await self._async_step_streaming(user_input)

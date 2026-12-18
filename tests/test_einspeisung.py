@@ -14,6 +14,7 @@ from custom_components.tariffy import panel
 from custom_components.tariffy.const import DOMAIN
 
 from .test_coordinator import SENSOR
+from .test_panel import frontend_env  # noqa: F401  (fixture)
 
 SATZ = "sensor.einspeise_satz"
 FEED = {
@@ -241,10 +242,11 @@ async def test_the_rate_is_prefilled_from_a_single_strom_contract(hass, contract
     assert default == 0.0786
 
 
-async def test_no_next_contract_for_feed_in(hass, contract):
+async def test_options_flow_is_the_annual_reading_form_not_a_next_contract(hass, contract):
     entry, _ = await _setup(contract)
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["type"] is FlowResultType.ABORT and result["reason"] == "no_next_feed_in"
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "jahresablesung"
+    hass.config_entries.options.async_abort(result["flow_id"])
 
 
 async def test_reconfigure_keeps_internal_state(hass, contract):
@@ -260,3 +262,165 @@ async def test_backup_roundtrip_keeps_feed_in_fields():
     out = sanitize_contract(raw)["data"]
     for key in ("einspeise_sensor", "verguetung", "_verguetung_letzter", "_einspeisung_ab", "saldo_uebernehmen", "abrechnungsjahr"):
         assert out[key] == raw["data"][key]
+
+
+# ---------- Jahresablesung ----------
+
+def _meter(day: date) -> float:
+    """Ein Zaehler, der seit 2026-01-01 jeden Tag 3 kWh zaehlt."""
+    return 3.0 * (day - date(2026, 1, 1)).days
+
+
+async def _historic(_hass, _eid, at):
+    return (_meter(at), _meter(at))
+
+
+class _Live:
+    """Der neueste Stand folgt der (eingefrorenen) Uhr."""
+
+    def __init__(self, freezer):
+        self.freezer = freezer
+
+    async def __call__(self, _hass, _eid):
+        from homeassistant.util import dt as dt_util
+
+        v = _meter(dt_util.now().date())
+        return (v, v)
+
+
+def _patches(freezer):
+    return (
+        patch("custom_components.tariffy.coordinator._get_historic_value", _historic),
+        patch("custom_components.tariffy.coordinator._get_latest_sum", _Live(freezer)),
+    )
+
+
+async def _abl_setup(contract, hass, data=None):
+    with_ = _patches(contract.freezer)
+    for p in with_:
+        p.start()
+    entry, _ = await _setup(contract, data, latest=(0.0, 0.0), offset=(0.0, 0.0))
+    return entry, with_
+
+
+def _stop(patches):
+    for p in patches:
+        p.stop()
+
+
+def _jahre(d):
+    return {e["feed_in_jahr"]: e for e in d["historie"] if e.get("feed_in_jahr")}
+
+
+async def test_reading_before_year_end_closes_the_year_there_and_the_rest_counts_next_year(hass, contract):
+    entry, ps = await _abl_setup(contract, hass)
+    try:
+        await contract.advance_to("2026-12-09")
+        assert await entry.runtime_data.async_jahresablesung_setzen(date(2026, 12, 9), _meter(date(2026, 12, 9))) is None
+        d = await contract.advance_to("2026-12-10")
+        jahr = _jahre(d)["2026-01-01"]
+        assert jahr["ende"] == "2026-12-09" and jahr["eingespeist"] == 1026.0 and jahr["ablesung_datum"] == "2026-12-09"
+        assert str(d["abrechnungsjahr_von"]) == "2026-12-10" and str(d["abrechnungsjahr_bis"]) == "2027-12-31"
+        d = await contract.advance_to("2026-12-31")
+        assert d["einspeisung_bisher"] == 66.0  # 3 kWh * 22 Tage nach dem Ablesetag
+        d = await contract.advance_to("2027-01-05")
+        assert len(_jahre(d)) == 1 and d["einspeisung_bisher"] == 3.0 * (date(2027, 1, 5) - date(2026, 12, 9)).days
+    finally:
+        _stop(ps)
+
+
+async def test_reading_after_the_year_change_corrects_the_booked_year_idempotently(hass, contract):
+    entry, ps = await _abl_setup(contract, hass, {"saldo_uebernehmen": True})
+    try:
+        d = await contract.advance_to("2027-01-10")
+        assert _jahre(d)["2026-01-01"]["ende"] == "2026-12-31" and _jahre(d)["2026-01-01"]["eingespeist"] == 1095.0
+        assert await entry.runtime_data.async_jahresablesung_setzen(date(2026, 12, 9), 1026.0) is None
+        d = await contract.advance_to("2027-01-10")
+        jahr = _jahre(d)["2026-01-01"]
+        assert len(_jahre(d)) == 1 and jahr["ende"] == "2026-12-09" and jahr["eingespeist"] == 1026.0
+        assert d["einspeisung_bisher"] == 3.0 * (date(2027, 1, 10) - date(2026, 12, 9)).days
+        posten = [p for p in d["einmalposten"] if p.get("uebertrag")]
+        assert len(posten) == 1 and str(posten[0]["datum"]).startswith("2026-12-10")  # der Uebertrag zieht mit um
+        d = await contract.advance_to("2027-01-11")
+        assert len(_jahre(d)) == 1 and len([p for p in d["einmalposten"] if p.get("uebertrag")]) == 1
+    finally:
+        _stop(ps)
+
+
+async def test_reading_without_entry_changes_nothing(hass, contract):
+    entry, ps = await _abl_setup(contract, hass)
+    try:
+        d = await contract.advance_to("2027-01-10")
+        assert _jahre(d)["2026-01-01"]["ende"] == "2026-12-31" and str(d["abrechnungsjahr_von"]) == "2027-01-01"
+    finally:
+        _stop(ps)
+
+
+async def test_invalid_readings_are_rejected(hass, contract):
+    entry, ps = await _abl_setup(contract, hass, {"anlage_kwp": 10.0})
+    try:
+        await contract.advance_to("2027-03-01")
+        run = entry.runtime_data.async_jahresablesung_setzen
+        assert await run(date(2027, 3, 2), 100.0) == "invalid_date"  # Zukunft
+        assert await run(date(2020, 1, 1), 100.0) == "invalid_date"  # in keinem Abrechnungsjahr
+        assert await run(date(2027, 2, 1), 100.0) == "invalid_stand"  # kleiner als der Stand am Jahresanfang
+        assert await run(date(2027, 2, 1), 99999999.0) == "invalid_stand"  # unplausibel hoch
+        assert await run(date(2027, 2, 1), None) == "invalid_stand"
+        assert "jahresablesungen" not in entry.data
+        assert await run(date(2027, 2, 1), _meter(date(2027, 2, 1))) is None
+        assert await run(None, None) is None and "jahresablesungen" not in entry.data  # loeschen
+    finally:
+        _stop(ps)
+
+
+async def test_reading_is_due_from_december_first_until_entered(hass, contract):
+    entry, ps = await _abl_setup(contract, hass)
+    try:
+        assert (await contract.advance_to("2026-11-29"))["ablesung_faellig"] is False
+        assert (await contract.advance_to("2026-12-01"))["ablesung_faellig"] is True
+        await entry.runtime_data.async_jahresablesung_setzen(date(2026, 12, 1), _meter(date(2026, 12, 1)))
+        assert (await contract.advance_to("2026-12-02"))["ablesung_faellig"] is False
+        assert (await contract.advance_to("2026-12-02"))["jahresablesung"]["datum"] == "2026-12-01"
+    finally:
+        _stop(ps)
+
+
+async def test_contract_year_variant_with_a_reading(hass, contract):
+    entry, ps = await _abl_setup(contract, hass, {"abrechnungsjahr": "vertragsjahr", "beginn": "2025-03-15"})
+    try:
+        await contract.advance_to("2027-03-01")
+        assert await entry.runtime_data.async_jahresablesung_setzen(date(2027, 3, 1), _meter(date(2027, 3, 1))) is None
+        d = await contract.advance_to("2027-03-05")
+        jahr = _jahre(d)["2026-03-15"]
+        assert jahr["ende"] == "2027-03-01"
+        assert str(d["abrechnungsjahr_von"]) == "2027-03-02"
+    finally:
+        _stop(ps)
+
+
+async def test_meter_value_prefill_comes_from_a_valid_sensor_in_kwh(contract):
+    _, d = await _setup(contract)
+    assert d["einspeisung_zaehlerstand"] == 5820.0
+    _, d = await _setup(contract, sensor_states={SENSOR: "unavailable"})
+    assert d["einspeisung_zaehlerstand"] is None
+
+
+async def test_options_form_prefills_today_and_the_sensor_value(hass, contract):
+    entry, _ = await _setup(contract)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    defaults = {str(k): k.default() for k in result["data_schema"].schema if hasattr(k, "default") and callable(k.default)}
+    assert defaults["ablese_datum"] == "2026-07-12" and defaults["ablese_stand"] == 5820.0
+    hass.config_entries.options.async_abort(result["flow_id"])
+
+
+async def test_websocket_saves_and_deletes_the_reading(frontend_env, contract, hass, hass_ws_client):  # noqa: F811
+    from .test_preisverlauf import _call
+
+    client = await hass_ws_client()
+    entry, _ = await _setup(contract)
+    ok = await _call(client, "jahresablesung_save", entry_id=entry.entry_id, datum="2026-07-01", stand=5000)
+    assert ok["success"] and entry.data["jahresablesungen"][0]["datum"] == "2026-07-01"
+    bad = await _call(client, "jahresablesung_save", entry_id=entry.entry_id, datum="2099-01-01", stand=5000)
+    assert not bad["success"] and bad["error"]["code"] == "invalid_date"
+    ok = await _call(client, "jahresablesung_save", entry_id=entry.entry_id)
+    assert ok["success"] and "jahresablesungen" not in entry.data

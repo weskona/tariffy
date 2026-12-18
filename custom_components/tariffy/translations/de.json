@@ -968,13 +968,24 @@
           "next_kundennummer": "Kundennummer (neu)",
           "next_grundpreis": "Grundpreis neu (€/Monat)"
         }
+      },
+      "jahresablesung": {
+        "title": "Jahresablesung",
+        "description": "Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Ablesetag und den Zählerstand ein, den Du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.",
+        "data": {
+          "ablese_datum": "Ablesetag",
+          "ablese_stand": "Zählerstand (kWh)"
+        },
+        "data_description": {
+          "ablese_datum": "Der Tag, an dem Du den Zähler abgelesen hast (nicht in der Zukunft, im Abrechnungsjahr).",
+          "ablese_stand": "Vom Sensor vorausgefüllt, bitte mit dem Zähler vergleichen."
+        }
       }
     },
     "error": {
-      "invalid_number": "Keine gültige Zahl. Bitte Punkt oder Komma als Dezimaltrennzeichen verwenden (z.B. 11.2 oder 11,2)."
-    },
-    "abort": {
-      "no_next_feed_in": "Eine Einspeisung läuft über die ganze Festschreibung durch; einen Folgevertrag gibt es dort nicht."
+      "invalid_number": "Keine gültige Zahl. Bitte Punkt oder Komma als Dezimaltrennzeichen verwenden (z.B. 11.2 oder 11,2).",
+      "invalid_date": "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.",
+      "invalid_stand": "Der Zählerstand ist kleiner als der Stand am Jahresanfang oder höher, als die Anlage einspeisen kann."
     }
   },
   "selector": {

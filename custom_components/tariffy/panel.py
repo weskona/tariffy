@@ -114,6 +114,9 @@ FEED_IN_FELDER = (
     "abrechnungsjahr_von",
     "abrechnungsjahr_bis",
     "abrechnungsjahr_tage",
+    "ablesung_faellig",
+    "jahresablesung",
+    "einspeisung_zaehlerstand",
     "uebertrag",
 )
 
@@ -597,6 +600,38 @@ async def ws_abschlag_verlauf_save(hass: HomeAssistant, connection, msg: dict[st
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "tariffy/jahresablesung_save",
+        vol.Required("entry_id"): str,
+        vol.Optional("datum"): vol.Any(None, str),
+        vol.Optional("stand"): vol.Any(None, int, float),
+    }
+)
+@websocket_api.async_response
+async def ws_jahresablesung_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Traegt die Jahresablesung einer Einspeisung ein (Tag und Zaehlerstand in kWh); ohne Tag wird die letzte geloescht."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    datum = None
+    if msg.get("datum"):
+        try:
+            datum = date.fromisoformat(str(msg["datum"])[:10])
+        except ValueError:
+            connection.send_error(msg["id"], "invalid_date", "invalid_date")
+            return
+    stand = float(msg["stand"]) if msg.get("stand") is not None else None
+    code = await entry.runtime_data.async_jahresablesung_setzen(datum, stand)
+    if code:
+        connection.send_error(msg["id"], code, code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "tariffy/preisverlauf_save",
         vol.Required("entry_id"): str,
         vol.Required("values"): HISTORY_VALUES,
@@ -962,6 +997,7 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_abschlag_verlauf_save)
             websocket_api.async_register_command(hass, ws_abschlag_geplant_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_save)
+            websocket_api.async_register_command(hass, ws_jahresablesung_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)

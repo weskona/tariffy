@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import calendar
+import math
 import logging
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
@@ -55,6 +56,8 @@ from .const import (
     CONF_EINSPEISE_START_WERT,
     CONF_EINSPEISEVERGUETUNG,
     CONF_EINSPEISUNG_AB,
+    CONF_JAHRESABLESUNGEN,
+    ABLESUNGEN_MAX,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
     CONF_ERINNERUNG_TEXT,
@@ -2771,12 +2774,69 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return 0.0
         return round(_abschlag_bisher_gezahlt(abschlag, einspeisung.monate(von, bis), von, data), 2)
 
+    async def _start_paar(
+        self, sensor: str, effs: list[dict[str, Any]], i: int
+    ) -> tuple[float | None, float | None]:
+        """(Summe, Stand) des Zaehlers am Anfang des Abrechnungsjahres `i`. Nach einer Jahresablesung beginnt das Jahr
+        beim abgelesenen Stand (in der Summe des Zaehlers ausgedrueckt)."""
+        if i > 0 and effs[i - 1]["ablesung"]:
+            s0, t0 = await self._start_paar(sensor, effs, i - 1)
+            if s0 is None or t0 is None:
+                return None, None
+            stand = effs[i - 1]["ablesung"][1] / await _einheit_faktor(self.hass, sensor)
+            return s0 + (stand - t0), stand
+        return await _get_historic_value(self.hass, sensor, effs[i]["von"])
+
+    def _ablese_betroffen(self, effs: list[dict[str, Any]], i: int) -> bool:
+        return effs[i]["ablesung"] is not None or (i > 0 and effs[i - 1]["ablesung"] is not None)
+
+    async def _einspeisung_ablese_menge(
+        self, sensor: str, effs: list[dict[str, Any]], i: int, offen: bool
+    ) -> float | None:
+        """Eingespeiste kWh eines Abrechnungsjahres, das mit einer Jahresablesung beginnt oder endet."""
+        p = effs[i]
+        s0, t0 = await self._start_paar(sensor, effs, i)
+        if s0 is None or t0 is None:
+            return None
+        faktor = await _einheit_faktor(self.hass, sensor)
+        if p["ablesung"]:
+            return max(0.0, (p["ablesung"][1] / faktor - t0) * faktor)
+        if offen:
+            s1, t1 = await _get_latest_sum(self.hass, sensor)
+        else:
+            s1, t1 = await _get_historic_value(self.hass, sensor, p["bis"] + timedelta(days=1))
+        if s1 is None:
+            return None
+        return _pick_verbrauch_delta(s1, s0, t1, t0, faktor)
+
+    async def _einspeisung_menge_jahr(
+        self, data: dict[str, Any], beginn: date, effs: list[dict[str, Any]], i: int, heute: date, offen: bool
+    ) -> tuple[float | None, bool]:
+        """Eingespeiste kWh eines Abrechnungsjahres und ob der Wert unplausibel war (dann None)."""
+        sensor = data.get(CONF_EINSPEISE_SENSOR)
+        if not sensor:
+            return None, False
+        p = effs[i]
+        if self._ablese_betroffen(effs, i):
+            wert = await self._einspeisung_ablese_menge(sensor, effs, i, offen)
+            bis = heute if offen else p["bis"]
+            if wert is not None and not einspeisung.plausibel(wert, data, einspeisung.tage(p["von"], bis)):
+                return None, True
+            return wert, False
+        if offen:
+            return await self._einspeisung_bisher(data, beginn, p["von"], heute)
+        roh = await self._einspeisung_zwischen(sensor, p["von"], p["bis"] + timedelta(days=1))
+        if roh is not None and not einspeisung.plausibel(roh, data, einspeisung.tage(p["von"], p["bis"])):
+            return None, True
+        return roh, False
+
     async def _einspeisung_jahreswechsel(
         self, data: dict[str, Any], beginn: date | None, ende: date | None, heute: date, satz: float | None
     ) -> dict[str, Any]:
         """Schliesst fertige Abrechnungsjahre ab: sie kommen (einmal) in die Historie, mit dem Saldo als Uebertrag
         ins neue Jahr, wenn gewuenscht. Holt versaeumte Jahre nach (Home Assistant war offline) und legt nie ein
-        Jahr zweimal an. Gibt die (neuen) Vertragsdaten zurueck."""
+        Jahr zweimal an. Eine Jahresablesung, die erst nach dem Abschluss eingetragen wird, korrigiert den
+        gebuchten Eintrag (gleicher Schluessel, andere Grenzen). Gibt die (neuen) Vertragsdaten zurueck."""
         modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
         # Jahre vor dem ersten Lauf werden nicht nachgebucht (ein alter Vertrag bekommt keine erfundenen Jahre)
         ab = _parse_date(data.get(CONF_EINSPEISUNG_AB))
@@ -2786,23 +2846,40 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self.entry, data={**self.entry.data, CONF_EINSPEISUNG_AB: heute.isoformat()}
             )
             data = dict(self.entry.data)
-        faellig = [(von, bis) for von, bis in einspeisung.abzuschliessen(beginn, ende, heute, modus) if bis >= ab]
+        effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+        aktuell = einspeisung.aktuelle_effektiv(effs, heute)
+        faellig = [i for i, p in enumerate(effs) if aktuell is not None and i < aktuell and p["bis"] >= ab]
         historie = list(data.get(CONF_HISTORIE) or [])
-        gebucht = {str(e.get("feed_in_jahr")) for e in historie if isinstance(e, dict) and e.get("feed_in_jahr")}
-        neu = [(von, bis) for von, bis in faellig if von.isoformat() not in gebucht]
+        index = {
+            str(e.get("feed_in_jahr")): n for n, e in enumerate(historie) if isinstance(e, dict) and e.get("feed_in_jahr")
+        }
+        neu = []
+        for i in faellig:
+            p = effs[i]
+            n = index.get(p["key"].isoformat())
+            if n is None or historie[n].get("beginn") != p["von"].isoformat() or historie[n].get("ende") != p["bis"].isoformat():
+                neu.append(i)
         if not neu:
             return data
         einmal = list(data.get(CONF_EINMALPOSTEN) or [])
         messstelle_tag = einspeisung.messstelle_aus(data)
-        sensor = data.get(CONF_EINSPEISE_SENSOR)
         englisch = str(getattr(self.hass.config, "language", "") or "").lower().startswith("en")
-        for von, bis in neu:
-            roh = (
-                await self._einspeisung_zwischen(sensor, von, bis + timedelta(days=1))
-                if sensor
-                else None
-            )
-            eingespeist = roh if (roh is not None and einspeisung.plausibel(roh, data, einspeisung.tage(von, bis))) else None
+        for i in neu:
+            p = effs[i]
+            von, bis = p["von"], p["bis"]
+            alt = index.get(p["key"].isoformat())
+            if alt is not None:  # Korrektur: der alte Uebertrag ins Folgejahr entfaellt
+                try:
+                    alt_ende = date.fromisoformat(str(historie[alt].get("ende")))
+                except ValueError:
+                    alt_ende = None
+                if alt_ende is not None:
+                    einmal = [
+                        e for e in einmal
+                        if not (isinstance(e, dict) and e.get(UEBERTRAG_KENNZEICHEN)
+                                and str(e.get("datum"))[:10] == (alt_ende + timedelta(days=1)).isoformat())
+                    ]
+            eingespeist, _ = await self._einspeisung_menge_jahr(data, beginn, effs, i, heute, False)
             tage_n = einspeisung.tage(von, bis)
             ausgezahlt = self._einspeisung_ausgezahlt(data, von, bis)
             uebertrag = _uebertrag_summe({CONF_EINMALPOSTEN: einmal}, von, bis)
@@ -2822,9 +2899,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "saldo": werte["saldo"],
                 "abgeschlossen": heute.isoformat(),
                 "automatisch": True,
-                "feed_in_jahr": von.isoformat(),
+                "feed_in_jahr": p["key"].isoformat(),
             }
-            historie.append(eintrag)
+            if p["ablesung"]:
+                eintrag["ablesung_datum"] = p["ablesung"][0].isoformat()
+                eintrag["ablesung_stand"] = round(p["ablesung"][1], 2)
+            if alt is not None:
+                historie[alt] = eintrag
+            else:
+                index[p["key"].isoformat()] = len(historie)
+                historie.append(eintrag)
             saldo = werte["saldo"]
             if data.get(CONF_SALDO_UEBERNEHMEN) and saldo is not None and abs(saldo) >= 0.005:
                 einmal.append(
@@ -2841,6 +2925,65 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.hass.config_entries.async_update_entry(self.entry, data=neue_daten)
         return dict(self.entry.data)
 
+    @staticmethod
+    def _letzte_ablesung(data: dict[str, Any], heute: date) -> dict[str, Any] | None:
+        gueltig = [(d, jahr, s) for jahr, (d, s) in einspeisung.ablesungen(data).items() if d <= heute]
+        if not gueltig:
+            return None
+        d, jahr, s = max(gueltig)
+        return {"jahr": jahr.isoformat(), "datum": d.isoformat(), "stand": round(s, 2)}
+
+    async def _einspeisung_zaehlerstand(self, sensor_id: str | None) -> float | None:
+        """Der aktuelle Stand des Einspeisezaehlers in kWh (nur ein gueltiger Wert), zum Vorfuellen der Jahresablesung."""
+        if not sensor_id:
+            return None
+        state = self.hass.states.get(sensor_id)
+        wert = einspeisung.zahl(state.state) if state is not None else None
+        if wert is None or wert < 0:
+            return None
+        return round(wert * await _einheit_faktor(self.hass, sensor_id), 2)
+
+    async def async_jahresablesung_setzen(self, datum: date | None, stand: float | None) -> str | None:
+        """Traegt die Jahresablesung ein (Tag und Zaehlerstand in kWh) oder loescht die letzte (`datum` None). Gibt
+        None bei Erfolg zurueck, sonst den Fehlercode (invalid_date, invalid_stand, not_available)."""
+        data = dict(self.entry.data)
+        if data.get(CONF_SPARTE) != SPARTE_FEED_IN:
+            return "not_available"
+        heute = dt_util.now().date()
+        beginn = _parse_date(data.get(CONF_BEGINN))
+        ende = _parse_date(data.get(CONF_ENDE))
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        liste = [dict(e) for e in (data.get(CONF_JAHRESABLESUNGEN) or []) if isinstance(e, dict)]
+        if datum is None:
+            letzte = self._letzte_ablesung(data, heute)
+            if letzte is None:
+                return "invalid_date"
+            liste = [e for e in liste if str(e.get("jahr")) != letzte["jahr"]]
+        else:
+            if stand is None or not math.isfinite(stand) or stand < 0 or datum > heute or beginn is None:
+                return "invalid_stand" if datum <= heute else "invalid_date"
+            effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+            i = next((n for n, p in enumerate(effs) if p["von"] <= datum <= p["nominal_bis"]), None)
+            if i is None:
+                return "invalid_date"
+            sensor = data.get(CONF_EINSPEISE_SENSOR)
+            if sensor:
+                # der Stand darf nicht unter dem Stand am Jahresanfang liegen und nicht mehr sein, als die Anlage schafft
+                _s0, t0 = await self._start_paar(sensor, effs, i)
+                faktor = await _einheit_faktor(self.hass, sensor)
+                if t0 is not None:
+                    menge = (stand / faktor - t0) * faktor
+                    if menge < 0 or not einspeisung.plausibel(menge, data, einspeisung.tage(effs[i]["von"], datum)):
+                        return "invalid_stand"
+            key = effs[i]["key"].isoformat()
+            liste = [e for e in liste if str(e.get("jahr")) != key]
+            liste.append({"jahr": key, "datum": datum.isoformat(), "stand": round(float(stand), 2)})
+        neu = {**self.entry.data, CONF_JAHRESABLESUNGEN: liste[-ABLESUNGEN_MAX:]}
+        if not liste:
+            neu.pop(CONF_JAHRESABLESUNGEN, None)
+        self.hass.config_entries.async_update_entry(self.entry, data=neu)
+        return None
+
     async def _update_einspeisung(self, data: dict[str, Any], heute: date) -> dict[str, Any]:
         """Alle Werte eines Einspeisevertrags (Sparte feed_in), siehe einspeisung.py."""
         beginn = _parse_date(data.get(CONF_BEGINN))
@@ -2848,7 +2991,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
         satz, quelle, ersatz = self._einspeisung_satz(data)
         data = await self._einspeisung_jahreswechsel(data, beginn, ende, heute, satz)
-        periode = einspeisung.aktuelle_periode(beginn, ende, heute, modus)
+        effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+        i_aktuell = einspeisung.aktuelle_effektiv(effs, heute)
+        periode = (effs[i_aktuell]["von"], effs[i_aktuell]["bis"]) if i_aktuell is not None else None
         messstelle_tag = einspeisung.messstelle_aus(data)
         ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG))
         abschlag = None if ohne_abschlag else _f(data.get(CONF_ABSCHLAG))
@@ -2860,7 +3005,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             bis_heute = min(max(heute, von), bis)
             tage_vergangen = einspeisung.tage(von, bis_heute) if heute >= von else 0
             tage_gesamt = einspeisung.tage(von, bis)
-            bisher, unplausibel = await self._einspeisung_bisher(data, beginn, von, heute)
+            bisher, unplausibel = await self._einspeisung_menge_jahr(
+                data, beginn, effs, i_aktuell, heute, effs[i_aktuell]["ablesung"] is None
+            )
             anteil = None
             if bisher is not None and data.get(CONF_EINSPEISE_SENSOR) and heute <= bis:
                 anteil = await self._einspeisung_vorjahr_anteil(data[CONF_EINSPEISE_SENSOR], beginn, von, heute)
@@ -2949,6 +3096,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             CONF_ABSCHLAG: abschlag,
             CONF_SALDO_UEBERNEHMEN: bool(data.get(CONF_SALDO_UEBERNEHMEN)),
             **werte,
+            "ablesung_faellig": bool(i_aktuell is not None and einspeisung.ablesung_faellig(effs[i_aktuell], heute)),
+            "jahresablesung": self._letzte_ablesung(data, heute),
+            "einspeisung_zaehlerstand": await self._einspeisung_zaehlerstand(data.get(CONF_EINSPEISE_SENSOR)),
             # die Einnahmen zaehlen nicht in die Kosten der anderen Vertraege
             "kosten_bisher": None,
             "guthaben_bisher": werte.get("einspeisung_saldo"),

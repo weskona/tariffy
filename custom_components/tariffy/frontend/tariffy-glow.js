@@ -690,6 +690,18 @@ const EN = {
   "Dynamischer Tarif": "Dynamic tariff",
   "Börsenpreis als Sensor": "Exchange price as a sensor",
   "Einspeisung": "Feed-in",
+  "Tag der Ablesung": "Reading day",
+  "Zählerstand (kWh)": "Meter reading (kWh)",
+  "Der Zählerstand kommt vom Sensor, bitte mit dem Zähler vergleichen.": "The meter reading comes from the sensor, please compare it with the meter.",
+  "Der Tag darf nicht in der Zukunft liegen.": "The day must not be in the future.",
+  "Jahresablesung eintragen": "Enter annual reading",
+  "Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Tag der Ablesung und den Zählerstand ein, den du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.": "The grid operator settles up to the reported meter reading. Enter the day of the reading and the meter value you reported. Whatever is fed in after that until the end of the year counts in the next billing year.",
+  "Jahresablesung fällig: Zählerstand und Datum eintragen.": "Annual reading due: enter the meter value and the date.",
+  "Jahresablesung ändern": "Change annual reading",
+  "Letzte Jahresablesung": "Last annual reading",
+  "Jahresablesung": "Annual reading",
+  "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.": "The day is in the future or in no billing year of the contract.",
+  "Der Zählerstand ist kleiner als der Stand am Jahresanfang oder höher, als die Anlage einspeisen kann.": "The reading is lower than the value at the start of the year or higher than the plant can feed in.",
   "Ökostrom": "Green electricity",
   "Satz fehlt": "Rate missing",
   "Zähler prüfen": "Check meter",
@@ -3409,6 +3421,21 @@ class TariffyGlow extends HTMLElement {
   // ---------- Einmalposten, gezahlte Abschläge, Außenzähler (nur Admins) ----------
   _spec(name, kind, label, extra = {}) { return { name, kind, label, required: false, min: null, domains: [], custom: false, options: [], initial: "", ...extra }; }
 
+  // Einspeisung: die Jahresablesung des Netzbetreibers (Tag und gemeldeter Zählerstand in kWh)
+  _openAblesung(c) {
+    this._closeFlow(false);
+    const abl = c.jahresablesung;
+    const live = isNum(c.einspeisung_zaehlerstand) ? c.einspeisung_zaehlerstand : null;
+    this._dlg = {
+      mode: "ablesung", stage: "form", id: c.entry_id, name: c.title, contract: c, index: abl ? 0 : null, flowId: null, localize: () => "", asking: null,
+      fields: [this._spec("datum", "date", T("Tag der Ablesung"), { required: true }), this._spec("stand", "number", T("Zählerstand (kWh)"), { required: true, min: 0 })],
+      values: { datum: abl ? abl.datum : this._todayIso(), stand: abl ? String(abl.stand) : live !== null ? String(live) : "" },
+      note: !abl && live !== null ? T("Der Zählerstand kommt vom Sensor, bitte mit dem Zähler vergleichen.") : null,
+      fieldErrors: {}, message: null,
+    };
+    this._renderDialog();
+  }
+
   _openOnce(c, index) {
     this._closeFlow(false);
     const item = index === null ? {} : (c.einmalposten || [])[index] || {};
@@ -3543,6 +3570,10 @@ class TariffyGlow extends HTMLElement {
       const texts = { invalid_dates: "Der Tag muss in der Zukunft und vor dem Vertragsende liegen.", invalid_abschlag: "Trage einen Betrag über null ein.", not_available: "Dieser Vertrag hat keine Abschläge." };
       if (texts[code]) return T(texts[code]);
     }
+    if (dlg.mode === "ablesung") {
+      const texts = { invalid_date: "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.", invalid_stand: "Der Zählerstand ist kleiner als der Stand am Jahresanfang oder höher, als die Anlage einspeisen kann." };
+      if (texts[code]) return T(texts[code]);
+    }
     if (dlg.mode === "pv") {
       const texts = { invalid_dates: "Das Datum ist ungültig.", invalid_preis: "Trage mindestens einen Preis ein (ein Arbeitspreis muss über null liegen).", duplicate_date: "Für diesen Tag gibt es schon einen Eintrag.", too_many: "Zu viele Einträge (höchstens 40).", not_available: "Für diesen Vertrag gibt es keinen Preisverlauf." };
       if (texts[code]) return T(texts[code]);
@@ -3590,6 +3621,14 @@ class TariffyGlow extends HTMLElement {
       if (!Object.keys(values).some((n) => n !== "ab")) { dlg.message = this._sideError({ code: "invalid_preis" }, dlg); this._renderDialog(); return; }
       return this._callSide(dlg, { type: "tariffy/preisverlauf_save", entry_id: dlg.id, values, ...(dlg.index === null ? {} : { index: dlg.index }) });
     }
+    if (dlg.mode === "ablesung") {
+      const { values, errors } = this._collectFlow(dlg);
+      dlg.fieldErrors = errors;
+      dlg.message = null;
+      if (Object.keys(errors).length) { this._renderDialog(); return; }
+      if (values.datum > this._todayIso()) { dlg.fieldErrors = { datum: T("Der Tag darf nicht in der Zukunft liegen.") }; this._renderDialog(); return; }
+      return this._callSide(dlg, { type: "tariffy/jahresablesung_save", entry_id: dlg.id, datum: values.datum, stand: Number(values.stand) });
+    }
     if (dlg.mode === "term") {
       const { values, errors } = this._collectFlow(dlg);
       dlg.fieldErrors = errors;
@@ -3611,6 +3650,7 @@ class TariffyGlow extends HTMLElement {
   _deleteSide() {
     const dlg = this._dlg;
     if (dlg.mode === "pv") return this._callSide(dlg, { type: "tariffy/preisverlauf_delete", entry_id: dlg.id, index: dlg.index });
+    if (dlg.mode === "ablesung") return this._callSide(dlg, { type: "tariffy/jahresablesung_save", entry_id: dlg.id });
     if (dlg.mode === "term") return this._callSide(dlg, { type: "tariffy/history_delete", entry_id: dlg.values.entry_id, index: dlg.index });
     const kind = dlg.mode === "once" ? "einmal" : "aussen";
     return this._callSide(dlg, { type: `tariffy/${kind}_delete`, entry_id: dlg.id, index: dlg.index });
@@ -3626,10 +3666,12 @@ class TariffyGlow extends HTMLElement {
     const title = dlg.mode === "once" ? T(dlg.index === null ? "Einmalposten hinzufügen" : "Posten bearbeiten")
       : dlg.mode === "aussen" ? T(dlg.index === null ? "Außenzähler hinzufügen" : "Außenzähler bearbeiten")
       : dlg.mode === "plan" ? T("Geplante Änderung")
+      : dlg.mode === "ablesung" ? T("Jahresablesung eintragen")
       : dlg.mode === "pv" ? T(dlg.index === null ? "Preis ab Datum eintragen" : "Eintrag bearbeiten")
       : dlg.mode === "term" ? T(dlg.index === null ? "Alten Vertrag hinzufügen" : "Laufzeit bearbeiten") : T(flat ? "Gezahlte Beträge" : "Gezahlte Abschläge");
     const hint = dlg.mode === "once" ? T("Ein positiver Betrag ist eine Gutschrift (z. B. Wechselbonus), ein negativer eine Rechnung (z. B. Honorar für den Makler). Er zählt ab seinem Datum im Saldo und in den Gesamtkosten.")
       : dlg.mode === "aussen" ? T("Wasser, das nicht in die Kanalisation fließt (Garten, Pool, Bewässerung). Sein Verbrauch ist im Hauptzähler enthalten und wird ohne Abwasser berechnet.")
+      : dlg.mode === "ablesung" ? T("Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Tag der Ablesung und den Zählerstand ein, den du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.")
       : dlg.mode === "pv" ? T("Trage den Tag ein, ab dem der neue Preis gilt (auch in der Zukunft), und nur die Preise, die sich ändern: Leere Felder bleiben unverändert. Liegt der Tag in der Vergangenheit, rechnen die Kosten bisher ab diesem Tag mit dem neuen Preis. Vor dem ersten Eintrag gilt der Preis des Vertrags: Trage den früheren Preis darum ab Vertragsbeginn mit ein.")
       : dlg.mode === "plan" ? T("Der Preis des Vertrags ändert sich an einem Tag in der Zukunft (zum Beispiel eine vom Anbieter angekündigte Preiserhöhung). Trage den Tag und den neuen Betrag je Zahlung ein: Tariffy übernimmt ihn an diesem Tag von selbst. Bis dahin ändert sich nichts. Die Zahlungen davor behalten den alten Betrag.")
       : dlg.mode === "term" ? T("Trage die Laufzeit eines früheren Vertrags ein. Lass die grau hinterlegten Felder leer, dann werden sie automatisch berechnet (der Verbrauch aus den Statistiken des Zählers, der Rest daraus und aus deinen Preisen). In jedes Feld kannst du auch selbst einen Wert eintragen.")
@@ -3639,7 +3681,7 @@ class TariffyGlow extends HTMLElement {
       body += dlg.months.length
         ? `<div class="instal-grid"><div class="instal-head"><span>${esc(T(dlg.interval === 1 ? "Monat" : "Zahlung"))}</span><span>${esc(T(dlg.interval === 1 ? (flat ? "Betrag (€)" : "Abschlag (€)") : "Betrag je Zahlung (€)"))}</span></div>${dlg.months.map((m, i) => `<label class="instal-row${m.future ? " instal-future" : ""}"><span>${esc(m.label)}</span><span class="fld"><input type="text" inputmode="decimal" autocomplete="off" data-mi="${i}" aria-label="${esc(m.label)}"${m.future || busy ? " disabled" : ""}></span></label>`).join("")}</div>`
         : `<p class="hint">${esc(T("Der Vertrag braucht einen Beginn, bevor sich die Abschläge nach Monaten eintragen lassen."))}</p>`;
-    } else body += `<div class="fields">${dlg.fields.map((f) => this._fieldMarkup(dlg, f)).join("")}</div>`;
+    } else body += `<div class="fields">${dlg.fields.map((f) => this._fieldMarkup(dlg, f)).join("")}</div>${dlg.note ? `<p class="hint">${esc(dlg.note)}</p>` : ""}`;
     if (dlg.mode === "term") {
       const grid = (dlg.months || []).length
         ? `<div class="instal-grid"><div class="instal-head"><span>${esc(T(dlg.interval === 1 ? "Monat" : "Zahlung"))}</span><span>${esc(T("Betrag je Zahlung (€)"))}</span></div>${dlg.months.map((m, i) => `<label class="instal-row"><span>${esc(m.label)}</span><span class="fld"><input type="text" inputmode="decimal" autocomplete="off" data-mi="${i}" aria-label="${esc(m.label)}"${busy ? " disabled" : ""}></span></label>`).join("")}</div>`
@@ -3649,11 +3691,11 @@ class TariffyGlow extends HTMLElement {
     if (dlg.message) body += `<div class="err" role="alert">${esc(dlg.message)}</div>`;
     let buttons;
     if (dlg.asking === "delete") {
-      buttons = `<div class="ask"><span>${esc(T(dlg.mode === "pv" ? "Diesen Eintrag löschen?" : dlg.mode === "once" ? "Diesen Posten löschen?" : dlg.mode === "term" ? "Diese Laufzeit aus der Historie löschen?" : "Diesen Außenzähler löschen?"))}</span>${btn("yes-delete-item", T("Ja, löschen"), "red")}${btn("cancel-ask", T("Abbrechen"))}</div>`;
+      buttons = `<div class="ask"><span>${esc(T(dlg.mode === "pv" || dlg.mode === "ablesung" ? "Diesen Eintrag löschen?" : dlg.mode === "once" ? "Diesen Posten löschen?" : dlg.mode === "term" ? "Diese Laufzeit aus der Historie löschen?" : "Diesen Außenzähler löschen?"))}</span>${btn("yes-delete-item", T("Ja, löschen"), "red")}${btn("cancel-ask", T("Abbrechen"))}</div>`;
     } else {
       buttons = btn("submit", T(busy ? "Wird gespeichert …" : "Speichern"), "go", busy || (dlg.mode === "instal" && !dlg.months.some((x) => !x.future)) ? " disabled" : "") + btn("close", T("Abbrechen"));
       if (dlg.mode === "plan" && dlg.planned) buttons += btn("plan-remove", T("Plan entfernen"), "red");
-      if (dlg.mode !== "instal" && dlg.index !== null) buttons += btn("ask-delete", T(dlg.mode === "pv" ? "Eintrag löschen" : dlg.mode === "once" ? "Posten löschen" : dlg.mode === "term" ? "Laufzeit löschen" : "Zähler löschen"), "red");
+      if (dlg.mode !== "instal" && dlg.index !== null) buttons += btn("ask-delete", T(dlg.mode === "pv" || dlg.mode === "ablesung" ? "Eintrag löschen" : dlg.mode === "once" ? "Posten löschen" : dlg.mode === "term" ? "Laufzeit löschen" : "Zähler löschen"), "red");
     }
     body += `<div class="acts">${buttons}</div>`;
     const el = this._dlgEl || (this._dlgEl = document.createElement("div"));
@@ -3791,7 +3833,7 @@ class TariffyGlow extends HTMLElement {
     if (dlg.mode === "pick") { this._renderPick(); return; }
     if (dlg.mode === "wizard") { this._renderWizard(); return; }
     if (dlg.mode === "editpage") { this._renderEditPage(); return; }
-    if (dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv") { this._renderSideDialog(); return; }
+    if (dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" || dlg.mode === "ablesung") { this._renderSideDialog(); return; }
     tokens = [];
     const busy = dlg.stage === "saving";
     const title = dlg.mode === "renew" ? T(dlg.kredit ? "Anschlussfinanzierung" : "Vertrag verlängern")
@@ -3904,7 +3946,7 @@ class TariffyGlow extends HTMLElement {
     }
     const actions = {
       "yes-delete-item": () => this._deleteSide(),
-      submit: () => (dlg.mode === "renew" ? this._saveRenew() : dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" ? this._saveSide() : this._submitFlow(false)),
+      submit: () => (dlg.mode === "renew" ? this._saveRenew() : dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" || dlg.mode === "ablesung" ? this._saveSide() : this._submitFlow(false)),
       "plan-remove": () => this._callSide(dlg, { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id }),
       close: () => this._closeFlow(),
       "ed-save": () => this._edSubmit(),
@@ -4006,8 +4048,9 @@ class TariffyGlow extends HTMLElement {
 
   _act(act, id, ds = {}, el = null) {
     const bk = this._bk;
-    if (["flow-edit", "flow-next", "renew", "once-add", "once-edit", "aussen-add", "aussen-edit", "instal-edit", "plan-edit", "pv-add", "pv-edit"].includes(act) && this._dlg && this._dlg.mode === "detail") this._returnTo = this._dlg.id;
+    if (["flow-edit", "flow-next", "renew", "abl-edit", "once-add", "once-edit", "aussen-add", "aussen-edit", "instal-edit", "plan-edit", "pv-add", "pv-edit"].includes(act) && this._dlg && this._dlg.mode === "detail") this._returnTo = this._dlg.id;
     if (act === "flow-create") { this._openCreate(); return; }
+    if (act === "abl-edit") { const c = this._byId(id); if (c) this._openAblesung(c); return; }
     if (act === "once-add" || act === "once-edit") { const c = this._byId(id); if (c) this._openOnce(c, act === "once-add" ? null : Number(ds.idx)); return; }
     if (act === "aussen-add" || act === "aussen-edit") { const c = this._byId(id); if (c) this._openAussen(c, act === "aussen-add" ? null : Number(ds.idx)); return; }
     if (act === "term-add") { this._openTerm(null, null); return; }
@@ -5107,8 +5150,12 @@ class TariffyGlow extends HTMLElement {
     const years = (c.historie || []).filter((x) => x && x.feed_in_jahr).slice().reverse();
     const hist = years.map((x) => this._kv(`${esc(this._feedInYear(x))}${x.automatisch ? `<span class="t2">${esc(T("automatisch abgeschlossen"))}</span>` : ""}<span class="t2">${isNum(x.eingespeist) ? `${this._num(x.eingespeist, 0)} kWh` : "–"}</span>`, sgn(x.saldo) || "–")).join("");
     const tile = (label, html) => (html ? `<div class="mini"><span class="lbl">${label}</span>${html}</div>` : "");
+    const abl = c.jahresablesung;
+    const due = c.ablesung_faellig ? `<div class="hint2" style="color:var(--orange)">${esc(T("Jahresablesung fällig: Zählerstand und Datum eintragen."))}</div>` : "";
+    const ablBtn = this._isAdmin ? `<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="abl-edit" data-id="${esc(c.entry_id)}">${esc(abl ? T("Jahresablesung ändern") : `+ ${T("Jahresablesung eintragen")}`)}</button></div>` : "";
+    const ablesung = abl || due || this._isAdmin ? `${abl ? this._kv(`${esc(T("Letzte Jahresablesung"))}<span class="t2">${esc(this._date(abl.datum))}</span>`, `${this._num(abl.stand, 0)} kWh`) : ""}${due}${ablBtn}` : "";
     const hint = this._feedInHint(c);
-    return `<div class="cols">${tile(T("Vertrag"), this._termRows(c))}${tile(T("Abrechnung"), abrechnung)}${tile(T("Prognose zum Jahresende"), prognose)}${tile(T("Frühere Abrechnungsjahre"), hist)}${this._onceTile(c)}</div>
+    return `<div class="cols">${tile(T("Vertrag"), this._termRows(c))}${tile(T("Abrechnung"), abrechnung)}${tile(T("Prognose zum Jahresende"), prognose)}${tile(T("Jahresablesung"), ablesung)}${tile(T("Frühere Abrechnungsjahre"), hist)}${this._onceTile(c)}</div>
       <div class="hint2">${esc(T("Plus bedeutet: du bekommst Geld, minus: du musst zahlen. Der Vertrag läuft weiter, jedes Abrechnungsjahr wird automatisch abgeschlossen."))}</div>
       ${hint ? `<div class="hint" style="color:var(--orange)">${esc(hint)}</div>` : ""}`;
   }

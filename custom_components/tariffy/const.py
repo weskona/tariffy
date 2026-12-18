@@ -178,6 +178,9 @@ VERGUETUNG_MAX = 1.0
 CONF_VERGUETUNG_LETZTER = "_verguetung_letzter"
 # interner Zustand: ab diesem Tag verfolgt Tariffy die Einspeisung; Jahre davor werden nicht nachgebucht
 CONF_EINSPEISUNG_AB = "_einspeisung_ab"
+# Jahresablesungen der Einspeisung: Liste von {"jahr": Beginn des Abrechnungsjahres, "datum": Ablesetag, "stand": kWh}
+CONF_JAHRESABLESUNGEN = "jahresablesungen"
+ABLESUNGEN_MAX = 50
 STUFE_GRENZE_STANDARD = 10.0
 
 # Einspeiseverguetung (nur Strom)

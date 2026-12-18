@@ -23,6 +23,7 @@ from typing import Any
 from .const import (
     ABRECHNUNG_VERTRAGSJAHR,
     CONF_ANLAGE_KWP,
+    CONF_JAHRESABLESUNGEN,
     CONF_MESSSTELLE_TAG,
     CONF_STUFE_GRENZE_KWP,
     CONF_VERGUETUNG,
@@ -235,3 +236,72 @@ def abrechnung(
 def messstelle_aus(data: dict[str, Any]) -> float | None:
     wert = zahl(data.get(CONF_MESSSTELLE_TAG))
     return wert if wert is not None and wert >= 0 else None
+
+
+# ------------------------------------------------------------------ Jahresablesung
+# Der Netzbetreiber rechnet bis zum gemeldeten Zaehlerstand vom Ablesetag ab (meist im Dezember). Was danach bis zum
+# Jahresende eingespeist wird, gehoert ins naechste Abrechnungsjahr. Ohne Ablesung gilt der Abschluss zum Jahresende.
+
+
+def ablesungen(data: dict[str, Any]) -> dict[date, tuple[date, float]]:
+    """Die gueltigen Jahresablesungen: Beginn des Abrechnungsjahres -> (Ablesetag, Zaehlerstand in kWh)."""
+    ergebnis: dict[date, tuple[date, float]] = {}
+    for eintrag in data.get(CONF_JAHRESABLESUNGEN) or []:
+        if not isinstance(eintrag, dict):
+            continue
+        try:
+            jahr = date.fromisoformat(str(eintrag["jahr"])[:10])
+            datum = date.fromisoformat(str(eintrag["datum"])[:10])
+            stand = float(eintrag["stand"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if math.isfinite(stand):
+            ergebnis[jahr] = (datum, stand)
+    return ergebnis
+
+
+def perioden_effektiv(
+    beginn: date | None,
+    ende: date | None,
+    heute: date,
+    modus: str | None,
+    ablese: dict[date, tuple[date, float]] | None = None,
+) -> list[dict[str, Any]]:
+    """Die Abrechnungsjahre mit ihren Jahresablesungen. Eine Ablesung beendet ihr Jahr am Ablesetag; das naechste Jahr
+    beginnt am Tag danach (die Resttage bis zum Jahresende zaehlen dort). Je Jahr: key (Beginn des nominellen Jahres,
+    die Kennung in der Historie), von, bis, nominal_bis, ablesung ((Tag, Stand) oder None)."""
+    ablese = ablese or {}
+    nominell = perioden(beginn, ende, heute, modus)
+    spaet = heute
+    for von, bis in nominell:
+        if von in ablese and ablese[von][0] <= heute:
+            spaet = max(spaet, bis + timedelta(days=1))
+    if spaet != heute and beginn is not None:
+        nominell = perioden(beginn, ende, spaet, modus)
+    aus: list[dict[str, Any]] = []
+    vorher: dict[str, Any] | None = None
+    for von, bis in nominell:
+        start = vorher["ablesung"][0] + timedelta(days=1) if vorher and vorher["ablesung"] else von
+        ende_p = bis
+        ablesung = None
+        a = ablese.get(von)
+        if a is not None and a[0] <= heute and start <= a[0] <= bis:
+            ende_p, ablesung = a[0], a
+        vorher = {"key": von, "von": start, "bis": ende_p, "nominal_bis": bis, "ablesung": ablesung}
+        aus.append(vorher)
+    return aus
+
+
+def aktuelle_effektiv(perioden_liste: list[dict[str, Any]], heute: date) -> int | None:
+    """Der Index des laufenden Abrechnungsjahres (das letzte nach dem Ende, das erste davor)."""
+    if not perioden_liste:
+        return None
+    for i, p in enumerate(perioden_liste):
+        if p["von"] <= heute <= p["bis"]:
+            return i
+    return len(perioden_liste) - 1 if heute > perioden_liste[-1]["bis"] else 0
+
+
+def ablesung_faellig(periode: dict[str, Any], heute: date) -> bool:
+    """Ab 30 Tage vor dem Ende des Abrechnungsjahres (Kalenderjahr: ab 1. Dezember), solange nichts eingetragen ist."""
+    return periode["ablesung"] is None and 0 <= (periode["nominal_bis"] - heute).days <= 30

@@ -1961,6 +1961,7 @@
       "zahlweise": "monthly"
     },
     {
+      "ablesung_faellig": false,
       "abrechnungsjahr": "kalenderjahr",
       "abrechnungsjahr_bis": "2026-12-31",
       "abrechnungsjahr_tage": 193,
@@ -2007,6 +2008,7 @@
       "einspeisung_methode": "linear",
       "einspeisung_saldo": 414.47,
       "einspeisung_saldo_prognose": 783.83,
+      "einspeisung_zaehlerstand": 6020.0,
       "empfohlener_abschlag": null,
       "ende": "2045-05-31",
       "entry_id": "contract-13",
@@ -2025,6 +2027,7 @@
       "historie": [],
       "ht_nt_jahreskosten": null,
       "icon": null,
+      "jahresablesung": null,
       "jahreskosten": null,
       "jahresverbrauch_ht": null,
       "jahresverbrauch_nt": null,
@@ -6972,6 +6975,39 @@
       "last_step": null,
       "preview": null,
       "step_id": "init",
+      "type": "form"
+    },
+    "contract-13": {
+      "data_schema": [
+        {
+          "default": "2026-07-12",
+          "name": "ablese_datum",
+          "required": true,
+          "selector": {
+            "date": {}
+          }
+        },
+        {
+          "default": 6020.0,
+          "name": "ablese_stand",
+          "required": true,
+          "selector": {
+            "number": {
+              "min": 0.0,
+              "mode": "box",
+              "step": "any",
+              "unit_of_measurement": "kWh"
+            }
+          }
+        }
+      ],
+      "description_placeholders": null,
+      "errors": {},
+      "flow_id": "flow-13",
+      "handler": "contract-13",
+      "last_step": null,
+      "preview": null,
+      "step_id": "jahresablesung",
       "type": "form"
     },
     "contract-2": {

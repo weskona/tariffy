@@ -36,6 +36,16 @@ Die Sparte **Einspeisung** verfolgt die **Einspeisevergütung** deiner Solaranla
 
 Der Satz kann aus einem Sensor kommen (zum Beispiel bei einer Direktvermarktung). Ein ungültiger Wert (nicht verfügbar, unbekannt, leer, keine Zahl, negativ oder über 1 €/kWh) wird verworfen. Dann gilt der **zuletzt gültige Wert**, sonst der **feste Satz**, sonst ist er **unbekannt** (die Werte sind dann leer, nie 0) und die Karte weist darauf hin.
 
+## Jahresablesung
+
+Meist rechnet der Netzbetreiber nicht bis zum 31.12. ab, sondern bis zum **Zählerstand vom Ablesetag** (im Dezember, jedes Jahr ein anderer Tag). Was danach bis zum 31.12. eingespeist wird, gehört ins **nächste** Abrechnungsjahr. Trage deshalb die **Jahresablesung** ein:
+
+1. Im Panel den Vertrag öffnen und unter **Jahresablesung** auf **Jahresablesung eintragen** klicken (oder in Home Assistant am Vertrag auf **Konfigurieren**).
+2. **Tag der Ablesung** (vorgefüllt mit heute) und den gemeldeten **Zählerstand in kWh** eintragen. Der Zählerstand ist mit dem Wert des Einspeise-Sensors vorgefüllt, bitte mit dem Zähler vergleichen.
+3. Das Abrechnungsjahr endet jetzt an diesem Tag (Vergütung und Messstellenbetrieb bis zum Ablesetag), kommt in die Historie, und das neue Jahr beginnt am Tag danach mit dem Ablesestand.
+
+Ab dem 1. Dezember zeigt die Karte **Jahresablesung fällig**, solange nichts eingetragen ist (es gibt keine Benachrichtigung). Ohne Eintrag gilt der automatische Abschluss zum 31.12. Trägst Du die Ablesung erst nach dem Jahreswechsel ein (zum Beispiel im Januar), korrigiert Tariffy das schon abgeschlossene Jahr und den Anfang des neuen Jahres. Der Tag muss im Abrechnungsjahr und darf nicht in der Zukunft liegen; der Zählerstand darf nicht unter dem Stand am Jahresanfang liegen und nicht höher sein, als die Anlage einspeisen kann. Mit demselben Dialog kannst Du den Eintrag ändern oder löschen.
+
 ## Jahreswechsel
 
 Der Vertrag läuft über die ganze Laufzeit **weiter**: Es gibt keinen Folgevertrag und kein Verlängern. Jedes fertige Abrechnungsjahr kommt **automatisch abgeschlossen** in die Historie (auch wenn Home Assistant zum Jahreswechsel aus war). Mit **Saldo übernehmen** wird der Saldo als Übertrag ins neue Jahr gebucht. Jahre vor dem ersten Lauf von Tariffy werden nicht nachgetragen. Das letzte Vertragsjahr kommt wie bei jedem Vertrag beim Archivieren in die Historie.

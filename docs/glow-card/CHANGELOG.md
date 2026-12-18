@@ -6,6 +6,7 @@ Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelo
 
 ### Hinzugefügt
 - **Neue Sparte *Einspeisung*** (Issue 200): Vertrag anlegen und bearbeiten in vier Schritten (Anbieter, Laufzeit, Vergütung, Abrechnung), Detailansicht mit Abrechnung des laufenden Abrechnungsjahrs (eingespeist, Vergütung, Messstellenbetrieb, Saldo; plus = du bekommst Geld, minus = du zahlst), Prognose zum Jahresende und den automatisch abgeschlossenen Jahren in der Historie. Die Einnahmen zählen nicht in die Kosten; unter *Kosten* gibt es dafür einen eigenen Abschnitt. Kein Folgevertrag und keine Verlängerung: Der Vertrag läuft über die ganze Laufzeit weiter.
+- **Jahresablesung:** Im Detaildialog einer Einspeisung gibt es *Jahresablesung eintragen* (Tag der Ablesung, vorgefüllt mit heute, und gemeldeter Zählerstand in kWh, vorgefüllt mit dem Wert des Einspeisezähler-Sensors). Ab 1. Dezember weist ein Hinweis darauf hin, solange nichts eingetragen ist. Eintrag ändern und löschen geht im selben Dialog.
 
 ## [0.34.0]
 

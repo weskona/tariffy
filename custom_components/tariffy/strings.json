@@ -968,13 +968,24 @@
           "next_kundennummer": "Customer number (new)",
           "next_grundpreis": "Base price new (€/month)"
         }
+      },
+      "jahresablesung": {
+        "title": "Annual meter reading",
+        "description": "The grid operator settles up to the meter reading you reported. Enter the reading day and the meter value you reported. Whatever is fed in after that until the end of the year counts in the next billing year.",
+        "data": {
+          "ablese_datum": "Reading day",
+          "ablese_stand": "Meter reading (kWh)"
+        },
+        "data_description": {
+          "ablese_datum": "The day you read the meter (not in the future, within the billing year).",
+          "ablese_stand": "Pre-filled from the sensor, please compare with the meter."
+        }
       }
     },
     "error": {
-      "invalid_number": "Not a valid number. Use a dot or comma as the decimal separator (e.g. 11.2 or 11,2)."
-    },
-    "abort": {
-      "no_next_feed_in": "A feed-in contract runs through the whole fixed period; it has no next contract."
+      "invalid_number": "Not a valid number. Use a dot or comma as the decimal separator (e.g. 11.2 or 11,2).",
+      "invalid_date": "The day is in the future or in no billing year of the contract.",
+      "invalid_stand": "The reading is lower than the value at the start of the year or higher than the plant can feed in."
     }
   },
   "selector": {
