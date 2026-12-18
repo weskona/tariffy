@@ -1007,12 +1007,6 @@
       "anbieter": {
         "name": "Provider"
       },
-      "kundennummer": {
-        "name": "Customer number"
-      },
-      "zaehlernummer": {
-        "name": "Meter number"
-      },
       "tarif": {
         "name": "Tariff"
       },
@@ -1085,9 +1079,6 @@
       "arbeitspreis_nt": {
         "name": "Unit price (low tariff / NT)"
       },
-      "zaehlernummer_nt": {
-        "name": "Meter number (low tariff / NT)"
-      },
       "verbrauch_ht_bisher": {
         "name": "Consumption, high tariff (so far)"
       },
@@ -1113,9 +1104,6 @@
           "accident": "Accident",
           "other": "Other"
         }
-      },
-      "kennzeichen": {
-        "name": "Licence plate"
       },
       "km_start": {
         "name": "Odometer at contract start"

@@ -64,7 +64,7 @@ Schritt 1 und der Kosten-Schritt sind auf [Vertrag: Internet und Mobilfunk](Vert
 ## Was Tariffy anzeigt
 
 - **Im Panel** stehen in den Vertragsdetails die **Art der Versicherung**, der **Kilometerstand bei Beginn**, **Erlaubt pro Jahr** und, soweit eingetragen, die Schadenfreiheitsklassen, die Kaskoversicherung und die Selbstbeteiligungen. Das **Kennzeichen** zeigt das Seitenleisten-Panel **nicht**: Es gilt wie die Kundennummer als persönlich. Im Diagnose-Download ist es geschwärzt.
-- **Als Sensoren** legt Tariffy für eine Versicherung vier Sensoren an: **Art der Versicherung**, **Kennzeichen**, **Kilometerstand bei Vertragsbeginn** und **Erlaubte Kilometer pro Jahr**. Andere Sparten (außer Leasing, das die drei Fahrzeug-Sensoren bekommt) haben diese Sensoren nicht. Beachte: Der Sensor „Kennzeichen“ zeigt den Wert in Home Assistant an.
+- **Als Sensoren** legt Tariffy für eine Versicherung drei Sensoren an: **Art der Versicherung**, **Kilometerstand bei Vertragsbeginn** und **Erlaubte Kilometer pro Jahr**. Andere Sparten (außer Leasing, das die zwei Kilometer-Sensoren bekommt) haben diese Sensoren nicht. Das **Kennzeichen** ist kein Sensor mehr (bis Version 1.35.0-rc.5 gab es einen): Jeder Benutzer von Home Assistant könnte es lesen. Es steht im Panel für Administratoren.
 - **Die Kosten** laufen wie bei jedem Pauschalvertrag: **Kosten bisher** sind die gebuchten Raten. Wird nicht monatlich gezahlt, zählt jede **Abbuchung** am Tag der Zahlung, kein monatlicher Anteil. Die Vertragsdetails zeigen die erste und die **nächste Zahlung**.
 
 > **Gut zu wissen:** Wechselst du beim Bearbeiten die Art von „Auto (Kfz)“ auf etwas anderes, entfallen Kennzeichen, Kilometerstand und Kilometer pro Jahr, und der Kfz-Schritt wird übersprungen.
@@ -94,7 +94,7 @@ Kurz nach dem Beginn zeigt Tariffy also 896,63 € bei den Kosten bisher, nicht 
 
 - **Jahresbeitrag mit Zahlweise „Monatlich“.** Dann zählt Tariffy zwölfmal den Jahresbeitrag. Wähle **Jährlich** (oder rechne den Monatsbetrag aus).
 - **Erste Abbuchung nicht gesetzt.** Bucht der Versicherer nicht am Vertragsbeginn ab, setze **Erste Abbuchung am**, sonst nimmt Tariffy den Vertragsbeginn an.
-- **Kennzeichen im Panel gesucht.** Das Panel zeigt es mit Absicht nicht; es steht im Sensor „Kennzeichen“.
+- **Kennzeichen im Panel gesucht.** Das Panel zeigt es nur Administratoren (Block **Vertrag**); als Sensor gibt es das Kennzeichen nicht.
 - **Kfz-Angaben fehlen.** Der Kfz-Schritt erscheint nur bei der Art **Auto (Kfz)**; ist die Art leer, wird er übersprungen.
 - **Erwartung, dass Kilometer gerechnet werden.** Bei der Versicherung werden die Kilometer nur dokumentiert. Eine Rechnung gegen den Kilometerstand gibt es nur beim [Leasing](Vertrag-Leasing).
 

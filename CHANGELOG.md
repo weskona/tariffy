@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.35.0-rc.6] - 2026-12-17
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Please read: four sensors are removed** (see below); everything else keeps working.
+
+### Removed
+
+- **The sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)* are removed**, and the attributes `kundennummer` and `marktlokation` are gone from the sensors *Unit price* and *Next switch*. The HACS review pointed out that every Home Assistant user could read these identifiers, while the panel and the diagnostics already withhold them from non-administrators. **Entities of earlier versions are deleted from the registry when the contract loads**; automations, templates or dashboards that used them show "entity not found". The values themselves stay in your contracts, in the backup and in the panel (block *Contract*, administrators only); nothing in the figures changes.
+
 ## [1.35.0-rc.5] - 2026-12-17
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the next contract of a car insurance changes; contracts of other categories are untouched.

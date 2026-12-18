@@ -64,7 +64,7 @@ Step 1 and the cost step are described on [Contract: Internet and Mobile](EN-Con
 ## What Tariffy shows
 
 - **In the panel** the contract details show the **Type of insurance**, the **Odometer at start**, **Allowed per year** and, if entered, the no-claims classes, the comprehensive cover and the excess amounts. The side panel does **not** show the **licence plate**: like the customer number it counts as personal. In the diagnostics download it is blacked out.
-- **As sensors** Tariffy creates four sensors for an insurance: **Type of insurance**, **Licence plate**, **Odometer at contract start** and **Allowed kilometres per year**. Other categories (except Leasing, which gets the three vehicle sensors) do not have these sensors. Note: the sensor "Licence plate" shows the value in Home Assistant.
+- **As sensors** Tariffy creates three sensors for an insurance: **Type of insurance**, **Odometer at contract start** and **Allowed kilometres per year**. Other categories (except Leasing, which gets the two kilometre sensors) do not have these sensors. The **licence plate** is no sensor any more (up to version 1.35.0-rc.5 there was one): every Home Assistant user could read it. It is in the panel for administrators.
 - **The costs** work like for any flat-rate contract: **cost so far** is the instalments booked. If you do not pay monthly, every **debit** counts on the day of the payment, not a monthly share. The contract details show the first and the **next payment**.
 
 > **Good to know:** if you change the type from "Car" to something else when editing, licence plate, odometer and kilometres per year are dropped and the car step is skipped.
@@ -94,7 +94,7 @@ So shortly after the start Tariffy shows 896.63 € as the cost so far, not 74.7
 
 - **Yearly premium with payment interval "Monthly".** Then Tariffy counts the yearly premium twelve times. Choose **Yearly** (or work out the monthly amount).
 - **First debit not set.** If the insurer does not debit on the contract start, set **Date of the first debit**, otherwise Tariffy assumes the contract start.
-- **Looking for the licence plate in the panel.** The panel deliberately does not show it; it is in the sensor "Licence plate".
+- **Looking for the licence plate in the panel.** The panel shows it to administrators only (block **Contract**); there is no sensor for the licence plate.
 - **Car details missing.** The car step only appears for the type **Car**; if the type is empty, it is skipped.
 - **Expecting the kilometres to be calculated.** For an insurance the kilometres are only documented. A calculation against the odometer exists only for [Leasing](EN-Contract-Leasing).
 

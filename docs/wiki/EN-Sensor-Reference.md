@@ -31,7 +31,7 @@ This page lists all sensors and buttons that Tariffy creates for a contract: nam
 - A sensor without a value shows `unknown`. That is normal as long as prerequisites are missing, for example the consumption sensor.
 - Which sensors exist is decided when the contract is loaded. If you only switch on a night rate, tiered pricing or an outdoor meter later, the sensors appear after the contract is reloaded.
 
-> **Good to know:** The sensor **Unit price** carries the attributes `kundennummer` and `marktlokation`, among others. Keep that in mind when you share dashboards, screenshots or state data.
+> **Good to know:** Customer number, market location, meter numbers and licence plate are **not** available as sensors or attributes: every Home Assistant user could read them. They are in the panel for administrators (block **Contract**). Up to version 1.35.0-rc.5 there were the sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)*; they were removed.
 
 ## Sensors for all contracts
 
@@ -45,9 +45,8 @@ Every contract gets these sensors, whatever the category. The four sensors for c
 | Contract start | `beginn` | text `DD.MM.YYYY` | start date of the contract | – |
 | Contract end | `ende` | text `DD.MM.YYYY` | end of the current contract | – |
 | Provider | `anbieter` | – | name of the provider (category diagnostic) | – |
-| Customer number | `kundennummer` | – | customer number (category diagnostic) | – |
 | Tariff | `tarif` | – | tariff name (category diagnostic) | – |
-| Next switch | `naechster_wechsel` | text `DD.MM.YYYY` | date of the planned next contract, empty without one | `anbieter`, `tarif`, `kundennummer`, `arbeitspreis`, `grundpreis`, `abschlag`, `jahresverbrauch`, `ende` of the planned contract |
+| Next switch | `naechster_wechsel` | text `DD.MM.YYYY` | date of the planned next contract, empty without one | `anbieter`, `tarif`, `arbeitspreis`, `grundpreis`, `abschlag`, `jahresverbrauch`, `ende` of the planned contract |
 | Cancellation reminder | `kuendigung_erinnerung` | text `DD.MM.YYYY` | date from which the reminder runs (based on the last day to cancel if a notice period is entered) | `aktiv`, `bestaetigt`, `monate_vorher`, `kuendigungsfrist_monate`, `kuendigungsfrist_tage`, `uhrzeit`, `kuendigung_bis` |
 | Consumption (so far) | `verbrauch_bisher` | kWh for electricity; for gas and water the unit of the meter (Wh and MWh as kWh) | measured consumption since the contract start | `verbrauch_hochgerechnet`, `verbrauch_bisher_ht`, `verbrauch_bisher_nt` |
 | Consumption (contract term projected) | `verbrauch_hochgerechnet` | as above | consumption projected over the real contract term | – |
@@ -62,7 +61,7 @@ In addition to the sensors for all contracts:
 
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
-| Unit price | `arbeitspreis` | currency/kWh | price per kWh. For a dynamic tariff the statistics mean of the price sensor since the contract start (weighted by your consumption when a consumption sensor exists) plus the markup. With the supplier's cost statistic: Σ cost ÷ Σ kWh | `anbieter`, `tarif`, `kundennummer`, `sparte`, `jahresverbrauch`, `marktlokation`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (whether a price sensor is set), `arbeitspreis_aktuell` (current price of the price sensor plus markup), `arbeitspreis_mittelwert`, `arbeitspreis_gewichtet`, `arbeitspreis_abrechnung` (price from the supplier's cost statistic) |
+| Unit price | `arbeitspreis` | currency/kWh | price per kWh. For a dynamic tariff the statistics mean of the price sensor since the contract start (weighted by your consumption when a consumption sensor exists) plus the markup. With the supplier's cost statistic: Σ cost ÷ Σ kWh | `anbieter`, `tarif`, `sparte`, `jahresverbrauch`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (whether a price sensor is set), `arbeitspreis_aktuell` (current price of the price sensor plus markup), `arbeitspreis_mittelwert`, `arbeitspreis_gewichtet`, `arbeitspreis_abrechnung` (price from the supplier's cost statistic) |
 | Base price | `grundpreis` | currency/Monat | monthly base price | – |
 | Cost (so far) | `kosten_bisher` | currency | consumption so far × unit price + base price × months passed | `verbrauch_bisher`, `kosten_ht_bisher`, `kosten_nt_bisher` |
 | Cost (this month) | `kosten_monat` | currency | electricity without instalment only: consumption since the start of the month × price of the month + base price pro rata | `monat_ab`, `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt` |
@@ -70,7 +69,6 @@ In addition to the sensors for all contracts:
 | Refund/balance due (so far) | `guthaben_bisher` | currency | instalments paid minus cost so far, plus one-time items of the running term. Icon: thumb up or down | `tendenz` (`Guthaben` or `Nachzahlung`), `kosten_bisher` |
 | Consumption (last period) | `verbrauch_letzte_laufzeit` | kWh | consumption of the last term, frozen at the tariff switch | – |
 | Monthly payment (recommended) | `empfohlener_abschlag` | currency/Monat | recommendation after a tariff switch, from the consumption of the last term | `verbrauch_letzte_laufzeit`, `verbrauch_letzte_laufzeit_monate`, `aktueller_abschlag`, `differenz` |
-| Meter number | `zaehlernummer` | – | meter number (category diagnostic) | – |
 | Feed-in tariff | `einspeiseverguetung` | currency/kWh | entered payment per kWh fed in, only the entered value | – |
 
 Only if the option is used, these appear as well:
@@ -89,7 +87,6 @@ All sensors of **Electricity** (with the high-tariff register as the main meter)
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
 | Unit price (low tariff / NT) | `arbeitspreis_nt` | currency/kWh | price of the low tariff, as entered | `verbrauch_ht`, `verbrauch_nt`, `ht_nt_jahreskosten` (only with both annual usages) |
-| Meter number (low tariff / NT) | `zaehlernummer_nt` | – | meter number of the low-tariff register (category diagnostic) | – |
 | Consumption, high tariff (so far) | `verbrauch_ht_bisher` | kWh | measured consumption of the high-tariff register since the contract start | – |
 | Consumption, low tariff (so far) | `verbrauch_nt_bisher` | kWh | measured consumption of the low-tariff register since the contract start | – |
 | Cost, high tariff (so far) | `kosten_ht_bisher` | currency | consumption cost of the high tariff without base price | `verbrauch_bisher_ht` |
@@ -125,7 +122,7 @@ Only with at least one **outdoor meter** (garden, pool) these appear as well:
 | Wastewater-liable consumption | `abwasserpflichtiger_verbrauch` | unit of the meter | main meter minus outdoor meters | – |
 | Wastewater cost | `abwasser_kosten` | currency | wastewater share of the cost | – |
 
-> **Good to know:** For water Tariffy does not create the sensors **Unit price**, **Base price**, **Cost (so far)**, **Refund/balance due (so far)**, **Consumption (last period)**, **Monthly payment (recommended)** and **Meter number**. The panel shows the cost so far and the balance today anyway, because they come from the contract data. The forecast at the contract end exists as a sensor. More in [Contract-Water](EN-Contract-Water).
+> **Good to know:** For water Tariffy does not create the sensors **Unit price**, **Base price**, **Cost (so far)**, **Refund/balance due (so far)**, **Consumption (last period)**, **Monthly payment (recommended)**. The panel shows the cost so far and the balance today anyway, because they come from the contract data. The forecast at the contract end exists as a sensor. More in [Contract-Water](EN-Contract-Water).
 
 ## Insurance
 
@@ -134,7 +131,6 @@ In addition to the sensors for all contracts. The vehicle sensors only have a va
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
 | Type of insurance | `versicherungsart` | – | choice: Car, Building / house, Household contents, Liability, Health, Life, Legal protection, Accident, Other | – |
-| Licence plate | `kennzeichen` | – | licence plate of the vehicle (category diagnostic) | – |
 | Odometer at contract start | `km_start` | km | odometer at the start | – |
 | Allowed kilometres per year | `km_pro_jahr` | km | agreed kilometres per year | – |
 
@@ -142,7 +138,7 @@ More in [Contract-Insurance](EN-Contract-Insurance).
 
 ## Leasing
 
-In addition to the sensors for all contracts a leasing contract gets the vehicle sensors **Licence plate**, **Odometer at contract start** and **Allowed kilometres per year** (as for insurance) and three sensors for the kilometres:
+In addition to the sensors for all contracts a leasing contract gets the vehicle sensors **Odometer at contract start** and **Allowed kilometres per year** (as for insurance) and three sensors for the kilometres:
 
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|

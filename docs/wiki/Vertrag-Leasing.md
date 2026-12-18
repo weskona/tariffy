@@ -70,7 +70,7 @@ Ohne verwertbaren Kilometerstand (kein Sensor, kein Wert, oder ein Stand unter d
   - „Noch kein Kilometerstand: Wähle einen Sensor oder trage den Stand im Vertrag ein.“
   - „Die Hochrechnung braucht mindestens zwei Wochen Fahrt.“
   - „In diesem Tempo liegst du bei Rückgabe etwa … km über der Erlaubnis“, „… unter der Erlaubnis“ oder „In diesem Tempo bleibst du bei Rückgabe innerhalb der Erlaubnis.“
-- **Sensoren:** **Gefahrene Kilometer** (in km, mit den Attributen `km_stand`, `km_erlaubt`, `km_soll`, `abweichung_soll`, `km_rest`, `km_rest_je_tag`, `km_je_tag`, `prozent_der_erlaubten`), **Kilometer bei Rückgabe (Hochrechnung)** und **Erwartete Mehr-/Minderkilometer-Kosten**. Dazu die Fahrzeug-Sensoren der Versicherung: **Kennzeichen**, **Kilometerstand bei Vertragsbeginn**, **Erlaubte Kilometer pro Jahr**. Die Sensoren gibt es nur bei Leasing; die Namen der Sensoren und ihre Entity-IDs findest du in der [Sensoren-Referenz](Sensoren-Referenz).
+- **Sensoren:** **Gefahrene Kilometer** (in km, mit den Attributen `km_stand`, `km_erlaubt`, `km_soll`, `abweichung_soll`, `km_rest`, `km_rest_je_tag`, `km_je_tag`, `prozent_der_erlaubten`), **Kilometer bei Rückgabe (Hochrechnung)** und **Erwartete Mehr-/Minderkilometer-Kosten**. Dazu die Fahrzeug-Sensoren der Versicherung: **Kilometerstand bei Vertragsbeginn**, **Erlaubte Kilometer pro Jahr**. Die Sensoren gibt es nur bei Leasing; die Namen der Sensoren und ihre Entity-IDs findest du in der [Sensoren-Referenz](Sensoren-Referenz).
 
 ## Rechenbeispiel
 

@@ -31,7 +31,7 @@ Diese Seite listet alle Sensoren und Buttons, die Tariffy für einen Vertrag anl
 - Ein Sensor ohne Wert zeigt `unbekannt` (`unknown`). Das ist normal, solange Voraussetzungen fehlen, zum Beispiel der Verbrauchssensor.
 - Welche Sensoren es gibt, wird beim Laden des Vertrags festgelegt. Schaltest Du Nachttarif, Staffelpreise oder einen Außenzähler erst später ein, erscheinen die Sensoren nach dem Neuladen des Vertrags.
 
-> **Gut zu wissen:** Der Sensor **Arbeitspreis** trägt unter anderem die Attribute `kundennummer` und `marktlokation`. Bedenke das, wenn Du Dashboards, Screenshots oder Zustandsdaten teilst.
+> **Gut zu wissen:** Kundennummer, Marktlokation, Zählernummern und Kennzeichen gibt es **nicht** als Sensoren oder Attribute: Jeder Benutzer von Home Assistant könnte sie lesen. Sie stehen im Panel für Administratoren (Block **Vertrag**). Bis Version 1.35.0-rc.5 gab es die Sensoren *Kundennummer*, *Kennzeichen*, *Zählernummer* und *Zählernummer (Niedertarif / NT)*; sie wurden entfernt.
 
 ## Sensoren für alle Verträge
 
@@ -45,9 +45,8 @@ Diese Sensoren bekommt jeder Vertrag, unabhängig von der Sparte. Die vier Senso
 | Vertragsbeginn | `beginn` | Text `TT.MM.JJJJ` | Startdatum des Vertrags | – |
 | Vertragsende | `ende` | Text `TT.MM.JJJJ` | Ende des aktuellen Vertrags | – |
 | Anbieter | `anbieter` | – | Name des Anbieters (Kategorie Diagnose) | – |
-| Kundennummer | `kundennummer` | – | Kundennummer (Kategorie Diagnose) | – |
 | Tarif | `tarif` | – | Tarifbezeichnung (Kategorie Diagnose) | – |
-| Nächster Wechsel | `naechster_wechsel` | Text `TT.MM.JJJJ` | Datum des geplanten Folgevertrags, leer ohne Folgevertrag | `anbieter`, `tarif`, `kundennummer`, `arbeitspreis`, `grundpreis`, `abschlag`, `jahresverbrauch`, `ende` des geplanten Vertrags |
+| Nächster Wechsel | `naechster_wechsel` | Text `TT.MM.JJJJ` | Datum des geplanten Folgevertrags, leer ohne Folgevertrag | `anbieter`, `tarif`, `arbeitspreis`, `grundpreis`, `abschlag`, `jahresverbrauch`, `ende` des geplanten Vertrags |
 | Kündigungs-Erinnerung | `kuendigung_erinnerung` | Text `TT.MM.JJJJ` | Datum, ab dem erinnert wird (bezogen auf den letzten Kündigungstag, wenn eine Kündigungsfrist eingetragen ist) | `aktiv`, `bestaetigt`, `monate_vorher`, `kuendigungsfrist_monate`, `kuendigungsfrist_tage`, `uhrzeit`, `kuendigung_bis` |
 | Verbrauch (Bisher) | `verbrauch_bisher` | kWh bei Strom; bei Gas und Wasser die Einheit des Zählers (Wh und MWh als kWh) | gemessener Verbrauch seit Vertragsbeginn | `verbrauch_hochgerechnet`, `verbrauch_bisher_ht`, `verbrauch_bisher_nt` |
 | Verbrauch (Vertragslaufzeit hochgerechnet) | `verbrauch_hochgerechnet` | wie oben | Verbrauch auf die tatsächliche Vertragslaufzeit hochgerechnet | – |
@@ -62,7 +61,7 @@ Zusätzlich zu den Sensoren für alle Verträge:
 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
-| Arbeitspreis | `arbeitspreis` | Währung/kWh | Preis je kWh. Bei dynamischem Tarif der Statistik-Mittelwert des Preissensors seit Vertragsbeginn (mit Verbrauchssensor nach Verbrauch gewichtet) plus Aufschlag. Mit Kosten-Statistik des Anbieters: Σ Kosten ÷ Σ kWh | `anbieter`, `tarif`, `kundennummer`, `sparte`, `jahresverbrauch`, `marktlokation`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (ob ein Preissensor gesetzt ist), `arbeitspreis_aktuell` (aktueller Preis des Preissensors plus Aufschlag), `arbeitspreis_mittelwert`, `arbeitspreis_gewichtet`, `arbeitspreis_abrechnung` (Preis aus der Kosten-Statistik des Anbieters) |
+| Arbeitspreis | `arbeitspreis` | Währung/kWh | Preis je kWh. Bei dynamischem Tarif der Statistik-Mittelwert des Preissensors seit Vertragsbeginn (mit Verbrauchssensor nach Verbrauch gewichtet) plus Aufschlag. Mit Kosten-Statistik des Anbieters: Σ Kosten ÷ Σ kWh | `anbieter`, `tarif`, `sparte`, `jahresverbrauch`, `oekostrom`, `bonus`, `preisgarantie_bis`, `dynamischer_tarif` (ob ein Preissensor gesetzt ist), `arbeitspreis_aktuell` (aktueller Preis des Preissensors plus Aufschlag), `arbeitspreis_mittelwert`, `arbeitspreis_gewichtet`, `arbeitspreis_abrechnung` (Preis aus der Kosten-Statistik des Anbieters) |
 | Grundpreis | `grundpreis` | Währung/Monat | monatlicher Grundpreis | – |
 | Kosten (Bisher) | `kosten_bisher` | Währung | Verbrauch bisher × Arbeitspreis + Grundpreis × vergangene Monate | `verbrauch_bisher`, `kosten_ht_bisher`, `kosten_nt_bisher` |
 | Kosten (Dieser Monat) | `kosten_monat` | Währung | nur Strom ohne Abschlag: Verbrauch seit Monatsbeginn × Preis des Monats + Grundpreis anteilig | `monat_ab`, `verbrauch_monat`, `verbrauch_prognose`, `preis_monat`, `preis_methode`, `grundpreis_bisher`, `grundpreis_monat`, `tage_vergangen`, `tage_gesamt` |
@@ -70,7 +69,6 @@ Zusätzlich zu den Sensoren für alle Verträge:
 | Guthaben/Nachzahlung (Bisher) | `guthaben_bisher` | Währung | gezahlte Abschläge minus Kosten bisher, plus Einmalposten der laufenden Laufzeit. Symbol: Daumen hoch oder runter | `tendenz` (`Guthaben` oder `Nachzahlung`), `kosten_bisher` |
 | Verbrauch (Letzte Laufzeit) | `verbrauch_letzte_laufzeit` | kWh | beim Tarifwechsel eingefrorener Verbrauch der letzten Laufzeit | – |
 | Abschlag (Empfohlen) | `empfohlener_abschlag` | Währung/Monat | Empfehlung nach einem Tarifwechsel, aus dem Verbrauch der letzten Laufzeit | `verbrauch_letzte_laufzeit`, `verbrauch_letzte_laufzeit_monate`, `aktueller_abschlag`, `differenz` |
-| Zählernummer | `zaehlernummer` | – | Zählernummer (Kategorie Diagnose) | – |
 | Einspeisevergütung | `einspeiseverguetung` | Währung/kWh | eingetragene Vergütung je eingespeister kWh, nur der Eingabewert | – |
 
 Nur wenn die Option genutzt wird, erscheinen außerdem:
@@ -89,7 +87,6 @@ Alle Sensoren von **Strom** (mit dem Hochtarif-Register als Hauptzähler) und zu
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
 | Arbeitspreis (Niedertarif / NT) | `arbeitspreis_nt` | Währung/kWh | Preis des Niedertarifs, wie eingetragen | `verbrauch_ht`, `verbrauch_nt`, `ht_nt_jahreskosten` (nur mit beiden Jahresverbräuchen) |
-| Zählernummer (Niedertarif / NT) | `zaehlernummer_nt` | – | Zählernummer des Niedertarif-Registers (Kategorie Diagnose) | – |
 | Verbrauch Hochtarif (Bisher) | `verbrauch_ht_bisher` | kWh | gemessener Verbrauch des Hochtarif-Registers seit Vertragsbeginn | – |
 | Verbrauch Niedertarif (Bisher) | `verbrauch_nt_bisher` | kWh | gemessener Verbrauch des Niedertarif-Registers seit Vertragsbeginn | – |
 | Kosten Hochtarif (Bisher) | `kosten_ht_bisher` | Währung | Verbrauchskosten des Hochtarifs ohne Grundpreis | `verbrauch_bisher_ht` |
@@ -125,7 +122,7 @@ Nur mit mindestens einem **Außenzähler** (Garten, Pool) erscheinen außerdem:
 | Abwasserpflichtiger Verbrauch | `abwasserpflichtiger_verbrauch` | Einheit des Zählers | Hauptzähler minus Außenzähler | – |
 | Abwasserkosten | `abwasser_kosten` | Währung | Abwasseranteil der Kosten | – |
 
-> **Gut zu wissen:** Bei Wasser legt Tariffy die Sensoren **Arbeitspreis**, **Grundpreis**, **Kosten (Bisher)**, **Guthaben/Nachzahlung (Bisher)**, **Verbrauch (Letzte Laufzeit)**, **Abschlag (Empfohlen)** und **Zählernummer** nicht an. Im Panel stehen die Kosten bisher und der Saldo heute trotzdem, denn sie kommen aus den Vertragsdaten. Die Prognose zum Vertragsende gibt es als Sensor. Mehr in [Vertrag-Wasser](Vertrag-Wasser).
+> **Gut zu wissen:** Bei Wasser legt Tariffy die Sensoren **Arbeitspreis**, **Grundpreis**, **Kosten (Bisher)**, **Guthaben/Nachzahlung (Bisher)**, **Verbrauch (Letzte Laufzeit)**, **Abschlag (Empfohlen)** nicht an. Im Panel stehen die Kosten bisher und der Saldo heute trotzdem, denn sie kommen aus den Vertragsdaten. Die Prognose zum Vertragsende gibt es als Sensor. Mehr in [Vertrag-Wasser](Vertrag-Wasser).
 
 ## Versicherung
 
@@ -134,7 +131,6 @@ Zusätzlich zu den Sensoren für alle Verträge. Die Fahrzeugsensoren haben nur 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
 | Art der Versicherung | `versicherungsart` | – | Auswahl: Auto (Kfz), Gebäude / Haus, Hausrat, Haftpflicht, Kranken, Leben, Rechtsschutz, Unfall, Sonstige | – |
-| Kennzeichen | `kennzeichen` | – | Kennzeichen des Fahrzeugs (Kategorie Diagnose) | – |
 | Kilometerstand bei Vertragsbeginn | `km_start` | km | Kilometerstand bei Beginn | – |
 | Erlaubte Kilometer pro Jahr | `km_pro_jahr` | km | vereinbarte Kilometer pro Jahr | – |
 
@@ -142,7 +138,7 @@ Mehr in [Vertrag-Versicherung](Vertrag-Versicherung).
 
 ## Leasing
 
-Zusätzlich zu den Sensoren für alle Verträge bekommt ein Leasingvertrag die Fahrzeugsensoren **Kennzeichen**, **Kilometerstand bei Vertragsbeginn** und **Erlaubte Kilometer pro Jahr** (wie bei der Versicherung) und drei Sensoren für die Kilometer:
+Zusätzlich zu den Sensoren für alle Verträge bekommt ein Leasingvertrag die Fahrzeugsensoren **Kilometerstand bei Vertragsbeginn** und **Erlaubte Kilometer pro Jahr** (wie bei der Versicherung) und drei Sensoren für die Kilometer:
 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
