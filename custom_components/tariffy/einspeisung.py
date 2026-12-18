@@ -305,3 +305,37 @@ def aktuelle_effektiv(perioden_liste: list[dict[str, Any]], heute: date) -> int 
 def ablesung_faellig(periode: dict[str, Any], heute: date) -> bool:
     """Ab 30 Tage vor dem Ende des Abrechnungsjahres (Kalenderjahr: ab 1. Dezember), solange nichts eingetragen ist."""
     return periode["ablesung"] is None and 0 <= (periode["nominal_bis"] - heute).days <= 30
+
+
+def gesamt(historie: Any, laufend: dict[str, Any] | None) -> dict[str, Any]:
+    """Die Gesamtzahlen seit Vertragsbeginn: alle gebuchten Abrechnungsjahre (Historie, Werte wie gespeichert, fehlende
+    werden uebersprungen) plus das laufende Jahr bisher (`laufend` mit eingespeist/verguetung/messstelle/ausgezahlt).
+    Der Saldo ist Verguetung minus Messstellenbetrieb minus Ausgezahltes je Jahr (ohne Uebertraege, sonst zaehlten
+    sie doppelt); ein Jahr ohne bekannte Verguetung geht nicht in den Saldo ein. Ohne jedes Jahr sind alle Werte None."""
+    zeilen: list[dict[str, Any]] = [e for e in (historie or []) if isinstance(e, dict) and e.get("feed_in_jahr")]
+    if laufend is not None:
+        zeilen.append(laufend)
+    if not zeilen:
+        return {
+            "einspeisung_gesamt_kwh": None, "verguetung_gesamt": None, "messstelle_gesamt": None,
+            "ausgezahlt_gesamt": None, "saldo_gesamt": None, "jahre_gesamt": 0, "jahre_ohne_menge": 0,
+        }
+    kwh = verguetung = messstelle = ausgezahlt = saldo = 0.0
+    ohne = 0
+    for e in zeilen:
+        menge, v = zahl(e.get("eingespeist")), zahl(e.get("verguetung"))
+        m, a = zahl(e.get("messstelle")), zahl(e.get("ausgezahlt"))
+        if menge is None:
+            ohne += 1
+        else:
+            kwh += menge
+        if v is not None:
+            verguetung += v
+            saldo += v - (m or 0.0) - (a or 0.0)
+        messstelle += m or 0.0
+        ausgezahlt += a or 0.0
+    return {
+        "einspeisung_gesamt_kwh": round(kwh, 2), "verguetung_gesamt": round(verguetung, 2),
+        "messstelle_gesamt": round(messstelle, 2), "ausgezahlt_gesamt": round(ausgezahlt, 2),
+        "saldo_gesamt": round(saldo, 2), "jahre_gesamt": len(zeilen), "jahre_ohne_menge": ohne,
+    }

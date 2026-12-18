@@ -2,6 +2,14 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.36.0]
+
+### Hinzugefügt
+- **Einspeisung:** Dialog *Jahresabrechnung* (Stift je Jahr, „laut Abrechnung“), *Abschlag ab Datum* mit eigener Kachel, Kachel *Gesamt seit Beginn*, Vertragsende und Mindestlaufzeit optional.
+
+### Geändert
+- Einspeisung-Details: drei bündige Spalten, einzeilige Zeilen, Salden grün/rot, kompakte Jahreshistorie, kein „−0,00 €“.
+
 ## [0.35.0]
 
 ### Hinzugefügt

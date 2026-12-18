@@ -59,6 +59,14 @@ If you created the contract in Tariffy later, the earlier billing years are miss
 
 Every year in the history has a pencil **✎**. It opens **Annual reading \<year\>** with the reading day and the meter value. The value is suggested from the sensor history for the chosen day; compare it with the value you reported. Saving ends the year on the reading day (marked **read 04.12.2025**), the next year starts the day after and all following years are recalculated accordingly. The day must lie in the billing year and not in the future; the value must not be below the value at the start of the year or above the value of the following year.
 
+## Fixes and additions (1.36.0-rc.2)
+
+- **End and minimum term are optional.** Without an end the contract is open-ended; no remaining term or reminder.
+- **Advance payment from date:** when your advance changes, enter it with a date. Year closing and the previous-years preview use the advance valid at the time.
+- **Annual statement:** the pencil ✎ per year opens a dialog for reading day, meter reading, fed-in kWh, remuneration, metering fee and paid advances per statement. Empty fields stay calculated. The year is marked "per statement", never overwritten automatically and can be reset.
+- **First previous year:** with a start value, reading at year end minus start value is used, cross-checked against the statistics (hint on deviation). Without a start value and with statistics starting later, the year is marked "(from dd.mm.)".
+- **Total since start:** own tile and sensor *Feed-in total*.
+
 ## Year change
 
 The contract **keeps running** for the whole term: there is no next contract and no renewing. Every finished billing year goes into the history **closed automatically** (even if Home Assistant was off at the turn of the year). With **Carry the balance over** the balance is booked as a carry-over into the new year. Years before the first run of Tariffy are not added later. The last contract year goes into the history when archiving, like any contract.

@@ -624,3 +624,320 @@ async def test_other_sparten_have_no_calculated_years_and_backup_keeps_the_new_k
     assert await entry.runtime_data.async_vorjahre_vorschau() == "not_available"
     out = sanitize_contract({"title": "PV", "data": {**FEED, "jahresablesungen": [{"jahr": "2025-01-01", "datum": "2025-12-05", "stand": 1.0}]}})
     assert out["data"]["jahresablesungen"][0]["datum"] == "2025-12-05"
+
+
+# ---------- Korrekturen nach Rueckmeldung zu 1.36.0-rc.1 (Issue 200) ----------
+
+U_BEGINN = date(2025, 4, 9)
+U_ERSTE_STAT = date(2025, 6, 20)
+USER_DATA = {
+    "beginn": "2025-04-09", "ende": None, "einspeise_start_wert": 0.0, "verguetung": 0.0794, "verguetung_2": 0.0688,
+    "anlage_kwp": 12.015, "stufe_grenze_kwp": 10.0, "messstelle_tag": 0.137, "ohne_abschlag": False, "abschlag": 41.0,
+    "_abschlag_verlauf": [{"ab": "2025-04-09", "betrag": 66.0}, {"ab": "2026-01-01", "betrag": 41.0}],
+}
+
+
+def _lin(day: date, a: date, va: float, b: date, vb: float) -> float:
+    return va + (vb - va) * (day - a).days / (b - a).days
+
+
+def _u_meter(day: date) -> float:
+    """Der Zaehler des Nutzers: 0 am Vertragsbeginn, 3175.74 bei Start der Statistik, 4611.57 am 31.12.2025, 9787.29 am 18.12.2026."""
+    if day <= U_ERSTE_STAT:
+        return _lin(day, U_BEGINN, 0.0, U_ERSTE_STAT, 3175.74)
+    if day <= date(2026, 1, 1):
+        return _lin(day, U_ERSTE_STAT, 3175.74, date(2026, 1, 1), 4611.57)
+    return _lin(day, date(2026, 1, 1), 4611.57, date(2026, 12, 18), 9787.29)
+
+
+async def _u_hist(_hass, _eid, at):
+    # wie das echte _get_historic_value: vor der Statistik kommt (fehlerhaft) der erste spaetere Wert zurueck
+    v = round(_u_meter(max(at, U_ERSTE_STAT)), 2)
+    return (v, v)
+
+
+async def _u_latest(_hass, _eid):
+    from homeassistant.util import dt as dt_util
+
+    v = round(_u_meter(dt_util.now().date()), 2)
+    return (v, v)
+
+
+async def _u_first(_hass, _eid, seit):
+    return max(seit, U_ERSTE_STAT)
+
+
+def _u_patches(first=_u_first):
+    return (
+        patch("custom_components.tariffy.coordinator._get_historic_value", _u_hist),
+        patch("custom_components.tariffy.coordinator._get_latest_sum", _u_latest),
+        patch("custom_components.tariffy.coordinator._get_first_stat_day", first),
+    )
+
+
+async def _u_setup(contract, data=None, today="2026-12-18", first=_u_first):
+    ps = _u_patches(first)
+    for p in ps:
+        p.start()
+    entry, d = await _setup(contract, {**USER_DATA, **(data or {})}, today=today, latest=(0.0, 0.0), offset=(0.0, 0.0),
+                            sensor_states={SENSOR: "9787.29"})
+    return entry, d, ps
+
+
+async def test_contract_without_end_runs_and_has_no_reminder_or_remaining_term(contract):
+    entry, d, ps = await _u_setup(contract)
+    try:
+        assert d["restlaufzeit"] is None and d["erinnerung_datum"] is None and d["erinnerung_aktiv"] is False
+        assert d["abrechnungsjahr_von"] == date(2026, 1, 1) and d["abrechnungsjahr_bis"] == date(2026, 12, 31)
+        assert d["einspeisung_bisher"] == pytest.approx(5175.72, abs=0.05)
+    finally:
+        _stop(ps)
+
+
+async def test_the_flow_accepts_a_feed_in_contract_without_end_and_minimum_term(hass):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "PV", "sparte": "feed_in", "anbieter": "NB", "tarif": "EEG", "beginn": "2025-04-09"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"einspeise_sensor": SENSOR, "verguetung": 0.08, "abrechnungsjahr": "kalenderjahr"})
+    assert result["type"] == FlowResultType.CREATE_ENTRY
+    assert "ende" not in result["data"] or not result["data"]["ende"]
+
+
+async def test_the_payment_history_decides_the_balance_of_the_running_year(contract):
+    entry, d, ps = await _u_setup(contract)
+    try:
+        assert d["ausgezahlt_bisher"] == pytest.approx(41.0 * ei.monate(date(2026, 1, 1), date(2026, 12, 18)), abs=0.05)
+        assert -125 < d["einspeisung_saldo"] < -118
+        assert d["zahlweise"] == "monthly" and d["abschlag_je_zahlung"] == 41.0 and d["abschlag_geplant"] is None
+        assert [(x["ab"], x["betrag_je_zahlung"]) for x in d["abschlagsverlauf"]] == [("2025-04-09", 66.0), ("2026-01-01", 41.0)]
+    finally:
+        _stop(ps)
+
+
+async def test_preview_uses_the_start_value_and_the_payment_history_for_the_first_year(contract):
+    entry, d, ps = await _u_setup(contract)
+    try:
+        vs = await entry.runtime_data.async_vorjahre_vorschau()
+        z = vs["jahre"][0]
+        assert z["key"] == "2025-04-09" and z["status"] == "neu"
+        assert z["eingespeist"] == 4611.57 and z["ab"] is None  # Stand am Jahresende minus Startwert, nicht die Statistik
+        assert z["hinweis"] == "statistik_weicht_ab" and vs["hinweis"] == "statistik_weicht_ab"
+        soll = round(66.0 * ei.monate(date(2025, 4, 9), date(2025, 12, 31)), 2)
+        assert z["ausgezahlt"] == soll and vs["abschlaege"] is True
+        assert z["saldo"] == pytest.approx(z["verguetung"] - z["messstelle"] - soll, abs=0.01)
+        assert await entry.runtime_data.async_vorjahre_uebernehmen(["2025-04-09"]) == 1
+        e = _jahre(entry.data)["2025-04-09"]
+        assert e["eingespeist"] == 4611.57 and e["ausgezahlt"] == soll and "teil_ab" not in e and e["berechnet"] is True
+    finally:
+        _stop(ps)
+
+
+async def test_a_late_statistic_is_never_taken_for_the_start_of_the_year(contract):
+    """Ohne Startwert: die Statistik beginnt am 20.06., der Fallback von _get_historic_value liefert dann den Wert vom 20.06.
+    als 'Jahresanfang' (so kam im Feld 1435,83 statt 4611,57 heraus). Das Jahr zaehlt nur ab dem ersten Statistiktag."""
+    entry, d, ps = await _u_setup(contract, {"einspeise_start_wert": None})
+    try:
+        z = (await entry.runtime_data.async_vorjahre_vorschau())["jahre"][0]
+        assert z["status"] == "neu" and z["ab"] == "2025-06-20"
+        assert z["eingespeist"] == pytest.approx(4611.57 - 3175.74, abs=0.05)
+        assert await entry.runtime_data.async_vorjahre_uebernehmen(["2025-04-09"]) == 1
+        assert _jahre(entry.data)["2025-04-09"]["teil_ab"] == "2025-06-20"
+    finally:
+        _stop(ps)
+
+
+async def test_a_year_entirely_before_the_statistic_has_no_statistic(contract):
+    entry, d, ps = await _u_setup(contract, {"einspeise_start_wert": None, "beginn": "2024-02-01", "_abschlag_verlauf": None})
+    try:
+        rows = {r["key"]: r for r in (await entry.runtime_data.async_vorjahre_vorschau())["jahre"]}
+        assert rows["2024-02-01"]["status"] == "keine_statistik" and rows["2024-02-01"]["eingespeist"] is None
+        assert rows["2025-01-01"]["ab"] == "2025-06-20"
+    finally:
+        _stop(ps)
+
+
+async def test_rollover_closes_the_year_with_the_start_value_and_the_payment_history(contract):
+    entry, d, ps = await _u_setup(contract, today="2025-12-20")
+    try:
+        d = await contract.advance_to("2026-01-02")
+        e = _jahre(d)["2025-04-09"]
+        assert e["eingespeist"] == 4611.57 and "teil_ab" not in e
+        assert e["ausgezahlt"] == round(66.0 * ei.monate(date(2025, 4, 9), date(2025, 12, 31)), 2)
+        assert e["automatisch"] is True
+    finally:
+        _stop(ps)
+
+
+async def _u_gebucht(contract, **kw):
+    entry, d, ps = await _u_setup(contract, **kw)
+    assert await entry.runtime_data.async_vorjahre_uebernehmen(["2025-04-09"]) == 1
+    return entry, ps
+
+
+async def test_values_from_the_statement_override_and_are_never_overwritten(contract):
+    entry, ps = await _u_gebucht(contract)
+    try:
+        run = entry.runtime_data
+        r = await run.async_jahr_abrechnung_setzen("2025-04-09", {"eingespeist": 4611, "verguetung": "357.92", "messstelle": 29.32, "ausgezahlt": 471.0})
+        assert r == {}
+        e = _jahre(entry.data)["2025-04-09"]
+        assert e["abrechnung"] is True and e["verguetung"] == 357.92 and e["ausgezahlt"] == 471.0
+        assert e["saldo"] == pytest.approx(357.92 - 29.32 - 471.0, abs=0.005)
+        before = dict(e)
+        d = await contract.advance_to("2027-01-05")  # Jahreswechsel und eine Ablesung aendern die Werte nicht
+        assert await run.async_jahresablesung_setzen(date(2025, 12, 4), _u_meter(date(2025, 12, 5))) is None
+        d = await contract.advance_to("2027-01-06")
+        e2 = _jahre(d)["2025-04-09"]
+        assert (e2["verguetung"], e2["messstelle"], e2["ausgezahlt"], e2["saldo"], e2["eingespeist"]) == (
+            before["verguetung"], before["messstelle"], before["ausgezahlt"], before["saldo"], before["eingespeist"])
+        assert e2["abrechnung"] is True and e2["ende"] == "2025-12-04" and e2["ablesung_datum"] == "2025-12-04"
+        assert _jahre(d)["2026-01-01"]["beginn"] == "2025-12-05"  # das Folgejahr zieht nach
+    finally:
+        _stop(ps)
+
+
+async def test_empty_fields_stay_and_the_amount_alone_recalculates_the_remuneration(contract):
+    entry, ps = await _u_gebucht(contract)
+    try:
+        run = entry.runtime_data
+        vorher = dict(_jahre(entry.data)["2025-04-09"])
+        assert await run.async_jahr_abrechnung_setzen("2025-04-09", {"messstelle": 30.0, "verguetung": ""}) == {}
+        e = _jahre(entry.data)["2025-04-09"]
+        assert e["messstelle"] == 30.0 and e["verguetung"] == vorher["verguetung"] and e["eingespeist"] == vorher["eingespeist"]
+        assert await run.async_jahr_abrechnung_setzen("2025-04-09", {"eingespeist": 4000}) == {}
+        e = _jahre(entry.data)["2025-04-09"]
+        assert e["eingespeist"] == 4000.0 and e["verguetung"] == round(4000 * e["arbeitspreis"], 2)
+    finally:
+        _stop(ps)
+
+
+async def test_statement_values_are_validated(contract):
+    entry, ps = await _u_gebucht(contract)
+    try:
+        run = entry.runtime_data
+        for bad in ({"eingespeist": -1}, {"verguetung": "abc"}, {"messstelle": float("nan")}, {"ausgezahlt": float("inf")}, {}, {"eingespeist": ""}):
+            assert await run.async_jahr_abrechnung_setzen("2025-04-09", bad) == "invalid_value", bad
+        assert await run.async_jahr_abrechnung_setzen("1999-01-01", {"eingespeist": 1}) == "invalid_date"
+        assert "abrechnung" not in _jahre(entry.data)["2025-04-09"]
+        # eine unmoegliche Menge wird gespeichert, aber gemeldet
+        assert await run.async_jahr_abrechnung_setzen("2025-04-09", {"eingespeist": 99999}) == {"warnung": "menge_unplausibel"}
+    finally:
+        _stop(ps)
+
+
+async def test_reset_returns_the_year_to_the_calculation(contract):
+    entry, ps = await _u_gebucht(contract)
+    try:
+        run = entry.runtime_data
+        await run.async_jahr_abrechnung_setzen("2025-04-09", {"eingespeist": 1000, "verguetung": 10, "messstelle": 1, "ausgezahlt": 1})
+        assert await run.async_jahr_abrechnung_setzen("2025-04-09", None, True) == {}
+        d = await contract.advance_to("2026-12-19")
+        e = _jahre(d)["2025-04-09"]
+        assert "abrechnung" not in e and "neu_rechnen" not in e and e["eingespeist"] == 4611.57 and e["berechnet"] is True
+        assert e["ausgezahlt"] == round(66.0 * ei.monate(date(2025, 4, 9), date(2025, 12, 31)), 2)
+    finally:
+        _stop(ps)
+
+
+async def test_carry_over_follows_a_corrected_statement(contract):
+    entry, d, ps = await _u_setup(contract, {"saldo_uebernehmen": True, "beginn": "2024-01-01", "einspeise_start_wert": None, "_abschlag_verlauf": None})
+    try:
+        run = entry.runtime_data
+        assert await run.async_vorjahre_uebernehmen(["2025-01-01"]) == 1
+        assert await run.async_jahr_abrechnung_setzen("2025-01-01", {"verguetung": 400.0, "messstelle": 50.0, "ausgezahlt": 100.0}) == {}
+        posten = [x for x in entry.data["_einmalposten"] if x.get("uebertrag")]
+        assert [(x["datum"], x["betrag"]) for x in posten] == [("2026-01-01", 250.0)]
+    finally:
+        _stop(ps)
+
+
+async def test_statement_websocket_is_admin_only(frontend_env, contract, hass, hass_ws_client, hass_read_only_access_token):  # noqa: F811
+    from .test_preisverlauf import _call
+
+    client = await hass_ws_client()
+    viewer = await hass_ws_client(access_token=hass_read_only_access_token)
+    entry, ps = await _u_gebucht(contract)
+    try:
+        ok = await _call(client, "jahr_abrechnung_save", entry_id=entry.entry_id, jahr="2025-04-09", values={"eingespeist": 99999})
+        assert ok["success"] and ok["result"]["warnung"] == "menge_unplausibel"
+        res = await _call(client, "jahr_abrechnung_save", entry_id=entry.entry_id, jahr="2025-04-09", reset=True)
+        assert res["success"]
+        no = await _call(viewer, "jahr_abrechnung_save", entry_id=entry.entry_id, jahr="2025-04-09", values={"eingespeist": 1})
+        assert not no["success"] and no["error"]["code"] == "unauthorized"
+        bad = await _call(client, "jahr_abrechnung_save", entry_id=entry.entry_id, jahr="2025-04-09", values={"eingespeist": -5})
+        assert not bad["success"] and bad["error"]["code"] == "invalid_value"
+    finally:
+        _stop(ps)
+
+
+async def test_the_other_sparten_have_no_statement_correction(contract):
+    from .test_coordinator import STROM
+
+    entry, _ = await contract.setup(STROM, latest=(100.0, 100.0), offset=(0.0, 0.0))
+    assert await entry.runtime_data.async_jahr_abrechnung_setzen("2025-01-01", {"eingespeist": 1}) == "not_available"
+
+
+# ---------- Gesamtzahlen seit Beginn ----------
+
+def test_totals_add_booked_years_and_the_running_year():
+    hist = [
+        {"feed_in_jahr": "2025-04-09", "eingespeist": 4611.57, "verguetung": 357.92, "messstelle": 29.32, "ausgezahlt": 471.0, "saldo": -142.4, "abrechnung": True},
+        {"feed_in_jahr": "2024-01-01", "eingespeist": 1128.0, "verguetung": 91.44, "messstelle": 0.0, "ausgezahlt": None, "saldo": 91.44},
+        {"sparte": "feed_in", "bezeichnung": "ohne Jahr"},  # kein Abrechnungsjahr: wird nicht mitgezaehlt
+    ]
+    g = ei.gesamt(hist, {"eingespeist": 5175.72, "verguetung": 401.7, "messstelle": 48.22, "ausgezahlt": 473.9})
+    assert g["jahre_gesamt"] == 3 and g["jahre_ohne_menge"] == 0
+    assert g["einspeisung_gesamt_kwh"] == pytest.approx(4611.57 + 1128.0 + 5175.72, abs=0.01)
+    assert g["verguetung_gesamt"] == pytest.approx(357.92 + 91.44 + 401.7, abs=0.01)
+    assert g["messstelle_gesamt"] == pytest.approx(29.32 + 48.22, abs=0.01)
+    assert g["saldo_gesamt"] == pytest.approx(357.92 - 29.32 - 471.0 + 91.44 + 401.7 - 48.22 - 473.9, abs=0.02)
+
+
+def test_totals_skip_unknown_values_and_count_years_without_amount():
+    g = ei.gesamt([{"feed_in_jahr": "2023-01-01", "eingespeist": None, "verguetung": None, "messstelle": 10.0, "ausgezahlt": 5.0},
+                   {"feed_in_jahr": "2024-01-01", "eingespeist": 100.0, "verguetung": 8.0, "messstelle": 1.0, "ausgezahlt": 0.0}], None)
+    assert g["jahre_gesamt"] == 2 and g["jahre_ohne_menge"] == 1
+    assert g["einspeisung_gesamt_kwh"] == 100.0 and g["saldo_gesamt"] == 7.0  # ein Jahr ohne Verguetung geht nicht in den Saldo ein
+
+
+def test_totals_carry_overs_do_not_count_twice():
+    # der Saldo eines Jahres enthaelt den Uebertrag des Vorjahres; die Gesamtsumme rechnet aus den Einzelwerten
+    hist = [{"feed_in_jahr": "2024-01-01", "eingespeist": 100.0, "verguetung": 10.0, "messstelle": 0.0, "ausgezahlt": 0.0, "saldo": 10.0},
+            {"feed_in_jahr": "2025-01-01", "eingespeist": 100.0, "verguetung": 10.0, "messstelle": 0.0, "ausgezahlt": 0.0, "saldo": 20.0}]
+    assert ei.gesamt(hist, None)["saldo_gesamt"] == 20.0
+
+
+def test_totals_without_any_year_are_unknown():
+    g = ei.gesamt([], None)
+    assert g["einspeisung_gesamt_kwh"] is None and g["saldo_gesamt"] is None and g["jahre_gesamt"] == 0
+
+
+async def test_totals_in_the_coordinator_data_and_the_sensor(hass, contract):
+    entry, d, ps = await _u_setup(contract)
+    try:
+        assert await entry.runtime_data.async_vorjahre_uebernehmen(["2025-04-09"]) == 1
+        assert await entry.runtime_data.async_jahr_abrechnung_setzen(
+            "2025-04-09", {"eingespeist": 4611.57, "verguetung": 357.92, "messstelle": 29.32, "ausgezahlt": 471.0}) == {}
+        d = await contract.advance_to("2026-12-19")
+        assert d["jahre_gesamt"] == 2
+        assert d["einspeisung_gesamt_kwh"] == pytest.approx(4611.57 + d["einspeisung_bisher"], abs=0.01)
+        assert d["verguetung_gesamt"] == pytest.approx(357.92 + d["verguetung_bisher"], abs=0.01)
+        reg = er.async_get(hass)
+        sid = next(e.entity_id for e in er.async_entries_for_config_entry(reg, entry.entry_id) if e.unique_id.endswith("_einspeisung_gesamt"))
+        st = hass.states.get(sid)
+        assert float(st.state) == pytest.approx(d["einspeisung_gesamt_kwh"], abs=0.01)
+        assert st.attributes["unit_of_measurement"] == "kWh" and "state_class" in st.attributes
+        assert st.attributes["verguetung_gesamt"] == d["verguetung_gesamt"] and st.attributes["saldo_gesamt"] == d["saldo_gesamt"]
+        assert "identifier" not in str(st.attributes).lower()
+    finally:
+        _stop(ps)
+
+
+async def test_other_sparten_get_no_total_sensor_or_fields(hass, contract):
+    from .test_coordinator import STROM
+
+    entry, d = await contract.setup(STROM, latest=(100.0, 100.0), offset=(0.0, 0.0))
+    assert "jahre_gesamt" not in d and "einspeisung_gesamt_kwh" not in d
+    reg = er.async_get(hass)
+    assert not [e for e in er.async_entries_for_config_entry(reg, entry.entry_id) if e.unique_id.endswith("einspeisung_gesamt")]

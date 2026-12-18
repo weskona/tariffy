@@ -732,6 +732,19 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         },
     ),
     VertragSensorDescription(
+        key="einspeisung_gesamt",
+        translation_key="einspeisung_gesamt",
+        icon="mdi:transmission-tower-export",
+        state_class=SensorStateClass.MEASUREMENT,  # kein "total": eine Korrektur laut Abrechnung darf den Wert aendern
+        feed_in_only=True,
+        value_fn=lambda d: d.get("einspeisung_gesamt_kwh"),
+        attr_fn=lambda d: {
+            "verguetung_gesamt": d.get("verguetung_gesamt"),
+            "saldo_gesamt": d.get("saldo_gesamt"),
+            "abrechnungsjahre": d.get("jahre_gesamt"),
+        },
+    ),
+    VertragSensorDescription(
         key="einspeisung_hochgerechnet",
         translation_key="einspeisung_hochgerechnet",
         icon="mdi:chart-line",
@@ -933,7 +946,7 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
                 self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
         elif key in ("empfohlener_abschlag", "abschlag_anpassung_empfohlen", "einspeisung_abschlag_empfohlen"):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
-        elif key in ("einspeisung_bisher", "einspeisung_hochgerechnet"):
+        elif key in ("einspeisung_bisher", "einspeisung_hochgerechnet", "einspeisung_gesamt"):
             self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
         elif key == "verguetung_satz":
             self._attr_native_unit_of_measurement = f"{currency}/kWh"

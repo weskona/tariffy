@@ -7,6 +7,21 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.36.0-rc.2] - 2026-12-18
+
+Zweiter Release Candidate. Korrekturen nach Rückmeldungen zu 1.36.0-rc.1. **Bestehende Verträge laufen unverändert weiter**: Betroffen sind nur Verträge der Sparte Einspeisung.
+
+### Hinzugefügt
+- **Einspeisung: Vertragsende und Mindestlaufzeit sind optional.** Ohne Ende läuft der Vertrag unbefristet (keine Restlaufzeit, keine Erinnerung). Das Formular schlägt Beginn + 20 Jahre vor.
+- **Einspeisung: „Abschlag ab Datum“.** Änderungen des monatlichen Abschlags lassen sich mit Datum erfassen; Jahresabschluss und Vorjahre-Vorschau nutzen diesen Verlauf je Jahr.
+- **Einspeisung: Dialog „Jahresabrechnung“ (Stift je Jahr).** Ablesetag, Zählerstand, eingespeiste kWh, Vergütung, Messstellenbetrieb und ausgezahlte Abschläge wie auf der Abrechnung eintragen; leere Felder bleiben berechnet. Gekennzeichnet als „laut Abrechnung“, wird nie automatisch überschrieben, kann zurückgesetzt werden.
+- **Einspeisung: Kachel „Gesamt seit Beginn“** und neuer Sensor **Einspeisung gesamt** (kWh, mit Vergütung, Saldo und Jahren als Attributen).
+
+### Behoben
+- **Einspeisung: erstes Vorjahr** wird mit gesetztem Startwert aus dem Startwert berechnet (Stand am Jahresende minus Startwert) und gegen die Statistik geprüft (Hinweis bei Abweichung). Nicht voll abgedeckte Jahre werden als „(ab dd.mm.)“ markiert, statt einen späteren Wert als Jahresanfang zu nehmen.
+- Ausgezahlte Abschläge früherer Jahre kommen aus dem Abschlagsverlauf, nicht aus dem heutigen Abschlag.
+- Layout der Einspeisung-Details: einzeilige Werte, drei bündige Spalten, Salden grün/rot, kein „−0,00 €“.
+
 ## [1.36.0-rc.1] - 2026-12-18
 
 Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: An deinen vorhandenen Verträgen, Zahlen und Sensoren ändert sich nichts. Die neue Sparte **Einspeisung** gibt es nur für Verträge, die du selbst anlegst.

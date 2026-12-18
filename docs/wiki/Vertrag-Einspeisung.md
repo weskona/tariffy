@@ -59,6 +59,14 @@ Hast Du den Vertrag erst später in Tariffy angelegt, fehlen die früheren Abrec
 
 Neben jedem Jahr der Historie steht der Stift **✎**. Er öffnet **Jahresablesung \<Jahr\>** mit Ablesetag und Zählerstand. Der Stand wird aus der Sensor-Historie für den gewählten Tag vorgeschlagen; vergleiche ihn mit dem gemeldeten Stand. Mit dem Speichern endet das Jahr am Ablesetag (Kennzeichnung **abgelesen 04.12.2025**), das Folgejahr beginnt am Tag danach und alle folgenden Jahre werden passend neu berechnet. Der Tag muss im Abrechnungsjahr und darf nicht in der Zukunft liegen; der Stand darf nicht unter dem Stand am Jahresanfang und nicht über dem Stand des Folgejahres liegen.
 
+## Korrekturen und Zusätze (1.36.0-rc.2)
+
+- **Ende und Mindestlaufzeit sind optional.** Ohne Ende läuft der Vertrag unbefristet; Restlaufzeit und Erinnerung gibt es dann nicht.
+- **Abschlag ab Datum:** Ändert sich dein Abschlag, trage ihn mit Datum ein. Jahresabschluss und Vorjahre-Vorschau rechnen je Jahr mit dem damals gültigen Abschlag.
+- **Jahresabrechnung:** Der Stift ✎ je Jahr öffnet einen Dialog für Ablesetag, Zählerstand, eingespeiste kWh, Vergütung, Messstellenbetrieb und ausgezahlte Abschläge laut Abrechnung. Leere Felder bleiben berechnet. Das Jahr ist als „laut Abrechnung“ gekennzeichnet, wird nie automatisch überschrieben und lässt sich zurücksetzen.
+- **Erstes Vorjahr:** Mit gesetztem Startwert gilt Stand am Jahresende minus Startwert, geprüft gegen die Statistik (Hinweis bei Abweichung). Ohne Startwert und mit später beginnender Statistik wird das Jahr als „(ab dd.mm.)“ markiert.
+- **Gesamt seit Beginn:** eigene Kachel und Sensor *Einspeisung gesamt*.
+
 ## Jahreswechsel
 
 Der Vertrag läuft über die ganze Laufzeit **weiter**: Es gibt keinen Folgevertrag und kein Verlängern. Jedes fertige Abrechnungsjahr kommt **automatisch abgeschlossen** in die Historie (auch wenn Home Assistant zum Jahreswechsel aus war). Mit **Saldo übernehmen** wird der Saldo als Übertrag ins neue Jahr gebucht. Jahre vor dem ersten Lauf von Tariffy werden nicht nachgetragen. Das letzte Vertragsjahr kommt wie bei jedem Vertrag beim Archivieren in die Historie.

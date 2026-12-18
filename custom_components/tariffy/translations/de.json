@@ -1231,6 +1231,9 @@
       "einspeisung_bisher": {
         "name": "Eingespeist bisher"
       },
+      "einspeisung_gesamt": {
+        "name": "Eingespeist gesamt"
+      },
       "einspeisung_hochgerechnet": {
         "name": "Einspeisung Abrechnungsjahr (Prognose)"
       },
