@@ -2,6 +2,14 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.34.0]
+
+### Geändert
+- **Informationsdichte:** Die Auswahl heißt jetzt **Kompakt | Erweitert** statt Aktuell | Erweitert.
+
+### Behoben
+- **Handy:** Die Sortierleiste in Übersicht und Verträgen bricht jetzt um, statt die Seite breiter als den Bildschirm zu machen. Dadurch öffnete sich das Vertrags-Popup zu groß und man musste es herauszoomen. Das Popup passt sich jetzt der Bildschirmbreite und -höhe an.
+
 ## [0.33.0]
 
 ### Geändert
