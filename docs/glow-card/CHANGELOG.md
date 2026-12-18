@@ -7,6 +7,9 @@ Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelo
 ### Geändert
 - **Informationsdichte:** Die Auswahl heißt jetzt **Kompakt | Erweitert** statt Aktuell | Erweitert.
 
+### Hinzugefügt
+- **Filter (Übersicht):** Auf dem Handy gibt es statt der vielen Knöpfe zwei Auswahllisten, **Vertragsart** und **Label**. Auf breiten Bildschirmen bleiben die Knöpfe. Neu ist der Filter **Ohne Label**: er zeigt die Verträge, die noch kein Label haben (nur, wenn es überhaupt Labels gibt).
+
 ### Behoben
 - **Handy:** Die Sortierleiste in Übersicht und Verträgen bricht jetzt um, statt die Seite breiter als den Bildschirm zu machen. Dadurch öffnete sich das Vertrags-Popup zu groß und man musste es herauszoomen. Das Popup passt sich jetzt der Bildschirmbreite und -höhe an.
 

@@ -608,6 +608,10 @@ const EN = {
   "Pro Jahr": "Per year",
   "Informationsdichte": "Level of detail",
   "Kompakt": "Compact",
+  "Vertragsart": "Contract type",
+  "Label": "Label",
+  "Alle Labels": "All labels",
+  "Ohne Label": "No label",
   "Erweitert": "Extended",
   "Gruppieren": "Group by",
   "Nach Sparte": "By category",
@@ -894,6 +898,9 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .tl em{font-style:normal;color:var(--muted);font-size:12px}
 .bar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .fchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fsel{display:none;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.fsel select{font:inherit;font-size:13px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:5px 8px;color-scheme:var(--cs);max-width:100%}
+@media (max-width:600px){.fsel{display:flex}.fchips{display:none}}
 .vsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .fchip{font:inherit;font-size:13px;color:var(--muted);background:var(--w03);border:1px solid var(--line);border-radius:30px;padding:5px 12px;cursor:pointer}
 .fchip.on{color:var(--text);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
@@ -1655,6 +1662,7 @@ class TariffyGlow extends HTMLElement {
   _passFilter(c) {
     const f = this._filter;
     if (f === "all") return true;
+    if (f === "nolabel") return !this._labelsOf(c).length;
     if (f.startsWith("label:")) return this._labelsOf(c).some((l) => `label:${l.id}` === f);
     return groupOf(c).key === f;
   }
@@ -3878,6 +3886,7 @@ class TariffyGlow extends HTMLElement {
     $$("[data-menu]").forEach((b) => b.addEventListener("click", () => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true, detail: { open: true } }))));
     $$("[data-tab]").forEach((b) => b.addEventListener("click", () => this._setTab(b.dataset.tab)));
     $$("[data-k]").forEach((b) => b.addEventListener("click", () => { this._noLoan = b.dataset.k === "nok"; this._render(); }));
+    $$("[data-fsel]").forEach((s) => s.addEventListener("change", () => { this._filter = s.value; this._render(); }));
     $$("[data-f]").forEach((b) => b.addEventListener("click", () => { this._filter = b.dataset.f; this._render(); }));
     $$("[data-go]").forEach((b) => b.addEventListener("click", () => { const c = this._byId(b.dataset.go); if (c) this._openDetail(c); }));
     $$("[data-act]").forEach((b) => b.addEventListener("click", () => this._act(b.dataset.act, b.dataset.id, b.dataset, b)));
@@ -4040,7 +4049,9 @@ class TariffyGlow extends HTMLElement {
     for (const c of live) for (const l of this._labelsOf(c)) { const o = labelMap.get(l.id) || { k: `label:${l.id}`, l: l.name, n: 0, color: this._labelColor(l) }; o.n += 1; labelMap.set(l.id, o); }
     const labelFilters = [...labelMap.values()].sort((a, b) => a.l.localeCompare(b.l));
     if (this._filter.startsWith("label:") && !labelMap.has(this._filter.slice(6))) this._filter = "all";
-    const list = this._sorted(live.filter((c) => this._filter === "all" || (this._filter.startsWith("label:") ? this._labelsOf(c).some((l) => `label:${l.id}` === this._filter) : groupOf(c).key === this._filter)));
+    if (this._filter === "nolabel" && !labelFilters.length) this._filter = "all";
+    const list = this._sorted(live.filter((c) => this._passFilter(c)));
+    const nolabel = labelFilters.length ? live.filter((c) => !this._labelsOf(c).length).length : 0;
     const sortUi = `<div class="sortbox">${this._newButton()}<label class="lbl" for="tg-sort">${T("Sortieren")}</label>
       <select id="tg-sort">${Object.entries(SORTS).map(([k, s]) => `<option value="${k}"${this._sort === k ? " selected" : ""}>${s.label}</option>`).join("")}</select>
       <button type="button" class="dirbtn" data-dir aria-label="${T("Reihenfolge umkehren")}" title="${T("Reihenfolge umkehren")}">⇅</button>${this._densSeg()}</div>`;
@@ -4067,8 +4078,11 @@ class TariffyGlow extends HTMLElement {
       <div class="tile"><div class="bar-row"><span class="lbl">${T("Braucht dich")}</span>${alerts.length ? `<span class="chip ${alerts[0].tone}">${alerts.length}</span>` : ""}</div>${alertHtml}</div>
       <div class="tile"><div class="lbl">${T("Nächste Termine")}</div>${tl}</div>
     </div>
-    <div class="bar-row"><div class="fchips">${filters.map((f) => `<button type="button" data-f="${f.k}" class="fchip ${this._filter === f.k ? "on" : ""}">${f.l}<b>${f.n}</b></button>`).join("")}
-      ${labelFilters.length ? `<span class="vsep"></span>${labelFilters.map((f) => `<button type="button" data-f="${esc(f.k)}" class="fchip ${this._filter === f.k ? "on" : ""}"><i class="dot" style="background:${f.color};margin-right:6px"></i>${esc(f.l)}<b>${f.n}</b></button>`).join("")}` : ""}</div>${sortUi}</div>
+    <div class="bar-row"><div class="fsel">
+      <label class="lbl" for="tg-ftype">${T("Vertragsart")}</label><select id="tg-ftype" data-fsel>${filters.map((f) => `<option value="${f.k}"${this._filter === f.k ? " selected" : ""}>${esc(f.l)} (${f.n})</option>`).join("")}</select>
+      ${labelFilters.length ? `<label class="lbl" for="tg-flabel">${T("Label")}</label><select id="tg-flabel" data-fsel><option value="all">${T("Alle Labels")}</option>${nolabel ? `<option value="nolabel"${this._filter === "nolabel" ? " selected" : ""}>${T("Ohne Label")} (${nolabel})</option>` : ""}${labelFilters.map((f) => `<option value="${esc(f.k)}"${this._filter === f.k ? " selected" : ""}>${esc(f.l)} (${f.n})</option>`).join("")}</select>` : ""}</div>
+      <div class="fchips">${filters.map((f) => `<button type="button" data-f="${f.k}" class="fchip ${this._filter === f.k ? "on" : ""}">${f.l}<b>${f.n}</b></button>`).join("")}
+      ${labelFilters.length ? `<span class="vsep"></span>${labelFilters.map((f) => `<button type="button" data-f="${esc(f.k)}" class="fchip ${this._filter === f.k ? "on" : ""}"><i class="dot" style="background:${f.color};margin-right:6px"></i>${esc(f.l)}<b>${f.n}</b></button>`).join("")}${nolabel ? `<button type="button" data-f="nolabel" class="fchip ${this._filter === "nolabel" ? "on" : ""}">${T("Ohne Label")}<b>${nolabel}</b></button>` : ""}` : ""}</div>${sortUi}</div>
     <div class="cgrid">${tiles}</div>`;
   }
 
@@ -4364,7 +4378,7 @@ class TariffyGlow extends HTMLElement {
     const hint = { share: T("Anteilig: Jede Zahlung zählt auf die Monate verteilt, für die sie gilt."), due: T("Fällig: Es zählen die Zahlungen, die im jeweiligen Monat anfallen."),
       real: T("Verbrauch: Bei Strom, Gas und Wasser zählt der Verbrauch desselben Monats im Vorjahr zum heutigen Preis, sonst der Abschlag anteilig.") }[this._costMode];
     const filterNote = this._filter !== "all"
-      ? `<div class="alert blue" style="cursor:default"><span class="t">${T("Filter aus der Übersicht aktiv")}<span>${esc(this._filter.startsWith("label:") ? (this._labelsOf(contracts[0] || {}).find((l) => `label:${l.id}` === this._filter) || { name: this._filter.slice(6) }).name : (GROUPS.find((g) => g.key === this._filter) || {}).label || "")}</span></span><button type="button" class="btn" data-act="fclear">${T("Aufheben")}</button></div>` : "";
+      ? `<div class="alert blue" style="cursor:default"><span class="t">${T("Filter aus der Übersicht aktiv")}<span>${esc(this._filter.startsWith("label:") ? (this._labelsOf(contracts[0] || {}).find((l) => `label:${l.id}` === this._filter) || { name: this._filter.slice(6) }).name : this._filter === "nolabel" ? T("Ohne Label") : (GROUPS.find((g) => g.key === this._filter) || {}).label || "")}</span></span><button type="button" class="btn" data-act="fclear">${T("Aufheben")}</button></div>` : "";
     if (!contracts.length) return `<div class="rows" style="gap:14px">${bar}${filterNote}<div class="tile state">${T("Keine Verträge für die Vorschau.")}</div></div>`;
 
     const chart = rows.map((r) => {
