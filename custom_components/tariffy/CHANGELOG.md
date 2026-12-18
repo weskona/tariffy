@@ -7,6 +7,11 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.36.0-rc.3] - 2026-12-18
+
+### Behoben
+- Einspeisung-Details: Bei mittlerer Bildschirmbreite rutschte die dritte Spalte unter die erste und ließ eine Lücke. Die drei Spalten passen jetzt ab etwa 930 px nebeneinander, darunter nimmt die dritte die volle Breite. Glow-Karte 0.36.1.
+
 ## [1.36.0-rc.2] - 2026-12-18
 
 Zweiter Release Candidate. Korrekturen nach Rückmeldungen zu 1.36.0-rc.1. **Bestehende Verträge laufen unverändert weiter**: Betroffen sind nur Verträge der Sparte Einspeisung.
