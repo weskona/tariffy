@@ -7,57 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.35.0-rc.6] - 2026-12-17
+## [1.35.0] - 2026-12-18
 
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Please read: four sensors are removed** (see below); everything else keeps working.
+# ⚠️ IMPORTANT – PLEASE READ BEFORE UPDATING ⚠️
+
+# 🔴 FOUR SENSORS ARE REMOVED: CUSTOMER NUMBER, LICENCE PLATE, METER NUMBER, METER NUMBER (NT) 🔴
+
+# 🔴 AUTOMATIONS, TEMPLATES AND DASHBOARDS THAT USE THEM SHOW "ENTITY NOT FOUND" 🔴
+
+**Why.** Every Home Assistant user can read the state and the attributes of a sensor, and the recorder stores them. Contract identifiers belong to the administrator only. The panel and the diagnostics already withheld them from non-administrators; now the sensors do not carry them any more either.
+
+**What is gone.** The sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)*, and the attributes `kundennummer` and `marktlokation` of the sensors *Unit price* and *Next switch*. **When the contract loads, the old entities are deleted from the entity registry**; their history is gone with them. If an automation, a template or a dashboard used one of them, change it before you update.
+
+**What stays.** The values themselves stay in your contracts, in the backup and in the panel (block *Contract*), where **only administrators** see them. Nothing in your figures changes.
+
+**Everything else:** existing contracts keep their figures unless you use one of the new features or enter a price history yourself.
+
+This release brings together the release candidates `1.35.0-rc.1` to `1.35.0-rc.6`.
 
 ### Removed
 
-- **The sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)* are removed**, and the attributes `kundennummer` and `marktlokation` are gone from the sensors *Unit price* and *Next switch*. The HACS review pointed out that every Home Assistant user could read these identifiers, while the panel and the diagnostics already withhold them from non-administrators. **Entities of earlier versions are deleted from the registry when the contract loads**; automations, templates or dashboards that used them show "entity not found". The values themselves stay in your contracts, in the backup and in the panel (block *Contract*, administrators only); nothing in the figures changes.
+- **The sensors *Customer number*, *Licence plate*, *Meter number* and *Meter number (low tariff / NT)* are removed**, and the attributes `kundennummer` and `marktlokation` are gone from the sensors *Unit price* and *Next switch*. See the notice above.
 
-## [1.35.0-rc.5] - 2026-12-17
+### Added
 
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the next contract of a car insurance changes; contracts of other categories are untouched.
+- **Car insurance: the next contract has the car details.** The next-contract form (Home Assistant and Tariffy Glow, there as the new step *Vehicle*) takes **licence plate, allowed kilometres per year, no-claims class liability, comprehensive cover, no-claims class comprehensive and both excess amounts**. Empty fields keep the value of the current contract; the other categories and kinds of insurance do not get these fields.
 
 ### Changed
 
-- **Car insurance: the next contract has the car details.** The next-contract form (Home Assistant and Tariffy Glow, there as the new step *Vehicle*) now also takes **licence plate, allowed kilometres per year, no-claims class liability, comprehensive cover, no-claims class comprehensive and both excess amounts**. Empty fields keep the value of the current contract; the other categories and kinds of insurance do not get these fields.
+- **Price history (step 3): forecast and instalment recommendation use it** (issue 183) for electricity, electricity HT/NT, gas and water. The rest of the term is split at each entry of the price history (also at announced prices in the future); every piece is worked out with the unit price and the base price that apply then, the expected consumption still comes from the chosen forecast method. The total costs of the term are the cost so far plus these pieces, so the forecast balance, the instalment recommendation and the instalment for the next term follow. A price change entered in the contract (*Enter a price change*) now counts like an entry of the history; if the history has an entry for the same day, it wins. Entries after the end of the term change nothing. **Without entries, and for everything that cannot be worked out unambiguously, the figures are exactly those of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, PV self-sufficiency, dual tariff and water with the forecast method *History*, or a missing meter statistic for an entry in the past.
+- **Tariffy Glow: creating a contract uses the steps for every category.** Choose the category, then pages with *Step n of m*, a short explanation and required fields (*); **Next** stays disabled until they are filled, the last page has **Create contract**. Internet, mobile, streaming, other, insurance (a car insurance with the step *Vehicle*), house costs, leasing and loan follow electricity, gas and water. The contract is named after the tariff (loan: the label, otherwise the bank; a tariff is not required there, but loan amount, term and nominal or effective interest rate are). Home Assistant's own form runs in the background, so validation and saved values are unchanged.
+- **Tariffy Glow: editing a contract uses the steps of creating for every category.** Chips at the top jump to any step, **Save** is available on every step and *Delete contract* on the last one; the category cannot be changed. If the form contains anything unexpected, the previous dialog opens.
+- **Tariffy Glow: planning the next contract uses the steps.** The long form becomes pages with chips at the top: *Switch*, *New plan*, *Prices* and, where there is something to take over, *Handover* (car insurance: *Vehicle*); **Save** is available on every step. Only the switch date is required. **A switch date left empty no longer removes the plan**; there is a button **Remove next contract** on the last step (with a confirmation). Renewing (*Renew contract*) keeps its dialog.
 
 ### Fixed
 
 - **Car insurance: the no-claims classes, the comprehensive cover and the excess amounts are no longer lost at a tariff switch.** Until now only the licence plate and the kilometres per year were kept; the other details disappeared when the next contract took over. They stay now (or take the value planned in the next contract).
-
-## [1.35.0-rc.4] - 2026-12-17
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the next-contract dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
-
-### Changed
-
-- **Tariffy Glow: planning the next contract uses the steps.** The long form becomes pages with chips at the top (like editing): *Switch*, *New plan*, *Prices* and, where there is something to take over, *Handover*; **Save** is available on every step and under the fields it says what applies now. Only the switch date is required. **A switch date left empty no longer removes the plan**; there is a button **Remove next contract** on the last step (with a confirmation). Home Assistant's own form runs in the background, so validation and saved values are unchanged; if the form contains anything unexpected, the previous dialog opens. Renewing (*Renew contract*) keeps its dialog.
-
-## [1.35.0-rc.3] - 2026-12-17
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the dialog for creating a contract in Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
-
-### Changed
-
-- **Tariffy Glow: creating a contract uses the steps for every category.** Until now only electricity, electricity HT/NT, gas and water were created step by step. Now **internet, mobile, streaming, other, insurance (a car insurance with the step *Vehicle*), house costs, leasing and loan** follow: choose the category, then pages with *Step n of m*, a short explanation and required fields (*); **Next** stays disabled until they are filled, the last page has **Create contract**. The contract is named after the tariff (loan: the label, otherwise the bank; a tariff is not required there, but loan amount, term and nominal or effective interest rate are). Home Assistant's own form runs in the background, so validation and saved values are unchanged. The next-contract dialog keeps its dialog.
-
-## [1.35.0-rc.2] - 2026-12-17
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the editing dialog of Tariffy Glow changes; nothing in your contracts, figures or sensors is touched.
-
-### Changed
-
-- **Tariffy Glow: editing a contract uses the steps of creating for every category.** Until now this was only so for electricity, electricity HT/NT, gas and water. Now **internet, mobile, streaming, other, insurance, house costs, leasing and loan** open the pencil as steps as well: chips at the top jump to any step, **Save** is available on every step and *Delete contract* on the last one; the category cannot be changed. The steps follow the category: provider and tariff (loan: *Bank*), terms, then *Insurance* (with *Vehicle* for a car insurance, the page appears and disappears with the chosen kind), *House costs*, *Kilometres* (lease) or *Loan*, then *Costs* and *Appearance and reminder*. The page uses the same Home Assistant form in the background, so validation and saved values are unchanged, and an error jumps to the step with the field. The next-contract dialog and creating a contract in these categories keep their dialogs; if the form contains anything unexpected, the previous dialog opens.
-
-## [1.35.0-rc.1] - 2026-12-17
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep their figures unless you have entered a price history yourself.**
-
-### Changed
-
-- **Price history (step 3): forecast and instalment recommendation use it** (issue 183) for electricity, electricity HT/NT, gas and water. The rest of the term is split at each entry of the price history (also at announced prices in the future); every piece is worked out with the unit price and the base price that apply then, the expected consumption still comes from the chosen forecast method. The total costs of the term are the cost so far plus these pieces, so the forecast balance, the instalment recommendation and the instalment for the next term follow. A price change entered in the contract (*Enter a price change*) now counts like an entry of the history; if the history has an entry for the same day, it wins. Entries after the end of the term change nothing. **Without entries, and for everything that cannot be worked out unambiguously, the figures are exactly those of before**: market-price tariffs, price from a cost statistic, tiered prices, day/night rate, water with outdoor meters or without a fixed wastewater price, a manual start value, PV self-sufficiency, dual tariff and water with the forecast method *History*, or a missing meter statistic for an entry in the past. The block shows separately whether the history is used for the cost so far and for forecast and recommendation.
 
 ## [1.34.0] - 2026-12-17
 
