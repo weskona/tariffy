@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.36.0-rc.3] - 2026-12-18
+
+### Fixed
+- Feed-in details: on medium-width screens the third column wrapped under the first and left a gap. The three columns now fit from about 930 px and below that the third one spans the full width. Glow card 0.36.1.
+
 ## [1.36.0-rc.2] - 2026-12-18
 
 Second release candidate. Fixes after feedback on 1.36.0-rc.1. **Existing contracts keep working**: only Feed-in contracts are affected.
