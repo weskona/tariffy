@@ -161,6 +161,22 @@ Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch
 
 Mehr in [Vertrag-Kredit](Vertrag-Kredit).
 
+## Einspeisung
+
+Nur die Sparte **Einspeisung** hat diese Sensoren, dazu aus den Sensoren für alle Verträge nur Restlaufzeit, Vertragsbeginn, Vertragsende, Anbieter, Tarif und Kündigungs-Erinnerung. Plus heißt: Du bekommst Geld, minus: Du musst zahlen. Kennungen (Zählernummer, Marktlokation) sind keine Sensoren.
+
+| Name | Schlüssel | Einheit | Bedeutung |
+|---|---|---|---|
+| Eingespeist bisher | `einspeisung_bisher` | kWh | im laufenden Abrechnungsjahr eingespeist |
+| Einspeisung Abrechnungsjahr (Prognose) | `einspeisung_hochgerechnet` | kWh | Schätzung für das ganze Jahr (nach Vorjahr, sonst linear) |
+| Vergütungssatz | `verguetung_satz` | Währung/kWh | der Satz, mit dem gerechnet wird (Sensor, zuletzt gültiger oder fester Satz) |
+| Vergütung bisher | `verguetung_bisher` | Währung | eingespeiste kWh mal Satz |
+| Saldo Einspeisung | `einspeisung_saldo` | Währung | Vergütung minus Messstellenbetrieb, plus Übertrag, minus Ausgezahltes |
+| Saldo Einspeisung zum Jahresende (Prognose) | `einspeisung_saldo_prognose` | Währung | Saldo am Ende des Abrechnungsjahres |
+| Empfohlener Abschlag Einspeisung | `einspeisung_abschlag_empfohlen` | Währung/Monat | nur mit Abschlag |
+
+Mehr in [Vertrag-Einspeisung](Vertrag-Einspeisung).
+
 ## Pauschalverträge
 
 **Internet**, **Mobilfunk**, **Streaming**, **Hauskosten** und **Sonstiges** haben nur die Sensoren für alle Verträge. **Abschlag** ist dort der Betrag pro Monat, **Abschlag (Vertragslaufzeit)** der Gesamtbetrag der Laufzeit. Die vier Sensoren für Verbrauch und Prognose bleiben ohne Verbrauchssensor leer. Kosten bisher gibt es für diese Verträge nur im Panel, als die bis heute fälligen Abschläge.

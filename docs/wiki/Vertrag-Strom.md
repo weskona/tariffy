@@ -54,7 +54,7 @@ Das zweite Formular heißt **Strom-Details** („Preise, Verbrauch und Zählerda
 | PV-Autarkie in der Prognose berücksichtigen | nein | Freiwillig, nur für die Restlaufzeit. Dazu **Gesamtverbrauch des Hauses (Sensor)**, **Autarkie-Sensor (%)** oder **Autarkie, eigene Werte (%)**. Beim Zweizählertarif zusätzlich **Gesamtverbrauch Niedertarif-Zeit (Sensor)**. Alles dazu unter [PV-Autarkie](PV-Autarkie). |
 | Einspeisevergütung (€/kWh, optional) | nein | Siehe [Einspeisevergütung](#einspeisevergütung). |
 | Neukundenbonus / Sofortbonus (€) | nein | Einmaliger Bonus des Anbieters. Der Wert wird gespeichert und als Attribut `bonus` am Sensor **Arbeitspreis** gezeigt, fließt aber nicht in die Kosten ein. Für einen Bonus, der den Saldo ändern soll, nutzt Du einen Einmalposten, siehe [Abschlagsverlauf und Einmalposten](Abschlagsverlauf-und-Einmalposten). |
-| Ökostrom | ja | Ja oder Nein, nur zur Dokumentation (Attribut `oekostrom`). |
+| Ökostrom | ja | Ja oder Nein (Attribut `oekostrom`); in Tariffy Glow erscheint ein kleines grünes Blatt neben dem Namen des Vertrags. |
 | Zählernummer | nein | Zur Dokumentation. Beim Zweizählertarif ist das das Hochtarif-Register. |
 | Marktlokation (MaLo-ID) / Zählpunkt | nein | Zur Dokumentation. |
 | Preisgarantie bis | nein | Datum, bis zu dem der Arbeitspreis garantiert ist (Attribut `preisgarantie_bis`). |

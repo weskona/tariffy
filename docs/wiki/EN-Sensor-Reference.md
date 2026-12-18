@@ -161,6 +161,22 @@ In addition to the sensors for all contracts (without consumption for a loan) fo
 
 More in [Contract-Loan](EN-Contract-Loan).
 
+## Feed-in
+
+Only the **Feed-in** type has these sensors, and from the sensors for all contracts only remaining term, start, end, provider, tariff and cancellation reminder. Plus means you receive money, minus means you pay. Identifiers (meter number, market location) are no sensors.
+
+| Name | Key | Unit | Meaning |
+|---|---|---|---|
+| Fed in so far | `einspeisung_bisher` | kWh | fed in during the current billing year |
+| Feed-in billing year (forecast) | `einspeisung_hochgerechnet` | kWh | estimate for the whole year (by last year, otherwise linear) |
+| Remuneration rate | `verguetung_satz` | currency/kWh | the rate used (sensor, last valid or fixed rate) |
+| Remuneration so far | `verguetung_bisher` | currency | kWh fed in times rate |
+| Feed-in balance | `einspeisung_saldo` | currency | payment minus metering fee, plus carry-over, minus amounts already paid out |
+| Feed-in balance at year end (forecast) | `einspeisung_saldo_prognose` | currency | balance at the end of the billing year |
+| Recommended feed-in instalment | `einspeisung_abschlag_empfohlen` | currency/month | only with an instalment |
+
+More in [Contract-Feed-In](EN-Contract-Feed-In).
+
 ## Flat-rate contracts
 
 **Internet**, **Mobile**, **Streaming**, **House costs** and **Other** only have the sensors for all contracts. **Monthly payment** is the amount per month there, **Installment total (contract term)** the total amount of the term. The four sensors for consumption and forecast stay empty without a consumption sensor. Cost so far exists for these contracts only in the panel, as the instalments due until today.

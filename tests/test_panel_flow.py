@@ -84,7 +84,7 @@ def test_the_panel_walks_the_steps_up_to_the_cost_or_credit_step():
         assert ids[0] == "reconfigure"
         assert ids[-1] in {
             "reconfigure_energie", "reconfigure_energie_ht_nt", "reconfigure_gas", "reconfigure_wasser",
-            "reconfigure_pauschal", "reconfigure_kredit",
+            "reconfigure_pauschal", "reconfigure_kredit", "reconfigure_einspeisung",
         }, contract_id
         assert len(ids) <= 5
     insurance = [s["step_id"] for s in RECONFIGURE["contract-12"]["steps"]]

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import calendar
+import logging
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
-import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
@@ -15,136 +15,149 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
-from . import forecast
-from . import leasing, loan
+from . import einspeisung, forecast, leasing, loan
 from .const import (
+    ABRECHNUNG_KALENDERJAHR,
+    ABWASSER_TYP_PAUSCHAL,
+    ABWASSER_TYP_PREIS,
+    ABWASSER_TYP_PROZENT,
     BASIS_FELDER,
-    CONF_AUTARKIE_MANUELL,
-    CONF_AUTARKIE_SENSOR,
-    CONF_GESAMTVERBRAUCH_SENSOR,
-    CONF_GESAMTVERBRAUCH_SENSOR_NT,
-    CONF_PROGNOSE_METHODE,
-    CONF_PREIS_AENDERUNG_DATUM,
-    CONF_ARBEITSPREIS_NEU,
-    CONF_PROGNOSE_PROFIL,
-    CONF_PV_AUTARKIE,
-    CONF_EFFEKTIVZINS,
-    CONF_KREDIT_SUMME,
-    CONF_LAUFZEIT_MONATE,
-    CONF_SOLLZINS,
-    SPARTE_LOAN,
+    CONF_ABRECHNUNGSJAHR,
     CONF_ABSCHLAG,
     CONF_ABSCHLAG_AB_DATUM,
     CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
-    CONF_PREISVERLAUF,
-    PREISVERLAUF_FELDER,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
     CONF_ABSCHLAG_WARNUNG_BESTAETIGT,
     CONF_ABSCHLAG_WARNUNG_NOTIFY_GESENDET,
     CONF_ABSCHLAG_WARNUNG_SCHWELLE,
-    DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
-    DEFAULT_ZAHLWEISE,
-    HISTORIE_MAX,
-    METERED_SPARTEN,
-    NOTIFY_ID_ABSCHLAG_PREFIX,
+    CONF_ABWASSER_TYP,
     CONF_ANBIETER,
+    CONF_ANLAGE_KWP,
     CONF_ARBEITSPREIS,
+    CONF_ARBEITSPREIS_ABWASSER,
+    CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_ARBEITSPREIS_NACHT,
+    CONF_ARBEITSPREIS_NEU,
+    CONF_ARBEITSPREIS_NT,
+    CONF_ARBEITSPREIS_SENSOR,
+    CONF_ARCHIVIERT,
+    CONF_AUSSENZAEHLER,
+    CONF_AUTARKIE_MANUELL,
+    CONF_AUTARKIE_SENSOR,
     CONF_BEGINN,
     CONF_BONUS,
     CONF_BRENNWERT,
+    CONF_EFFEKTIVZINS,
+    CONF_EINMALPOSTEN,
+    CONF_EINSPEISE_SENSOR,
+    CONF_EINSPEISE_START_WERT,
+    CONF_EINSPEISEVERGUETUNG,
+    CONF_EINSPEISUNG_AB,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
     CONF_ERINNERUNG_TEXT,
     CONF_ERINNERUNG_TITEL,
     CONF_ERINNERUNG_UHRZEIT,
-    CONF_KUENDIGUNGSFRIST,
-    CONF_KUENDIGUNGSFRIST_TAGE,
-    CONF_MINDESTLAUFZEIT,
     CONF_ERSTE_ZAHLUNG,
-    CONF_ARCHIVIERT,
     CONF_GAS_EINHEIT,
+    CONF_GESAMTVERBRAUCH_SENSOR,
+    CONF_GESAMTVERBRAUCH_SENSOR_NT,
     CONF_GRUNDPREIS,
-    CONF_AUSSENZAEHLER,
-    CONF_EINMALPOSTEN,
-    CONF_HISTORIE,
-    CONF_JAHRESVERBRAUCH,
-    CONF_KUENDIGUNG_BESTAETIGT,
-    CONF_KENNZEICHEN,
-    CONF_KM_PRO_JAHR,
-    CONF_KASKO,
-    CONF_SB_TEILKASKO,
-    CONF_SB_VOLLKASKO,
-    CONF_SF_HAFTPFLICHT,
-    CONF_SF_KASKO,
     CONF_GRUPPE,
-    CONF_ICON,
-    CONF_KM_AKTUELL,
-    CONF_KM_GESAMT,
-    CONF_KM_SENSOR,
-    CONF_KM_START,
-    CONF_KM_TOL_OBEN,
-    CONF_KM_TOL_UNTEN,
-    CONF_PREIS_MEHRKM,
-    CONF_PREIS_MINDERKM,
-    SPARTE_LEASING,
-    CONF_KUNDENNUMMER,
-    CONF_MARKTLOKATION,
-    CONF_NOTIFY_GESENDET,
-    CONF_NOTIFY_TARGET,
-    CONF_OEKOSTROM,
-    CONF_OHNE_ABSCHLAG,
-    CONF_SALDO_UEBERNEHMEN,
-    UEBERTRAG_KENNZEICHEN,
-    CONF_PREISGARANTIE,
-    CONF_SPARTE,
-    CONF_TARIF,
-    CONF_VERBRAUCH_LETZTE_LAUFZEIT,
-    CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
-    CONF_VERBRAUCH_SENSOR,
-    CONF_VERBRAUCH_START_WERT,
     CONF_HAUSKOSTENART,
-    CONF_VERSICHERUNGSART,
-    CONF_ZAEHLERNUMMER,
-    CONF_ZAHLWEISE,
-    CONF_ZUSTANDSZAHL,
-    ABWASSER_TYP_PAUSCHAL,
-    ABWASSER_TYP_PROZENT,
-    ABWASSER_TYP_PREIS,
-    CONF_ABWASSER_TYP,
-    CONF_ARBEITSPREIS_ABWASSER,
-    CONF_ARBEITSPREIS_NACHT,
-    CONF_ARBEITSPREIS_SENSOR,
-    CONF_ARBEITSPREIS_AUFSCHLAG,
-    CONF_KOSTEN_STATISTIK,
-    CONF_EINSPEISEVERGUETUNG,
+    CONF_HISTORIE,
+    CONF_ICON,
+    CONF_JAHRESVERBRAUCH,
     CONF_JAHRESVERBRAUCH_HT,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_NT,
     CONF_JAHRESVERBRAUCH_TAG,
+    CONF_KASKO,
+    CONF_KENNZEICHEN,
+    CONF_KM_AKTUELL,
+    CONF_KM_GESAMT,
+    CONF_KM_PRO_JAHR,
+    CONF_KM_SENSOR,
+    CONF_KM_START,
+    CONF_KM_TOL_OBEN,
+    CONF_KM_TOL_UNTEN,
+    CONF_KOSTEN_STATISTIK,
+    CONF_KREDIT_SUMME,
+    CONF_KUENDIGUNG_BESTAETIGT,
+    CONF_KUENDIGUNGSFRIST,
+    CONF_KUENDIGUNGSFRIST_TAGE,
+    CONF_KUNDENNUMMER,
+    CONF_LAUFZEIT_MONATE,
+    CONF_MARKTLOKATION,
+    CONF_MESSSTELLE_TAG,
+    CONF_MINDESTLAUFZEIT,
+    CONF_NOTIFY_GESENDET,
+    CONF_NOTIFY_TARGET,
+    CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_PREIS_MEHRKM,
+    CONF_PREIS_MINDERKM,
+    CONF_PREISGARANTIE,
+    CONF_PREISVERLAUF,
+    CONF_PROGNOSE_METHODE,
+    CONF_PROGNOSE_PROFIL,
+    CONF_PV_AUTARKIE,
+    CONF_SALDO_UEBERNEHMEN,
+    CONF_SB_TEILKASKO,
+    CONF_SB_VOLLKASKO,
+    CONF_SF_HAFTPFLICHT,
+    CONF_SF_KASKO,
+    CONF_SOLLZINS,
+    CONF_SPARTE,
+    CONF_STUFE_GRENZE_KWP,
+    CONF_TARIF,
     CONF_TIER_LIMITS,
     CONF_TIER_PRICES,
     CONF_TIERED,
+    CONF_VERBRAUCH_LETZTE_LAUFZEIT,
+    CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
+    CONF_VERBRAUCH_SENSOR,
+    CONF_VERBRAUCH_SENSOR_NT,
+    CONF_VERBRAUCH_START_WERT,
+    CONF_VERBRAUCH_START_WERT_NT,
+    CONF_VERGUETUNG,
+    CONF_VERGUETUNG_2,
+    CONF_VERGUETUNG_LETZTER,
+    CONF_VERGUETUNG_SENSOR,
+    CONF_VERSICHERUNGSART,
     CONF_WASSER_EINHEIT,
-    MAX_TIERS,
+    CONF_ZAEHLERNUMMER,
+    CONF_ZAEHLERNUMMER_NT,
+    CONF_ZAHLWEISE,
+    CONF_ZUSTANDSZAHL,
+    DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
+    DEFAULT_ZAHLWEISE,
+    EINMALPOSTEN_MAX,
     GAS_SPARTE,
+    HISTORIE_MAX,
+    MAX_TIERS,
+    METERED_SPARTEN,
+    NEXT_PREFIX,
+    NOTIFY_ID_ABSCHLAG_PREFIX,
+    NOTIFY_ID_PREFIX,
+    PREISVERLAUF_FELDER,
     PROGNOSE_HISTORIE,
     PROGNOSE_HISTORIE_2,
     PROGNOSE_HISTORIE_3,
     PROGNOSE_LINEAR,
     PROGNOSE_PROFIL,
-    WASSER_SPARTE,
-    NEXT_PREFIX,
-    NOTIFY_ID_PREFIX,
-    SPARTEN_MIGRATION,
-    ZAHLWEISE_MONATE,
     SPARTE_ELECTRICITY,
     SPARTE_ELECTRICITY_HT_NT,
-    CONF_ARBEITSPREIS_NT,
-    CONF_VERBRAUCH_SENSOR_NT,
-    CONF_VERBRAUCH_START_WERT_NT,
-    CONF_ZAEHLERNUMMER_NT,
+    SPARTE_FEED_IN,
+    SPARTE_LEASING,
+    SPARTE_LOAN,
+    SPARTEN_MIGRATION,
+    UEBERTRAG_KENNZEICHEN,
+    WASSER_SPARTE,
+    ZAHLWEISE_MONATE,
 )
 
 if TYPE_CHECKING:
@@ -658,7 +671,9 @@ async def _get_historic_value(
     """
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         tz = dt_util.get_default_time_zone()
         # Suche ab dem Vortag bis 3 Tage danach um den nächsten verfügbaren Wert zu finden
@@ -753,7 +768,9 @@ async def _get_summe_am_tag(hass: HomeAssistant, entity_id: str, tag: date) -> f
     Wirft nie."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         tz = dt_util.get_default_time_zone()
         start_dt = datetime.combine(tag, datetime.min.time()).replace(tzinfo=tz)
@@ -780,7 +797,9 @@ async def _get_latest_sum(hass: HomeAssistant, entity_id: str) -> tuple[float | 
     """
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         instance = get_instance(hass)
         end_dt = dt_util.now()
@@ -872,7 +891,9 @@ async def _get_average_price(
     eingegebenen Arbeitspreis zurueck."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         instance = get_instance(hass)
         stats = await instance.async_add_executor_job(
@@ -914,7 +935,9 @@ async def _get_price_stats(
     ist der zweite Wert None und der Aufrufer nimmt den einfachen Mittelwert."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         ids = {price_id} | ({consumption_id} if consumption_id else set())
         stats = await get_instance(hass).async_add_executor_job(
@@ -1028,7 +1051,9 @@ async def _get_price_from_costs(
     zurueck, wenn das nicht geht -- der Aufrufer nimmt dann Preissensor oder Vertragspreis."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         instance = get_instance(hass)
         stats = await instance.async_add_executor_job(
@@ -2683,6 +2708,283 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         return round((verbrauch_ht or 0.0) + (verbrauch_nt or 0.0), 2)
 
+    # ---------- Einspeisung (Issue 200) ----------
+
+    async def _einspeisung_zwischen(self, sensor_id: str, von: date, bis: date) -> float | None:
+        """Eingespeiste kWh zwischen dem Anfang von `von` und dem Anfang von `bis` aus den Langzeitstatistiken
+        (reset-sicher wie sonst, siehe _pick_verbrauch_delta). None, wenn die Statistik fehlt."""
+        sum_a, state_a = await _get_historic_value(self.hass, sensor_id, von)
+        sum_b, state_b = await _get_historic_value(self.hass, sensor_id, bis)
+        if sum_a is None or sum_b is None:
+            return None
+        return _pick_verbrauch_delta(sum_b, sum_a, state_b, state_a, await _einheit_faktor(self.hass, sensor_id))
+
+    async def _einspeisung_vorjahr_anteil(
+        self, sensor_id: str, beginn: date, von: date, heute: date
+    ) -> float | None:
+        """Anteil der Jahresmenge des Vorjahres, der bis zum selben Tag eingespeist war (None ohne Vorjahr)."""
+        von_vj = einspeisung._plus_jahre(von, -1)
+        if von_vj < beginn:
+            return None
+        gesamt = await self._einspeisung_zwischen(sensor_id, von_vj, von)
+        bis_heute = await self._einspeisung_zwischen(sensor_id, von_vj, einspeisung._plus_jahre(heute, -1))
+        if gesamt is None or bis_heute is None or gesamt <= 0 or bis_heute <= 0 or bis_heute > gesamt:
+            return None
+        return bis_heute / gesamt
+
+    async def _einspeisung_bisher(
+        self, data: dict[str, Any], beginn: date, von: date, heute: date
+    ) -> tuple[float | None, bool]:
+        """Eingespeiste kWh im Abrechnungsjahr seit `von` und ob der Wert unplausibel war (dann None)."""
+        sensor = data.get(CONF_EINSPEISE_SENSOR)
+        if not sensor:
+            return None, False
+        start = _f(data.get(CONF_EINSPEISE_START_WERT)) if von == beginn else None
+        wert = await self._verbrauch_bisher_fuer_sensor(sensor, start, von, self._get_verbrauch_offset)
+        if wert is not None and not einspeisung.plausibel(wert, data, einspeisung.tage(von, heute)):
+            return None, True
+        return wert, False
+
+    def _einspeisung_satz(self, data: dict[str, Any]) -> tuple[float | None, str | None, bool]:
+        """Der Satz je kWh, seine Quelle und ob er ein Ersatzwert ist. Der gueltige Wert des Satz-Sensors gilt (und
+        wird als letzter gueltiger gemerkt), sonst der letzte gueltige Wert, sonst der feste Satz."""
+        fest = einspeisung.satz_gewichtet(data)
+        sensor_id = data.get(CONF_VERGUETUNG_SENSOR)
+        letzter = einspeisung.satz_pruefen(data.get(CONF_VERGUETUNG_LETZTER))
+        if not sensor_id:
+            return fest, (einspeisung.QUELLE_FEST if fest is not None else None), False
+        state = self.hass.states.get(sensor_id)
+        live = einspeisung.satz_pruefen(state.state) if state is not None else None
+        if live is not None and live != letzter:
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, CONF_VERGUETUNG_LETZTER: live}
+            )
+        satz, quelle = einspeisung.satz_bestimmen(state.state if state is not None else None, letzter, fest)
+        return satz, quelle, quelle in (einspeisung.QUELLE_LETZTER, einspeisung.QUELLE_FEST)
+
+    def _einspeisung_ausgezahlt(self, data: dict[str, Any], von: date, bis: date) -> float:
+        """Bis `bis` ausgezahlte Abschlaege im Abrechnungsjahr ab `von` (rechnerisch, wie bei den anderen Vertraegen)."""
+        if data.get(CONF_OHNE_ABSCHLAG):
+            return 0.0
+        abschlag = _f(data.get(CONF_ABSCHLAG))
+        if abschlag is None or abschlag <= 0:
+            return 0.0
+        return round(_abschlag_bisher_gezahlt(abschlag, einspeisung.monate(von, bis), von, data), 2)
+
+    async def _einspeisung_jahreswechsel(
+        self, data: dict[str, Any], beginn: date | None, ende: date | None, heute: date, satz: float | None
+    ) -> dict[str, Any]:
+        """Schliesst fertige Abrechnungsjahre ab: sie kommen (einmal) in die Historie, mit dem Saldo als Uebertrag
+        ins neue Jahr, wenn gewuenscht. Holt versaeumte Jahre nach (Home Assistant war offline) und legt nie ein
+        Jahr zweimal an. Gibt die (neuen) Vertragsdaten zurueck."""
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        # Jahre vor dem ersten Lauf werden nicht nachgebucht (ein alter Vertrag bekommt keine erfundenen Jahre)
+        ab = _parse_date(data.get(CONF_EINSPEISUNG_AB))
+        if ab is None:
+            ab = heute
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, CONF_EINSPEISUNG_AB: heute.isoformat()}
+            )
+            data = dict(self.entry.data)
+        faellig = [(von, bis) for von, bis in einspeisung.abzuschliessen(beginn, ende, heute, modus) if bis >= ab]
+        historie = list(data.get(CONF_HISTORIE) or [])
+        gebucht = {str(e.get("feed_in_jahr")) for e in historie if isinstance(e, dict) and e.get("feed_in_jahr")}
+        neu = [(von, bis) for von, bis in faellig if von.isoformat() not in gebucht]
+        if not neu:
+            return data
+        einmal = list(data.get(CONF_EINMALPOSTEN) or [])
+        messstelle_tag = einspeisung.messstelle_aus(data)
+        sensor = data.get(CONF_EINSPEISE_SENSOR)
+        englisch = str(getattr(self.hass.config, "language", "") or "").lower().startswith("en")
+        for von, bis in neu:
+            roh = (
+                await self._einspeisung_zwischen(sensor, von, bis + timedelta(days=1))
+                if sensor
+                else None
+            )
+            eingespeist = roh if (roh is not None and einspeisung.plausibel(roh, data, einspeisung.tage(von, bis))) else None
+            tage_n = einspeisung.tage(von, bis)
+            ausgezahlt = self._einspeisung_ausgezahlt(data, von, bis)
+            uebertrag = _uebertrag_summe({CONF_EINMALPOSTEN: einmal}, von, bis)
+            werte = einspeisung.abrechnung(eingespeist, satz, messstelle_tag, tage_n, ausgezahlt, uebertrag)
+            eintrag = {
+                "sparte": SPARTE_FEED_IN,
+                "anbieter": data.get(CONF_ANBIETER),
+                "tarif": data.get(CONF_TARIF),
+                "beginn": von.isoformat(),
+                "ende": bis.isoformat(),
+                "arbeitspreis": round(satz, 6) if satz is not None else None,
+                "abschlag": None if data.get(CONF_OHNE_ABSCHLAG) else _f(data.get(CONF_ABSCHLAG)),
+                "eingespeist": round(eingespeist, 2) if eingespeist is not None else None,
+                "verguetung": werte["verguetung"],
+                "messstelle": werte["messstelle"],
+                "ausgezahlt": ausgezahlt,
+                "saldo": werte["saldo"],
+                "abgeschlossen": heute.isoformat(),
+                "automatisch": True,
+                "feed_in_jahr": von.isoformat(),
+            }
+            historie.append(eintrag)
+            saldo = werte["saldo"]
+            if data.get(CONF_SALDO_UEBERNEHMEN) and saldo is not None and abs(saldo) >= 0.005:
+                einmal.append(
+                    {
+                        "bezeichnung": "Carry-over from the previous year" if englisch else "Übertrag aus dem Vorjahr",
+                        "betrag": saldo,
+                        "datum": (bis + timedelta(days=1)).isoformat(),
+                        UEBERTRAG_KENNZEICHEN: True,
+                    }
+                )
+        neue_daten = {**self.entry.data, CONF_HISTORIE: historie[-HISTORIE_MAX:], CONF_EINMALPOSTEN: einmal[-EINMALPOSTEN_MAX:]}
+        if not einmal:
+            neue_daten.pop(CONF_EINMALPOSTEN, None)
+        self.hass.config_entries.async_update_entry(self.entry, data=neue_daten)
+        return dict(self.entry.data)
+
+    async def _update_einspeisung(self, data: dict[str, Any], heute: date) -> dict[str, Any]:
+        """Alle Werte eines Einspeisevertrags (Sparte feed_in), siehe einspeisung.py."""
+        beginn = _parse_date(data.get(CONF_BEGINN))
+        ende = _parse_date(data.get(CONF_ENDE))
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        satz, quelle, ersatz = self._einspeisung_satz(data)
+        data = await self._einspeisung_jahreswechsel(data, beginn, ende, heute, satz)
+        periode = einspeisung.aktuelle_periode(beginn, ende, heute, modus)
+        messstelle_tag = einspeisung.messstelle_aus(data)
+        ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG))
+        abschlag = None if ohne_abschlag else _f(data.get(CONF_ABSCHLAG))
+
+        werte: dict[str, Any] = {}
+        unplausibel = False
+        if beginn is not None and periode is not None:
+            von, bis = periode
+            bis_heute = min(max(heute, von), bis)
+            tage_vergangen = einspeisung.tage(von, bis_heute) if heute >= von else 0
+            tage_gesamt = einspeisung.tage(von, bis)
+            bisher, unplausibel = await self._einspeisung_bisher(data, beginn, von, heute)
+            anteil = None
+            if bisher is not None and data.get(CONF_EINSPEISE_SENSOR) and heute <= bis:
+                anteil = await self._einspeisung_vorjahr_anteil(data[CONF_EINSPEISE_SENSOR], beginn, von, heute)
+            prognose, methode = einspeisung.hochrechnen(bisher, tage_vergangen, tage_gesamt, anteil)
+            ausgezahlt = self._einspeisung_ausgezahlt(data, von, bis_heute)
+            uebertrag = _uebertrag_summe(data, von, heute)
+            jetzt = einspeisung.abrechnung(bisher, satz, messstelle_tag, tage_vergangen, ausgezahlt, uebertrag)
+            monate_gesamt = einspeisung.monate(von, bis)
+            ausgezahlt_ende = self._einspeisung_ausgezahlt(data, von, bis)
+            ende_werte = einspeisung.abrechnung(prognose, satz, messstelle_tag, tage_gesamt, ausgezahlt_ende, uebertrag)
+            empfehlung = None
+            if abschlag is not None and ende_werte["verguetung"] is not None and monate_gesamt > 0:
+                netto = ende_werte["verguetung"] - ende_werte["messstelle"] + uebertrag
+                empfehlung = round(max(netto, 0.0) / monate_gesamt, 2)
+            werte = {
+                "einspeisung_bisher": bisher,
+                "einspeisung_hochgerechnet": prognose,
+                "einspeisung_methode": methode,
+                "verguetung_bisher": jetzt["verguetung"],
+                "messstelle_bisher": jetzt["messstelle"],
+                "ausgezahlt_bisher": ausgezahlt,
+                "einspeisung_saldo": jetzt["saldo"],
+                "verguetung_prognose": ende_werte["verguetung"],
+                "messstelle_prognose": ende_werte["messstelle"],
+                "einspeisung_saldo_prognose": ende_werte["saldo"],
+                "einspeisung_abschlag_empfohlen": empfehlung,
+                "abrechnungsjahr_von": von,
+                "abrechnungsjahr_bis": bis,
+                "abrechnungsjahr_tage": tage_vergangen,
+                "uebertrag": uebertrag or None,
+            }
+
+        restlaufzeit = (ende - heute).days if ende is not None else None
+        monate = int(data.get(CONF_ERINNERUNG_MONATE) or 0)
+        bestaetigt = bool(data.get(CONF_KUENDIGUNG_BESTAETIGT))
+        frist = _monate_wert(data.get(CONF_KUENDIGUNGSFRIST))
+        frist_tage = _tage_wert(data.get(CONF_KUENDIGUNGSFRIST_TAGE))
+        mindest = _monate_wert(data.get(CONF_MINDESTLAUFZEIT))
+        kuendigung_bis = _kuendigung_bis(ende, frist, frist_tage)
+        erinnerung_datum = (
+            _minus_months(ende, monate + frist) - timedelta(days=frist_tage) if (ende is not None and monate) else None
+        )
+        archiviert_am = _parse_date(data.get(CONF_ARCHIVIERT))
+        archiviert = archiviert_am is not None
+        aktiv = bool(
+            erinnerung_datum is not None
+            and ende is not None
+            and erinnerung_datum <= heute <= ende
+            and not bestaetigt
+            and not archiviert
+        )
+        await self._handle_reminder(aktiv, ende, data)
+        historie = list(data.get(CONF_HISTORIE) or [])
+        hinweis = None
+        if unplausibel:
+            hinweis = "implausible_meter"
+        elif ersatz and data.get(CONF_VERGUETUNG_SENSOR):
+            hinweis = "satz_ersatz"
+        elif satz is None:
+            hinweis = "satz_unbekannt"
+        return {
+            "currency": self.hass.config.currency or "EUR",
+            CONF_SPARTE: SPARTE_FEED_IN,
+            CONF_ANBIETER: data.get(CONF_ANBIETER),
+            CONF_TARIF: data.get(CONF_TARIF),
+            CONF_ICON: data.get(CONF_ICON) or None,
+            CONF_GRUPPE: str(data.get(CONF_GRUPPE) or "").strip()[:60] or None,
+            CONF_BEGINN: beginn,
+            CONF_ENDE: ende,
+            "restlaufzeit": restlaufzeit,
+            CONF_ABRECHNUNGSJAHR: modus,
+            CONF_EINSPEISE_SENSOR: data.get(CONF_EINSPEISE_SENSOR),
+            CONF_VERGUETUNG_SENSOR: data.get(CONF_VERGUETUNG_SENSOR),
+            "verguetung_satz": satz,
+            "verguetung_quelle": quelle,
+            "verguetung_hinweis": hinweis,
+            "verguetung_stufen": bool(
+                _f(data.get(CONF_ANLAGE_KWP)) and _f(data.get(CONF_VERGUETUNG_2)) is not None
+            ),
+            CONF_VERGUETUNG: _f(data.get(CONF_VERGUETUNG)),
+            CONF_VERGUETUNG_2: _f(data.get(CONF_VERGUETUNG_2)),
+            CONF_ANLAGE_KWP: _f(data.get(CONF_ANLAGE_KWP)),
+            CONF_STUFE_GRENZE_KWP: _f(data.get(CONF_STUFE_GRENZE_KWP)),
+            CONF_MESSSTELLE_TAG: messstelle_tag,
+            CONF_OHNE_ABSCHLAG: ohne_abschlag,
+            CONF_ABSCHLAG: abschlag,
+            CONF_SALDO_UEBERNEHMEN: bool(data.get(CONF_SALDO_UEBERNEHMEN)),
+            **werte,
+            # die Einnahmen zaehlen nicht in die Kosten der anderen Vertraege
+            "kosten_bisher": None,
+            "guthaben_bisher": werte.get("einspeisung_saldo"),
+            "kosten_gesamt": None,
+            "kosten_gesamt_vollstaendig": True,
+            "laufzeiten_anzahl": len(historie) + (0 if archiviert else 1),
+            "seit": beginn,
+            "erinnerung_datum": erinnerung_datum,
+            "erinnerung_aktiv": aktiv,
+            "erinnerung_bestaetigt": bestaetigt,
+            "erinnerung_monate": monate,
+            "kuendigungsfrist": frist or None,
+            "kuendigungsfrist_tage": frist_tage or None,
+            "erinnerung_uhrzeit": (
+                _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)).strftime("%H:%M")
+                if _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)) is not None
+                else None
+            ),
+            "kuendigung_bis": kuendigung_bis,
+            "mindestlaufzeit": mindest or None,
+            "abschlag_warnung_aktiv": False,
+            "abschlag_warnung_zu_bestaetigen": False,
+            "wechsel": None,
+            "next": {},
+            "archiviert": archiviert,
+            "archiviert_am": archiviert_am,
+            "archivierbar": bool(ende is not None and ende < heute and not archiviert),
+            "historie": historie,
+            "verlaengerbar": False,
+            "einmalposten": [e for e in (data.get(CONF_EINMALPOSTEN) or []) if isinstance(e, dict)],
+            "abschlagsverlauf": [
+                {"ab": tag.isoformat(), "betrag": round(betrag, 6), "betrag_je_zahlung": round(betrag, 2)}
+                for tag, betrag in ([] if ohne_abschlag else abschlag_plan(data))
+            ],
+        }
+
     async def _async_update_data(self) -> dict[str, Any]:
         heute = dt_util.now().date()
 
@@ -2713,6 +3015,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.hass.config_entries.async_update_entry(
                 self.entry, data=data
             )
+
+        if data.get(CONF_SPARTE) == SPARTE_FEED_IN:
+            return await self._update_einspeisung(data, heute)
 
         ende = _parse_date(data.get(CONF_ENDE))
         beginn = _parse_date(data.get(CONF_BEGINN))

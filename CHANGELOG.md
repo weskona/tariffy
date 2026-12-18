@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.36.0-rc.1] - 2026-12-18
+
+Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing in your existing contracts, figures or sensors changes. The new contract type **Feed-in** only exists for contracts you create yourself.
+
+### Added
+
+- **New contract type *Feed-in* (issue 200).** Tracks the feed-in tariff of your solar plant: energy fed in (from a counting sensor, protected against meter resets, unavailable sensors and impossible jumps), rate per kWh (fixed or from a sensor; an invalid sensor value falls back to the last valid and then the fixed rate, never to 0), optional two tiers by plant size (kWp), metering fee, forecast for the billing year (by last year, otherwise linear) and the balance. **Plus means you receive money, minus means you pay.** The billing year is the calendar year (or the contract year); the contract keeps running for the whole term and every finished year is **closed automatically** into the history, optionally carrying the balance over. Income is not part of the costs of your other contracts. Seven sensors, creating and editing in Tariffy Glow (card 0.35.0), wiki page *Contract: Feed-in*. Contract identifiers are no sensors or attributes.
+
+### Fixed
+
+- **Tariffy Glow: the green leaf of a green-electricity contract is shown in the contract overview again.** The panel did not receive the setting (`oekostrom`), so the leaf only appeared in the dialog for creating and editing. It now shows next to the contract name in the list, the details and the tiles. Display only; no figure changes.
+
 ## [1.35.1-rc.1] - 2026-12-18
 
 Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the display of Tariffy Glow changes (card 0.34.0); nothing in your contracts, figures or sensors is touched.

@@ -8,15 +8,14 @@ integration continues exactly as without a panel.
 from __future__ import annotations
 
 import asyncio
-from datetime import date, datetime
-from functools import partial
 import logging
 import math
+from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
@@ -36,6 +35,7 @@ from .const import (
     DOMAIN,
     GAS_SPARTE,
     NEXT_PREFIX,
+    SPARTE_FEED_IN,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -85,12 +85,45 @@ PROGNOSE_FELDER = (
     "prognose_preiswechsel",
 )
 
+# Nur bei einer Einspeisung (Sparte feed_in) Teil der Nutzdaten; alle anderen Vertraege behalten genau ihre bisherigen Felder.
+FEED_IN_FELDER = (
+    "einspeise_sensor",
+    "verguetung_sensor",
+    "verguetung",
+    "verguetung_2",
+    "anlage_kwp",
+    "stufe_grenze_kwp",
+    "messstelle_tag",
+    "abrechnungsjahr",
+    "saldo_uebernehmen",
+    "verguetung_satz",
+    "verguetung_quelle",
+    "verguetung_hinweis",
+    "verguetung_stufen",
+    "einspeisung_bisher",
+    "einspeisung_hochgerechnet",
+    "einspeisung_methode",
+    "verguetung_bisher",
+    "messstelle_bisher",
+    "ausgezahlt_bisher",
+    "einspeisung_saldo",
+    "verguetung_prognose",
+    "messstelle_prognose",
+    "einspeisung_saldo_prognose",
+    "einspeisung_abschlag_empfohlen",
+    "abrechnungsjahr_von",
+    "abrechnungsjahr_bis",
+    "abrechnungsjahr_tage",
+    "uebertrag",
+)
+
 CONTRACT_FIELDS = (
     "jahresverbrauch_ht",
     "jahresverbrauch_nt",
     "ht_nt_jahreskosten",
     "sparte",
     "anbieter",
+    "oekostrom",
     "tarif",
     "icon",
     "versicherungsart",
@@ -261,6 +294,9 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     payload: dict[str, Any] = {"entry_id": entry.entry_id, "title": entry.title}
     for key in CONTRACT_FIELDS:
         payload[key] = _json_safe(data.get(key))
+    if data.get("sparte") == SPARTE_FEED_IN:
+        for key in FEED_IN_FELDER:
+            payload[key] = _json_safe(data.get(key))
     if data.get("verbrauch_rollierend"):  # nur bei offenen Vertraegen ueber ein Jahr (Bestandsvertraege behalten ihre Felder)
         payload["verbrauch_rollierend"] = True
     if data.get("abschlag_geplant"):  # nur mit einer geplanten Aenderung (Bestandsvertraege behalten ihre Felder)

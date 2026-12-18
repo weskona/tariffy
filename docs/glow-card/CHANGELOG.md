@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.35.0]
+
+### Hinzugefügt
+- **Neue Sparte *Einspeisung*** (Issue 200): Vertrag anlegen und bearbeiten in vier Schritten (Anbieter, Laufzeit, Vergütung, Abrechnung), Detailansicht mit Abrechnung des laufenden Abrechnungsjahrs (eingespeist, Vergütung, Messstellenbetrieb, Saldo; plus = du bekommst Geld, minus = du zahlst), Prognose zum Jahresende und den automatisch abgeschlossenen Jahren in der Historie. Die Einnahmen zählen nicht in die Kosten; unter *Kosten* gibt es dafür einen eigenen Abschnitt. Kein Folgevertrag und keine Verlängerung: Der Vertrag läuft über die ganze Laufzeit weiter.
+
 ## [0.34.0]
 
 ### Geändert

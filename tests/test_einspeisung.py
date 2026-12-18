@@ -1,0 +1,262 @@
+"""Einspeisung (Sparte feed_in, Issue 200): Berechnung, Satz-Absicherung, Jahreswechsel, Konfiguration, Panel."""
+
+from __future__ import annotations
+
+from datetime import date
+from unittest.mock import patch
+
+import pytest
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
+
+from custom_components.tariffy import einspeisung as ei
+from custom_components.tariffy import panel
+from custom_components.tariffy.const import DOMAIN
+
+from .test_coordinator import SENSOR
+
+SATZ = "sensor.einspeise_satz"
+FEED = {
+    "sparte": "feed_in", "anbieter": "Netzbetreiber", "tarif": "EEG", "beginn": "2024-03-15", "ende": "2044-12-31",
+    "einspeise_sensor": SENSOR, "verguetung": 0.0803, "messstelle_tag": 0.274, "abrechnungsjahr": "kalenderjahr",
+    "ohne_abschlag": True, "erinnerung_monate": "0",
+}
+
+
+async def _setup(contract, data=None, **kw):
+    kw.setdefault("today", "2026-07-12")
+    kw.setdefault("latest", (5820.0, 5820.0))
+    kw.setdefault("offset", (0.0, 0.0))
+    kw.setdefault("sensor_states", {SENSOR: "5820"})
+    return await contract.setup({**FEED, **(data or {})}, **kw)
+
+
+# ---------- reine Rechnung ----------
+
+def test_the_simple_rate_gives_amount_times_rate_and_signs():
+    w = ei.abrechnung(5820.0, 0.0803, 0.274, 193, 0.0, 0.0)
+    assert w["verguetung"] == 467.35 and w["messstelle"] == 52.88 and w["saldo"] == 414.47
+
+
+def test_a_negative_saldo_means_you_pay():
+    w = ei.abrechnung(10.0, 0.08, 0.274, 365, 0.0, 0.0)
+    assert w["saldo"] < 0
+
+
+def test_unknown_rate_or_amount_gives_none_never_zero():
+    assert ei.abrechnung(None, 0.08, 0.274, 10, 0.0, 0.0)["saldo"] is None
+    assert ei.abrechnung(100.0, None, 0.274, 10, 0.0, 0.0)["saldo"] is None
+
+
+def test_two_tiers_are_weighted_by_kwp():
+    data = {"verguetung": 0.08, "anlage_kwp": 15.0, "stufe_grenze_kwp": 10.0, "verguetung_2": 0.07}
+    assert ei.satz_gewichtet(data) == pytest.approx((10 * 0.08 + 5 * 0.07) / 15, abs=1e-5)
+    assert ei.satz_gewichtet({"verguetung": 0.08, "anlage_kwp": 8.0, "verguetung_2": 0.07}) == pytest.approx(0.08)
+    assert ei.satz_gewichtet({"verguetung": 0.08}) == 0.08
+
+
+@pytest.mark.parametrize("bad", [None, "", "unavailable", "unknown", "nan", float("nan"), float("inf"), -0.01, 1.01, 5, "abc"])
+def test_an_invalid_rate_is_rejected(bad):
+    assert ei.satz_pruefen(bad) is None
+
+
+def test_rate_fallback_order_sensor_last_fixed_unknown():
+    assert ei.satz_bestimmen("0.09", 0.07, 0.08) == (0.09, ei.QUELLE_SENSOR)
+    assert ei.satz_bestimmen("unavailable", 0.07, 0.08) == (0.07, ei.QUELLE_LETZTER)
+    assert ei.satz_bestimmen("unavailable", None, 0.08) == (0.08, ei.QUELLE_FEST)
+    assert ei.satz_bestimmen("unavailable", None, None) == (None, None)
+
+
+def test_plausibility_uses_the_plant_size():
+    assert ei.plausibel(1e9, {}, 10)  # ohne Anlagengroesse keine Grenze
+    assert not ei.plausibel(10 * 24 * 10 + 1, {"anlage_kwp": 10.0}, 10)
+    assert ei.plausibel(500.0, {"anlage_kwp": 10.0}, 10)
+
+
+def test_calendar_and_contract_years():
+    assert ei.perioden(date(2026, 3, 15), date(2028, 12, 31), date(2027, 6, 1), "kalenderjahr") == [
+        (date(2026, 3, 15), date(2026, 12, 31)), (date(2027, 1, 1), date(2027, 12, 31))]
+    assert ei.aktuelle_periode(date(2026, 3, 15), None, date(2027, 6, 1), "vertragsjahr") == (date(2027, 3, 15), date(2028, 3, 14))
+    # das letzte Vertragsjahr kommt nicht automatisch in die Historie
+    assert ei.abzuschliessen(date(2026, 1, 1), date(2027, 12, 31), date(2028, 2, 1), "kalenderjahr") == [
+        (date(2026, 1, 1), date(2026, 12, 31))]
+
+
+# ---------- Koordinator ----------
+
+async def test_values_of_a_simple_contract(contract):
+    _, d = await _setup(contract)
+    assert d["einspeisung_bisher"] == 5820.0
+    assert d["verguetung_bisher"] == 467.35
+    assert d["einspeisung_saldo"] == pytest.approx(467.35 - d["messstelle_bisher"])
+    assert d["verguetung_quelle"] == "fest" and d["kosten_bisher"] is None
+    assert d["verlaengerbar"] is False
+    assert d["einspeisung_hochgerechnet"] > d["einspeisung_bisher"]
+
+
+async def test_rate_sensor_safeguards(hass, contract):
+    entry, d = await _setup(contract, {"verguetung_sensor": SATZ}, sensor_states={SENSOR: "5820", SATZ: "0.1"})
+    assert d["verguetung_satz"] == 0.1 and d["verguetung_quelle"] == "sensor"
+    for bad in ("unavailable", "unknown", "", "nan", "inf", "-0.5", "1.5"):
+        hass.states.async_set(SATZ, bad)
+        d = await contract.advance_to("2026-07-13")
+        assert d["verguetung_satz"] == 0.1 and d["verguetung_quelle"] == "letzter", bad
+        assert d["verguetung_hinweis"] == "satz_ersatz"
+
+
+async def test_without_any_valid_rate_the_values_are_unknown_not_zero(contract):
+    _, d = await _setup(contract, {"verguetung": None, "verguetung_sensor": SATZ}, sensor_states={SENSOR: "5820", SATZ: "unavailable"})
+    assert d["verguetung_satz"] is None and d["verguetung_hinweis"] == "satz_unbekannt"
+    assert d["verguetung_bisher"] is None and d["einspeisung_saldo"] is None
+
+
+async def test_implausible_meter_is_not_used(contract):
+    _, d = await _setup(contract, {"anlage_kwp": 1.0}, latest=(900000.0, 900000.0))
+    assert d["einspeisung_bisher"] is None and d["verguetung_hinweis"] == "implausible_meter"
+
+
+async def test_unavailable_meter_uses_statistics(contract):
+    _, d = await _setup(contract, sensor_states={SENSOR: "unavailable"})
+    assert d["einspeisung_bisher"] == 5820.0
+
+
+async def test_meter_reset_is_safe(contract):
+    # Zaehler nach Reset: Summe wuchs weiter, Stand fiel auf 20
+    _, d = await _setup(contract, latest=(5820.0, 20.0), offset=(5000.0, 4980.0))
+    from .test_coordinator import STROM
+    _, strom = await contract.setup({**STROM}, latest=(5820.0, 20.0), offset=(5000.0, 4980.0))
+    assert d["einspeisung_bisher"] == strom["verbrauch_bisher"]  # wie jeder andere Zaehler
+    assert d["einspeisung_bisher"] > 0
+
+
+async def test_year_rollover_archives_once_and_keeps_running(hass, contract):
+    entry, d = await _setup(contract)
+    assert not d["historie"]
+    d = await contract.advance_to("2027-01-05")
+    jahre = [e for e in d["historie"] if e.get("feed_in_jahr")]
+    assert [e["feed_in_jahr"] for e in jahre] == ["2026-01-01"] and jahre[0]["automatisch"] is True
+    assert d["archiviert"] is False and str(d["abrechnungsjahr_von"]) == "2027-01-01"
+    await contract.advance_to("2027-01-06")
+    d = await contract.advance_to("2027-02-01")
+    assert len([e for e in d["historie"] if e.get("feed_in_jahr")]) == 1  # nie doppelt
+
+
+async def test_catch_up_of_missed_years_with_real_values(contract):
+    entry, _ = await _setup(contract)
+
+    async def historic(_hass, _eid, at):  # 1000 kWh pro Jahr, seit 2026-01-01 gezaehlt
+        n = max(0, at.year - 2026) * 1000.0
+        return (n, n)
+
+    with patch("custom_components.tariffy.coordinator._get_historic_value", historic):
+        d = await contract.advance_to("2029-02-01")
+    jahre = {e["feed_in_jahr"]: e for e in d["historie"] if e.get("feed_in_jahr")}
+    assert set(jahre) == {"2026-01-01", "2027-01-01", "2028-01-01"}
+    assert jahre["2027-01-01"]["eingespeist"] == 1000.0 and jahre["2027-01-01"]["verguetung"] == 80.3
+
+
+async def test_old_years_before_the_first_run_are_not_invented(contract):
+    _, d = await _setup(contract, {"beginn": "2012-06-01"})
+    assert not [e for e in d["historie"] if e.get("feed_in_jahr")]
+
+
+async def test_saldo_can_be_carried_over_or_not(contract):
+    entry, _ = await _setup(contract, {"saldo_uebernehmen": True})
+    d = await contract.advance_to("2027-01-05")
+    assert any(p.get("uebertrag") for p in d["einmalposten"])
+
+
+async def test_saldo_not_carried_by_default(contract):
+    await _setup(contract)
+    d = await contract.advance_to("2027-01-05")
+    assert not d.get("einmalposten")
+
+
+async def test_contract_year_variant(contract):
+    await _setup(contract, {"abrechnungsjahr": "vertragsjahr"})
+    d = await contract.advance_to("2027-03-20")
+    assert [e["feed_in_jahr"] for e in d["historie"] if e.get("feed_in_jahr")] == ["2026-03-15"]
+
+
+async def test_last_contract_year_is_left_to_the_normal_archive(contract):
+    await _setup(contract, {"ende": "2026-12-31"})
+    d = await contract.advance_to("2027-01-05")
+    assert not [e for e in d["historie"] if e.get("feed_in_jahr")]
+    assert d["archivierbar"] is True
+
+
+async def test_other_sparten_are_unchanged_by_feed_in_sensors(hass, contract):
+    from .test_coordinator import STROM
+    entry, d = await contract.setup(STROM, latest=(100.0, 100.0), offset=(0.0, 0.0))
+    ids = {e.unique_id for e in er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)}
+    assert not any(i.endswith(("einspeisung_bisher", "verguetung_satz", "einspeisung_saldo")) for i in ids)
+    assert "einspeisung_bisher" not in d
+
+
+async def test_entities_and_no_identifier_sensors(hass, contract):
+    entry, _ = await _setup(contract, {"zaehlernummer": "Z-9", "marktlokation": "DE99", "kundennummer": "K-9"})
+    reg = er.async_get(hass)
+    ids = {e.unique_id for e in er.async_entries_for_config_entry(reg, entry.entry_id)}
+    for key in ("einspeisung_bisher", "einspeisung_hochgerechnet", "verguetung_satz", "verguetung_bisher", "einspeisung_saldo"):
+        assert f"{entry.entry_id}_{key}" in ids
+    for key in ("zaehlernummer", "marktlokation", "kundennummer"):
+        assert f"{entry.entry_id}_{key}" not in ids
+    text = " ".join(f"{s.state} {dict(s.attributes)}" for s in hass.states.async_all())
+    assert "Z-9" not in text and "DE99" not in text and "K-9" not in text
+
+
+async def test_panel_payload_has_feed_in_fields_only_for_feed_in(hass, contract):
+    from .test_coordinator import STROM
+    await _setup(contract, {"zaehlernummer": "Z-9"})
+    await contract.setup(STROM, latest=(100.0, 100.0), offset=(0.0, 0.0))
+    rows = {c["sparte"]: c for c in panel.async_contracts(hass)}
+    assert "einspeisung_saldo" in rows["feed_in"] and "einspeisung_saldo" not in rows["electricity"]
+    assert "oekostrom" in rows["electricity"] and "oekostrom" in rows["feed_in"]
+
+
+# ---------- Konfiguration ----------
+
+async def test_create_flow_and_errors(hass):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "PV", "sparte": "feed_in", "anbieter": "NB", "tarif": "EEG", "beginn": "2024-03-15", "ende": "2044-12-31"})
+    assert result["step_id"] == "einspeisung"
+    bad = await hass.config_entries.flow.async_configure(result["flow_id"], {"einspeise_sensor": SENSOR, "abrechnungsjahr": "kalenderjahr"})
+    assert bad["errors"] == {"verguetung": "verguetung_fehlt"}
+    bad = await hass.config_entries.flow.async_configure(result["flow_id"], {"einspeise_sensor": SENSOR, "verguetung": 5, "abrechnungsjahr": "kalenderjahr"})
+    assert bad["errors"] == {"verguetung": "verguetung_ungueltig"}
+    bad = await hass.config_entries.flow.async_configure(result["flow_id"], {"einspeise_sensor": SENSOR, "verguetung": 0.08, "verguetung_2": 0.07, "abrechnungsjahr": "kalenderjahr"})
+    assert bad["errors"] == {"anlage_kwp": "stufen_unvollstaendig"}
+    ok = await hass.config_entries.flow.async_configure(result["flow_id"], {"einspeise_sensor": SENSOR, "verguetung": 0.08, "abrechnungsjahr": "kalenderjahr"})
+    assert ok["type"] is FlowResultType.CREATE_ENTRY and ok["data"]["sparte"] == "feed_in"
+
+
+async def test_the_rate_is_prefilled_from_a_single_strom_contract(hass, contract):
+    from .test_coordinator import STROM
+    await contract.setup({**STROM, "einspeiseverguetung": 0.0786}, latest=(100.0, 100.0), offset=(0.0, 0.0))
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"name": "PV", "sparte": "feed_in", "anbieter": "NB", "tarif": "EEG", "beginn": "2024-03-15", "ende": "2044-12-31"})
+    default = next(k.description["suggested_value"] for k in result["data_schema"].schema if str(k) == "verguetung")
+    assert default == 0.0786
+
+
+async def test_no_next_contract_for_feed_in(hass, contract):
+    entry, _ = await _setup(contract)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.ABORT and result["reason"] == "no_next_feed_in"
+
+
+async def test_reconfigure_keeps_internal_state(hass, contract):
+    entry, _ = await _setup(contract, {"_verguetung_letzter": 0.09, "_einspeisung_ab": "2025-01-01"})
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id})
+    assert result["type"] is FlowResultType.FORM
+    hass.config_entries.flow.async_abort(result["flow_id"])
+
+
+async def test_backup_roundtrip_keeps_feed_in_fields():
+    from custom_components.tariffy.backup import sanitize_contract
+    raw = {"title": "PV", "data": {**FEED, "_verguetung_letzter": 0.09, "_einspeisung_ab": "2025-01-01", "saldo_uebernehmen": True}, "options": {}}
+    out = sanitize_contract(raw)["data"]
+    for key in ("einspeise_sensor", "verguetung", "_verguetung_letzter", "_einspeisung_ab", "saldo_uebernehmen", "abrechnungsjahr"):
+        assert out[key] == raw["data"][key]

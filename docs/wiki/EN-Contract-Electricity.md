@@ -54,7 +54,7 @@ The second form is called **Electricity details** ("Prices, usage and meter data
 | Take PV self-sufficiency into account | no | Optional, for the remaining term only. Together with **Total consumption of the house (sensor)**, **Self-sufficiency sensor (%)** or **Self-sufficiency, own values (%)**. For the dual tariff additionally **Total consumption, low-tariff period (sensor)**. All of it at [PV self-sufficiency](EN-PV-Self-Sufficiency). |
 | Feed-in tariff (per kWh, optional) | no | See [Feed-in tariff](#feed-in-tariff). |
 | Sign-up bonus (€) | no | One-time bonus from the provider. The value is stored and shown as the attribute `bonus` of the sensor **Unit price**, but it does not enter the cost. For a bonus that should change the balance, use a one-off item, see [Payment history and one-off items](EN-Payment-History-and-One-off-Items). |
-| Green energy | yes | Yes or no, for documentation only (attribute `oekostrom`). |
+| Green energy | yes | Yes or no (attribute `oekostrom`); Tariffy Glow shows a small green leaf next to the contract name. |
 | Meter number | no | For documentation. For the dual tariff this is the high-tariff register. |
 | Market location (MaLo) / metering point | no | For documentation. |
 | Price guarantee until | no | Date until which the unit price is guaranteed (attribute `preisgarantie_bis`). |

@@ -826,6 +826,78 @@
         "data_description": {
           "hauskostenart": "Optional: for example waste fees; you can also type your own"
         }
+      },
+      "einspeisung": {
+        "title": "Feed-in",
+        "description": "Meter and remuneration of the feed-in (issue 200). Required are the meter and a rate, fixed or from a sensor. Two remuneration tiers, the metering fee and an instalment are optional. The billing year rolls over by itself; the finished year goes to the history.",
+        "data": {
+          "einspeise_sensor": "Feed-in meter (sensor, kWh)",
+          "verguetung": "Remuneration (per kWh)",
+          "verguetung_sensor": "Remuneration from a sensor (optional)",
+          "anlage_kwp": "System size (kWp, only for two tiers)",
+          "stufe_grenze_kwp": "Limit for rate 1 (kWp)",
+          "verguetung_2": "Remuneration rate 2 (per kWh)",
+          "einspeise_start_wert": "Meter reading at contract start (kWh)",
+          "messstelle_tag": "Metering fee (per day)",
+          "zaehlernummer": "Meter number",
+          "marktlokation": "Market location ID (MaLo)",
+          "abrechnungsjahr": "Billing year",
+          "ohne_abschlag": "No instalment (payout at the end of the year)",
+          "abschlag": "Instalment / payout (per month)",
+          "saldo_uebernehmen": "Carry the balance over to the next year"
+        },
+        "data_description": {
+          "einspeise_sensor": "Sensor that counts the energy fed into the grid (kWh, Wh or MWh).",
+          "verguetung": "Fixed rate per kWh fed in, between 0 and 1. Leave empty if the rate comes from a sensor.",
+          "verguetung_sensor": "Takes precedence while it delivers a valid value (0 to 1 per kWh). Otherwise the last valid value applies, then the fixed rate.",
+          "anlage_kwp": "Only if the rate depends on the system size.",
+          "stufe_grenze_kwp": "The share of the system up to this size gets rate 1, the rest rate 2 (usually 10 kWp).",
+          "verguetung_2": "Rate for the part of the system above the limit. Needs the system size.",
+          "einspeise_start_wert": "Optional: without it Tariffy reads the value from the sensor's statistics.",
+          "messstelle_tag": "Optional: deducted from the remuneration.",
+          "zaehlernummer": "Counts as personal: only shown to administrators",
+          "marktlokation": "Counts as personal: only shown to administrators",
+          "abrechnungsjahr": "Calendar year: 1 January to 31 December. Contract year: from the anniversary of the start. At the turn of the year the finished year goes to the history automatically.",
+          "ohne_abschlag": "The grid operator only pays out at the end of the year.",
+          "abschlag": "Optional: the monthly instalment you receive.",
+          "saldo_uebernehmen": "If the grid operator offsets instead of paying out: the new year starts with the rest of the old one. Otherwise it starts at 0."
+        }
+      },
+      "reconfigure_einspeisung": {
+        "title": "Feed-in",
+        "description": "Meter and remuneration of the feed-in (issue 200). Required are the meter and a rate, fixed or from a sensor. Two remuneration tiers, the metering fee and an instalment are optional. The billing year rolls over by itself; the finished year goes to the history.",
+        "data": {
+          "einspeise_sensor": "Feed-in meter (sensor, kWh)",
+          "verguetung": "Remuneration (per kWh)",
+          "verguetung_sensor": "Remuneration from a sensor (optional)",
+          "anlage_kwp": "System size (kWp, only for two tiers)",
+          "stufe_grenze_kwp": "Limit for rate 1 (kWp)",
+          "verguetung_2": "Remuneration rate 2 (per kWh)",
+          "einspeise_start_wert": "Meter reading at contract start (kWh)",
+          "messstelle_tag": "Metering fee (per day)",
+          "zaehlernummer": "Meter number",
+          "marktlokation": "Market location ID (MaLo)",
+          "abrechnungsjahr": "Billing year",
+          "ohne_abschlag": "No instalment (payout at the end of the year)",
+          "abschlag": "Instalment / payout (per month)",
+          "saldo_uebernehmen": "Carry the balance over to the next year"
+        },
+        "data_description": {
+          "einspeise_sensor": "Sensor that counts the energy fed into the grid (kWh, Wh or MWh).",
+          "verguetung": "Fixed rate per kWh fed in, between 0 and 1. Leave empty if the rate comes from a sensor.",
+          "verguetung_sensor": "Takes precedence while it delivers a valid value (0 to 1 per kWh). Otherwise the last valid value applies, then the fixed rate.",
+          "anlage_kwp": "Only if the rate depends on the system size.",
+          "stufe_grenze_kwp": "The share of the system up to this size gets rate 1, the rest rate 2 (usually 10 kWp).",
+          "verguetung_2": "Rate for the part of the system above the limit. Needs the system size.",
+          "einspeise_start_wert": "Optional: without it Tariffy reads the value from the sensor's statistics.",
+          "messstelle_tag": "Optional: deducted from the remuneration.",
+          "zaehlernummer": "Counts as personal: only shown to administrators",
+          "marktlokation": "Counts as personal: only shown to administrators",
+          "abrechnungsjahr": "Calendar year: 1 January to 31 December. Contract year: from the anniversary of the start. At the turn of the year the finished year goes to the history automatically.",
+          "ohne_abschlag": "The grid operator only pays out at the end of the year.",
+          "abschlag": "Optional: the monthly instalment you receive.",
+          "saldo_uebernehmen": "If the grid operator offsets instead of paying out: the new year starts with the rest of the old one. Otherwise it starts at 0."
+        }
       }
     },
     "abort": {
@@ -842,7 +914,10 @@
       "preis_wechsel": "Enter the date of the price change and the new price together, or leave both empty.",
       "portal_url_https": "Enter a link that starts with https://.",
       "email_ungueltig": "Enter a valid e-mail address.",
-      "kontakt_zu_lang": "This entry is too long."
+      "kontakt_zu_lang": "This entry is too long.",
+      "verguetung_fehlt": "Enter a rate per kWh or choose a sensor.",
+      "verguetung_ungueltig": "The rate must be between 0 and 1 per kWh.",
+      "stufen_unvollstaendig": "Two remuneration tiers need the system size."
     }
   },
   "options": {
@@ -897,6 +972,9 @@
     },
     "error": {
       "invalid_number": "Not a valid number. Use a dot or comma as the decimal separator (e.g. 11.2 or 11,2)."
+    },
+    "abort": {
+      "no_next_feed_in": "A feed-in contract runs through the whole fixed period; it has no next contract."
     }
   },
   "selector": {
@@ -913,7 +991,8 @@
         "electricity_ht_nt": "Electricity (dual tariff, HT/NT)",
         "loan": "Loan / financing",
         "leasing": "Leasing",
-        "hauskosten": "House costs"
+        "hauskosten": "House costs",
+        "feed_in": "Feed-in (remuneration)"
       }
     },
     "erinnerung": {
@@ -978,6 +1057,12 @@
         "none": "None",
         "partial": "Partial cover (Teilkasko)",
         "full": "Fully comprehensive (Vollkasko)"
+      }
+    },
+    "abrechnungsjahr": {
+      "options": {
+        "kalenderjahr": "Calendar year (1 Jan – 31 Dec)",
+        "vertragsjahr": "Contract year (from the anniversary of the start)"
       }
     }
   },
@@ -1131,6 +1216,27 @@
       },
       "leasing_km_kosten": {
         "name": "Expected extra/shortfall kilometre cost"
+      },
+      "einspeisung_bisher": {
+        "name": "Fed in so far"
+      },
+      "einspeisung_hochgerechnet": {
+        "name": "Feed-in billing year (forecast)"
+      },
+      "verguetung_satz": {
+        "name": "Remuneration rate"
+      },
+      "verguetung_bisher": {
+        "name": "Remuneration so far"
+      },
+      "einspeisung_saldo": {
+        "name": "Feed-in balance"
+      },
+      "einspeisung_saldo_prognose": {
+        "name": "Feed-in balance at year end (forecast)"
+      },
+      "einspeisung_abschlag_empfohlen": {
+        "name": "Recommended feed-in instalment"
       }
     },
     "button": {
