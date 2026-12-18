@@ -29,7 +29,7 @@ Oben stehen die Auswahl **Sortieren** (Dringlichkeit, Abschlag, Gesamtkosten, La
 
 Nach Sparte gruppiert stehen die Verträge in **Energie & Wasser**, **Telefon & Abos**, **Versicherung & Sonstiges**, **Hauskosten** und **Kredite & Leasing**. Jede Zeile zeigt Symbol, Name, Anbieter und Tarif, die Kennzeichnung (zum Beispiel **Nachzahlung droht**, **Guthaben**, **Jetzt kündigen**, **Wechsel am 01.01.2027**, **Läuft**) und rechts den Saldo zum Vertragsende (Verbrauch) oder den Betrag „39,99 € / Mon" (Pauschal), bei Krediten die Rate. Ein Klick auf die Zeile oder auf den Pfeil ganz rechts klappt die Details darunter auf.
 
-Mit **Erweitert** zeigt jede Zeile schon zugeklappt die wichtigsten Werte des Vertrags (zum Beispiel Abschlag, Kosten bisher, Saldo heute, Zum Vertragsende, Verbrauch und Restlaufzeit); **Aktuell** zeigt nur die Zeile. Sortierung, Gruppierung und Schalter merkt sich der Browser.
+Mit **Erweitert** zeigt jede Zeile schon zugeklappt die wichtigsten Werte des Vertrags (zum Beispiel Abschlag, Kosten bisher, Saldo heute, Zum Vertragsende, Verbrauch und Restlaufzeit); **Kompakt** zeigt nur die Zeile. Sortierung, Gruppierung und Schalter merkt sich der Browser.
 
 <p align="center"><img src="https://raw.githubusercontent.com/wiki/weskona/tariffy/images/list-1280.png" alt="Tab Verträge auf einem Bildschirm mit 1280 Pixel Breite: oben Sortierung, Gruppierung und der Button Neuer Vertrag, darunter die Verträge nach Sparte gruppiert, jeweils mit Kennzeichnung, Saldo und den Symbolen Folgevertrag, Bearbeiten und Pfeil für die Details" width="100%"></p>
 

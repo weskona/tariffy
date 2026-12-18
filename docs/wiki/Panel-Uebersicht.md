@@ -67,7 +67,7 @@ Unter den Kacheln steht eine Leiste:
 - **Filter-Chips:** **Alle** und je eine Gruppe (im Beispiel Energie & Wasser, Telefon & Abos, Hauskosten, Kredite & Leasing), jeweils mit der Zahl der Verträge. Haben Deine Verträge Labels, kommen sie als weitere Chips dazu.
 - **+ Neuer Vertrag:** legt einen Vertrag an (nur Administratoren, siehe [Panel-Vertraege](Panel-Vertraege)).
 - **Sortieren:** nach **Dringlichkeit** (Standard), **Abschlag**, **Gesamtkosten**, **Laufzeit**, **Restlaufzeit**, **Art des Vertrags**, **Name** oder **Reihenfolge der Integration**. Mit dem Knopf **⇅** drehst Du die Reihenfolge um. Bei den meisten Sortierungen steht auf der Karte eine zusätzliche Zeile mit dem Wert, zum Beispiel „Gesamt 2.667 €“ oder „Noch 172 Tage“.
-- **Aktuell / Erweitert:** Bei **Erweitert** zeigt jede Karte bis zu vier weitere Werte (zum Beispiel Kosten bisher, Saldo heute und Restlaufzeit).
+- **Kompakt / Erweitert:** Bei **Erweitert** zeigt jede Karte bis zu vier weitere Werte (zum Beispiel Kosten bisher, Saldo heute und Restlaufzeit).
 
 ## Die Vertragskarten
 
