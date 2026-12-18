@@ -507,7 +507,7 @@ async def test_apply_saves_chosen_years_once_and_never_overwrites(contract):
         r = _rows(await run.async_vorjahre_vorschau())
         assert r["2023"]["status"] == "vorhanden" and r["2023"]["art"] == "berechnet" and r["2025"]["status"] == "neu"
         before = [dict(e) for e in entry.data["_historie"]]
-        d = await contract.advance_to("2026-07-13")  # ein neuer Lauf aendert gespeicherte Jahre nicht
+        await contract.advance_to("2026-07-13")  # ein neuer Lauf aendert gespeicherte Jahre nicht
         assert [dict(e) for e in entry.data["_historie"]] == before
         assert [e["beginn"] for e in entry.data["_historie"]] == sorted(e["beginn"] for e in entry.data["_historie"])
     finally:
