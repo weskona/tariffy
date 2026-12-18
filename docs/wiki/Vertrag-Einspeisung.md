@@ -46,6 +46,19 @@ Meist rechnet der Netzbetreiber nicht bis zum 31.12. ab, sondern bis zum **Zähl
 
 Ab dem 1. Dezember zeigt die Karte **Jahresablesung fällig**, solange nichts eingetragen ist (es gibt keine Benachrichtigung). Ohne Eintrag gilt der automatische Abschluss zum 31.12. Trägst Du die Ablesung erst nach dem Jahreswechsel ein (zum Beispiel im Januar), korrigiert Tariffy das schon abgeschlossene Jahr und den Anfang des neuen Jahres. Der Tag muss im Abrechnungsjahr und darf nicht in der Zukunft liegen; der Zählerstand darf nicht unter dem Stand am Jahresanfang liegen und nicht höher sein, als die Anlage einspeisen kann. Mit demselben Dialog kannst Du den Eintrag ändern oder löschen.
 
+## Vorjahre aus der Sensor-Historie berechnen
+
+Hast Du den Vertrag erst später in Tariffy angelegt, fehlen die früheren Abrechnungsjahre. In der Historie (und im Block **Frühere Abrechnungsjahre**) findest Du als Admin die Schaltfläche **Vorjahre aus der Sensor-Historie berechnen**. Du siehst zuerst eine **Vorschau**, gespeichert wird erst mit **N Jahre übernehmen**:
+
+- Aus den Langzeitstatistiken des Einspeisezählers rechnet Tariffy für jedes Abrechnungsjahr seit Vertragsbeginn bis zum Vorjahr die eingespeiste Menge (reset-sicher).
+- Die Vergütung nutzt den **aktuellen** abgesicherten Satz, der Messstellenbetrieb gilt bis zum Jahresende. Die Abschläge sind unbekannt und bleiben leer; der Saldo ist Vergütung minus Messstellenbetrieb.
+- Jahre, für die der Zähler keine Statistik hat, sind gesperrt (**keine Statistik**). Beginnt die Statistik mitten im ersten Jahr, rechnet Tariffy ab diesem Tag und zeigt **(ab 02.03.)**.
+- Übernommene Jahre sind mit **berechnet** gekennzeichnet. Vorhandene Jahre (automatisch abgeschlossen oder abgelesen) werden **nie** überschrieben oder doppelt angelegt; die Funktion kann beliebig oft laufen.
+
+### Ablesetag für ein früheres Jahr nachtragen
+
+Neben jedem Jahr der Historie steht der Stift **✎**. Er öffnet **Jahresablesung \<Jahr\>** mit Ablesetag und Zählerstand. Der Stand wird aus der Sensor-Historie für den gewählten Tag vorgeschlagen; vergleiche ihn mit dem gemeldeten Stand. Mit dem Speichern endet das Jahr am Ablesetag (Kennzeichnung **abgelesen 04.12.2025**), das Folgejahr beginnt am Tag danach und alle folgenden Jahre werden passend neu berechnet. Der Tag muss im Abrechnungsjahr und darf nicht in der Zukunft liegen; der Stand darf nicht unter dem Stand am Jahresanfang und nicht über dem Stand des Folgejahres liegen.
+
 ## Jahreswechsel
 
 Der Vertrag läuft über die ganze Laufzeit **weiter**: Es gibt keinen Folgevertrag und kein Verlängern. Jedes fertige Abrechnungsjahr kommt **automatisch abgeschlossen** in die Historie (auch wenn Home Assistant zum Jahreswechsel aus war). Mit **Saldo übernehmen** wird der Saldo als Übertrag ins neue Jahr gebucht. Jahre vor dem ersten Lauf von Tariffy werden nicht nachgetragen. Das letzte Vertragsjahr kommt wie bei jedem Vertrag beim Archivieren in die Historie.

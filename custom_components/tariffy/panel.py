@@ -630,6 +630,60 @@ async def ws_jahresablesung_save(hass: HomeAssistant, connection, msg: dict[str,
 
 
 @websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "tariffy/vorjahre_vorschau", vol.Required("entry_id"): str})
+@websocket_api.async_response
+async def ws_vorjahre_vorschau(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: die Vorjahre, die sich aus der Sensor-Historie berechnen lassen (nichts wird gespeichert)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    ergebnis = await entry.runtime_data.async_vorjahre_vorschau()
+    if isinstance(ergebnis, str):
+        connection.send_error(msg["id"], ergebnis, ergebnis)
+        return
+    connection.send_result(msg["id"], _json_safe(ergebnis))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "tariffy/vorjahre_uebernehmen", vol.Required("entry_id"): str, vol.Required("keys"): [str]}
+)
+@websocket_api.async_response
+async def ws_vorjahre_uebernehmen(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: speichert die gewaehlten berechneten Vorjahre in der Historie (nie ein gebuchtes Jahr)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    ergebnis = await entry.runtime_data.async_vorjahre_uebernehmen(msg["keys"][:200])
+    if isinstance(ergebnis, str):
+        connection.send_error(msg["id"], ergebnis, ergebnis)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True, "gespeichert": ergebnis})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "tariffy/ablesung_vorschlag", vol.Required("entry_id"): str, vol.Required("datum"): str}
+)
+@websocket_api.async_response
+async def ws_ablesung_vorschlag(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: der Zaehlerstand eines Tages aus der Sensor-Historie (Vorschlag fuer die Jahresablesung)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        datum = date.fromisoformat(msg["datum"][:10])
+    except ValueError:
+        connection.send_error(msg["id"], "invalid_date", "invalid_date")
+        return
+    connection.send_result(msg["id"], {"stand": await entry.runtime_data.async_ablesung_vorschlag(datum)})
+
+
+@websocket_api.require_admin
 @websocket_api.websocket_command(
     {
         vol.Required("type"): "tariffy/preisverlauf_save",
@@ -998,6 +1052,9 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_abschlag_geplant_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_save)
             websocket_api.async_register_command(hass, ws_jahresablesung_save)
+            websocket_api.async_register_command(hass, ws_vorjahre_vorschau)
+            websocket_api.async_register_command(hass, ws_vorjahre_uebernehmen)
+            websocket_api.async_register_command(hass, ws_ablesung_vorschlag)
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)

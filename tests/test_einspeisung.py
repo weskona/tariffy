@@ -134,12 +134,12 @@ async def test_year_rollover_archives_once_and_keeps_running(hass, contract):
     entry, d = await _setup(contract)
     assert not d["historie"]
     d = await contract.advance_to("2027-01-05")
-    jahre = [e for e in d["historie"] if e.get("feed_in_jahr")]
+    jahre = [e for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")]
     assert [e["feed_in_jahr"] for e in jahre] == ["2026-01-01"] and jahre[0]["automatisch"] is True
     assert d["archiviert"] is False and str(d["abrechnungsjahr_von"]) == "2027-01-01"
     await contract.advance_to("2027-01-06")
     d = await contract.advance_to("2027-02-01")
-    assert len([e for e in d["historie"] if e.get("feed_in_jahr")]) == 1  # nie doppelt
+    assert len([e for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")]) == 1  # nie doppelt
 
 
 async def test_catch_up_of_missed_years_with_real_values(contract):
@@ -151,14 +151,14 @@ async def test_catch_up_of_missed_years_with_real_values(contract):
 
     with patch("custom_components.tariffy.coordinator._get_historic_value", historic):
         d = await contract.advance_to("2029-02-01")
-    jahre = {e["feed_in_jahr"]: e for e in d["historie"] if e.get("feed_in_jahr")}
+    jahre = {e["feed_in_jahr"]: e for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")}
     assert set(jahre) == {"2026-01-01", "2027-01-01", "2028-01-01"}
     assert jahre["2027-01-01"]["eingespeist"] == 1000.0 and jahre["2027-01-01"]["verguetung"] == 80.3
 
 
 async def test_old_years_before_the_first_run_are_not_invented(contract):
     _, d = await _setup(contract, {"beginn": "2012-06-01"})
-    assert not [e for e in d["historie"] if e.get("feed_in_jahr")]
+    assert not [e for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")]
 
 
 async def test_saldo_can_be_carried_over_or_not(contract):
@@ -176,13 +176,13 @@ async def test_saldo_not_carried_by_default(contract):
 async def test_contract_year_variant(contract):
     await _setup(contract, {"abrechnungsjahr": "vertragsjahr"})
     d = await contract.advance_to("2027-03-20")
-    assert [e["feed_in_jahr"] for e in d["historie"] if e.get("feed_in_jahr")] == ["2026-03-15"]
+    assert [e["feed_in_jahr"] for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")] == ["2026-03-15"]
 
 
 async def test_last_contract_year_is_left_to_the_normal_archive(contract):
     await _setup(contract, {"ende": "2026-12-31"})
     d = await contract.advance_to("2027-01-05")
-    assert not [e for e in d["historie"] if e.get("feed_in_jahr")]
+    assert not [e for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")]
     assert d["archivierbar"] is True
 
 
@@ -309,7 +309,7 @@ def _stop(patches):
 
 
 def _jahre(d):
-    return {e["feed_in_jahr"]: e for e in d["historie"] if e.get("feed_in_jahr")}
+    return {e["feed_in_jahr"]: e for e in (d.get("historie") or d.get("_historie") or []) if e.get("feed_in_jahr")}
 
 
 async def test_reading_before_year_end_closes_the_year_there_and_the_rest_counts_next_year(hass, contract):
@@ -424,3 +424,203 @@ async def test_websocket_saves_and_deletes_the_reading(frontend_env, contract, h
     assert not bad["success"] and bad["error"]["code"] == "invalid_date"
     ok = await _call(client, "jahresablesung_save", entry_id=entry.entry_id)
     assert ok["success"] and "jahresablesungen" not in entry.data
+
+
+# ---------- Vorjahre aus der Sensor-Historie, Ablesetag für Vorjahre ----------
+
+STAT_AB = date(2023, 3, 2)
+
+
+def _m2(day: date) -> float | None:
+    """Ein Zaehler, der seit 2023-03-02 jeden Tag 3 kWh zaehlt (davor gibt es keine Statistik)."""
+    return None if day < STAT_AB else 3.0 * (day - STAT_AB).days
+
+
+async def _historic2(_hass, _eid, at):
+    v = _m2(at)
+    return (v, v)
+
+
+async def _latest2(_hass, _eid):
+    from homeassistant.util import dt as dt_util
+
+    v = _m2(dt_util.now().date())
+    return (v, v)
+
+
+async def _first2(_hass, _eid, seit):
+    return STAT_AB
+
+
+async def _first_none(_hass, _eid, seit):
+    return None
+
+
+def _p2(first=_first2):
+    return (
+        patch("custom_components.tariffy.coordinator._get_historic_value", _historic2),
+        patch("custom_components.tariffy.coordinator._get_latest_sum", _latest2),
+        patch("custom_components.tariffy.coordinator._get_first_stat_day", first),
+    )
+
+
+async def _vj_setup(contract, data=None, first=_first2):
+    ps = _p2(first)
+    for p in ps:
+        p.start()
+    entry, _ = await _setup(contract, {"beginn": "2022-06-01", **(data or {})}, latest=(0.0, 0.0), offset=(0.0, 0.0))
+    return entry, ps
+
+
+def _rows(vs):
+    return {r["key"][:4]: r for r in vs["jahre"]}
+
+
+async def test_preview_lists_covered_years_and_marks_the_partial_and_uncovered_ones(contract):
+    entry, ps = await _vj_setup(contract)
+    try:
+        vs = await entry.runtime_data.async_vorjahre_vorschau()
+        r = _rows(vs)
+        assert set(r) == {"2022", "2023", "2024", "2025"}
+        assert r["2022"]["status"] == "keine_statistik" and r["2022"]["eingespeist"] is None
+        assert r["2023"]["status"] == "neu" and r["2023"]["ab"] == "2023-03-02" and r["2023"]["eingespeist"] == 915.0
+        assert r["2024"]["eingespeist"] == 1098.0 and r["2025"]["eingespeist"] == 1095.0 and r["2025"]["ab"] is None
+        assert r["2025"]["verguetung"] == 87.93 and r["2025"]["messstelle"] == 100.01
+        assert r["2025"]["saldo"] == pytest.approx(87.93 - 100.01)
+        assert r["2023"]["messstelle"] == pytest.approx(round(305 * 0.274, 2))  # nur die Tage mit Statistik
+        assert vs["satz"] == 0.0803 and vs["statistik_ab"] == "2023-03-02"
+        assert not entry.data.get("_historie")  # nichts gespeichert
+    finally:
+        _stop(ps)
+
+
+async def test_apply_saves_chosen_years_once_and_never_overwrites(contract):
+    entry, ps = await _vj_setup(contract)
+    try:
+        run = entry.runtime_data
+        assert await run.async_vorjahre_uebernehmen(["2023-01-01", "2024-01-01", "2022-06-01"]) == 2  # 2022 hat keine Statistik
+        assert await run.async_vorjahre_uebernehmen(["2023-01-01", "2024-01-01"]) == 0  # idempotent
+        hist = _jahre(entry.data)
+        assert set(hist) == {"2023-01-01", "2024-01-01"}
+        assert hist["2023-01-01"]["berechnet"] is True and hist["2023-01-01"]["teil_ab"] == "2023-03-02"
+        assert hist["2024-01-01"]["abschlag"] is None and hist["2024-01-01"]["saldo"] == pytest.approx(1098 * 0.0803 - 366 * 0.274, abs=0.01)
+        r = _rows(await run.async_vorjahre_vorschau())
+        assert r["2023"]["status"] == "vorhanden" and r["2023"]["art"] == "berechnet" and r["2025"]["status"] == "neu"
+        before = [dict(e) for e in entry.data["_historie"]]
+        d = await contract.advance_to("2026-07-13")  # ein neuer Lauf aendert gespeicherte Jahre nicht
+        assert [dict(e) for e in entry.data["_historie"]] == before
+        assert [e["beginn"] for e in entry.data["_historie"]] == sorted(e["beginn"] for e in entry.data["_historie"])
+    finally:
+        _stop(ps)
+
+
+async def test_existing_automatic_years_are_never_replaced_by_the_calculation(contract):
+    entry, ps = await _vj_setup(contract)
+    try:
+        await contract.advance_to("2027-01-05")  # 2026 wird automatisch abgeschlossen
+        r = _rows(await entry.runtime_data.async_vorjahre_vorschau())
+        assert r["2026"]["status"] == "vorhanden" and r["2026"]["art"] == "automatisch"
+        assert await entry.runtime_data.async_vorjahre_uebernehmen(["2026-01-01"]) == 0
+    finally:
+        _stop(ps)
+
+
+async def test_no_statistics_and_missing_sensor_give_a_hint_not_an_error(hass, contract):
+    entry, ps = await _vj_setup(contract, first=_first_none)
+    try:
+        r = _rows(await entry.runtime_data.async_vorjahre_vorschau())
+        assert r["2024"]["status"] == "neu"  # der Zaehler hat Statistik, nur der erste Tag ist unbekannt
+        assert r["2022"]["status"] == "keine_statistik" and r["2023"]["status"] == "keine_statistik"
+    finally:
+        _stop(ps)
+    entry2, _ = await _setup(contract, {"einspeise_sensor": None})
+    assert await entry2.runtime_data.async_vorjahre_vorschau() == "no_sensor"
+
+
+async def test_preview_uses_the_secured_rate(hass, contract):
+    entry, ps = await _vj_setup(contract, {"verguetung_sensor": SATZ})
+    try:
+        hass.states.async_set(SATZ, "0.1")
+        await contract.advance_to("2026-07-13")
+        hass.states.async_set(SATZ, "unavailable")
+        vs = await entry.runtime_data.async_vorjahre_vorschau()
+        assert vs["satz"] == 0.1 and vs["satz_quelle"] == "letzter"
+    finally:
+        _stop(ps)
+
+
+async def test_contract_year_variant_preview(contract):
+    entry, ps = await _vj_setup(contract, {"abrechnungsjahr": "vertragsjahr", "beginn": "2023-03-02"})
+    try:
+        r = (await entry.runtime_data.async_vorjahre_vorschau())["jahre"]
+        assert [x["key"] for x in r] == ["2023-03-02", "2024-03-02", "2025-03-02"]
+        assert all(x["status"] == "neu" and x["ab"] is None for x in r)
+        assert r[0]["eingespeist"] == 3.0 * 366
+    finally:
+        _stop(ps)
+
+
+async def test_reading_day_for_a_past_year_chains_into_the_following_years(contract):
+    entry, ps = await _vj_setup(contract)
+    try:
+        run = entry.runtime_data
+        await run.async_vorjahre_uebernehmen(["2023-01-01", "2024-01-01", "2025-01-01"])
+        stand = _m2(date(2024, 12, 6))  # Stand am Ende des Ablesetags 2024-12-05
+        assert await run.async_ablesung_vorschlag(date(2024, 12, 5)) == stand
+        assert await run.async_jahresablesung_setzen(date(2024, 12, 5), stand) is None
+        d = await contract.advance_to("2026-07-13")
+        jahre = _jahre(d)
+        assert jahre["2024-01-01"]["ende"] == "2024-12-05" and jahre["2024-01-01"]["ablesung_datum"] == "2024-12-05"
+        assert "berechnet" not in jahre["2024-01-01"] and jahre["2024-01-01"]["eingespeist"] == _m2(date(2024, 12, 6)) - _m2(date(2024, 1, 1))
+        assert jahre["2025-01-01"]["beginn"] == "2024-12-06" and jahre["2025-01-01"]["eingespeist"] == _m2(date(2026, 1, 1)) - stand
+        assert jahre["2023-01-01"]["berechnet"] is True and jahre["2023-01-01"]["teil_ab"] == "2023-03-02"
+        before = [dict(e) for e in d["historie"]]
+        d = await contract.advance_to("2026-07-14")
+        assert [dict(e) for e in d["historie"]] == before  # idempotent
+        r = _rows(await run.async_vorjahre_vorschau())
+        assert r["2024"]["art"] == "abgelesen"
+    finally:
+        _stop(ps)
+
+
+async def test_reading_day_for_a_past_year_is_validated(contract):
+    entry, ps = await _vj_setup(contract)
+    try:
+        run = entry.runtime_data
+        assert await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2024, 1, 1)) - 10) == "invalid_stand"  # unter dem Jahresanfang
+        assert await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2025, 1, 1)) + 50) == "invalid_stand"  # ueber dem Ende des Jahres
+        assert await run.async_jahresablesung_setzen(date(2027, 1, 1), 1.0) == "invalid_date"
+        assert "jahresablesungen" not in entry.data
+        assert await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2024, 12, 6))) is None
+    finally:
+        _stop(ps)
+
+
+async def test_websocket_commands_are_admin_only_and_work(frontend_env, contract, hass, hass_ws_client, hass_read_only_access_token):  # noqa: F811
+    from .test_preisverlauf import _call
+
+    client = await hass_ws_client()
+    viewer = await hass_ws_client(access_token=hass_read_only_access_token)
+    entry, ps = await _vj_setup(contract)
+    try:
+        vs = await _call(client, "vorjahre_vorschau", entry_id=entry.entry_id)
+        assert vs["success"] and len(vs["result"]["jahre"]) == 4
+        ok = await _call(client, "vorjahre_uebernehmen", entry_id=entry.entry_id, keys=["2024-01-01"])
+        assert ok["success"] and ok["result"]["gespeichert"] == 1
+        sug = await _call(client, "ablesung_vorschlag", entry_id=entry.entry_id, datum="2024-12-05")
+        assert sug["result"]["stand"] == _m2(date(2024, 12, 6))
+        for kind, extra in (("vorjahre_vorschau", {}), ("vorjahre_uebernehmen", {"keys": []}), ("ablesung_vorschlag", {"datum": "2024-12-05"})):
+            res = await _call(viewer, kind, entry_id=entry.entry_id, **extra)
+            assert not res["success"] and res["error"]["code"] == "unauthorized"
+    finally:
+        _stop(ps)
+
+
+async def test_other_sparten_have_no_calculated_years_and_backup_keeps_the_new_keys(contract):
+    from custom_components.tariffy.backup import sanitize_contract
+    from .test_coordinator import STROM
+
+    entry, _ = await contract.setup(STROM, latest=(100.0, 100.0), offset=(0.0, 0.0))
+    assert await entry.runtime_data.async_vorjahre_vorschau() == "not_available"
+    out = sanitize_contract({"title": "PV", "data": {**FEED, "jahresablesungen": [{"jahr": "2025-01-01", "datum": "2025-12-05", "stand": 1.0}]}})
+    assert out["data"]["jahresablesungen"][0]["datum"] == "2025-12-05"

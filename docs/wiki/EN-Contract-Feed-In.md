@@ -46,6 +46,19 @@ Usually the grid operator does not settle up to 31 December but up to the **mete
 
 From 1 December the card shows **Annual reading due** as long as nothing is entered (there is no notification). Without an entry the automatic close on 31 December applies. If you enter the reading only after the year change (for example in January), Tariffy corrects the year already closed and the start of the new year. The day must lie in the billing year and not in the future; the value must not be below the value at the start of the year or higher than the plant can feed in. You can change or delete the entry in the same dialog.
 
+## Calculate previous years from the sensor history
+
+If you created the contract in Tariffy later, the earlier billing years are missing. As an admin you find the button **Calculate previous years from the sensor history** in the history (and in the **Earlier billing years** block). You first see a **preview**; nothing is saved until you click **Apply N years**:
+
+- From the long-term statistics of the feed-in meter, Tariffy calculates the energy fed in for each billing year from the contract start up to last year (reset-safe).
+- The remuneration uses the **current** safeguarded rate, the metering fee runs to the end of the year. Advance payments are unknown and stay empty; the balance is remuneration minus metering fee.
+- Years without statistics for the meter are disabled (**no statistics**). If the statistics start in the middle of the first year, Tariffy calculates from that day and shows **(from 02.03.)**.
+- Applied years are marked **calculated**. Existing years (closed automatically or read) are **never** overwritten or duplicated; you can run the function as often as you like.
+
+### Enter the reading day for an earlier year
+
+Every year in the history has a pencil **✎**. It opens **Annual reading \<year\>** with the reading day and the meter value. The value is suggested from the sensor history for the chosen day; compare it with the value you reported. Saving ends the year on the reading day (marked **read 04.12.2025**), the next year starts the day after and all following years are recalculated accordingly. The day must lie in the billing year and not in the future; the value must not be below the value at the start of the year or above the value of the following year.
+
 ## Year change
 
 The contract **keeps running** for the whole term: there is no next contract and no renewing. Every finished billing year goes into the history **closed automatically** (even if Home Assistant was off at the turn of the year). With **Carry the balance over** the balance is booked as a carry-over into the new year. Years before the first run of Tariffy are not added later. The last contract year goes into the history when archiving, like any contract.

@@ -690,6 +690,26 @@ const EN = {
   "Dynamischer Tarif": "Dynamic tariff",
   "Börsenpreis als Sensor": "Exchange price as a sensor",
   "Einspeisung": "Feed-in",
+  "Zählerstand bei Ablesung (kWh)": "Meter reading at the reading date (kWh)",
+  "Vorschlag aus der Sensor-Historie für diesen Tag, bitte mit dem gemeldeten Stand vergleichen.": "Suggested from the sensor history for this day, please compare it with the reading you reported.",
+  "Für diesen Tag gibt es keinen Wert in der Sensor-Historie. Trage den gemeldeten Stand ein.": "There is no value in the sensor history for this day. Enter the reading you reported.",
+  "Die Vorjahre lassen sich gerade nicht berechnen. Prüfe den Sensor für die Einspeisung.": "The previous years cannot be calculated right now. Check the feed-in sensor.",
+  "schon vorhanden": "already there",
+  "keine Statistik": "no statistics",
+  "aktueller Satz, für alle Jahre": "current rate, used for all years",
+  "Abschläge sind unbekannt und bleiben leer. Der Saldo ist Vergütung minus Messstellenbetrieb.": "Advance payments are unknown and stay empty. The balance is remuneration minus metering fee.",
+  "Vorjahre berechnen": "Calculate previous years",
+  "Tariffy rechnet die früheren Abrechnungsjahre aus der Statistik des Einspeisezählers nach. Es wird erst gespeichert, wenn du übernimmst. Vorhandene Jahre werden nie überschrieben.": "Tariffy recalculates the earlier billing years from the statistics of the feed-in meter. Nothing is saved until you apply it. Existing years are never overwritten.",
+  "Wird berechnet …": "Calculating …",
+  "Es gibt keine früheren Abrechnungsjahre zum Berechnen.": "There are no earlier billing years to calculate.",
+  "1 Jahr übernehmen": "Apply 1 year",
+  "{n} Jahre übernehmen": "Apply {n} years",
+  "Die Vorjahre konnten nicht übernommen werden.": "The previous years could not be applied.",
+  "Das Jahr endet am Tag der Ablesung, das nächste Jahr beginnt am Tag danach. Der Zählerstand wird aus der Sensor-Historie vorgeschlagen; vergleiche ihn mit dem Stand, den du gemeldet hast.": "The year ends on the reading day, the next year starts the day after. The reading is suggested from the sensor history; compare it with the reading you reported.",
+  "Stand vom Sensor holen": "Get reading from sensor",
+  "Ablesetag eintragen": "Enter reading day",
+  "Vorjahre aus der Sensor-Historie berechnen": "Calculate previous years from the sensor history",
+  "Rechnet die Jahre vor dem Start aus der Statistik des Zählers nach. Du siehst erst eine Vorschau.": "Recalculates the years before the start from the meter statistics. You see a preview first.",
   "Tag der Ablesung": "Reading day",
   "Zählerstand (kWh)": "Meter reading (kWh)",
   "Der Zählerstand kommt vom Sensor, bitte mit dem Zähler vergleichen.": "The meter reading comes from the sensor, please compare it with the meter.",
@@ -3436,6 +3456,92 @@ class TariffyGlow extends HTMLElement {
     this._renderDialog();
   }
 
+  // Einspeisung: Ablesetag und Stand für ein früheres Abrechnungsjahr nachtragen (Stand-Vorschlag aus der Sensor-Historie)
+  _openAblesungJahr(c, x) {
+    this._closeFlow(false);
+    const jahr = this._feedInYear(x);
+    this._dlg = {
+      mode: "ablesung", stage: "form", id: c.entry_id, name: c.title, contract: c, index: null, jahr, flowId: null, localize: () => "", asking: null,
+      fields: [this._spec("datum", "date", T("Tag der Ablesung"), { required: true }), this._spec("stand", "number", T("Zählerstand bei Ablesung (kWh)"), { required: true, min: 0 })],
+      values: { datum: x.ablesung_datum || x.ende || this._todayIso(), stand: isNum(x.ablesung_stand) ? String(x.ablesung_stand) : "" },
+      note: null, fieldErrors: {}, message: null,
+    };
+    this._renderDialog();
+    if (!isNum(x.ablesung_stand)) this._suggestStand(this._dlg);
+  }
+
+  async _suggestStand(dlg) {
+    const datum = dlg.values.datum;
+    if (!datum) return;
+    try {
+      const r = await this._hass.callWS({ type: "tariffy/ablesung_vorschlag", entry_id: dlg.id, datum });
+      if (this._dlg !== dlg) return;
+      if (r && isNum(r.stand)) { dlg.values.stand = String(r.stand); dlg.note = T("Vorschlag aus der Sensor-Historie für diesen Tag, bitte mit dem gemeldeten Stand vergleichen."); }
+      else dlg.note = T("Für diesen Tag gibt es keinen Wert in der Sensor-Historie. Trage den gemeldeten Stand ein.");
+    } catch (_e) { return; }
+    this._renderDialog();
+  }
+
+  // Einspeisung: Vorjahre aus der Sensor-Historie berechnen (erst Vorschau, gespeichert wird erst auf Knopfdruck)
+  async _openVorjahre(c) {
+    this._closeFlow(false);
+    const dlg = { mode: "vorjahre", stage: "loading", id: c.entry_id, name: c.title, contract: c, flowId: null, localize: () => "", asking: null, fields: [], values: {}, jahre: [], picked: new Set(), message: null };
+    this._dlg = dlg;
+    this._renderDialog();
+    try {
+      const r = await this._hass.callWS({ type: "tariffy/vorjahre_vorschau", entry_id: c.entry_id });
+      if (this._dlg !== dlg) return;
+      dlg.vs = r;
+      dlg.jahre = (r && r.jahre) || [];
+      dlg.picked = new Set(dlg.jahre.filter((y) => y.status === "neu").map((y) => y.key));
+      dlg.stage = "form";
+    } catch (err) {
+      if (this._dlg !== dlg) return;
+      dlg.stage = "form";
+      dlg.message = T("Die Vorjahre lassen sich gerade nicht berechnen. Prüfe den Sensor für die Einspeisung.");
+    }
+    this._renderDialog();
+  }
+
+  _renderVorjahre() {
+    const dlg = this._dlg, vs = dlg.vs || {};
+    tokens = [];
+    const busy = dlg.stage === "saving" || dlg.stage === "loading";
+    const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : "–");
+    const ART = { abgelesen: T("abgelesen"), berechnet: T("berechnet"), automatisch: T("automatisch abgeschlossen") };
+    const rows = dlg.jahre.map((y) => {
+      const ok = y.status === "neu";
+      const lbl = `${esc(this._feedInYear({ beginn: y.von, ende: y.bis, feed_in_jahr: y.key }))}${y.ab ? ` <span class="t2">(${esc(T("ab"))} ${esc(this._date(y.ab))})</span>` : ""}`;
+      const info = ok ? `${this._num(y.eingespeist, 0)} kWh · ${sgn(y.saldo)}`
+        : y.status === "vorhanden" ? `<span class="t2">${esc(T("schon vorhanden"))}${ART[y.art] ? ` · ${esc(ART[y.art])}` : ""}</span>`
+        : `<span class="t2">${esc(T("keine Statistik"))}</span>`;
+      return `<label style="display:flex;align-items:center;gap:10px;padding:7px 0;${ok ? "" : "opacity:.6;"}"><input type="checkbox" data-vj="${esc(y.key)}"${ok && !busy ? "" : " disabled"}><span style="flex:1">${lbl}</span><span style="text-align:right">${info}</span></label>`;
+    }).join("");
+    const n = dlg.picked.size;
+    const info = [];
+    if (isNum(vs.satz)) info.push(`${T("Vergütungssatz")}: ${this._num(vs.satz, 4)} €/kWh (${T("aktueller Satz, für alle Jahre")})`);
+    if (isNum(vs.messstelle_tag)) info.push(`${T("Messstellenbetrieb")}: ${this._num(vs.messstelle_tag * 365, 2)} €/${T("Jahr")}`);
+    info.push(T("Abschläge sind unbekannt und bleiben leer. Der Saldo ist Vergütung minus Messstellenbetrieb."));
+    let body = `<h2 id="dlg-title">${esc(T("Vorjahre berechnen"))}</h2><p class="hint">${esc(dlg.name)}</p>`
+      + `<p class="hint">${esc(T("Tariffy rechnet die früheren Abrechnungsjahre aus der Statistik des Einspeisezählers nach. Es wird erst gespeichert, wenn du übernimmst. Vorhandene Jahre werden nie überschrieben."))}</p>`;
+    if (dlg.stage === "loading") body += `<p class="hint">${esc(T("Wird berechnet …"))}</p>`;
+    else if (dlg.jahre.length) body += `<div>${rows}</div><div class="hint2" style="margin-top:10px">${info.map((t) => esc(t)).join("<br>")}</div>`;
+    else if (!dlg.message) body += `<p class="hint">${esc(T("Es gibt keine früheren Abrechnungsjahre zum Berechnen."))}</p>`;
+    if (dlg.message) body += `<div class="err" role="alert">${esc(dlg.message)}</div>`;
+    const btn = (d, label, cls = "", dis = "") => `<button type="button" class="btn ${cls}" data-d="${d}"${dis}>${esc(label)}</button>`;
+    body += `<div class="acts">${btn("vj-apply", dlg.stage === "saving" ? T("Wird gespeichert …") : n === 1 ? T("1 Jahr übernehmen") : T("{n} Jahre übernehmen", { n }), "go", n && !busy ? "" : " disabled")}${btn("close", T("Abbrechen"))}</div>`;
+    const el = this._dlgEl || (this._dlgEl = document.createElement("div"));
+    el.className = "overlay";
+    this._mount(el, `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">${body}</div>`);
+    tokens = [];
+    if (!el.isConnected) this.shadowRoot.appendChild(el);
+    this._bindDialog(dlg, el, busy);
+    el.querySelectorAll("[data-vj]").forEach((i) => {
+      i.checked = dlg.picked.has(i.dataset.vj);
+      i.onchange = () => { if (i.checked) dlg.picked.add(i.dataset.vj); else dlg.picked.delete(i.dataset.vj); this._renderVorjahre(); };
+    });
+  }
+
   _openOnce(c, index) {
     this._closeFlow(false);
     const item = index === null ? {} : (c.einmalposten || [])[index] || {};
@@ -3570,6 +3676,7 @@ class TariffyGlow extends HTMLElement {
       const texts = { invalid_dates: "Der Tag muss in der Zukunft und vor dem Vertragsende liegen.", invalid_abschlag: "Trage einen Betrag über null ein.", not_available: "Dieser Vertrag hat keine Abschläge." };
       if (texts[code]) return T(texts[code]);
     }
+    if (dlg.mode === "vorjahre") return T("Die Vorjahre konnten nicht übernommen werden.");
     if (dlg.mode === "ablesung") {
       const texts = { invalid_date: "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.", invalid_stand: "Der Zählerstand ist kleiner als der Stand am Jahresanfang oder höher, als die Anlage einspeisen kann." };
       if (texts[code]) return T(texts[code]);
@@ -3666,11 +3773,12 @@ class TariffyGlow extends HTMLElement {
     const title = dlg.mode === "once" ? T(dlg.index === null ? "Einmalposten hinzufügen" : "Posten bearbeiten")
       : dlg.mode === "aussen" ? T(dlg.index === null ? "Außenzähler hinzufügen" : "Außenzähler bearbeiten")
       : dlg.mode === "plan" ? T("Geplante Änderung")
-      : dlg.mode === "ablesung" ? T("Jahresablesung eintragen")
+      : dlg.mode === "ablesung" ? (dlg.jahr ? `${T("Jahresablesung")} ${dlg.jahr}` : T("Jahresablesung eintragen"))
       : dlg.mode === "pv" ? T(dlg.index === null ? "Preis ab Datum eintragen" : "Eintrag bearbeiten")
       : dlg.mode === "term" ? T(dlg.index === null ? "Alten Vertrag hinzufügen" : "Laufzeit bearbeiten") : T(flat ? "Gezahlte Beträge" : "Gezahlte Abschläge");
     const hint = dlg.mode === "once" ? T("Ein positiver Betrag ist eine Gutschrift (z. B. Wechselbonus), ein negativer eine Rechnung (z. B. Honorar für den Makler). Er zählt ab seinem Datum im Saldo und in den Gesamtkosten.")
       : dlg.mode === "aussen" ? T("Wasser, das nicht in die Kanalisation fließt (Garten, Pool, Bewässerung). Sein Verbrauch ist im Hauptzähler enthalten und wird ohne Abwasser berechnet.")
+      : dlg.mode === "ablesung" && dlg.jahr ? T("Das Jahr endet am Tag der Ablesung, das nächste Jahr beginnt am Tag danach. Der Zählerstand wird aus der Sensor-Historie vorgeschlagen; vergleiche ihn mit dem Stand, den du gemeldet hast.")
       : dlg.mode === "ablesung" ? T("Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Tag der Ablesung und den Zählerstand ein, den du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.")
       : dlg.mode === "pv" ? T("Trage den Tag ein, ab dem der neue Preis gilt (auch in der Zukunft), und nur die Preise, die sich ändern: Leere Felder bleiben unverändert. Liegt der Tag in der Vergangenheit, rechnen die Kosten bisher ab diesem Tag mit dem neuen Preis. Vor dem ersten Eintrag gilt der Preis des Vertrags: Trage den früheren Preis darum ab Vertragsbeginn mit ein.")
       : dlg.mode === "plan" ? T("Der Preis des Vertrags ändert sich an einem Tag in der Zukunft (zum Beispiel eine vom Anbieter angekündigte Preiserhöhung). Trage den Tag und den neuen Betrag je Zahlung ein: Tariffy übernimmt ihn an diesem Tag von selbst. Bis dahin ändert sich nichts. Die Zahlungen davor behalten den alten Betrag.")
@@ -3694,6 +3802,7 @@ class TariffyGlow extends HTMLElement {
       buttons = `<div class="ask"><span>${esc(T(dlg.mode === "pv" || dlg.mode === "ablesung" ? "Diesen Eintrag löschen?" : dlg.mode === "once" ? "Diesen Posten löschen?" : dlg.mode === "term" ? "Diese Laufzeit aus der Historie löschen?" : "Diesen Außenzähler löschen?"))}</span>${btn("yes-delete-item", T("Ja, löschen"), "red")}${btn("cancel-ask", T("Abbrechen"))}</div>`;
     } else {
       buttons = btn("submit", T(busy ? "Wird gespeichert …" : "Speichern"), "go", busy || (dlg.mode === "instal" && !dlg.months.some((x) => !x.future)) ? " disabled" : "") + btn("close", T("Abbrechen"));
+      if (dlg.mode === "ablesung" && dlg.jahr) buttons += btn("abl-suggest", T("Stand vom Sensor holen"));
       if (dlg.mode === "plan" && dlg.planned) buttons += btn("plan-remove", T("Plan entfernen"), "red");
       if (dlg.mode !== "instal" && dlg.index !== null) buttons += btn("ask-delete", T(dlg.mode === "pv" || dlg.mode === "ablesung" ? "Eintrag löschen" : dlg.mode === "once" ? "Posten löschen" : dlg.mode === "term" ? "Laufzeit löschen" : "Zähler löschen"), "red");
     }
@@ -3833,6 +3942,7 @@ class TariffyGlow extends HTMLElement {
     if (dlg.mode === "pick") { this._renderPick(); return; }
     if (dlg.mode === "wizard") { this._renderWizard(); return; }
     if (dlg.mode === "editpage") { this._renderEditPage(); return; }
+    if (dlg.mode === "vorjahre") { this._renderVorjahre(); return; }
     if (dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" || dlg.mode === "ablesung") { this._renderSideDialog(); return; }
     tokens = [];
     const busy = dlg.stage === "saving";
@@ -3948,6 +4058,8 @@ class TariffyGlow extends HTMLElement {
       "yes-delete-item": () => this._deleteSide(),
       submit: () => (dlg.mode === "renew" ? this._saveRenew() : dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" || dlg.mode === "ablesung" ? this._saveSide() : this._submitFlow(false)),
       "plan-remove": () => this._callSide(dlg, { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id }),
+      "abl-suggest": () => { const i = el.querySelector('[data-fname="datum"]'); if (i) dlg.values.datum = i.value; this._suggestStand(dlg); },
+      "vj-apply": () => { if (dlg.picked.size) { dlg.stage = "saving"; this._renderVorjahre(); this._callSide(dlg, { type: "tariffy/vorjahre_uebernehmen", entry_id: dlg.id, keys: [...dlg.picked] }); } },
       close: () => this._closeFlow(),
       "ed-save": () => this._edSubmit(),
       "ed-next": () => this._edGo(1),
@@ -4048,8 +4160,10 @@ class TariffyGlow extends HTMLElement {
 
   _act(act, id, ds = {}, el = null) {
     const bk = this._bk;
-    if (["flow-edit", "flow-next", "renew", "abl-edit", "once-add", "once-edit", "aussen-add", "aussen-edit", "instal-edit", "plan-edit", "pv-add", "pv-edit"].includes(act) && this._dlg && this._dlg.mode === "detail") this._returnTo = this._dlg.id;
+    if (["flow-edit", "flow-next", "renew", "abl-edit", "once-add", "once-edit", "aussen-add", "aussen-edit", "instal-edit", "plan-edit", "pv-add", "pv-edit", "abl-year", "vj-open"].includes(act) && this._dlg && this._dlg.mode === "detail") this._returnTo = this._dlg.id;
     if (act === "flow-create") { this._openCreate(); return; }
+    if (act === "abl-year") { const c = this._byId(id); const x = c && (c.historie || []).find((h) => h && h.feed_in_jahr === ds.key); if (x) this._openAblesungJahr(c, x); return; }
+    if (act === "vj-open") { const c = this._byId(id); if (c) this._openVorjahre(c); return; }
     if (act === "abl-edit") { const c = this._byId(id); if (c) this._openAblesung(c); return; }
     if (act === "once-add" || act === "once-edit") { const c = this._byId(id); if (c) this._openOnce(c, act === "once-add" ? null : Number(ds.idx)); return; }
     if (act === "aussen-add" || act === "aussen-edit") { const c = this._byId(id); if (c) this._openAussen(c, act === "aussen-add" ? null : Number(ds.idx)); return; }
@@ -5110,6 +5224,21 @@ class TariffyGlow extends HTMLElement {
     return e ? `${this._date(b)} – ${this._date(e)}` : this._date(b);
   }
 
+  // Kennzeichnung eines Abrechnungsjahrs: abgelesen, berechnet oder automatisch, dazu (für Admins) der Stift für den Ablesetag
+  _feedInYearBadge(c, x) {
+    const dd = (iso) => { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(String(iso || "")); return m ? `${m[2]}.${m[1]}.` : ""; };
+    const bad = x.ablesung_datum ? `${T("abgelesen")} ${this._date(x.ablesung_datum)}`
+      : x.berechnet ? `${T("berechnet")}${x.ende ? ` · ${T("bis")} ${dd(x.ende)}` : ""}`
+      : x.automatisch ? T("automatisch abgeschlossen") : "";
+    const pen = this._isAdmin ? ` <button type="button" class="btn" style="padding:0 8px;min-height:0;height:24px;font-size:13px;display:inline-flex;align-items:center;margin-left:6px" data-act="abl-year" data-id="${esc(c.entry_id)}" data-key="${esc(x.feed_in_jahr)}" aria-label="${esc(`${T("Jahresablesung")} ${this._feedInYear(x)}`)}" title="${esc(T("Ablesetag eintragen"))}">✎</button>` : "";
+    return `${bad ? `<span class="t2">${esc(bad)}</span>` : ""}${pen}`;
+  }
+
+  _feedInVorjahreBtn(c) {
+    if (!this._isAdmin) return "";
+    return `<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="vj-open" data-id="${esc(c.entry_id)}">⟳ ${esc(T("Vorjahre aus der Sensor-Historie berechnen"))}</button></div><div class="hint2">${esc(T("Rechnet die Jahre vor dem Start aus der Statistik des Zählers nach. Du siehst erst eine Vorschau."))}</div>`;
+  }
+
   // Hinweis zum Vergütungssatz oder Zähler einer Einspeisung (Text für die Karte)
   _feedInHint(c) {
     switch (c.verguetung_hinweis) {
@@ -5148,7 +5277,7 @@ class TariffyGlow extends HTMLElement {
       isNum(c.einspeisung_abschlag_empfohlen) ? kv(T("Empfohlener Abschlag"), `${this._num(c.einspeisung_abschlag_empfohlen)} ${T("€/Mon")}`) : "",
     ].join("");
     const years = (c.historie || []).filter((x) => x && x.feed_in_jahr).slice().reverse();
-    const hist = years.map((x) => this._kv(`${esc(this._feedInYear(x))}${x.automatisch ? `<span class="t2">${esc(T("automatisch abgeschlossen"))}</span>` : ""}<span class="t2">${isNum(x.eingespeist) ? `${this._num(x.eingespeist, 0)} kWh` : "–"}</span>`, sgn(x.saldo) || "–")).join("");
+    const hist = years.map((x) => this._kv(`${esc(this._feedInYear(x))}${this._feedInYearBadge(c, x)}<span class="t2">${isNum(x.eingespeist) ? `${this._num(x.eingespeist, 0)} kWh` : "–"}</span>`, sgn(x.saldo) || "–")).join("") + this._feedInVorjahreBtn(c);
     const tile = (label, html) => (html ? `<div class="mini"><span class="lbl">${label}</span>${html}</div>` : "");
     const abl = c.jahresablesung;
     const due = c.ablesung_faellig ? `<div class="hint2" style="color:var(--orange)">${esc(T("Jahresablesung fällig: Zählerstand und Datum eintragen."))}</div>` : "";
@@ -5165,7 +5294,7 @@ class TariffyGlow extends HTMLElement {
     const years = (c.historie || []).filter((x) => x && x.feed_in_jahr).slice().reverse();
     const open = this._histOpen.has(c.entry_id);
     const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : "–");
-    const rows = years.map((x) => ({ cells: [`${esc(this._feedInYear(x))}${x.automatisch ? `<span class="t2">${esc(T("automatisch abgeschlossen"))}</span>` : ""}`,
+    const rows = years.map((x) => ({ cells: [`${esc(this._feedInYear(x))}${this._feedInYearBadge(c, x)}`,
       isNum(x.eingespeist) ? `${this._num(x.eingespeist, 0)} kWh` : "–", sgn(x.verguetung), isNum(x.messstelle) ? sgn(-x.messstelle) : "–", sgn(x.saldo)] }));
     const meta = years.length === 1 ? T("1 Abrechnungsjahr") : `${years.length} ${T("Abrechnungsjahre")}`;
     return `<div class="row ${open ? "open" : ""}" data-hrow="${esc(c.entry_id)}">
@@ -5175,7 +5304,7 @@ class TariffyGlow extends HTMLElement {
         <span class="chip gray">${esc(meta)}</span>
         <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </button>
-      <div class="rb">${this._adminActions(c)}<div class="hist">${rows.length ? this._tbl([T("Jahr"), T("Eingespeist"), T("Vergütung"), T("Messstelle"), T("Saldo")], rows, "1.4fr repeat(4,1fr)") : `<div class="sub">${T("Noch kein Abrechnungsjahr abgeschlossen.")}</div>`}</div></div></div>`;
+      <div class="rb">${this._adminActions(c)}<div class="hist">${rows.length ? this._tbl([T("Jahr"), T("Eingespeist"), T("Vergütung"), T("Messstelle"), T("Saldo")], rows, "1.4fr repeat(4,1fr)") : `<div class="sub">${T("Noch kein Abrechnungsjahr abgeschlossen.")}</div>`}${this._feedInVorjahreBtn(c)}</div></div></div>`;
   }
 
   _leasingBody(c) {
