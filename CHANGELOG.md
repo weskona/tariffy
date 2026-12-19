@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.36.0-rc.4] - 2026-12-19
+
+### Fixed
+- Glow card: amounts with a space after the minus sign (`- 175,95`) or a typographic minus (`−175,95`) are accepted, e.g. for one-time items. Fields that allow negative amounts no longer say "zero or greater" in their error message.
+- Edit dialog, step "Price change": a hint now points to the price history in the contract details for the base price and for costs so far. Glow card 0.36.2.
+
 ## [1.36.0-rc.3] - 2026-12-18
 
 ### Fixed
