@@ -150,7 +150,7 @@ More in [Contract-Leasing](EN-Contract-Leasing).
 
 ## Loan
 
-In addition to the sensors for all contracts (without consumption for a loan) four sensors:
+In addition to the sensors for all contracts (without consumption for a loan) eight sensors:
 
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
@@ -158,6 +158,10 @@ In addition to the sensors for all contracts (without consumption for a loan) fo
 | Paid so far | `kredit_gezahlt` | currency | instalments paid so far | `zinsen`, `tilgung`, `zahlungen` |
 | Remaining payments | `kredit_restsumme` | currency | sum still to pay | `zahlungen_offen` |
 | Interest paid so far | `kredit_zinsen_bisher` | currency | interest paid so far | `zinsen_gesamt` |
+| Repaid so far | `kredit_getilgt` | currency | principal repaid so far (rates and special repayments) | `sondertilgungen` |
+| Repayment progress | `kredit_fortschritt` | % | share of the loan amount repaid | |
+| Repayment end | `kredit_tilgungsende` | date (DD.MM.YYYY) | last payment date of the plan, with the entered special repayments | `ohne_sondertilgung`, `monate_frueher`, `prognose_mit_geplanter_sondertilgung` |
+| Remaining debt at the end of the fixed interest period | `kredit_restschuld_zinsbindung` | currency | remaining debt on the entered end of the fixed interest period (only with a date) | `zinsbindung_ende` |
 
 More in [Contract-Loan](EN-Contract-Loan).
 

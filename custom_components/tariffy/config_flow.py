@@ -118,6 +118,10 @@ from .const import (
     CONF_SB_TEILKASKO,
     CONF_SB_VOLLKASKO,
     CONF_SCHLUSSRATE,
+    CONF_SONDER_GEPLANT,
+    CONF_SONDER_STICHTAG,
+    CONF_SONDERTILGUNGEN,
+    CONF_ZINSBINDUNG_ENDE,
     CONF_SF_HAFTPFLICHT,
     CONF_SF_KASKO,
     CONF_SOLLZINS,
@@ -314,6 +318,7 @@ _INTERNER_ZUSTAND = (
     CONF_HISTORIE,
     CONF_ARCHIVIERT,
     CONF_EINMALPOSTEN,
+    CONF_SONDERTILGUNGEN,
     CONF_AUSSENZAEHLER,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ABSCHLAG_GEPLANT,
@@ -1032,6 +1037,9 @@ def _kredit_schema(d: dict[str, Any]) -> vol.Schema:
             _opt(CONF_KREDIT_RATE, d.get(CONF_KREDIT_RATE)): _preis(0.01),
             _opt(CONF_SCHLUSSRATE, d.get(CONF_SCHLUSSRATE)): _preis(0.01),
             _opt(CONF_ERSTE_ZAHLUNG, d.get(CONF_ERSTE_ZAHLUNG)): selector.DateSelector(),
+            _opt(CONF_ZINSBINDUNG_ENDE, d.get(CONF_ZINSBINDUNG_ENDE)): selector.DateSelector(),
+            _opt(CONF_SONDER_GEPLANT, d.get(CONF_SONDER_GEPLANT)): _preis(0.01),
+            _opt(CONF_SONDER_STICHTAG, d.get(CONF_SONDER_STICHTAG)): selector.DateSelector(),
         }
     )
 
@@ -1043,6 +1051,8 @@ def _kredit_fehler(user_input: dict[str, Any]) -> dict[str, str]:
         fehler[CONF_KREDIT_SUMME] = "kredit_summe"
     if user_input.get(CONF_SOLLZINS) is None and user_input.get(CONF_EFFEKTIVZINS) is None:
         fehler["base"] = "kredit_zins"
+    if (user_input.get(CONF_SONDER_GEPLANT) in (None, "", 0)) != (user_input.get(CONF_SONDER_STICHTAG) in (None, "")):
+        fehler["base"] = fehler.get("base") or "kredit_sonder"  # nur zusammen: Betrag und Datum
     return fehler
 
 

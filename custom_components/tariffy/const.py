@@ -391,6 +391,14 @@ CONF_EFFEKTIVZINS = "effektivzins"
 CONF_LAUFZEIT_MONATE = "laufzeit_monate"
 CONF_KREDIT_RATE = "kredit_rate"
 CONF_SCHLUSSRATE = "schlussrate"
+# Sondertilgungen (Issue 214): interne Liste von {datum, betrag} am Kredit; sie senken die Restschuld ab der
+# naechsten Rate, die Rate bleibt gleich. Dazu eine optionale geplante jaehrliche Sondertilgung (nur fuer die
+# Prognose) und das Ende der Zinsbindung.
+CONF_SONDERTILGUNGEN = "_sondertilgungen"
+SONDERTILGUNGEN_MAX = 50
+CONF_SONDER_GEPLANT = "sondertilgung_geplant"
+CONF_SONDER_STICHTAG = "sondertilgung_stichtag"
+CONF_ZINSBINDUNG_ENDE = "zinsbindung_ende"
 
 SPARTEN = [
     "electricity",

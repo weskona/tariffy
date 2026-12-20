@@ -149,6 +149,7 @@ class VertragSensorDescription(SensorEntityDescription):
     versicherung_only: bool = False
     aussen_only: bool = False
     loan_only: bool = False
+    zinsbindung_only: bool = False  # Kredit mit eingetragenem Ende der Zinsbindung (Issue 214)
     leasing_only: bool = False
     feed_in_only: bool = False  # Einspeisung (Issue 200)
     leasing_too: bool = False  # Fahrzeugsensor der Versicherung, den auch ein Leasingvertrag bekommt
@@ -408,6 +409,42 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         loan_only=True,
         value_fn=lambda d: d.get("kredit_zinsen_bisher"),
         attr_fn=lambda d: {"zinsen_gesamt": d.get("kredit_zinsen_gesamt")},
+    ),
+    VertragSensorDescription(
+        key="kredit_getilgt",
+        translation_key="kredit_getilgt",
+        icon="mdi:cash-minus",
+        loan_only=True,
+        value_fn=lambda d: d.get("kredit_tilgung_bisher"),
+        attr_fn=lambda d: {"sondertilgungen": d.get("kredit_sondertilgung_summe")},
+    ),
+    VertragSensorDescription(
+        key="kredit_fortschritt",
+        translation_key="kredit_fortschritt",
+        icon="mdi:progress-check",
+        loan_only=True,
+        value_fn=lambda d: d.get("kredit_tilgung_prozent"),
+    ),
+    VertragSensorDescription(
+        key="kredit_tilgungsende",
+        translation_key="kredit_tilgungsende",
+        icon="mdi:calendar-check",
+        loan_only=True,
+        value_fn=lambda d: _fmt_date(d.get("kredit_tilgungsende")),
+        attr_fn=lambda d: {
+            "ohne_sondertilgung": _fmt_date(d.get("kredit_tilgungsende_ohne_sonder")),
+            "monate_frueher": d.get("kredit_tilgungsende_frueher_monate"),
+            "prognose_mit_geplanter_sondertilgung": _fmt_date(d.get("kredit_tilgungsende_prognose")),
+        },
+    ),
+    VertragSensorDescription(
+        key="kredit_restschuld_zinsbindung",
+        translation_key="kredit_restschuld_zinsbindung",
+        icon="mdi:calendar-clock",
+        loan_only=True,
+        zinsbindung_only=True,
+        value_fn=lambda d: d.get("kredit_restschuld_zinsbindung"),
+        attr_fn=lambda d: {"zinsbindung_ende": _fmt_date(d.get("kredit_zinsbindung_ende"))},
     ),
     VertragSensorDescription(
         key="leasing_km_gefahren",
@@ -876,6 +913,8 @@ async def async_setup_entry(
             return False
         if desc.loan_only and not ist_kredit:
             return False
+        if desc.zinsbindung_only and not coordinator.data.get("kredit_zinsbindung_ende"):
+            return False
         if desc.leasing_only and not ist_leasing:
             return False
         if desc.mit_abschlag_only and ohne_abschlag:
@@ -925,7 +964,7 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
         elif key == "jahreskosten":
             self._attr_native_unit_of_measurement = currency
-        elif key in ("prognose_real", "bonus", "kosten_bisher", "kosten_monat", "prognose_monat", "guthaben_bisher", "kosten_ht_bisher", "kosten_nt_bisher", "garten_kosten", "abwasser_kosten", "kredit_restschuld", "kredit_gezahlt", "kredit_restsumme", "kredit_zinsen_bisher", "leasing_km_kosten"):
+        elif key in ("prognose_real", "bonus", "kosten_bisher", "kosten_monat", "prognose_monat", "guthaben_bisher", "kosten_ht_bisher", "kosten_nt_bisher", "garten_kosten", "abwasser_kosten", "kredit_restschuld", "kredit_gezahlt", "kredit_restsumme", "kredit_zinsen_bisher", "kredit_getilgt", "kredit_restschuld_zinsbindung", "leasing_km_kosten"):
             self._attr_native_unit_of_measurement = currency
         elif key in ("verbrauch_bisher", "verbrauch_hochgerechnet", "verbrauch_letzte_laufzeit", "garten_verbrauch", "abwasserpflichtiger_verbrauch"):
             if sparte in (GAS_SPARTE, WASSER_SPARTE):
@@ -946,6 +985,8 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
                 self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
         elif key in ("empfohlener_abschlag", "abschlag_anpassung_empfohlen", "einspeisung_abschlag_empfohlen"):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
+        elif key == "kredit_fortschritt":
+            self._attr_native_unit_of_measurement = "%"
         elif key in ("einspeisung_bisher", "einspeisung_hochgerechnet", "einspeisung_gesamt"):
             self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
         elif key == "verguetung_satz":

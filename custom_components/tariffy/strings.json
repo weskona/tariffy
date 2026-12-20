@@ -714,7 +714,10 @@
           "zahlweise": "Payment interval",
           "kredit_rate": "Rate per payment (€)",
           "schlussrate": "Final payment / residual value (€)",
-          "erste_zahlung": "Date of the first payment"
+          "erste_zahlung": "Date of the first payment",
+          "zinsbindung_ende": "End of the fixed interest period",
+          "sondertilgung_geplant": "Planned special repayment per year (€)",
+          "sondertilgung_stichtag": "Date of the planned special repayment"
         },
         "data_description": {
           "kredit_summe": "The amount borrowed, as stated in the contract",
@@ -724,7 +727,10 @@
           "zahlweise": "How often a rate is paid",
           "kredit_rate": "Optional. The rate from your contract; empty = calculated. A rate that does not fit the interest is reported.",
           "schlussrate": "Optional: an amount that is still open at the end and paid with the last rate (car financing, residual value)",
-          "erste_zahlung": "Empty = one interval after the start of the contract (a monthly loan: the end of the first month). The following payments follow at the interval."
+          "erste_zahlung": "Empty = one interval after the start of the contract (a monthly loan: the end of the first month). The following payments follow at the interval.",
+          "zinsbindung_ende": "Optional. When the fixed interest period ends; the remaining debt on that day becomes a sensor (useful to plan the follow-up loan). The plan keeps calculating with today's interest.",
+          "sondertilgung_geplant": "Optional, for the forecast only: an amount you plan to repay extra every year. Needs the date below.",
+          "sondertilgung_stichtag": "Optional. Month and day of the planned special repayment, repeated every year from this date. Years that already have an entered special repayment count as done."
         }
       },
       "reconfigure_kredit": {
@@ -738,7 +744,10 @@
           "zahlweise": "Payment interval",
           "kredit_rate": "Rate per payment (€)",
           "schlussrate": "Final payment / residual value (€)",
-          "erste_zahlung": "Date of the first payment"
+          "erste_zahlung": "Date of the first payment",
+          "zinsbindung_ende": "End of the fixed interest period",
+          "sondertilgung_geplant": "Planned special repayment per year (€)",
+          "sondertilgung_stichtag": "Date of the planned special repayment"
         },
         "data_description": {
           "kredit_summe": "The amount borrowed, as stated in the contract",
@@ -748,7 +757,10 @@
           "zahlweise": "How often a rate is paid",
           "kredit_rate": "Optional. The rate from your contract; empty = calculated. A rate that does not fit the interest is reported.",
           "schlussrate": "Optional: an amount that is still open at the end and paid with the last rate (car financing, residual value)",
-          "erste_zahlung": "Empty = one interval after the start of the contract (a monthly loan: the end of the first month). The following payments follow at the interval."
+          "erste_zahlung": "Empty = one interval after the start of the contract (a monthly loan: the end of the first month). The following payments follow at the interval.",
+          "zinsbindung_ende": "Optional. When the fixed interest period ends; the remaining debt on that day becomes a sensor (useful to plan the follow-up loan). The plan keeps calculating with today's interest.",
+          "sondertilgung_geplant": "Optional, for the forecast only: an amount you plan to repay extra every year. Needs the date below.",
+          "sondertilgung_stichtag": "Optional. Month and day of the planned special repayment, repeated every year from this date. Years that already have an entered special repayment count as done."
         }
       },
       "leasing": {
@@ -908,6 +920,7 @@
       "invalid_number": "Not a valid number. Use a dot or comma as the decimal separator (e.g. 11.2 or 11,2).",
       "kredit_summe": "Enter a loan amount above zero.",
       "kredit_zins": "Enter the nominal or the effective interest rate.",
+      "kredit_sonder": "Enter the amount and the date of the planned special repayment, or leave both empty.",
       "pv_manuell": "Enter one value or twelve values between 0 and 100, separated by spaces or semicolons.",
       "pv_manuell_gleich": "Without a sensor, all values being equal changes nothing in the forecast: enter twelve different monthly values (January to December) or a sensor.",
       "prognose_profil": "Enter twelve values for January to December (numbers of zero or more, at least one above zero), separated by spaces or semicolons.",
@@ -1218,6 +1231,18 @@
       },
       "kredit_zinsen_bisher": {
         "name": "Interest paid so far"
+      },
+      "kredit_getilgt": {
+        "name": "Repaid so far"
+      },
+      "kredit_fortschritt": {
+        "name": "Repayment progress"
+      },
+      "kredit_tilgungsende": {
+        "name": "Repayment end"
+      },
+      "kredit_restschuld_zinsbindung": {
+        "name": "Remaining debt at the end of the fixed interest period"
       },
       "leasing_km_gefahren": {
         "name": "Kilometres driven"

@@ -714,7 +714,10 @@
           "zahlweise": "Zahlweise",
           "kredit_rate": "Rate je Zahlung (€)",
           "schlussrate": "Schlussrate / Restwert (€)",
-          "erste_zahlung": "Datum der ersten Rate"
+          "erste_zahlung": "Datum der ersten Rate",
+          "zinsbindung_ende": "Ende der Zinsbindung",
+          "sondertilgung_geplant": "Geplante Sondertilgung pro Jahr (€)",
+          "sondertilgung_stichtag": "Datum der geplanten Sondertilgung"
         },
         "data_description": {
           "kredit_summe": "Der geliehene Betrag laut Vertrag",
@@ -724,7 +727,10 @@
           "zahlweise": "Wie oft eine Rate gezahlt wird",
           "kredit_rate": "Freiwillig. Die Rate aus deinem Vertrag; leer = berechnet. Eine Rate, die nicht zum Zins passt, wird gemeldet.",
           "schlussrate": "Freiwillig: ein Betrag, der am Ende noch offen ist und mit der letzten Rate gezahlt wird (Autofinanzierung, Restwert)",
-          "erste_zahlung": "Leer = ein Zahlungsintervall nach dem Beginn (bei monatlicher Zahlung: Ende des ersten Monats). Die weiteren Raten folgen im Abstand der Zahlweise."
+          "erste_zahlung": "Leer = ein Zahlungsintervall nach dem Beginn (bei monatlicher Zahlung: Ende des ersten Monats). Die weiteren Raten folgen im Abstand der Zahlweise.",
+          "zinsbindung_ende": "Freiwillig. Wann die Zinsbindung endet; die Restschuld an diesem Tag wird ein Sensor (nützlich für die Planung der Anschlussfinanzierung). Der Plan rechnet weiter mit dem heutigen Zins.",
+          "sondertilgung_geplant": "Freiwillig, nur für die Prognose: ein Betrag, den du jedes Jahr zusätzlich tilgen willst. Braucht das Datum darunter.",
+          "sondertilgung_stichtag": "Freiwillig. Monat und Tag der geplanten Sondertilgung, ab diesem Datum jedes Jahr wiederholt. Jahre, in denen schon eine Sondertilgung eingetragen ist, gelten als erledigt."
         }
       },
       "reconfigure_kredit": {
@@ -738,7 +744,10 @@
           "zahlweise": "Zahlweise",
           "kredit_rate": "Rate je Zahlung (€)",
           "schlussrate": "Schlussrate / Restwert (€)",
-          "erste_zahlung": "Datum der ersten Rate"
+          "erste_zahlung": "Datum der ersten Rate",
+          "zinsbindung_ende": "Ende der Zinsbindung",
+          "sondertilgung_geplant": "Geplante Sondertilgung pro Jahr (€)",
+          "sondertilgung_stichtag": "Datum der geplanten Sondertilgung"
         },
         "data_description": {
           "kredit_summe": "Der geliehene Betrag laut Vertrag",
@@ -748,7 +757,10 @@
           "zahlweise": "Wie oft eine Rate gezahlt wird",
           "kredit_rate": "Freiwillig. Die Rate aus deinem Vertrag; leer = berechnet. Eine Rate, die nicht zum Zins passt, wird gemeldet.",
           "schlussrate": "Freiwillig: ein Betrag, der am Ende noch offen ist und mit der letzten Rate gezahlt wird (Autofinanzierung, Restwert)",
-          "erste_zahlung": "Leer = ein Zahlungsintervall nach dem Beginn (bei monatlicher Zahlung: Ende des ersten Monats). Die weiteren Raten folgen im Abstand der Zahlweise."
+          "erste_zahlung": "Leer = ein Zahlungsintervall nach dem Beginn (bei monatlicher Zahlung: Ende des ersten Monats). Die weiteren Raten folgen im Abstand der Zahlweise.",
+          "zinsbindung_ende": "Freiwillig. Wann die Zinsbindung endet; die Restschuld an diesem Tag wird ein Sensor (nützlich für die Planung der Anschlussfinanzierung). Der Plan rechnet weiter mit dem heutigen Zins.",
+          "sondertilgung_geplant": "Freiwillig, nur für die Prognose: ein Betrag, den du jedes Jahr zusätzlich tilgen willst. Braucht das Datum darunter.",
+          "sondertilgung_stichtag": "Freiwillig. Monat und Tag der geplanten Sondertilgung, ab diesem Datum jedes Jahr wiederholt. Jahre, in denen schon eine Sondertilgung eingetragen ist, gelten als erledigt."
         }
       },
       "leasing": {
@@ -908,6 +920,7 @@
       "invalid_number": "Keine gültige Zahl. Bitte Punkt oder Komma als Dezimaltrennzeichen verwenden (z.B. 11.2 oder 11,2).",
       "kredit_summe": "Trage eine Kreditsumme über null ein.",
       "kredit_zins": "Trage den Sollzins oder den effektiven Jahreszins ein.",
+      "kredit_sonder": "Trage Betrag und Datum der geplanten Sondertilgung ein, oder lass beides leer.",
       "pv_manuell": "Trage einen Wert oder zwölf Werte zwischen 0 und 100 ein, getrennt durch Leerzeichen oder Semikolon.",
       "pv_manuell_gleich": "Ohne Sensor ändert ein gleicher Wert für alle Monate nichts an der Prognose: Trage zwölf unterschiedliche Monatswerte (Januar bis Dezember) ein oder wähle einen Sensor.",
       "prognose_profil": "Gib zwölf Werte für Januar bis Dezember ein (Zahlen ab 0, mindestens einer über 0), getrennt durch Leerzeichen oder Semikolon.",
@@ -1218,6 +1231,18 @@
       },
       "kredit_zinsen_bisher": {
         "name": "Zinsen bisher"
+      },
+      "kredit_getilgt": {
+        "name": "Getilgt bisher"
+      },
+      "kredit_fortschritt": {
+        "name": "Tilgungsfortschritt"
+      },
+      "kredit_tilgungsende": {
+        "name": "Tilgungsende"
+      },
+      "kredit_restschuld_zinsbindung": {
+        "name": "Restschuld am Ende der Zinsbindung"
       },
       "leasing_km_gefahren": {
         "name": "Gefahrene Kilometer"

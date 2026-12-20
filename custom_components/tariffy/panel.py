@@ -26,8 +26,9 @@ from homeassistant.helpers.dispatcher import (
 )
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
 
-from . import backup, history
+from . import backup, history, loan
 from .const import (
     CONF_GAS_EINHEIT,
     CONF_SPARTE,
@@ -266,6 +267,18 @@ CONTRACT_FIELDS = (
     "kredit_naechste_betrag",
     "kredit_zins_anteil",
     "kredit_tilgung_anteil",
+    "kredit_sondertilgung_summe",
+    "kredit_sondertilgung_anzahl",
+    "kredit_tilgungsende",
+    "kredit_tilgungsende_ohne_sonder",
+    "kredit_tilgungsende_frueher_monate",
+    "kredit_zinsen_ersparnis",
+    "kredit_tilgungsende_prognose",
+    "kredit_zinsbindung_ende",
+    "kredit_restschuld_zinsbindung",
+    "kredit_sonder_geplant",
+    "kredit_sonder_stichtag",
+    "sondertilgungen",
     "garten_verbrauch",
     "garten_kosten",
     "abwasserpflichtiger_verbrauch",
@@ -816,6 +829,82 @@ async def ws_einmal_delete(hass: HomeAssistant, connection, msg: dict[str, Any])
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "tariffy/sondertilgung_save",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_sondertilgung_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Legt eine Sondertilgung eines Kredits an oder ersetzt sie."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_sondertilgung(hass, entry, msg["values"], msg.get("index"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/sondertilgung_delete",
+        vol.Required("entry_id"): str,
+        vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_sondertilgung_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Loescht eine Sondertilgung eines Kredits."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.delete_sondertilgung(hass, entry, msg["index"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/sondertilgung_vorschau",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_sondertilgung_vorschau(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Rechnet vorab, was eine Sondertilgung bewirkt (Restschuld danach, Tilgungsende); speichert nichts."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        posten = history._sonder_posten(entry, msg["values"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    ergebnis = loan.vorschau(
+        dict(entry.data), dt_util.now().date(), date.fromisoformat(posten["datum"]), posten["betrag"], msg.get("index")
+    )
+    connection.send_result(msg["id"], _json_safe(ergebnis))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "tariffy/aussen_save",
         vol.Required("entry_id"): str,
         vol.Required("values"): HISTORY_VALUES,
@@ -1091,6 +1180,9 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
+            websocket_api.async_register_command(hass, ws_sondertilgung_save)
+            websocket_api.async_register_command(hass, ws_sondertilgung_delete)
+            websocket_api.async_register_command(hass, ws_sondertilgung_vorschau)
             websocket_api.async_register_command(hass, ws_aussen_save)
             websocket_api.async_register_command(hass, ws_aussen_delete)
             for command in (
