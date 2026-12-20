@@ -148,6 +148,18 @@ You can also tick the box later, under **Edit** in the step with the prices. The
 
 The field **Feed-in tariff (per kWh, optional)** stores the remuneration for electricity fed into the grid (for example with photovoltaics). It is available everywhere and shown as the sensor **Feed-in tariff**. Tariffy calculates **nothing** with it: there is no revenue calculation and the cost does not change.
 
+## Credit per kWh from a sensor
+
+Some tariffs credit a fixed amount per kWh for a measured quantity, for example the Octopus SmartConnect bonus for smart-charged energy. Tariffy works this out when you enter a **credited quantity sensor** (a cumulative kWh sensor, in the wizard under **Credit per kWh**, step "Prices"). It exists for **Electricity** and **Electricity HT/NT**.
+
+- **Credit per kWh** and **valid from** set a rate. Without a date it applies from the contract start. When the rate changes, add the new rate with its date in the contract details under **Credit rates** with **+ Enter a rate from a date** (administrators only). Each period is worked out with the rate that applied then.
+- The credit is **quantity × rate** and lowers the **cost so far**, the **balance today** and the **forecast at the end of the term**. In the forecast it shows as "of which credit".
+- The credited quantity is **never counted higher than your consumption** in the same period. That catches a wrong or reset sensor.
+- The forecast uses the daily average of the quantity since the first rate, not the total consumption (charging an EV varies a lot), and caps it at the projected consumption.
+- The **start value** is the sensor reading at the contract start, if Home Assistant statistics do not reach back that far.
+- With a **follow-up contract** the sensor and the latest rate stay connected (the rate applies from the new start); if it changes, add it in the contract details.
+- Without a sensor and a rate everything stays exactly as before. Two sensors, **Credit (so far)** and **Credit quantity**, only exist with a sensor, see [Sensor reference](EN-Sensor-Reference).
+
 ## Tiered prices
 
 Tiered prices (blocks with a rising price) exist only for the countries US, CA, AU, NZ, ES, PT, IT, GR, IL, IN, BR, MX, ZA, CN, JP, KR. There **Enable tiered/block pricing** and up to five blocks appear, with **Block 1 limit** and **Block 1 price** up to **Block 5 limit** and **Block 5 price**. If you leave the limit of a block empty, that block applies to all the rest. A block without a price ends the list.

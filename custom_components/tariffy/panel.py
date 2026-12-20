@@ -279,6 +279,14 @@ CONTRACT_FIELDS = (
     "kredit_sonder_geplant",
     "kredit_sonder_stichtag",
     "sondertilgungen",
+    "gutschrift_aktiv",
+    "gutschrift_bisher",
+    "gutschrift_menge",
+    "gutschrift_gekappt",
+    "gutschrift_satz",
+    "gutschrift_prognose",
+    "gutschrift_menge_prognose",
+    "gutschrift_saetze",
     "garten_verbrauch",
     "garten_kosten",
     "abwasserpflichtiger_verbrauch",
@@ -829,6 +837,55 @@ async def ws_einmal_delete(hass: HomeAssistant, connection, msg: dict[str, Any])
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "tariffy/gutschrift_save",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_gutschrift_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Legt einen Satz der Gutschrift je kWh (ab Datum) an oder ersetzt ihn."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_gutschrift(hass, entry, msg["values"], msg.get("index"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/gutschrift_delete",
+        vol.Required("entry_id"): str,
+        vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_gutschrift_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Loescht einen Satz der Gutschrift je kWh."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.delete_gutschrift(hass, entry, msg["index"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "tariffy/sondertilgung_save",
         vol.Required("entry_id"): str,
         vol.Required("values"): HISTORY_VALUES,
@@ -1180,6 +1237,8 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
+            websocket_api.async_register_command(hass, ws_gutschrift_save)
+            websocket_api.async_register_command(hass, ws_gutschrift_delete)
             websocket_api.async_register_command(hass, ws_sondertilgung_save)
             websocket_api.async_register_command(hass, ws_sondertilgung_delete)
             websocket_api.async_register_command(hass, ws_sondertilgung_vorschau)

@@ -78,6 +78,13 @@ Nur wenn die Option genutzt wird, erscheinen außerdem:
 | Arbeitspreis (Nacht) | `arbeitspreis_nacht` | Währung/kWh | Nachtpreis (Economy 7, TOU). Erscheint, wenn Nachtpreis, Jahresverbrauch Tag und Nacht sowie Arbeitspreis eingetragen sind | `verbrauch_tag`, `verbrauch_nacht`, `tou_jahreskosten` |
 | Arbeitspreis (Effektiv) | `effektiver_arbeitspreis` | Währung/kWh | durchschnittlicher Preis bei Staffelpreisen | `tier_limits`, `tier_prices`, `tiered_jahreskosten`, `aktiv` |
 
+Nur mit einem **Sensor der gutgeschriebenen Menge** (Strom und Strom HT/NT, siehe [Vertrag-Strom](Vertrag-Strom)):
+
+| Name | Schlüssel | Einheit | Bedeutung | Attribute |
+|---|---|---|---|---|
+| Gutschrift (Bisher) | `gutschrift_bisher` | Währung | Menge × Satz seit Vertragsbeginn; senkt Kosten bisher und Saldo | `satz`, `prognose_vertragsende`, `menge_gekappt` |
+| Gutschrift Menge | `gutschrift_menge` | kWh | gutgeschriebene Menge, nie höher als der Verbrauch | `prognose_vertragsende` |
+
 Mehr zum Vertrag in [Vertrag-Strom](Vertrag-Strom).
 
 ## Strom (Zweizählertarif)

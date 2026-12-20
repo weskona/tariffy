@@ -400,6 +400,18 @@ CONF_SONDER_GEPLANT = "sondertilgung_geplant"
 CONF_SONDER_STICHTAG = "sondertilgung_stichtag"
 CONF_ZINSBINDUNG_ENDE = "zinsbindung_ende"
 
+# Gutschrift je kWh (Issue 215, Strom und Strom HT/NT): ein Satz in EUR/kWh, der auf eine gemessene Menge aus einem
+# aufsummierenden Sensor gutgeschrieben wird (z. B. Octopus SmartConnect-Bonus). Die Saetze stehen als Verlauf
+# "ab Datum" in `_gutschrift_verlauf` ([{ab, satz}]). Die Formularfelder `gutschrift_satz` und `gutschrift_ab`
+# sind nur die Eingabe fuer eine Zeile des Verlaufs und werden nie gespeichert.
+CONF_GUTSCHRIFT_SATZ = "gutschrift_satz"
+CONF_GUTSCHRIFT_AB = "gutschrift_ab"
+CONF_GUTSCHRIFT_SENSOR = "gutschrift_sensor"
+CONF_GUTSCHRIFT_START_WERT = "gutschrift_start_wert"
+CONF_GUTSCHRIFT_VERLAUF = "_gutschrift_verlauf"
+GUTSCHRIFT_VERLAUF_MAX = 50
+GUTSCHRIFT_SATZ_MAX = 1.0  # EUR/kWh; mehr ist ein Tippfehler
+
 SPARTEN = [
     "electricity",
     SPARTE_ELECTRICITY_HT_NT,

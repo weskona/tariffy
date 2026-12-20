@@ -150,6 +150,7 @@ class VertragSensorDescription(SensorEntityDescription):
     aussen_only: bool = False
     loan_only: bool = False
     zinsbindung_only: bool = False  # Kredit mit eingetragenem Ende der Zinsbindung (Issue 214)
+    gutschrift_only: bool = False  # Strom mit Gutschrift je kWh aus einem Sensor (Issue 215)
     leasing_only: bool = False
     feed_in_only: bool = False  # Einspeisung (Issue 200)
     leasing_too: bool = False  # Fahrzeugsensor der Versicherung, den auch ein Leasingvertrag bekommt
@@ -445,6 +446,26 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         zinsbindung_only=True,
         value_fn=lambda d: d.get("kredit_restschuld_zinsbindung"),
         attr_fn=lambda d: {"zinsbindung_ende": _fmt_date(d.get("kredit_zinsbindung_ende"))},
+    ),
+    VertragSensorDescription(
+        key="gutschrift_bisher",
+        translation_key="gutschrift_bisher",
+        icon="mdi:cash-plus",
+        gutschrift_only=True,
+        value_fn=lambda d: d.get("gutschrift_bisher"),
+        attr_fn=lambda d: {
+            "satz": d.get("gutschrift_satz"),
+            "prognose_vertragsende": d.get("gutschrift_prognose"),
+            "menge_gekappt": d.get("gutschrift_gekappt"),
+        },
+    ),
+    VertragSensorDescription(
+        key="gutschrift_menge",
+        translation_key="gutschrift_menge",
+        icon="mdi:ev-station",
+        gutschrift_only=True,
+        value_fn=lambda d: d.get("gutschrift_menge"),
+        attr_fn=lambda d: {"prognose_vertragsende": d.get("gutschrift_menge_prognose")},
     ),
     VertragSensorDescription(
         key="leasing_km_gefahren",
@@ -915,6 +936,8 @@ async def async_setup_entry(
             return False
         if desc.zinsbindung_only and not coordinator.data.get("kredit_zinsbindung_ende"):
             return False
+        if desc.gutschrift_only and not coordinator.data.get("gutschrift_aktiv"):
+            return False
         if desc.leasing_only and not ist_leasing:
             return False
         if desc.mit_abschlag_only and ohne_abschlag:
@@ -987,7 +1010,9 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
         elif key == "kredit_fortschritt":
             self._attr_native_unit_of_measurement = "%"
-        elif key in ("einspeisung_bisher", "einspeisung_hochgerechnet", "einspeisung_gesamt"):
+        elif key == "gutschrift_bisher":
+            self._attr_native_unit_of_measurement = currency
+        elif key in ("einspeisung_bisher", "einspeisung_hochgerechnet", "einspeisung_gesamt", "gutschrift_menge"):
             self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
         elif key == "verguetung_satz":
             self._attr_native_unit_of_measurement = f"{currency}/kWh"

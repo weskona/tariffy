@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
-from . import einspeisung, forecast, leasing, loan
+from . import einspeisung, forecast, gutschrift, leasing, loan
 from .const import (
     ABRECHNUNG_KALENDERJAHR,
     ABWASSER_TYP_PAUSCHAL,
@@ -52,6 +52,9 @@ from .const import (
     CONF_BRENNWERT,
     CONF_EFFEKTIVZINS,
     CONF_EINMALPOSTEN,
+    CONF_GUTSCHRIFT_SENSOR,
+    CONF_GUTSCHRIFT_START_WERT,
+    CONF_GUTSCHRIFT_VERLAUF,
     CONF_SONDERTILGUNGEN,
     CONF_EINSPEISE_SENSOR,
     CONF_EINSPEISE_START_WERT,
@@ -1130,6 +1133,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_date_nt: date | None = None
         # Aussenzaehler eines Wasservertrags: Offset je Sensor (Datum, sum, state)
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
+        self._gutschrift_cache: dict[tuple[Any, ...], float] = {}
         # (sum, state) eines Zaehlers an einem vergangenen Tag (Preisverlauf): aendert sich nicht mehr
         self._tag_staende: dict[tuple[str, date], tuple[float, float | None]] = {}
         # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
@@ -1434,6 +1438,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             new_data[feld] = wert if wert not in (None, "") else self.entry.data.get(feld)
         if new_data.get(CONF_ZAHLWEISE) is None:  # Verbrauchsvertraege haben keine Zahlweise
             new_data.pop(CONF_ZAHLWEISE, None)
+        # Gutschrift je kWh (Issue 215): der Sensor bleibt angeschlossen, der zuletzt geltende Satz gilt ab dem
+        # neuen Beginn weiter (der Verlauf und der Startwert gehoerten zur alten Laufzeit)
+        if self.entry.data.get(CONF_GUTSCHRIFT_SENSOR):
+            new_data[CONF_GUTSCHRIFT_SENSOR] = self.entry.data[CONF_GUTSCHRIFT_SENSOR]
+            alte_saetze = gutschrift.zeilen(self.entry.data)
+            neuer_beginn = _parse_date(new_data.get(CONF_BEGINN))
+            if alte_saetze and neuer_beginn is not None:
+                heute = dt_util.now().date()
+                geltend = [z for z in alte_saetze if z[0] <= heute] or alte_saetze[:1]
+                new_data[CONF_GUTSCHRIFT_VERLAUF] = [{"ab": neuer_beginn.isoformat(), "satz": geltend[-1][1]}]
         # Auf Wunsch den Saldo (Guthaben/Nachzahlung) der Vorlaufzeit mitnehmen: ein Einmalposten "Uebertrag"
         # mit Datum des neuen Beginns. Es ist derselbe Wert, der in der Historie als Saldo steht. Der Posten
         # gleicht sich aus, wenn die Jahres- oder Endrechnung als Einmalposten erfasst wird.
@@ -1482,6 +1496,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_state_nt = None
         self._verbrauch_offset_date_nt = None
         self._aussen_offsets = {}
+        self._gutschrift_cache = {}
         self._tag_staende = {}
         self.hass.config_entries.async_update_entry(
             self.entry, data=new_data, options={}
@@ -1969,6 +1984,69 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if sum_val is not None:
             self._aussen_offsets[entity_id] = (beginn, sum_val, state_val)
         return sum_val, state_val
+
+    async def _gutschrift_kumuliert(
+        self, sensor: str, start_wert: float | None, beginn: date, tag: date, faktor: float
+    ) -> float | None:
+        """Die Menge des Gutschrift-Sensors vom Vertragsbeginn bis `tag` (kWh), aus der Statistik; None, wenn sie
+        fuer den Tag fehlt. Wie der Verbrauch: ein von Hand eingetragener Startwert hat Vorrang, sonst die
+        reset-sichere Summe mit Absicherung durch den rohen Zustand."""
+        if tag <= beginn:
+            return 0.0
+        schluessel = (sensor, tag, beginn, start_wert)
+        if schluessel in self._gutschrift_cache:
+            return self._gutschrift_cache[schluessel]
+        summe, zustand = await _get_historic_value(self.hass, sensor, tag)
+        if start_wert is not None:
+            wert = None if zustand is None else round((zustand - start_wert) * faktor, 2)
+        else:
+            off_summe, off_zustand = await self._get_aussen_offset(sensor, beginn)
+            wert = _pick_verbrauch_delta(summe, off_summe, zustand, off_zustand, faktor)
+        if wert is not None:
+            self._gutschrift_cache[schluessel] = wert
+        return wert
+
+    async def _gutschrift_rechnen(
+        self, data: dict[str, Any], beginn: date | None, heute: date, verbrauch_bisher: float | None
+    ) -> dict[str, Any]:
+        """Die Gutschrift je kWh (Issue 215): Menge aus dem Sensor mal der Satz, der im jeweiligen Zeitraum galt, nie
+        mehr Menge als Verbrauch. `aktiv` zeigt, dass ein Sensor eingetragen ist; Menge und Betrag sind None, solange
+        sie sich nicht rechnen lassen (kein Satz bis heute, Sensor ohne Wert). Ohne Sensor ist alles leer und nichts
+        aendert sich."""
+        sensor = data.get(CONF_GUTSCHRIFT_SENSOR)
+        rows = gutschrift.zeilen(data)
+        leer: dict[str, Any] = {
+            "aktiv": False, "menge": None, "betrag": None, "gekappt": False, "satz": None, "ergebnis": None, "rows": rows,
+        }
+        if not sensor or beginn is None:
+            return leer
+        ergebnis_leer = {**leer, "aktiv": True, "satz": gutschrift.satz_am(rows, heute)}
+        start_wert = _f(data.get(CONF_GUTSCHRIFT_START_WERT))
+        gesamt = await self._verbrauch_bisher_fuer_sensor(sensor, start_wert, beginn, self._get_aussen_offset)
+        if gesamt is None or not rows:
+            return ergebnis_leer
+        faktor = await _einheit_faktor(self.hass, sensor)
+        kumuliert: dict[date, float | None] = {}
+        for tag in gutschrift.schnitte(rows, beginn, heute + timedelta(days=1)):
+            if tag > beginn:
+                kumuliert[tag] = await self._gutschrift_kumuliert(sensor, start_wert, beginn, tag, faktor)
+        ergebnis = gutschrift.bisher(rows, beginn, heute, kumuliert, gesamt, verbrauch_bisher)
+        if ergebnis is None:
+            return ergebnis_leer
+        return {
+            **ergebnis_leer, "menge": ergebnis["menge"], "betrag": ergebnis["betrag"], "gekappt": ergebnis["gekappt"],
+            "ergebnis": ergebnis,
+        }
+
+    @staticmethod
+    def _gutschrift_saetze(data: dict[str, Any]) -> list[dict[str, Any]]:
+        """Die Saetze fuer die Oberflaeche in der gespeicherten Reihenfolge (der Index gehoert zu den Befehlen zum
+        Aendern und Loeschen)."""
+        zeilen: list[dict[str, Any]] = []
+        for eintrag in data.get(CONF_GUTSCHRIFT_VERLAUF) or []:
+            if isinstance(eintrag, dict):
+                zeilen.append({"ab": eintrag.get("ab"), "satz": _f(eintrag.get("satz"))})
+        return zeilen
 
     async def _aussenzaehler(
         self,
@@ -3874,6 +3952,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         6,
                     )
 
+        # Gutschrift je kWh (Strom und Strom HT/NT): ohne Sensor ist alles leer und nichts aendert sich
+        gut: dict[str, Any] = {"aktiv": False, "menge": None, "betrag": None, "gekappt": False, "satz": None, "ergebnis": None, "rows": []}
+        gut_prognose: dict[str, Any] | None = None
+        if sparte in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT) and data.get(CONF_GUTSCHRIFT_SENSOR):
+            gut = await self._gutschrift_rechnen(data, beginn, heute, verbrauch_bisher)
+
         aussen: dict[str, Any] = {}
         wasserpreis_voll: float | None = None  # nur mit Aussenzaehler: der Preis, ohne den Gartenanteil gewichtet
         if sparte == WASSER_SPARTE and data.get(CONF_AUSSENZAEHLER):
@@ -4093,6 +4177,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
                     if verlauf_kosten is not None:
                         geschaetzte_kosten_real = verlauf_kosten
+                    # Gutschrift je kWh: senkt die Kosten der ganzen Laufzeit um die erwartete Gutschrift
+                    if gut["ergebnis"] is not None:
+                        gut_prognose = gutschrift.prognose(
+                            gut["rows"], heute, ende_prognose, gut["ergebnis"], verbrauch_kwh_real
+                        )
+                        if gut_prognose is not None:
+                            geschaetzte_kosten_real = round(geschaetzte_kosten_real - gut_prognose["betrag"], 2)
                     if abschlag is not None:
                         # Abschlaege ueber die gesamte Laufzeit: das, was bis
                         # heute wirklich gezahlt wurde (eine Abschlags-Aenderung
@@ -4184,6 +4275,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         if _mit_verlauf is not None:
                             kosten_bisher = _mit_verlauf
                             preisverlauf_wirksam = True
+                    # Gutschrift je kWh: die bisher gutgeschriebene Summe senkt die Kosten bisher
+                    if gut["betrag"]:
+                        kosten_bisher = round(kosten_bisher - gut["betrag"], 2)
                     # Guthaben/Nachzahlung bisher: Abschlag, der bis heute
                     # tatsaechlich faellig war, gegen die echten Kosten bisher —
                     # anders als prognose_real KEINE Hochrechnung auf die
@@ -4465,6 +4559,14 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
             "sondertilgungen": self._sondertilgungen_liste(data) if ist_kredit else [],
+            "gutschrift_aktiv": gut["aktiv"],
+            "gutschrift_bisher": gut["betrag"],
+            "gutschrift_menge": gut["menge"],
+            "gutschrift_gekappt": gut["gekappt"],
+            "gutschrift_satz": gut["satz"],
+            "gutschrift_prognose": gut_prognose["betrag"] if gut_prognose else None,
+            "gutschrift_menge_prognose": gut_prognose["menge"] if gut_prognose else None,
+            "gutschrift_saetze": self._gutschrift_saetze(data),
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,
             "verbrauch_letzte_laufzeit_monate": verbrauch_letzte_laufzeit_monate,
             "empfohlener_abschlag": empfohlener_abschlag,

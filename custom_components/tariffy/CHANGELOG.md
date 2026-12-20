@@ -7,6 +7,16 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.2] - 2026-12-20
+
+### Hinzugefügt
+- Strom und Strom HT/NT: **Gutschrift je kWh aus einem Sensor** (Issue 215), z. B. der SmartConnect-Bonus von Octopus für gesteuert geladene Energie. Im Assistenten (Schritt „Preise“, Abschnitt „Gutschrift je kWh“) trägst Du einen aufsummierenden kWh-Sensor und einen Satz (€/kWh) ein. Die Gutschrift ist Menge × Satz, senkt die Kosten bisher, den Saldo heute und die Prognose zum Vertragsende und steht in eigenen Zeilen und Kacheln. Ein Satz kann **ab einem Datum** gelten: Neue Sätze trägst Du in den Vertragsdetails mit „+ Satz ab Datum eintragen“ ein (nur Administratoren); jeder Zeitraum rechnet mit dem Satz, der damals galt.
+- Die gutgeschriebene Menge wird nie höher gerechnet als Dein Verbrauch; die Prognose nimmt den Tagesdurchschnitt der Menge seit dem ersten Satz und kappt sie am hochgerechneten Verbrauch.
+- Zwei neue Sensoren **Gutschrift (Bisher)** und **Gutschrift Menge**, nur bei Verträgen mit Gutschrift-Sensor. Ein Folgevertrag behält den Sensor und den zuletzt geltenden Satz.
+
+### Geändert
+- Ohne Gutschrift-Sensor sind alle Werte genau wie vorher. Glow-Karte 0.38.0.
+
 ## [1.37.0-rc.1] - 2026-12-20
 
 ### Hinzugefügt

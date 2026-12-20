@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.2] - 2026-12-20
+
+### Added
+- Electricity and electricity HT/NT: **credit per kWh from a sensor** (issue 215), e.g. the Octopus SmartConnect bonus for smart-charged energy. Enter a cumulative kWh sensor and a rate (€/kWh) in the wizard (step "Prices", section "Credit per kWh"). The credit is quantity × rate, lowers the cost so far, the balance today and the forecast at the end of the term, and is shown as its own lines and tiles. A rate can apply **from a date**: new rates are added with "+ Enter a rate from a date" in the contract details (administrators only), each period uses the rate that applied then.
+- The credited quantity is never counted higher than your consumption; the forecast uses the daily average of the quantity since the first rate and caps it at the projected consumption.
+- Two new sensors **Credit (so far)** and **Credit quantity**, only for contracts with a credit sensor. A follow-up contract keeps the sensor and the latest rate.
+
+### Changed
+- Without a credit sensor every value is exactly as before. Glow card 0.38.0.
+
 ## [1.37.0-rc.1] - 2026-12-20
 
 ### Added

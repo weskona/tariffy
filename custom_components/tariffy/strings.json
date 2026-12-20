@@ -150,7 +150,11 @@
           "prognose_methode": "Forecast method",
           "prognose_profil": "Own monthly shares (%)",
           "preis_aenderung_datum": "Price change during the term: from",
-          "arbeitspreis_neu": "New energy price (per kWh / per unit)"
+          "arbeitspreis_neu": "New energy price (per kWh / per unit)",
+          "gutschrift_satz": "Credit per kWh (€/kWh, optional)",
+          "gutschrift_ab": "Credit rate valid from",
+          "gutschrift_sensor": "Credited quantity sensor (optional)",
+          "gutschrift_start_wert": "Credit sensor reading at contract start (optional)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
@@ -175,7 +179,11 @@
           "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
           "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract.",
           "preis_aenderung_datum": "Optional, only for electricity and gas with a single price. From this date a new price applies for the rest of the term. Tariffy then splits the forecast at that date and calculates the costs at contract end with the mixed price. Enter the date and the new price together.",
-          "arbeitspreis_neu": "Optional, only for electricity and gas with a single price. From this date a new price applies for the rest of the term. Tariffy then splits the forecast at that date and calculates the costs at contract end with the mixed price. Enter the date and the new price together."
+          "arbeitspreis_neu": "Optional, only for electricity and gas with a single price. From this date a new price applies for the rest of the term. Tariffy then splits the forecast at that date and calculates the costs at contract end with the mixed price. Enter the date and the new price together.",
+          "gutschrift_satz": "Rate credited per kWh of the credited quantity (e.g. 0.12 for the Octopus SmartConnect bonus). Applies from the date below; later changes are added in the contract details.",
+          "gutschrift_ab": "Start date of this rate. Empty = contract start.",
+          "gutschrift_sensor": "Cumulative kWh sensor of the quantity that is credited (e.g. smart-charged energy). The credit is quantity × rate and never more than your consumption.",
+          "gutschrift_start_wert": "Exact reading of the credit sensor on the contract start date, if Home Assistant statistics do not reach that far back."
         }
       },
       "reconfigure_energie": {
@@ -221,7 +229,11 @@
           "prognose_methode": "Forecast method",
           "prognose_profil": "Own monthly shares (%)",
           "preis_aenderung_datum": "Price change during the term: from",
-          "arbeitspreis_neu": "New energy price (per kWh / per unit)"
+          "arbeitspreis_neu": "New energy price (per kWh / per unit)",
+          "gutschrift_satz": "Credit per kWh (€/kWh, optional)",
+          "gutschrift_ab": "Credit rate valid from",
+          "gutschrift_sensor": "Credited quantity sensor (optional)",
+          "gutschrift_start_wert": "Credit sensor reading at contract start (optional)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below",
@@ -246,7 +258,11 @@
           "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
           "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract.",
           "preis_aenderung_datum": "Optional, only for electricity and gas with a single price. From this date a new price applies for the rest of the term. Tariffy then splits the forecast at that date and calculates the costs at contract end with the mixed price. Enter the date and the new price together.",
-          "arbeitspreis_neu": "Optional, only for electricity and gas with a single price. From this date a new price applies for the rest of the term. Tariffy then splits the forecast at that date and calculates the costs at contract end with the mixed price. Enter the date and the new price together."
+          "arbeitspreis_neu": "Optional, only for electricity and gas with a single price. From this date a new price applies for the rest of the term. Tariffy then splits the forecast at that date and calculates the costs at contract end with the mixed price. Enter the date and the new price together.",
+          "gutschrift_satz": "Rate credited per kWh of the credited quantity (e.g. 0.12 for the Octopus SmartConnect bonus). Applies from the date below; later changes are added in the contract details.",
+          "gutschrift_ab": "Start date of this rate. Empty = contract start.",
+          "gutschrift_sensor": "Cumulative kWh sensor of the quantity that is credited (e.g. smart-charged energy). The credit is quantity × rate and never more than your consumption.",
+          "gutschrift_start_wert": "Exact reading of the credit sensor on the contract start date, if Home Assistant statistics do not reach that far back."
         }
       },
       "gas": {
@@ -598,7 +614,11 @@
           "autarkie_sensor": "Self-sufficiency sensor (%)",
           "autarkie_manuell": "Self-sufficiency, own values (%)",
           "prognose_methode": "Forecast method",
-          "prognose_profil": "Own monthly shares (%)"
+          "prognose_profil": "Own monthly shares (%)",
+          "gutschrift_satz": "Credit per kWh (€/kWh, optional)",
+          "gutschrift_ab": "Credit rate valid from",
+          "gutschrift_sensor": "Credited quantity sensor (optional)",
+          "gutschrift_start_wert": "Credit sensor reading at contract start (optional)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below This is the HIGH tariff (HT) price.",
@@ -626,7 +646,11 @@
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
           "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
           "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
-          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract.",
+          "gutschrift_satz": "Rate credited per kWh of the credited quantity (e.g. 0.12 for the Octopus SmartConnect bonus). Applies from the date below; later changes are added in the contract details.",
+          "gutschrift_ab": "Start date of this rate. Empty = contract start.",
+          "gutschrift_sensor": "Cumulative kWh sensor of the quantity that is credited (e.g. smart-charged energy). The credit is quantity × rate and never more than your consumption.",
+          "gutschrift_start_wert": "Exact reading of the credit sensor on the contract start date, if Home Assistant statistics do not reach that far back."
         }
       },
       "reconfigure_energie_ht_nt": {
@@ -672,7 +696,11 @@
           "autarkie_sensor": "Self-sufficiency sensor (%)",
           "autarkie_manuell": "Self-sufficiency, own values (%)",
           "prognose_methode": "Forecast method",
-          "prognose_profil": "Own monthly shares (%)"
+          "prognose_profil": "Own monthly shares (%)",
+          "gutschrift_satz": "Credit per kWh (€/kWh, optional)",
+          "gutschrift_ab": "Credit rate valid from",
+          "gutschrift_sensor": "Credited quantity sensor (optional)",
+          "gutschrift_start_wert": "Credit sensor reading at contract start (optional)"
         },
         "data_description": {
           "arbeitspreis": "Price per kWh consumed — found on your electricity bill. Also used as a fallback while no statistics exist yet for the dynamic tariff sensor below This is the HIGH tariff (HT) price.",
@@ -700,7 +728,11 @@
           "autarkie_sensor": "Alternative to the total consumption: a sensor with the degree of self-sufficiency in % and a statistic (state class measurement), for example the autonomy of the Fronius integration. The monthly mean of last year is used. Not used if the total consumption is given.",
           "autarkie_manuell": "Twelve values for January to December, separated by spaces or semicolons (for example 10 10 25 50 70 80 85 80 60 35 15 10). Used for months without data, and alone if there is no sensor (for example in the first year of a PV system). One value for all months only works next to a sensor, as a fallback.",
           "prognose_methode": "Optional. How the consumption of the whole term is forecast. Linear (default) extrapolates the consumption so far evenly. From last year's meter history takes the rest of the term from the same period of the previous year, scaled by how much you use now compared to then; the average of two or three years uses the years that have complete statistics. Annual usage with monthly profile distributes your estimated annual usage over the months and needs no statistics, but the field Annual usage. History methods need the long-term statistics of your consumption sensor and otherwise fall back to linear. Not used together with PV self-sufficiency.",
-          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract."
+          "prognose_profil": "Optional, only for the method Annual usage with monthly profile: twelve values for January to December, separated by spaces or semicolons (for example 17 15 12 7 4 2.5 2 2 3.5 8 12.5 14.5). They do not have to add up to 100. Empty uses a standard profile for the kind of contract.",
+          "gutschrift_satz": "Rate credited per kWh of the credited quantity (e.g. 0.12 for the Octopus SmartConnect bonus). Applies from the date below; later changes are added in the contract details.",
+          "gutschrift_ab": "Start date of this rate. Empty = contract start.",
+          "gutschrift_sensor": "Cumulative kWh sensor of the quantity that is credited (e.g. smart-charged energy). The credit is quantity × rate and never more than your consumption.",
+          "gutschrift_start_wert": "Exact reading of the credit sensor on the contract start date, if Home Assistant statistics do not reach that far back."
         }
       },
       "kredit": {
@@ -930,7 +962,8 @@
       "kontakt_zu_lang": "This entry is too long.",
       "verguetung_fehlt": "Enter a rate per kWh or choose a sensor.",
       "verguetung_ungueltig": "The rate must be between 0 and 1 per kWh.",
-      "stufen_unvollstaendig": "Two remuneration tiers need the system size."
+      "stufen_unvollstaendig": "Two remuneration tiers need the system size.",
+      "gutschrift_satz": "Enter a credit rate between 0 and 1 €/kWh."
     }
   },
   "options": {
@@ -1240,6 +1273,12 @@
       },
       "kredit_tilgungsende": {
         "name": "Repayment end"
+      },
+      "gutschrift_bisher": {
+        "name": "Credit so far"
+      },
+      "gutschrift_menge": {
+        "name": "Credited quantity"
       },
       "kredit_restschuld_zinsbindung": {
         "name": "Remaining debt at the end of the fixed interest period"

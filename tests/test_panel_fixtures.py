@@ -36,6 +36,8 @@ CONTRACTS = [
             "beginn": "2026-01-01", "ende": "2026-12-31", "erinnerung_monate": "3",
             "verbrauch_sensor": "sensor.strom_haus", "abschlag_warnung": True,
             "abschlag_warnung_schwelle": 50.0,
+            "gutschrift_sensor": "sensor.ladung_gesteuert",
+            "_gutschrift_verlauf": [{"ab": "2026-01-01", "satz": 0.12}, {"ab": "2026-05-01", "satz": 0.1}],
             "_preisverlauf": [{"ab": "2027-01-01", "arbeitspreis": 0.3350, "grundpreis": 12.4}],
             "_einmalposten": [
                 {"bezeichnung": "Wechselbonus", "betrag": 80.0, "datum": "2026-01-15"},
@@ -56,7 +58,8 @@ CONTRACTS = [
                 },
             ],
         },
-        {"sensor.strom_haus": ((2481.17, 2481.17), (1000.0, 1000.0), "kWh")},
+        {"sensor.strom_haus": ((2481.17, 2481.17), (1000.0, 1000.0), "kWh"),
+         "sensor.ladung_gesteuert": ((400.0, 400.0), (0.0, 0.0), "kWh")},
         {},
     ),
     (
