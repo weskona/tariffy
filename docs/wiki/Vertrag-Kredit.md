@@ -56,7 +56,7 @@ Schritt 1 ist auf [Vertrag: Internet und Mobilfunk](Vertrag-Internet-und-Mobilfu
 - **Eingetragene Rate:** Sie hat Vorrang vor der berechneten. Weicht sie um **mehr als 1 %** von der Rate ab, die der Zins ergibt, meldet Tariffy das und zeigt die berechnete Rate.
 - **Schlussrate / Restwert:** Wird mit der **letzten Rate** gezahlt. Ist eine eingetragene Rate zu niedrig, bleibt am Ende ein Rest, der ebenfalls mit der letzten Rate gezahlt wird.
 - **Eine Rate zählt ab ihrem Datum**, die Rate des Tages zählt mit.
-- **Sondertilgungen** senken die Restschuld ab der nächsten Rate; die Rate bleibt gleich, der Kredit ist früher getilgt (siehe [Sondertilgungen und Zinsbindung](#sondertilgungen-und-zinsbindung)).
+- **Sondertilgungen** senken die Restschuld ab der ersten Rate nach dem Monatsende; die Rate bleibt gleich, der Kredit ist früher getilgt (siehe [Sondertilgungen und Zinsbindung](#sondertilgungen-und-zinsbindung)).
 - **Nicht enthalten:** ein Zins, der sich innerhalb der Laufzeit ändert.
 
 Fehlen Summe, Laufzeit, Beginn oder ein Zinssatz, lässt sich der Kredit noch nicht berechnen.
@@ -72,7 +72,7 @@ Fehlen Summe, Laufzeit, Beginn oder ein Zinssatz, lässt sich der Kredit noch ni
 Eine **Sondertilgung** ist eine zusätzliche Zahlung auf die Restschuld, wie sie bei Baufinanzierungen üblich ist. Im Tab **Verträge** hat der Kredit in den Details die Kachel **Sondertilgungen** (eintragen und ändern können nur Administratoren):
 
 - **+ Sondertilgung eintragen:** Datum und Betrag. Der Dialog zeigt eine **Vorschau**: die Restschuld danach und das neue Tilgungsende. Mit dem Stift änderst oder löschst du einen Eintrag.
-- **Wirkung:** Die Sondertilgung senkt die Restschuld ab der **nächsten Rate**, deren Termin auf oder nach ihrem Datum liegt („wirkt ab Rate …“). Die **Rate bleibt gleich**, Zinsen und Tilgung der folgenden Raten werden neu gerechnet, der Kredit ist früher getilgt. Das ist eine Vereinfachung: Banken rechnen oft taggenau oder zum Jahresende.
+- **Wirkung:** Die Sondertilgung senkt die Restschuld ab der **ersten Rate nach dem Monatsende** ihres Datums („wirkt ab Rate …“). Die Rate im selben Monat rechnet ihre Zinsen noch auf dem alten Saldo, so wie die meisten Banken es tun (Stichtag Monatsende). Die **Rate bleibt gleich**, Zinsen und Tilgung der folgenden Raten werden neu gerechnet, der Kredit ist früher getilgt. Die **Restschuld heute** und „Getilgt bisher“ zählen die Sondertilgung schon ab ihrem Datum. Das ist eine Vereinfachung: Manche Banken rechnen taggenau oder zum Jahresende.
 - **Zukünftige Sondertilgungen** (zum Beispiel eine zugesagte) zählen ab ihrem Datum für die Restschuld; der Plan kennt sie schon vorher.
 - **Eine Sondertilgung über der Restschuld** tilgt höchstens die Restschuld.
 - **Anzeige:** Die Kachel **Restschuld** zeigt das **Tilgungsende** und wie viel früher es ohne Sondertilgung gewesen wäre, die Kachel **Zins** die **Zinsen gesamt** und was die Sondertilgungen sparen. **Gezahlt** enthält nur die Raten; die Sondertilgungen stehen daneben in einer eigenen Zeile und zählen zu **Tilgung bisher**.

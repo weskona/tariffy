@@ -69,6 +69,17 @@ def test_the_glow_price_history_is_collapsed_admin_only_and_saved_through_the_ba
     assert "if (!items.length && !this._isAdmin) return \"\";" in card  # nothing shows for a viewer without entries
 
 
+def test_the_price_dialogs_use_the_price_unit_and_negative_fields_have_a_sign_button():
+    """Issue 183: a gas meter in m³ must not turn the price labels into EUR/m³ (gas and electricity are priced per
+    kWh), and the iPhone decimal keypad has no minus, so a field that accepts negative amounts gets a sign button."""
+    card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert '_priceUnit(c) { return c.sparte === "water" ? this._unit(c) : "kWh"; }' in card
+    assert card.count("const unit = this._priceUnit(c);") == 2  # the price history dialog and its tile
+    assert 'f.kind === "number" && f.min === null) input = `<span class="signrow">' in card
+    assert 'data-sign="${n}"' in card and "[data-sign=" in card
+    assert "Vorzeichen wechseln (+/−)" in card
+
+
 def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
     """Issue: editing uses the steps for every category; the card reads the steps of the form up to the cost or credit step."""
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")

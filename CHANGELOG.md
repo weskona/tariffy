@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.3] - 2026-12-20
+
+### Changed
+- Loan: a **special repayment works from the first rate after the end of its month** (issue 214). The rate of the same month still charges its interest on the old balance, as banks do (cut-off at month end). Example: a payment on 10th, 15th or 20th December counts from the January rate. The **remaining debt today** and "Repaid so far" still count it from its date. Applies to entered and planned special repayments, the repayment end, the interest and the preview. Contracts without special repayments are unchanged. The earlier rule (from the rate on or after the date) charged one monthly interest on the amount too little, about 25 EUR for 10,000 EUR at 3 %.
+
+### Fixed
+- Glow card (issue 183): fields that accept negative amounts (e.g. one-time items) have a **± button**, because the decimal keypad of the iPhone has no minus sign.
+- Glow card (issue 183): the price history dialog and its tile labelled gas prices with **EUR/m³** when the gas meter counts in m³. Gas and electricity are priced per kWh, only water uses the unit of its meter. Glow card 0.38.1.
+
 ## [1.37.0-rc.2] - 2026-12-20
 
 ### Added

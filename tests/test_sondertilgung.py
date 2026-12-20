@@ -93,16 +93,55 @@ def test_two_special_repayments_lower_the_debt_and_end_the_loan_earlier():
     assert mit["kredit_gezahlt"] == 36800.0
 
 
-def test_a_special_repayment_works_from_the_rate_on_or_after_its_date():
-    # 15 March lowers the debt for the rate of 1 April, a payment on the due date itself counts for that rate
-    tag = loan.berechne({**BAUDARLEHEN, "_sondertilgungen": [{"datum": "2026-04-01", "betrag": 10000}]}, HEUTE)
-    spaeter = loan.berechne({**BAUDARLEHEN, "_sondertilgungen": [{"datum": "2026-04-02", "betrag": 10000}]}, HEUTE)
-    mitte = loan.berechne({**BAUDARLEHEN, "_sondertilgungen": [{"datum": "2026-03-15", "betrag": 10000}]}, HEUTE)
-    assert tag["kredit_zinsen_gesamt"] == mitte["kredit_zinsen_gesamt"] < spaeter["kredit_zinsen_gesamt"]
+def test_a_special_repayment_works_from_the_rate_after_its_month():
+    # issue 214: banks settle a special repayment at the end of the month, the rate of the same month still
+    # charges its interest on the old balance. The rates fall on the 1st here.
+    def zinsen(tag):
+        return loan.berechne({**BAUDARLEHEN, "_sondertilgungen": [{"datum": tag, "betrag": 10000}]}, HEUTE)["kredit_zinsen_gesamt"]
+
+    erste, mitte, ende = zinsen("2026-04-01"), zinsen("2026-04-02"), zinsen("2026-04-30")
+    assert erste == mitte == ende  # every day of April works from the rate of 1 May
+    assert zinsen("2026-03-15") < erste  # March works from the rate of 1 April, one month earlier
+    assert zinsen("2026-05-01") > erste
     assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2026, 3, 15)) == date(2026, 4, 1)
-    assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2026, 4, 1)) == date(2026, 4, 1)
-    assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2030, 1, 1)) == date(2030, 1, 1)
+    assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2026, 3, 31)) == date(2026, 4, 1)
+    assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2026, 4, 1)) == date(2026, 5, 1)
+    assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2030, 1, 1)) == date(2030, 2, 1)
     assert loan.sonder_wirkt_ab(BAUDARLEHEN, date(2060, 1, 1)) is None  # after the last rate
+
+
+def test_the_interest_of_the_month_of_the_payment_stays_on_the_old_balance():
+    # the example of the reporter: 10,000 EUR at 3 %, the payment mid-December, rates mid-month. The balance is one
+    # monthly interest (25 EUR) higher than if the payment had counted for the December rate.
+    daten = {
+        "beginn": "2025-01-15", "kredit_summe": 200000, "sollzins": 3.0, "laufzeit_monate": 240, "zahlweise": "monthly",
+        "erste_zahlung": "2025-02-15", "kredit_rate": 1109.2,
+    }
+    heute = date(2027, 1, 20)
+    for tag in ("2026-12-10", "2026-12-15", "2026-12-20", "2026-12-31"):
+        neu = loan.berechne({**daten, "_sondertilgungen": [{"datum": tag, "betrag": 10000}]}, heute)
+        assert loan.sonder_wirkt_ab(daten, date.fromisoformat(tag)) == date(2027, 1, 15)
+        # same plan whatever day of December
+        assert neu["kredit_zinsen_gesamt"] == loan.berechne({**daten, "_sondertilgungen": [{"datum": "2026-12-20", "betrag": 10000}]}, heute)["kredit_zinsen_gesamt"]
+    # the old rule would have counted a payment on or before the 15th for the December rate: one month interest less
+    termine = loan._termine(date(2025, 2, 15), 1, 240)
+    alt_index = next(i for i, t in enumerate(termine) if t >= date(2026, 12, 15))
+    satz = 0.03 / 12
+    alt, _, _ = loan.plan_sonder(200000, satz, 1109.2, 240, {alt_index: [(date(2026, 12, 15), 10000)]})
+    neu_plan, _, _ = loan.plan_sonder(200000, satz, 1109.2, 240, loan._zuordnen(termine, [(date(2026, 12, 15), 10000)]))
+    unterschied = neu_plan[alt_index + 1]["rest"] - alt[alt_index + 1]["rest"]  # the balance after the January rate
+    assert 24 < unterschied < 27  # one monthly interest on 10,000 EUR (25 EUR) more debt, as the bank has it
+    assert sum(z["zins"] for z in neu_plan) > sum(z["zins"] for z in alt)
+
+
+def test_the_debt_today_drops_on_the_day_of_the_payment():
+    daten = {**BAUDARLEHEN, "_sondertilgungen": [{"datum": "2026-03-15", "betrag": 10000}]}
+    davor = loan.berechne(BAUDARLEHEN, date(2026, 3, 14))
+    am_tag = loan.berechne(daten, date(2026, 3, 15))
+    assert am_tag["kredit_sondertilgung_summe"] == 10000.0
+    assert am_tag["kredit_restschuld"] == round(davor["kredit_restschuld"] - 10000, 2)
+    # the repaid amount is the rates plus the special repayments, also before the first rate it works for
+    assert am_tag["kredit_tilgung_bisher"] == round(davor["kredit_tilgung_bisher"] + 10000, 2)
 
 
 def test_a_future_special_repayment_counts_from_its_day():
@@ -206,7 +245,7 @@ async def test_save_edit_and_delete_through_the_panel(frontend_env, contract, ha
     assert jetzt["kredit_sondertilgung_summe"] == 1500.5
     assert davor["kredit_restschuld"] - 1600 < jetzt["kredit_restschuld"] < davor["kredit_restschuld"] - 1500.5  # the interest saved comes on top
     assert [s["datum"] for s in jetzt["sondertilgungen"]] == ["2026-02-01", "2026-03-15"]
-    assert jetzt["sondertilgungen"][0]["wirkt_ab"] == date(2026, 2, 15)
+    assert jetzt["sondertilgungen"][0]["wirkt_ab"] == date(2026, 3, 15)
     # edit the second one
     reply = await _call(client, "sondertilgung_save", entry_id=entry.entry_id, index=1, values={"datum": "2026-04-10", "betrag": 2000})
     assert reply["success"] is True
@@ -262,7 +301,7 @@ async def test_the_preview_changes_nothing(frontend_env, contract, hass, hass_ws
     assert reply["success"] is True
     assert reply["result"]["monate_frueher"] >= 1
     assert reply["result"]["restschuld_danach"] < davor["kredit_restschuld"]
-    assert reply["result"]["wirkt_ab"] == "2026-08-15"
+    assert reply["result"]["wirkt_ab"] == "2026-09-15"
     assert "_sondertilgungen" not in entry.data
     assert entry.runtime_data.data["kredit_restschuld"] == davor["kredit_restschuld"]
 
