@@ -40,7 +40,12 @@ from .const import (
     CONF_SCHLUSSRATE,
     CONF_SONDER_GEPLANT,
     CONF_SONDER_STICHTAG,
+    CONF_GUTSCHRIFT_VERLAUF,
     CONF_SONDERTILGUNGEN,
+    GUTSCHRIFT_SATZ_MAX,
+    GUTSCHRIFT_VERLAUF_MAX,
+    SPARTE_ELECTRICITY,
+    SPARTE_ELECTRICITY_HT_NT,
     CONF_ZINSBINDUNG_ENDE,
     SONDERTILGUNGEN_MAX,
     CONF_SOLLZINS,
@@ -614,6 +619,58 @@ def delete_sondertilgung(hass: HomeAssistant, entry: ConfigEntry, index: int) ->
     else:
         data.pop(CONF_SONDERTILGUNGEN, None)
     hass.config_entries.async_update_entry(entry, data=data)
+
+
+# ------------------------------------------------------------ Gutschrift je kWh (Strom, Issue 215)
+def _gutschrift_zeile(entry: ConfigEntry, values: dict[str, Any]) -> dict[str, Any]:
+    if entry.data.get(CONF_SPARTE) not in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT):
+        raise HistoryError("not_available")
+    try:
+        tag = date.fromisoformat(str(values.get("ab")))
+    except ValueError as err:
+        raise HistoryError("invalid_dates") from err
+    satz = _number(values.get("satz"), "satz")
+    if satz is None or satz > GUTSCHRIFT_SATZ_MAX:
+        raise HistoryError("invalid_satz")
+    return {"ab": tag.isoformat(), "satz": round(satz, 6)}
+
+
+def _gutschrift_speichern(hass: HomeAssistant, entry: ConfigEntry, liste: list[dict[str, Any]]) -> None:
+    data = dict(entry.data)
+    if liste:
+        data[CONF_GUTSCHRIFT_VERLAUF] = sorted(liste, key=lambda z: z["ab"])
+    else:
+        data.pop(CONF_GUTSCHRIFT_VERLAUF, None)
+    hass.config_entries.async_update_entry(entry, data=data)
+
+
+def save_gutschrift(
+    hass: HomeAssistant, entry: ConfigEntry, values: dict[str, Any], index: int | None = None
+) -> None:
+    """Legt einen Satz der Gutschrift an oder ersetzt den mit `index` (Position in der nach Datum sortierten Liste).
+    Jeder Tag gilt nur einmal."""
+    zeile = _gutschrift_zeile(entry, values)
+    liste = [dict(z) for z in (entry.data.get(CONF_GUTSCHRIFT_VERLAUF) or []) if isinstance(z, dict)]
+    if index is not None:
+        if not 0 <= index < len(liste):
+            raise HistoryError("not_found")
+        del liste[index]
+    elif len(liste) >= GUTSCHRIFT_VERLAUF_MAX:
+        raise HistoryError("too_many")
+    if any(z.get("ab") == zeile["ab"] for z in liste):
+        raise HistoryError("duplicate_date")
+    liste.append(zeile)
+    _gutschrift_speichern(hass, entry, liste)
+
+
+def delete_gutschrift(hass: HomeAssistant, entry: ConfigEntry, index: int) -> None:
+    if entry.data.get(CONF_SPARTE) not in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT):
+        raise HistoryError("not_available")
+    liste = [dict(z) for z in (entry.data.get(CONF_GUTSCHRIFT_VERLAUF) or []) if isinstance(z, dict)]
+    if not 0 <= index < len(liste):
+        raise HistoryError("not_found")
+    del liste[index]
+    _gutschrift_speichern(hass, entry, liste)
 
 
 # ------------------------------------------------------------ Preisverlauf

@@ -148,6 +148,18 @@ Du kannst den Haken auch später setzen, unter **Bearbeiten** im Schritt mit den
 
 Das Feld **Einspeisevergütung (€/kWh, optional)** speichert die Vergütung für eingespeisten Strom (zum Beispiel bei Photovoltaik). Sie ist überall verfügbar und wird als Sensor **Einspeisevergütung** angezeigt. Tariffy rechnet damit **nichts**: Es gibt keine Erlös-Rechnung und die Kosten ändern sich nicht.
 
+## Gutschrift je kWh aus einem Sensor
+
+Manche Tarife schreiben für eine gemessene Menge einen festen Betrag je kWh gut, zum Beispiel der SmartConnect-Bonus von Octopus für gesteuert geladene Energie. Tariffy rechnet das, wenn Du einen **Sensor der gutgeschriebenen Menge** einträgst (aufsummierender kWh-Sensor, im Assistenten unter **Gutschrift je kWh**, Schritt „Preise“). Es gibt sie bei **Strom** und **Strom HT/NT**.
+
+- **Gutschrift je kWh** und **gilt ab** legen einen Satz fest. Ohne Datum gilt er ab Vertragsbeginn. Ändert sich der Satz, trägst Du in den Vertragsdetails unter **Gutschrift-Sätze** mit **+ Satz ab Datum eintragen** den neuen Satz mit seinem Datum ein (nur Administratoren). Jeder Zeitraum wird mit dem Satz gerechnet, der damals galt.
+- Die Gutschrift ist **Menge × Satz** und senkt die **Kosten bisher**, den **Saldo heute** und die **Prognose zum Vertragsende**. In der Prognose steht sie als „davon Gutschrift“.
+- Die gutgeschriebene Menge wird **nie höher gerechnet als Dein Verbrauch** im selben Zeitraum. Das fängt einen falschen oder zurückgesetzten Sensor ab.
+- Die Prognose nimmt den Tagesdurchschnitt der Menge seit dem ersten Satz, nicht den Gesamtverbrauch (das Laden eines E-Autos schwankt stark), und kappt sie am hochgerechneten Verbrauch.
+- Der **Startwert** ist der Stand des Sensors bei Vertragsbeginn, falls die Statistik von Home Assistant nicht so weit zurückreicht.
+- Bei einem **Folgevertrag** bleiben der Sensor und der zuletzt geltende Satz angeschlossen (der Satz gilt ab dem neuen Beginn); ändert er sich, trägst Du ihn in den Vertragsdetails nach.
+- Ohne Sensor und ohne Satz bleibt alles genau wie vorher. Zwei Sensoren **Gutschrift (Bisher)** und **Gutschrift Menge** gibt es nur mit Sensor, siehe [Sensoren-Referenz](Sensoren-Referenz).
+
 ## Staffelpreise
 
 Gestaffelte Preise (Blöcke mit steigendem Preis) gibt es nur für die Länder US, CA, AU, NZ, ES, PT, IT, GR, IL, IN, BR, MX, ZA, CN, JP, KR. Dort erscheinen **Staffelpreise aktivieren** und bis zu fünf Blöcke mit **Block 1 Obergrenze** und **Block 1 Preis** bis **Block 5 Obergrenze** und **Block 5 Preis**. Lässt Du die Obergrenze eines Blocks leer, gilt dieser Block für den ganzen Rest. Ein Block ohne Preis beendet die Liste.

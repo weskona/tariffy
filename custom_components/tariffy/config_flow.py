@@ -17,7 +17,7 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
-from . import forecast
+from . import forecast, gutschrift
 from .backup import BackupError, sanitize_contract
 from .const import (
     ABRECHNUNG_KALENDERJAHR,
@@ -136,6 +136,13 @@ from .const import (
     CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
     CONF_VERBRAUCH_SENSOR,
     CONF_VERBRAUCH_SENSOR_NT,
+    CONF_GUTSCHRIFT_AB,
+    CONF_GUTSCHRIFT_SATZ,
+    CONF_GUTSCHRIFT_SENSOR,
+    CONF_GUTSCHRIFT_START_WERT,
+    CONF_GUTSCHRIFT_VERLAUF,
+    GUTSCHRIFT_SATZ_MAX,
+    GUTSCHRIFT_VERLAUF_MAX,
     CONF_VERBRAUCH_START_WERT,
     CONF_VERBRAUCH_START_WERT_NT,
     CONF_VERGUETUNG,
@@ -325,6 +332,7 @@ _INTERNER_ZUSTAND = (
     CONF_PREISVERLAUF,
     CONF_VERGUETUNG_LETZTER,
     CONF_EINSPEISUNG_AB,
+    CONF_GUTSCHRIFT_VERLAUF,
 )
 
 
@@ -683,6 +691,59 @@ def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
     return {}
 
 
+def _gutschrift_fields(d: dict[str, Any]) -> dict[Any, Any]:
+    """Gutschrift je kWh aus einem Sensor (Issue 215): Satz ab Datum, Menge-Sensor, Startwert.
+
+    Satz und Datum sind nur Eingabe fuer eine Zeile des Verlaufs (`_gutschrift_verlauf`) und werden nicht
+    gespeichert; beim Umkonfigurieren zeigen sie den zuletzt geltenden Satz."""
+    satz, ab = d.get(CONF_GUTSCHRIFT_SATZ), d.get(CONF_GUTSCHRIFT_AB)
+    if satz is None and ab is None:
+        heute = dt_util.now().date()
+        zeilen = [z for z in gutschrift.zeilen(d) if z[0] <= heute] or gutschrift.zeilen(d)[:1]
+        if zeilen:
+            ab, satz = zeilen[-1][0].isoformat(), zeilen[-1][1]
+    return {
+        _opt(CONF_GUTSCHRIFT_SATZ, satz): _preis(0.0001),
+        _opt(CONF_GUTSCHRIFT_AB, ab): selector.DateSelector(),
+        _opt(CONF_GUTSCHRIFT_SENSOR, d.get(CONF_GUTSCHRIFT_SENSOR)): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="sensor")
+        ),
+        **_verbrauch_start_wert_field(d, key=CONF_GUTSCHRIFT_START_WERT),
+    }
+
+
+def _gutschrift_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Der Satz der Gutschrift liegt zwischen 0 und 1 EUR/kWh."""
+    satz = _parse_dezimal(user_input.get(CONF_GUTSCHRIFT_SATZ))
+    if satz is not None and not 0 <= satz <= GUTSCHRIFT_SATZ_MAX:
+        return {CONF_GUTSCHRIFT_SATZ: "gutschrift_satz"}
+    return {}
+
+
+def _strom_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    return _pv_fehler(user_input) or _gutschrift_fehler(user_input)
+
+
+def _gutschrift_uebernehmen(alt: dict[str, Any], neu: dict[str, Any]) -> dict[str, Any]:
+    """Macht aus Satz und Datum des Formulars eine Zeile des Verlaufs (ohne Datum: ab Vertragsbeginn).
+
+    Dieselbe Zeile (gleiches Datum) wird ersetzt, sonst kommt eine dazu. Ohne Satz bleibt der Verlauf, wie er war."""
+    ergebnis = dict(neu)
+    satz = _parse_dezimal(ergebnis.pop(CONF_GUTSCHRIFT_SATZ, None))
+    ab = ergebnis.pop(CONF_GUTSCHRIFT_AB, None)
+    if satz is None:
+        return ergebnis
+    tag = str(ab or ergebnis.get(CONF_BEGINN) or alt.get(CONF_BEGINN) or dt_util.now().date().isoformat())[:10]
+    vorhanden = [
+        {"ab": t.isoformat(), "satz": s}
+        for t, s in gutschrift.zeilen({CONF_GUTSCHRIFT_VERLAUF: alt.get(CONF_GUTSCHRIFT_VERLAUF)})
+    ]
+    zeilen = [z for z in vorhanden if z["ab"] != tag] + [{"ab": tag, "satz": round(satz, 4)}]
+    zeilen.sort(key=lambda z: z["ab"])
+    ergebnis[CONF_GUTSCHRIFT_VERLAUF] = zeilen[-GUTSCHRIFT_VERLAUF_MAX:]
+    return ergebnis
+
+
 def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schema:
     """Schritt 2 für Strom."""
     f = features or {}
@@ -714,6 +775,7 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             **_preis_wechsel_fields(d),
             **_pv_autarkie_fields(d),
             **_einspeisung_fields(d),
+            **_gutschrift_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
             vol.Required(
                 CONF_OEKOSTROM, default=bool(d.get(CONF_OEKOSTROM, False))
@@ -767,6 +829,7 @@ def _energie_ht_nt_schema(d: dict[str, Any], features: dict | None = None) -> vo
             **_prognose_methode_field(d),
             **_pv_autarkie_fields(d, ht_nt=True),
             **_einspeisung_fields(d),
+            **_gutschrift_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
             vol.Required(
                 CONF_OEKOSTROM, default=bool(d.get(CONF_OEKOSTROM, False))
@@ -1320,9 +1383,9 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_energie(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
-            data = {**self._data, **user_input}
+            data = _gutschrift_uebernehmen({}, {**self._data, **user_input})
             return self.async_create_entry(title=self._entry_title, data=data)
         return self.async_show_form(
             step_id="energie",
@@ -1333,9 +1396,9 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_energie_ht_nt(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
-            data = {**self._data, **user_input}
+            data = _gutschrift_uebernehmen({}, {**self._data, **user_input})
             return self.async_create_entry(title=self._entry_title, data=data)
         return self.async_show_form(
             step_id="energie_ht_nt",
@@ -1492,10 +1555,13 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
             neu = _keep_internal_state(
-                entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
+                entry.data,
+                _stamp_abschlag_change(
+                    entry.data, _gutschrift_uebernehmen(entry.data, {**self._data, **user_input})
+                ),
             )
             return self.async_update_reload_and_abort(
                 entry, title=self._entry_title or entry.title, data=neu
@@ -1510,10 +1576,13 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
             neu = _keep_internal_state(
-                entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
+                entry.data,
+                _stamp_abschlag_change(
+                    entry.data, _gutschrift_uebernehmen(entry.data, {**self._data, **user_input})
+                ),
             )
             return self.async_update_reload_and_abort(
                 entry, title=self._entry_title or entry.title, data=neu

@@ -78,6 +78,13 @@ Only if the option is used, these appear as well:
 | Unit price (night) | `arbeitspreis_nacht` | currency/kWh | night price (Economy 7, TOU). Appears when a night price, annual day and night consumption and a unit price are entered | `verbrauch_tag`, `verbrauch_nacht`, `tou_jahreskosten` |
 | Unit price (effective) | `effektiver_arbeitspreis` | currency/kWh | average price with tiered pricing | `tier_limits`, `tier_prices`, `tiered_jahreskosten`, `aktiv` |
 
+Only with a **credited quantity sensor** (Electricity and Electricity HT/NT, see [Contract-Electricity](EN-Contract-Electricity)):
+
+| Name | Key | Unit | Meaning | Attributes |
+|---|---|---|---|---|
+| Credit (so far) | `gutschrift_bisher` | currency | quantity × rate since the contract start; lowers cost so far and balance | `satz`, `prognose_vertragsende`, `menge_gekappt` |
+| Credit quantity | `gutschrift_menge` | kWh | credited quantity, never higher than the consumption | `prognose_vertragsende` |
+
 More about the contract in [Contract-Electricity](EN-Contract-Electricity).
 
 ## Electricity (dual tariff)

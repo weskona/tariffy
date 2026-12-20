@@ -2,12 +2,12 @@
   "contracts": [
     {
       "abschlag": 40.0,
-      "abschlag_anpassung_empfohlen": 127.66,
+      "abschlag_anpassung_empfohlen": 114.24,
       "abschlag_bisher_gezahlt": 252.3,
       "abschlag_jahr": 480.0,
       "abschlag_je_zahlung": 40.0,
       "abschlag_kurz_vor_ende": false,
-      "abschlag_naechste_laufzeit": 81.42,
+      "abschlag_naechste_laufzeit": 75.08,
       "abschlag_warnung_aktiv": true,
       "abschlag_warnung_zu_bestaetigen": true,
       "abschlagsverlauf": [],
@@ -58,7 +58,24 @@
       "garten_verbrauch": null,
       "grundpreis": 11.51,
       "gruppe": null,
-      "guthaben_bisher": -206.24,
+      "guthaben_bisher": -166.24,
+      "gutschrift_aktiv": true,
+      "gutschrift_bisher": 40.0,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": 400.0,
+      "gutschrift_menge_prognose": 758.33,
+      "gutschrift_prognose": 75.83,
+      "gutschrift_saetze": [
+        {
+          "ab": "2026-01-01",
+          "satz": 0.12
+        },
+        {
+          "ab": "2026-05-01",
+          "satz": 0.1
+        }
+      ],
+      "gutschrift_satz": 0.1,
       "hauskostenart": null,
       "historie": [
         {
@@ -105,8 +122,8 @@
       "km_start": null,
       "km_toleranz_oben": null,
       "km_toleranz_unten": null,
-      "kosten_bisher": 513.54,
-      "kosten_gesamt": 2667.24,
+      "kosten_bisher": 473.54,
+      "kosten_gesamt": 2627.24,
       "kosten_gesamt_vollstaendig": true,
       "kosten_ht_bisher": null,
       "kosten_jahr": 618.12,
@@ -186,7 +203,7 @@
       "preisverlauf_wirksam": false,
       "prognose_monat": null,
       "prognose_ohne_autarkie": null,
-      "prognose_real": -495.29,
+      "prognose_real": -419.46,
       "restlaufzeit": 172,
       "sb_teilkasko": null,
       "sb_vollkasko": null,
@@ -278,6 +295,14 @@
       "grundpreis": 9.5,
       "gruppe": null,
       "guthaben_bisher": 355.07,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -453,6 +478,14 @@
       "grundpreis": 6.0,
       "gruppe": "Stadt Musterstadt",
       "guthaben_bisher": 7.92,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -619,6 +652,14 @@
       "grundpreis": 12.0,
       "gruppe": null,
       "guthaben_bisher": -186.57,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -785,6 +826,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -951,6 +1000,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -1117,6 +1174,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -1290,6 +1355,14 @@
       "grundpreis": 10.0,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [
         {
@@ -1488,6 +1561,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -1665,6 +1746,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -1831,6 +1920,14 @@
       "grundpreis": null,
       "gruppe": "Stadt Musterstadt",
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": "waste",
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -1997,6 +2094,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": null,
+      "gutschrift_aktiv": false,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": false,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": [],
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -2180,6 +2285,14 @@
       "grundpreis": null,
       "gruppe": null,
       "guthaben_bisher": 414.47,
+      "gutschrift_aktiv": null,
+      "gutschrift_bisher": null,
+      "gutschrift_gekappt": null,
+      "gutschrift_menge": null,
+      "gutschrift_menge_prognose": null,
+      "gutschrift_prognose": null,
+      "gutschrift_saetze": null,
+      "gutschrift_satz": null,
       "hauskostenart": null,
       "historie": [],
       "ht_nt_jahreskosten": null,
@@ -2580,6 +2693,52 @@
               }
             },
             {
+              "name": "gutschrift_satz",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_ab",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "gutschrift_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "gutschrift_start_wert",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
               "name": "bonus",
               "optional": true,
               "required": false,
@@ -2926,6 +3085,52 @@
             },
             {
               "name": "einspeiseverguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_satz",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_ab",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "gutschrift_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "gutschrift_start_wert",
               "optional": true,
               "required": false,
               "selector": {
@@ -5063,6 +5268,52 @@
             }
           },
           {
+            "name": "gutschrift_satz",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "gutschrift_ab",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "gutschrift_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "gutschrift_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "name": "bonus",
             "optional": true,
             "required": false,
@@ -5407,6 +5658,52 @@
           },
           {
             "name": "einspeiseverguetung",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "gutschrift_satz",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "gutschrift_ab",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "gutschrift_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "gutschrift_start_wert",
             "optional": true,
             "required": false,
             "selector": {
@@ -8751,6 +9048,61 @@
             }
           },
           {
+            "description": {
+              "suggested_value": 0.1
+            },
+            "name": "gutschrift_satz",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "description": {
+              "suggested_value": "2026-05-01"
+            },
+            "name": "gutschrift_ab",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "description": {
+              "suggested_value": "sensor.ladung_gesteuert"
+            },
+            "name": "gutschrift_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "gutschrift_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "name": "bonus",
             "optional": true,
             "required": false,
@@ -9367,6 +9719,61 @@
             },
             {
               "name": "einspeiseverguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": 0.1
+              },
+              "name": "gutschrift_satz",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "description": {
+                "suggested_value": "2026-05-01"
+              },
+              "name": "gutschrift_ab",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "description": {
+                "suggested_value": "sensor.ladung_gesteuert"
+              },
+              "name": "gutschrift_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "gutschrift_start_wert",
               "optional": true,
               "required": false,
               "selector": {
@@ -15864,6 +16271,52 @@
             }
           },
           {
+            "name": "gutschrift_satz",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "gutschrift_ab",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "gutschrift_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "gutschrift_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "name": "bonus",
             "optional": true,
             "required": false,
@@ -16533,6 +16986,52 @@
             },
             {
               "name": "einspeiseverguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_satz",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_ab",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "gutschrift_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "gutschrift_start_wert",
               "optional": true,
               "required": false,
               "selector": {
@@ -19359,6 +19858,52 @@
             }
           },
           {
+            "name": "gutschrift_satz",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
+            "name": "gutschrift_ab",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "date": {}
+            }
+          },
+          {
+            "name": "gutschrift_sensor",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "entity": {
+                "domain": [
+                  "sensor"
+                ],
+                "multiple": false,
+                "reorder": false
+              }
+            }
+          },
+          {
+            "name": "gutschrift_start_wert",
+            "optional": true,
+            "required": false,
+            "selector": {
+              "number": {
+                "min": 0.0,
+                "mode": "box",
+                "step": "any"
+              }
+            }
+          },
+          {
             "name": "bonus",
             "optional": true,
             "required": false,
@@ -19972,6 +20517,52 @@
             },
             {
               "name": "einspeiseverguetung",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_satz",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "number": {
+                  "min": 0.0,
+                  "mode": "box",
+                  "step": "any"
+                }
+              }
+            },
+            {
+              "name": "gutschrift_ab",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "date": {}
+              }
+            },
+            {
+              "name": "gutschrift_sensor",
+              "optional": true,
+              "required": false,
+              "selector": {
+                "entity": {
+                  "domain": [
+                    "sensor"
+                  ],
+                  "multiple": false,
+                  "reorder": false
+                }
+              }
+            },
+            {
+              "name": "gutschrift_start_wert",
               "optional": true,
               "required": false,
               "selector": {
