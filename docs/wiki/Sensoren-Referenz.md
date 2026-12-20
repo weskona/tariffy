@@ -150,7 +150,7 @@ Mehr in [Vertrag-Leasing](Vertrag-Leasing).
 
 ## Kredit
 
-Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch) vier Sensoren:
+Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch) acht Sensoren:
 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
@@ -158,6 +158,10 @@ Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch
 | Gezahlt bisher | `kredit_gezahlt` | Währung | bisher gezahlte Raten | `zinsen`, `tilgung`, `zahlungen` |
 | Restsumme | `kredit_restsumme` | Währung | noch zu zahlende Summe | `zahlungen_offen` |
 | Zinsen bisher | `kredit_zinsen_bisher` | Währung | bisher gezahlte Zinsen | `zinsen_gesamt` |
+| Getilgt bisher | `kredit_getilgt` | Währung | bisher getilgte Summe (Raten und Sondertilgungen) | `sondertilgungen` |
+| Tilgungsfortschritt | `kredit_fortschritt` | % | getilgter Anteil der Kreditsumme | |
+| Tilgungsende | `kredit_tilgungsende` | Datum (TT.MM.JJJJ) | letzter Zahlungstermin des Plans, mit den eingetragenen Sondertilgungen | `ohne_sondertilgung`, `monate_frueher`, `prognose_mit_geplanter_sondertilgung` |
+| Restschuld am Ende der Zinsbindung | `kredit_restschuld_zinsbindung` | Währung | Restschuld an dem eingetragenen Ende der Zinsbindung (nur mit Datum) | `zinsbindung_ende` |
 
 Mehr in [Vertrag-Kredit](Vertrag-Kredit).
 

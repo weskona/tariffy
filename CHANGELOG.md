@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.1] - 2026-12-20
+
+### Added
+- Loan: **special repayments** (issue 214). A new tile in the contract details lists them; add, edit and delete them (administrators only) with a live preview of the remaining debt and the new repayment end. A special repayment lowers the remaining debt from the next rate on, the rate stays the same, the loan is repaid sooner. The remaining debt tile shows the repayment end and how much sooner it is, the interest tile the total interest and the saving.
+- Loan: optional **planned special repayment per year** (amount and date) for the forecast only, and optional **end of the fixed interest period** with the remaining debt on that day.
+- Four new loan sensors: **Repaid so far**, **Repayment progress**, **Repayment end** and **Remaining debt at the end of the fixed interest period** (only with a date).
+
+### Changed
+- Loan: **Paid so far** counts the rates only; special repayments count towards the principal repaid. Without entered special repayments every value is exactly as before.
+
 ## [1.36.0-rc.4] - 2026-12-19
 
 ### Fixed

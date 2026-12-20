@@ -7,6 +7,16 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.1] - 2026-12-20
+
+### Hinzugefügt
+- Kredit: **Sondertilgungen** (Issue 214). Eine neue Kachel in den Vertragsdetails listet sie auf; Eintragen, Ändern und Löschen (nur Administratoren) mit Live-Vorschau der Restschuld und des neuen Tilgungsendes. Eine Sondertilgung senkt die Restschuld ab der nächsten Rate, die Rate bleibt gleich, der Kredit ist früher getilgt. Die Kachel Restschuld zeigt das Tilgungsende und wie viel früher es ist, die Kachel Zins die Zinsen gesamt und die Ersparnis.
+- Kredit: optionale **geplante Sondertilgung pro Jahr** (Betrag und Datum) nur für die Prognose sowie optional das **Ende der Zinsbindung** mit der Restschuld an diesem Tag.
+- Vier neue Kredit-Sensoren: **Getilgt bisher**, **Tilgungsfortschritt**, **Tilgungsende** und **Restschuld am Ende der Zinsbindung** (nur mit Datum).
+
+### Geändert
+- Kredit: **Gezahlt bisher** zählt nur die Raten; Sondertilgungen zählen zur getilgten Summe. Ohne eingetragene Sondertilgungen sind alle Werte genau wie vorher.
+
 ## [1.36.0-rc.4] - 2026-12-19
 
 ### Behoben

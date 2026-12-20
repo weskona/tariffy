@@ -38,6 +38,11 @@ from .const import (
     CONF_KREDIT_SUMME,
     CONF_LAUFZEIT_MONATE,
     CONF_SCHLUSSRATE,
+    CONF_SONDER_GEPLANT,
+    CONF_SONDER_STICHTAG,
+    CONF_SONDERTILGUNGEN,
+    CONF_ZINSBINDUNG_ENDE,
+    SONDERTILGUNGEN_MAX,
     CONF_SOLLZINS,
     SPARTE_LOAN,
     CONF_BEGINN,
@@ -403,7 +408,10 @@ async def _renew_kredit(hass: HomeAssistant, entry: ConfigEntry, values: dict[st
 
     historie = list(entry.data.get(CONF_HISTORIE) or [])
     historie.append(coordinator._historie_eintrag(dt_util.now().date()))
-    reset = (*_RENEW_RESET, CONF_SOLLZINS, CONF_EFFEKTIVZINS, CONF_KREDIT_RATE, CONF_SCHLUSSRATE)
+    reset = (
+        *_RENEW_RESET, CONF_SOLLZINS, CONF_EFFEKTIVZINS, CONF_KREDIT_RATE, CONF_SCHLUSSRATE,
+        CONF_SONDERTILGUNGEN, CONF_SONDER_GEPLANT, CONF_SONDER_STICHTAG, CONF_ZINSBINDUNG_ENDE,  # gehoeren zur alten Laufzeit
+    )
     data = {key: value for key, value in entry.data.items() if key not in reset}
     data.update(
         {
@@ -554,6 +562,57 @@ def delete_einmal(hass: HomeAssistant, entry: ConfigEntry, index: int) -> None:
         data[CONF_EINMALPOSTEN] = liste
     else:
         data.pop(CONF_EINMALPOSTEN, None)
+    hass.config_entries.async_update_entry(entry, data=data)
+
+
+# ------------------------------------------------------------ Sondertilgungen (Kredit, Issue 214)
+SONDER_BETRAG_MAX = 100_000_000
+
+
+def _sonder_posten(entry: ConfigEntry, values: dict[str, Any]) -> dict[str, Any]:
+    if entry.data.get(CONF_SPARTE) != SPARTE_LOAN:
+        raise HistoryError("not_available")
+    try:
+        tag = date.fromisoformat(str(values.get("datum")))
+    except ValueError as err:
+        raise HistoryError("invalid_dates") from err
+    betrag = _number(values.get("betrag"), "betrag")
+    if betrag is None or betrag <= 0 or betrag > SONDER_BETRAG_MAX:
+        raise HistoryError("invalid_betrag")
+    return {"datum": tag.isoformat(), "betrag": round(betrag, 2)}
+
+
+def save_sondertilgung(
+    hass: HomeAssistant, entry: ConfigEntry, values: dict[str, Any], index: int | None = None
+) -> None:
+    """Legt eine Sondertilgung an oder ersetzt die mit `index` (Position in der nach Datum sortierten Liste)."""
+    posten = _sonder_posten(entry, values)
+    liste = [dict(e) for e in (entry.data.get(CONF_SONDERTILGUNGEN) or []) if isinstance(e, dict)]
+    if index is not None:
+        if not 0 <= index < len(liste):
+            raise HistoryError("not_found")
+        liste[index] = posten
+    else:
+        if len(liste) >= SONDERTILGUNGEN_MAX:
+            raise HistoryError("too_many")
+        liste.append(posten)
+    hass.config_entries.async_update_entry(
+        entry, data={**entry.data, CONF_SONDERTILGUNGEN: sorted(liste, key=lambda e: (e["datum"], e["betrag"]))}
+    )
+
+
+def delete_sondertilgung(hass: HomeAssistant, entry: ConfigEntry, index: int) -> None:
+    if entry.data.get(CONF_SPARTE) != SPARTE_LOAN:
+        raise HistoryError("not_available")
+    liste = [dict(e) for e in (entry.data.get(CONF_SONDERTILGUNGEN) or []) if isinstance(e, dict)]
+    if not 0 <= index < len(liste):
+        raise HistoryError("not_found")
+    del liste[index]
+    data = dict(entry.data)
+    if liste:
+        data[CONF_SONDERTILGUNGEN] = liste
+    else:
+        data.pop(CONF_SONDERTILGUNGEN, None)
     hass.config_entries.async_update_entry(entry, data=data)
 
 

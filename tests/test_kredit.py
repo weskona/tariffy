@@ -31,6 +31,7 @@ async def test_the_form_asks_for_the_loan_and_is_translated(hass):
     assert _keys(result) == {
         "kredit_summe", "sollzins", "effektivzins", "laufzeit_monate", "zahlweise",
         "kredit_rate", "schlussrate", "erste_zahlung",
+        "zinsbindung_ende", "sondertilgung_geplant", "sondertilgung_stichtag",
     }
     _assert_texts(result)
 

@@ -168,6 +168,8 @@ CONTRACTS = [
             "kredit_summe": 250000.0, "sollzins": 3.6, "effektivzins": 3.66,
             "laufzeit_monate": 240, "zahlweise": "monthly", "beginn": "2024-03-01",
             "erinnerung_monate": "0",
+            "_sondertilgungen": [{"datum": "2025-03-15", "betrag": 10000.0}, {"datum": "2026-03-15", "betrag": 10000.0}],
+            "zinsbindung_ende": "2034-03-01", "sondertilgung_geplant": 10000.0, "sondertilgung_stichtag": "2027-03-15",
         },
         {},
         {},

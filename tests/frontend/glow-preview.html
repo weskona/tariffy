@@ -68,6 +68,9 @@
       }
       if (message.type === "tariffy/deleted_restore") return { title: "Strom 2023" };
       if (message.type === "tariffy/deleted_discard") return { ok: true };
+      if (message.type === "tariffy/sondertilgung_vorschau") { // like the backend: what a special repayment does to a loan
+        return { restschuld_danach: 171900.12, tilgungsende: "2043-02-01", tilgungsende_vorher: "2044-06-01", monate_frueher: 16, wirkt_ab: "2027-04-01" };
+      }
       if (message.type === "tariffy/renew") {
         if (params.get("renewerr") === "1") throw Object.assign(new Error("invalid_abschlag"), { code: "invalid_abschlag" });
         return { ok: true };

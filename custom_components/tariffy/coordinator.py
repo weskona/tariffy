@@ -52,6 +52,7 @@ from .const import (
     CONF_BRENNWERT,
     CONF_EFFEKTIVZINS,
     CONF_EINMALPOSTEN,
+    CONF_SONDERTILGUNGEN,
     CONF_EINSPEISE_SENSOR,
     CONF_EINSPEISE_START_WERT,
     CONF_EINSPEISEVERGUETUNG,
@@ -3234,6 +3235,24 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         return round(t * await _einheit_faktor(self.hass, sensor), 2)
 
+    @staticmethod
+    def _sondertilgungen_liste(data: dict[str, Any]) -> list[dict[str, Any]]:
+        """Die Sondertilgungen des Kredits fuer die Oberflaeche, in der gespeicherten Reihenfolge (der Index gehoert
+        zu den Befehlen zum Aendern und Loeschen), je mit der Rate, ab der sie wirkt."""
+        zeilen: list[dict[str, Any]] = []
+        for eintrag in data.get(CONF_SONDERTILGUNGEN) or []:
+            if not isinstance(eintrag, dict):
+                continue
+            tag = _parse_date(eintrag.get("datum"))
+            zeilen.append(
+                {
+                    "datum": eintrag.get("datum"),
+                    "betrag": _f(eintrag.get("betrag")),
+                    "wirkt_ab": loan.sonder_wirkt_ab(data, tag) if tag else None,
+                }
+            )
+        return zeilen
+
     def _saldo_kette(self, data: dict[str, Any], historie: list[dict[str, Any]], einmal: list[dict[str, Any]], ab: int) -> list[dict[str, Any]]:
         """Rechnet den Saldo des Jahres `ab` und aller folgenden gebuchten Jahre neu (Vergütung − Messstelle − ausgezahlt
         + Übertrag) und fuehrt den Uebertrag ins jeweils naechste Jahr nach (nur mit \"Saldo uebernehmen\"). Aendert die
@@ -4445,6 +4464,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "preisverlauf_prognose": verlauf_kosten is not None,
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
+            "sondertilgungen": self._sondertilgungen_liste(data) if ist_kredit else [],
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,
             "verbrauch_letzte_laufzeit_monate": verbrauch_letzte_laufzeit_monate,
             "empfohlener_abschlag": empfohlener_abschlag,
