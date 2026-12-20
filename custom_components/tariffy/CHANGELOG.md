@@ -7,6 +7,12 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.36.0-rc.4] - 2026-12-19
+
+### Behoben
+- Glow-Karte: Beträge mit Leerzeichen nach dem Minus (`- 175,95`) oder mit typografischem Minus (`−175,95`) werden akzeptiert, z. B. bei Einmalposten. Felder, die negative Beträge erlauben, melden im Fehlertext nicht mehr „null oder größer“.
+- Bearbeiten-Dialog, Schritt „Preisanpassung“: Ein Hinweis verweist für den Grundpreis und für die Kosten bisher auf den Preisverlauf in den Vertragsdetails. Glow-Karte 0.36.2.
+
 ## [1.36.0-rc.3] - 2026-12-18
 
 ### Behoben
