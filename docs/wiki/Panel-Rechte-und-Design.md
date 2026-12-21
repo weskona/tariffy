@@ -45,12 +45,32 @@ Persönliche Angaben werden nur an Administratoren geschickt:
 
 ## Design, Farben und Symbole
 
-Im Tab **Einstellungen** steht oben der Abschnitt **Darstellung** (nur für Administratoren). Die Kachel **Design** hat drei Knöpfe:
+Im Tab **Einstellungen** steht oben der Abschnitt **Darstellung** (nur für Administratoren). Die Kachel **Design** hat vier Knöpfe:
 
 - **Auto:** Das Panel folgt dem **Design von Home Assistant** (hell oder dunkel, je nach Profil, automatischer Umschaltung oder Systemeinstellung). Ein Wechsel in Home Assistant gilt sofort, ohne die Seite neu zu laden.
 - **Hell** und **Dunkel:** Das Panel bleibt in diesem Design, egal was Home Assistant einstellt.
+- **Home Assistant:** Wie Auto, übernimmt aber zusätzlich **Hintergrund, Kacheln, Linien und Textfarben** Deines Home-Assistant-Themes (`primary-background-color`, `ha-card-background`, `divider-color`, `primary-text-color`, `secondary-text-color`, `ha-card-border-radius`). Die Farben für Guthaben, Nachzahlung und Warnungen bleiben fest, damit sie lesbar bleiben.
 
 Die Wahl wird in Deinem Benutzerkonto in Home Assistant gespeichert und gilt auf allen Deinen Geräten. Wer die Einstellung nicht ändern kann (Nicht-Administratoren), hat **Auto**. Die Farben für Guthaben, Nachzahlung und Warnungen sind im hellen Design dunkler, damit sie lesbar bleiben.
+
+### Eigene Farben per Theme oder card-mod
+
+Wer einzelne Farben selbst festlegen will, setzt in seinem Home-Assistant-Theme (oder mit card-mod) diese Variablen. Ohne Eintrag bleibt alles wie bisher. Die Namen gelten im hellen und im dunklen Modus des Themes, und sie überschreiben auch die Werte aus dem Knopf **Home Assistant**:
+
+```yaml
+my_theme:
+  tariffy-bg: "#2b2019"          # Hintergrund
+  tariffy-tile: "#3a2d24"        # Kachel
+  tariffy-tile-start: "#3f3027"  # Verlauf der Kachel, Anfang
+  tariffy-tile-end: "#34281f"    # Verlauf der Kachel, Ende
+  tariffy-line: "rgba(255,255,255,.12)"
+  tariffy-text: "#f1e6dc"
+  tariffy-muted: "#b9a595"       # gedämpfter Text
+  tariffy-dim: "#8a7a6c"
+  tariffy-field: "#3a2d24"       # Eingabefelder
+  tariffy-radius: "14px"         # Ecken des Panels
+  tariffy-green: "#6ee7b7"       # ebenso tariffy-red, -orange, -blue, -gold, -cyan, -violet
+```
 
 Die Kachel **Farben und Symbole** darunter stellt für jede Vertragsart, die Du nutzt, eine **Farbe** und ein **Symbol** ein. Die Farbe gilt für Symbole, Kostenaufteilung und Legenden, das Symbol für Karten und Zeilen; ein Symbol, das Du am Vertrag selbst gewählt hast, hat Vorrang. Die **Gruppen** (Energie & Wasser, Telefon & Abos und so weiter) färben den Balken der **Fixkosten pro Monat** in der Übersicht. Mit **Alle auf Standard** setzt Du alles zurück. Für alle Benutzer zugleich trägst Du Farben und Symbole in der Konfiguration der Dashboard-Karte ein; das fertige YAML dafür bekommst Du mit **Als YAML kopieren**.
 
@@ -111,7 +131,7 @@ Der Vertrag **Strom Haus** zeigt in der Übersicht für alle dasselbe: −495 �
 - Es gibt keine Funktion „Jetzt wechseln“: Der Wechsel zum Folgevertrag passiert zum geplanten Datum automatisch ([Panel-Vertraege](Panel-Vertraege)).
 - Es archiviert und löscht nichts von allein.
 - Es schickt Kundennummer, Zählernummern, Marktlokations-ID, Kennzeichen und Benachrichtigungs-Ziel nicht an Nicht-Administratoren.
-- Das Design (Auto, Hell, Dunkel) und die Farben ändern nur Administratoren im Tab Einstellungen; alle anderen folgen dem Design von Home Assistant.
+- Das Design (Auto, Hell, Dunkel, Home Assistant) und die Farben ändern nur Administratoren im Tab Einstellungen; alle anderen folgen dem Design von Home Assistant.
 - Es gibt das Panel erst, wenn mindestens ein Vertrag existiert.
 
 ## Fehlerbehebung

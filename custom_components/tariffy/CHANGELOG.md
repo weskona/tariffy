@@ -7,6 +7,12 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.4] - 2026-12-21
+
+### Hinzugefügt
+- Glow-Karte: neue Design-Wahl **Home Assistant** (Einstellungen → Design, vierter Knopf; Kartenkonfiguration `theme: ha`). Wie Auto folgt sie Hell/Dunkel von Home Assistant und übernimmt zusätzlich Hintergrund, Kacheln, Linien, Textfarben und Eckenradius aus deinem Home-Assistant-Theme. Die Farben für Guthaben, Nachzahlung und Warnungen bleiben fest (Issue 219).
+- Glow-Karte: Die Farben lassen sich von außen mit CSS-Variablen setzen: `tariffy-bg`, `tariffy-tile`, `tariffy-tile-start`, `tariffy-tile-end`, `tariffy-line`, `tariffy-text`, `tariffy-muted`, `tariffy-dim`, `tariffy-field`, `tariffy-radius` und die Akzente `tariffy-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet`, in einem Theme oder mit card-mod. Ohne Eintrag sieht die Karte exakt aus wie bisher. Glow-Karte 0.39.0.
+
 ## [1.37.0-rc.3] - 2026-12-20
 
 ### Geändert

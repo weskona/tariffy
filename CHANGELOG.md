@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.4] - 2026-12-21
+
+### Added
+- Glow card: new design choice **Home Assistant** (Settings → Design, fourth button; card configuration `theme: ha`). Like Auto it follows light/dark of Home Assistant, and it also takes background, tiles, lines, text colours and corner radius from your Home Assistant theme. The colours for credit, balance due and warnings stay fixed (issue 219).
+- Glow card: the colours can be set from outside with CSS variables `tariffy-bg`, `tariffy-tile`, `tariffy-tile-start`, `tariffy-tile-end`, `tariffy-line`, `tariffy-text`, `tariffy-muted`, `tariffy-dim`, `tariffy-field`, `tariffy-radius` and the accents `tariffy-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet`, in a theme or with card-mod. Without an entry the card looks exactly as before. Glow card 0.39.0.
+
 ## [1.37.0-rc.3] - 2026-12-20
 
 ### Changed
