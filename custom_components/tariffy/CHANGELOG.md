@@ -7,6 +7,11 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.7] - 2026-12-21
+
+### Behoben
+- **Einspeisung:** Der Dialog „Jahresablesung“ schreibt „entspricht deinem Stand“ statt „gleich als dein Stand“, wenn der Sensor genau deinen Wert zeigt. Karte 0.40.3.
+
 ## [1.37.0-rc.6] - 2026-12-21
 
 ### Behoben
