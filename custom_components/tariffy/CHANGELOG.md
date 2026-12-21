@@ -10,7 +10,7 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 ## [1.37.0-rc.6] - 2026-12-21
 
 ### Behoben
-- **Einspeisung:** Eine nachträglich eingetragene Jahresablesung für ein schon gebuchtes Jahr (z. B. über den Stift bei „Frühere Abrechnungsjahre“) wirkt jetzt: Das Jahr wird aus dem gemeldeten Zählerstand neu gerechnet (Menge, Vergütung, Saldo) und zeigt die Ablesung. Bisher wurde der Stand zwar gespeichert, das gebuchte Jahr blieb aber „berechnet“. Jahre mit Werten laut Abrechnung des Netzbetreibers werden nie überschrieben. Karte 0.40.1: Die Zeile zur Sensor-Abweichung unter einem Abrechnungsjahr steht linksbündig unter dem Jahr.
+- **Einspeisung:** Eine nachträglich eingetragene Jahresablesung für ein schon gebuchtes Jahr (z. B. über den Stift bei „Frühere Abrechnungsjahre“) wirkt jetzt: Das Jahr wird aus dem gemeldeten Zählerstand neu gerechnet (Menge, Vergütung, Saldo) und zeigt die Ablesung. Bisher wurde der Stand zwar gespeichert, das gebuchte Jahr blieb aber „berechnet“. Jahre mit Werten laut Abrechnung des Netzbetreibers werden nie überschrieben. Karte 0.40.2: Die Zeile zur Sensor-Abweichung unter einem Abrechnungsjahr steht linksbündig unter dem Jahr; ist die Ablesung fällig, heißt der Knopf in der Kachel „+ Jahresablesung eintragen“ und öffnet eine neue Ablesung (die letzte änderst Du bei „Frühere Abrechnungsjahre“).
 
 
 ## [1.37.0-rc.5] - 2026-12-21
