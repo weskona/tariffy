@@ -3126,9 +3126,89 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         return round(wert * await _einheit_faktor(self.hass, sensor_id), 2)
 
-    async def async_jahresablesung_setzen(self, datum: date | None, stand: float | None) -> str | None:
+    async def _ablesung_mit_sensor(self, abl: dict[str, Any] | None) -> dict[str, Any] | None:
+        """Die letzte Jahresablesung samt Sensorstand am selben Tag (nur Anzeige; fehlt, wenn der Sensor am Tag keinen Wert hat)."""
+        if abl is None:
+            return None
+        tag = _parse_date(abl.get("datum"))
+        sensor = await self.async_ablesung_vorschlag(tag) if tag is not None else None
+        return {**abl, "sensor_stand": sensor} if sensor is not None else abl
+
+    async def _historie_mit_sensor(self, historie: list[Any]) -> list[Any]:
+        """Die Historie fuer die Anzeige: je Jahr mit Ablesung der Sensorstand am Ablesetag und, bei zwei aufeinander
+        folgenden Ablesungen, Zaehler- und Sensormenge des Jahres. Nur Anzeige, die Rechnung bleibt unveraendert."""
+        if not self.entry.data.get(CONF_EINSPEISE_SENSOR):
+            return historie
+        ergebnis: list[Any] = []
+        vorher: dict[str, Any] | None = None
+        for e in historie:
+            if not isinstance(e, dict) or not e.get("feed_in_jahr") or not e.get("ablesung_datum"):
+                ergebnis.append(e)
+                vorher = e if isinstance(e, dict) and e.get("feed_in_jahr") else None
+                continue
+            tag, stand = _parse_date(e.get("ablesung_datum")), _f(e.get("ablesung_stand"))
+            sensor = await self.async_ablesung_vorschlag(tag) if tag is not None else None
+            neu = dict(e)
+            if sensor is not None:
+                neu["sensor_stand"] = sensor
+                if vorher and vorher.get("sensor_stand") is not None and stand is not None and _f(vorher.get("ablesung_stand")) is not None:
+                    neu["zaehler_menge"] = round(stand - _f(vorher["ablesung_stand"]), 2)
+                    neu["sensor_menge"] = round(sensor - vorher["sensor_stand"], 2)
+            ergebnis.append(neu)
+            vorher = neu
+        return ergebnis
+
+    async def _ablesung_gegenprobe(
+        self, data: dict[str, Any], sensor: str, effs: list[dict[str, Any]], i: int, datum: date, stand: float, heute: date
+    ) -> dict[str, Any] | None:
+        """Gegenprobe der Jahresablesung gegen den Sensor. Der Netzzaehler und die Messung des Wechselrichters weichen
+        leicht voneinander ab, deshalb gilt eine Toleranz von max(50 kWh, 3 % des Sensorstands). None, wenn der Stand
+        passt oder der Sensor keine Werte hat; sonst die Zahlen fuer die Rueckfrage."""
+        _s0, t0 = await self._start_paar(sensor, effs, i)
+        if t0 is None:
+            return None
+        faktor = await _einheit_faktor(self.hass, sensor)
+        anfang = round(t0 * faktor, 2)
+        toleranz = max(50.0, 0.03 * abs(anfang))
+        menge = stand - anfang
+        tage_n = einspeisung.tage(effs[i]["von"], datum)
+        anlage = einspeisung.zahl(data.get(CONF_ANLAGE_KWP))
+        grenze = round(anlage * 24.0 * tage_n, 2) if anlage and anlage > 0 and tage_n > 0 else None
+        gruende: list[str] = []
+        if menge < -toleranz:
+            gruende.append("unter_anfang")
+        if grenze is not None and menge - toleranz > grenze:
+            gruende.append("zu_viel")
+        # nicht mehr als der Zaehler am Ende des Abrechnungsjahres (bzw. heute) hatte
+        nach = effs[i]["nominal_bis"] + timedelta(days=1)
+        if nach <= heute:
+            _s1, t1 = await _get_historic_value(self.hass, sensor, nach)
+        else:
+            _s1, t1 = await _get_latest_sum(self.hass, sensor)
+        ende = round(t1 * faktor, 2) if (t1 is not None and t1 >= t0) else None
+        if ende is not None and stand > ende + max(50.0, 0.03 * abs(ende)):
+            gruende.append("ueber_ende")
+        if not gruende:
+            return None
+        return {
+            "gruende": gruende,
+            "stand": round(float(stand), 2),
+            "anfang_datum": effs[i]["von"].isoformat(),
+            "anfang": anfang,
+            "ende_datum": nach.isoformat() if nach <= heute else heute.isoformat(),
+            "ende": ende,
+            "max_menge": grenze,
+            "toleranz": round(toleranz, 2),
+        }
+
+    async def async_jahresablesung_setzen(
+        self, datum: date | None, stand: float | None, bestaetigt: bool = False
+    ) -> str | dict[str, Any] | None:
         """Traegt die Jahresablesung ein (Tag und Zaehlerstand in kWh) oder loescht die letzte (`datum` None). Gibt
-        None bei Erfolg zurueck, sonst den Fehlercode (invalid_date, invalid_stand, not_available)."""
+        None bei Erfolg zurueck, sonst den Fehlercode (invalid_date, invalid_stand, not_available). Der gemeldete
+        Stand des Netzbetreibers ist massgeblich, der Sensor nur eine Gegenprobe: Kleine Abweichungen (Wechselrichter
+        gegen Netzzaehler) sind in Ordnung, bei groesseren kommt `{"rueckfrage": {...}}` mit den Zahlen, und mit
+        `bestaetigt` wird trotzdem gespeichert."""
         data = dict(self.entry.data)
         if data.get(CONF_SPARTE) != SPARTE_FEED_IN:
             return "not_available"
@@ -3150,22 +3230,10 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             if i is None:
                 return "invalid_date"
             sensor = data.get(CONF_EINSPEISE_SENSOR)
-            if sensor:
-                # der Stand darf nicht unter dem Stand am Jahresanfang liegen und nicht mehr sein, als die Anlage schafft
-                _s0, t0 = await self._start_paar(sensor, effs, i)
-                faktor = await _einheit_faktor(self.hass, sensor)
-                if t0 is not None:
-                    menge = (stand / faktor - t0) * faktor
-                    if menge < 0 or not einspeisung.plausibel(menge, data, einspeisung.tage(effs[i]["von"], datum)):
-                        return "invalid_stand"
-                    # nicht mehr als der Zaehler am Ende des Abrechnungsjahres (bzw. heute) hatte
-                    nach = effs[i]["nominal_bis"] + timedelta(days=1)
-                    if nach <= heute:
-                        _s1, t1 = await _get_historic_value(self.hass, sensor, nach)
-                    else:
-                        _s1, t1 = await _get_latest_sum(self.hass, sensor)
-                    if t1 is not None and t1 >= t0 and stand / faktor > t1 + 1e-6:
-                        return "invalid_stand"
+            if sensor and not bestaetigt:
+                rueckfrage = await self._ablesung_gegenprobe(data, sensor, effs, i, datum, stand, heute)
+                if rueckfrage is not None:
+                    return {"rueckfrage": rueckfrage}
             key = effs[i]["key"].isoformat()
             liste = [e for e in liste if str(e.get("jahr")) != key]
             liste.append({"jahr": key, "datum": datum.isoformat(), "stand": round(float(stand), 2)})
@@ -3542,7 +3610,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             **werte,
             **gesamt,
             "ablesung_faellig": bool(i_aktuell is not None and einspeisung.ablesung_faellig(effs[i_aktuell], heute)),
-            "jahresablesung": self._letzte_ablesung(data, heute),
+            "jahresablesung": await self._ablesung_mit_sensor(self._letzte_ablesung(data, heute)),
             "einspeisung_zaehlerstand": await self._einspeisung_zaehlerstand(data.get(CONF_EINSPEISE_SENSOR)),
             # die Einnahmen zaehlen nicht in die Kosten der anderen Vertraege
             "kosten_bisher": None,
@@ -3571,7 +3639,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "archiviert": archiviert,
             "archiviert_am": archiviert_am,
             "archivierbar": bool(ende is not None and ende < heute and not archiviert),
-            "historie": historie,
+            "historie": await self._historie_mit_sensor(historie),
             "verlaengerbar": False,
             "einmalposten": [e for e in (data.get(CONF_EINMALPOSTEN) or []) if isinstance(e, dict)],
             "abschlagsverlauf": [

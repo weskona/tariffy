@@ -363,8 +363,9 @@ async def test_invalid_readings_are_rejected(hass, contract):
         run = entry.runtime_data.async_jahresablesung_setzen
         assert await run(date(2027, 3, 2), 100.0) == "invalid_date"  # Zukunft
         assert await run(date(2020, 1, 1), 100.0) == "invalid_date"  # in keinem Abrechnungsjahr
-        assert await run(date(2027, 2, 1), 100.0) == "invalid_stand"  # kleiner als der Stand am Jahresanfang
-        assert await run(date(2027, 2, 1), 99999999.0) == "invalid_stand"  # unplausibel hoch
+        assert "unter_anfang" in (await run(date(2027, 2, 1), 100.0))["rueckfrage"]["gruende"]  # weit unter dem Jahresanfang: Rueckfrage
+        assert "zu_viel" in (await run(date(2027, 2, 1), 99999999.0))["rueckfrage"]["gruende"]  # unplausibel hoch: Rueckfrage
+        assert await run(date(2027, 2, 1), -5.0) == "invalid_stand"  # sicher falsch: gesperrt
         assert await run(date(2027, 2, 1), None) == "invalid_stand"
         assert "jahresablesungen" not in entry.data
         assert await run(date(2027, 2, 1), _meter(date(2027, 2, 1))) is None
@@ -587,8 +588,10 @@ async def test_reading_day_for_a_past_year_is_validated(contract):
     entry, ps = await _vj_setup(contract)
     try:
         run = entry.runtime_data
-        assert await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2024, 1, 1)) - 10) == "invalid_stand"  # unter dem Jahresanfang
-        assert await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2025, 1, 1)) + 50) == "invalid_stand"  # ueber dem Ende des Jahres
+        r = await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2024, 1, 1)) - 500)  # weit unter dem Jahresanfang
+        assert r["rueckfrage"]["gruende"] == ["unter_anfang"]
+        r = await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2025, 1, 1)) + 500)  # weit ueber dem Ende des Jahres
+        assert "ueber_ende" in r["rueckfrage"]["gruende"]
         assert await run.async_jahresablesung_setzen(date(2027, 1, 1), 1.0) == "invalid_date"
         assert "jahresablesungen" not in entry.data
         assert await run.async_jahresablesung_setzen(date(2024, 12, 5), _m2(date(2024, 12, 6))) is None
@@ -941,3 +944,131 @@ async def test_other_sparten_get_no_total_sensor_or_fields(hass, contract):
     assert "jahre_gesamt" not in d and "einspeisung_gesamt_kwh" not in d
     reg = er.async_get(hass)
     assert not [e for e in er.async_entries_for_config_entry(reg, entry.entry_id) if e.unique_id.endswith("einspeisung_gesamt")]
+
+
+# ---------- Jahresablesung: der Sensor ist nur eine Gegenprobe ----------
+
+def _user_sensor(day: date) -> float:
+    """Der Sensor des Nutzers: 0 zum 2024-01-01, 1127,60 zum 2025-01-01, 3692,13 zum 2026-01-01, danach 7,3 kWh pro Tag."""
+    pts = [(date(2024, 1, 1), 0.0), (date(2025, 1, 1), 1127.60), (date(2026, 1, 1), 3692.13)]
+    if day <= pts[0][0]:
+        return 0.0
+    for (d0, v0), (d1, v1) in zip(pts, pts[1:]):
+        if day <= d1:
+            return v0 + (v1 - v0) * (day - d0).days / (d1 - d0).days
+    return pts[-1][1] + 7.3 * (day - pts[-1][0]).days
+
+
+async def _historic_user(_hass, _eid, at):
+    v = _user_sensor(at)
+    return (v, v)
+
+
+async def _latest_user(_hass, _eid):
+    from homeassistant.util import dt as dt_util
+
+    v = _user_sensor(dt_util.now().date())
+    return (v, v)
+
+
+async def _first_user(_hass, _eid, seit):
+    return date(2024, 1, 1)
+
+
+async def _user_setup(contract, data=None):
+    ps = (
+        patch("custom_components.tariffy.coordinator._get_historic_value", _historic_user),
+        patch("custom_components.tariffy.coordinator._get_latest_sum", _latest_user),
+        patch("custom_components.tariffy.coordinator._get_first_stat_day", _first_user),
+    )
+    for p in ps:
+        p.start()
+    entry, _ = await _setup(contract, {"beginn": "2024-01-01", **(data or {})}, latest=(0.0, 0.0), offset=(0.0, 0.0))
+    return entry, ps
+
+
+async def test_grid_meter_readings_that_differ_slightly_from_the_sensor_are_accepted_in_both_directions(contract):
+    entry, ps = await _user_setup(contract)
+    try:
+        await contract.advance_to("2026-01-15")
+        await entry.runtime_data.async_vorjahre_uebernehmen(["2024-01-01", "2025-01-01"])
+        run = entry.runtime_data.async_jahresablesung_setzen
+        # 2024: der Sensor steht 16,6 kWh HOEHER als der Zaehler des Netzbetreibers (29.12.: ca. 1127, gemeldet 1111)
+        assert await run(date(2024, 12, 29), 1111.0) is None
+        # 2025: der Sensor steht 23,9 kWh NIEDRIGER als der gemeldete Stand (3692,13 gegen 3716)
+        assert await run(date(2025, 12, 31), 3716.0) is None
+        assert sorted(e["jahr"] for e in entry.data["jahresablesungen"]) == ["2024-01-01", "2025-01-01"]
+        d = await contract.advance_to("2026-02-01")
+        jahre = _jahre(d)
+        assert jahre["2024-01-01"]["eingespeist"] == 1111.0  # Stand - Stand zum Jahresanfang (Sensor 0)
+        assert jahre["2025-01-01"]["beginn"] == "2024-12-30" and jahre["2025-01-01"]["eingespeist"] == 2605.0  # 3716 - 1111: das Folgejahr startet beim gemeldeten Stand
+        # nur Anzeige: Sensor am Ablesetag und Abweichung, Jahresmenge laut Sensor zwischen zwei Ablesungen
+        s24, s25 = round(_user_sensor(date(2024, 12, 30)), 2), round(_user_sensor(date(2026, 1, 1)), 2)
+        assert jahre["2024-01-01"]["sensor_stand"] == s24 and "sensor_menge" not in jahre["2024-01-01"]
+        assert jahre["2025-01-01"]["sensor_stand"] == s25 == 3692.13
+        assert jahre["2025-01-01"]["zaehler_menge"] == 2605.0 and jahre["2025-01-01"]["sensor_menge"] == round(s25 - s24, 2)
+        assert d["jahresablesung"]["stand"] == 3716.0 and d["jahresablesung"]["sensor_stand"] == 3692.13
+    finally:
+        _stop(ps)
+
+
+async def test_large_differences_to_the_sensor_ask_with_the_numbers_and_save_on_confirmation(contract):
+    entry, ps = await _user_setup(contract)
+    try:
+        run = entry.runtime_data.async_jahresablesung_setzen
+        r = await run(date(2025, 12, 31), 3692.13 + 500.0)  # weit ueber dem Sensor am Jahresende
+        q = r["rueckfrage"]
+        assert q["gruende"] == ["ueber_ende"] and q["stand"] == 4192.13
+        assert q["ende"] == pytest.approx(3692.13, abs=0.01) and q["ende_datum"] == "2026-01-01" and q["toleranz"] == 50.0
+        assert q["anfang"] == pytest.approx(1127.60, abs=0.01) and q["anfang_datum"] == "2025-01-01"
+        assert "jahresablesungen" not in entry.data  # nichts gespeichert
+        assert await run(date(2025, 12, 31), 3692.13 + 500.0, True) is None  # bestaetigt
+        assert entry.data["jahresablesungen"][0]["stand"] == 4192.13
+    finally:
+        _stop(ps)
+
+
+async def test_the_tolerance_is_the_larger_of_50_kwh_and_3_percent_of_the_sensor(contract):
+    entry, ps = await _user_setup(contract)
+    try:
+        run = entry.runtime_data.async_jahresablesung_setzen
+        ende = 3692.13
+        assert "rueckfrage" in await run(date(2025, 12, 31), ende + 0.03 * ende + 2.0)  # knapp ueber 3 %
+        assert await run(date(2025, 12, 31), ende + 0.03 * ende - 2.0) is None  # knapp darunter
+        # unter dem Jahresanfang (Sensor 1127,60): bis 50 kWh drunter ist in Ordnung
+        assert await run(date(2025, 12, 31), 1127.60 - 40.0) is None
+        assert "unter_anfang" in (await run(date(2025, 12, 31), 1127.60 - 60.0))["rueckfrage"]["gruende"]
+    finally:
+        _stop(ps)
+
+
+async def test_clearly_wrong_readings_stay_blocked_even_when_confirmed(contract):
+    entry, ps = await _user_setup(contract)
+    try:
+        run = entry.runtime_data.async_jahresablesung_setzen
+        assert await run(date(2025, 12, 31), -1.0, True) == "invalid_stand"
+        assert await run(date(2025, 12, 31), float("nan"), True) == "invalid_stand"
+        assert await run(date(2099, 1, 1), 100.0, True) == "invalid_date"
+        assert await run(date(2020, 1, 1), 100.0, True) == "invalid_date"
+        assert "jahresablesungen" not in entry.data
+    finally:
+        _stop(ps)
+
+
+async def test_websocket_jahresablesung_save_asks_with_numbers_and_saves_on_confirmation(frontend_env, contract, hass, hass_ws_client):  # noqa: F811
+    from .test_preisverlauf import _call
+
+    client = await hass_ws_client()
+    entry, ps = await _user_setup(contract)
+    try:
+        await contract.advance_to("2026-01-15")
+        res = await _call(client, "jahresablesung_save", entry_id=entry.entry_id, datum="2025-12-31", stand=4192.13)
+        assert not res["success"] and res["error"]["code"] == "stand_abweichung"
+        import json
+
+        q = json.loads(res["error"]["message"])
+        assert q["gruende"] == ["ueber_ende"] and q["ende"] == pytest.approx(3692.13, abs=0.01)
+        res = await _call(client, "jahresablesung_save", entry_id=entry.entry_id, datum="2025-12-31", stand=4192.13, bestaetigt=True)
+        assert res["success"]
+    finally:
+        _stop(ps)

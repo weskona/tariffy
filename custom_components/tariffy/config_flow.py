@@ -1792,10 +1792,15 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
             if tag is None:
                 errors["ablese_datum"] = "invalid_date"
             else:
+                zahl = float(stand) if stand not in (None, "") else None
+                # nach einer Rueckfrage (Sensor weicht ab) genuegt es, dieselben Werte noch einmal abzuschicken
                 code = await coordinator.async_jahresablesung_setzen(
-                    tag, float(stand) if stand not in (None, "") else None
+                    tag, zahl, bestaetigt=getattr(self, "_ablese_rueckfrage", None) == (tag, zahl)
                 )
-                if code:
+                if isinstance(code, dict):
+                    self._ablese_rueckfrage = (tag, zahl)
+                    errors["ablese_stand"] = "stand_abweichung"
+                elif code:
                     errors["ablese_stand" if code == "invalid_stand" else "ablese_datum"] = code
                 else:
                     await coordinator.async_refresh()

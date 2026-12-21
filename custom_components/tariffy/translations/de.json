@@ -1031,7 +1031,8 @@
     "error": {
       "invalid_number": "Keine gültige Zahl. Bitte Punkt oder Komma als Dezimaltrennzeichen verwenden (z.B. 11.2 oder 11,2).",
       "invalid_date": "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.",
-      "invalid_stand": "Der Zählerstand ist kleiner als der Stand am Jahresanfang oder höher, als die Anlage einspeisen kann."
+      "invalid_stand": "Der Zählerstand ist keine gültige Zahl (null oder größer).",
+      "stand_abweichung": "Der Zählerstand weicht vom Sensor ab (der Sensor misst am Wechselrichter, der Netzbetreiber am Zähler). Wenn der Stand stimmt, sende dieselben Werte noch einmal ab."
     }
   },
   "selector": {
