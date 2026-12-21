@@ -113,3 +113,26 @@ def test_the_next_contract_dialog_uses_pages_and_an_empty_date_no_longer_removes
 def test_the_next_contract_dialog_has_a_vehicle_step_for_a_car_insurance():
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
     assert 'key: "fahrzeug"' in card and '"next_sf_haftpflicht"' in card and '{ cur: "fahrzeug" }' in card
+
+
+def test_the_card_colours_can_be_set_from_outside_and_default_to_the_old_values():
+    """Theme variables (issue 219): every colour falls back to the former fixed value, so nothing changes without a theme entry."""
+    js = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    for name, dark, light in (
+        ("bg", "#0b0d12", "#eef1f6"), ("tile", "#14171e", "#ffffff"), ("text", "#f3f5f9", "#111827"),
+        ("muted", "#8b91a1", "#556070"), ("tile-start", "#161920", "#ffffff"), ("tile-end", "#12151b", "#f6f8fb"),
+        ("green", "#34d399", "#047857"), ("red", "#f87171", "#b91c1c"),
+    ):
+        assert f"var(--tariffy-{name},{dark})" in js, name
+        assert f"var(--tariffy-{name},{light})" in js, name
+    assert "border-radius:var(--tariffy-radius,22px)" in js
+
+
+def test_the_home_assistant_design_is_a_fourth_choice_and_old_values_stay_valid():
+    js = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert 'b("ha", "Home Assistant")' in js
+    assert '["auto", "light", "dark", "ha"].includes(id)' in js
+    assert 'm === "home_assistant"' in js  # card configuration
+    assert ':host([data-ha])' in js
+    for var in ("--primary-background-color", "--ha-card-background", "--divider-color", "--primary-text-color", "--secondary-text-color"):
+        assert var in js
