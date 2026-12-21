@@ -142,11 +142,17 @@ def _termine(erste: date, intervall: int, anzahl: int) -> list[date]:
     return [plus_monate(erste, i * intervall) for i in range(anzahl)]
 
 
+def _monatsende(tag: date) -> date:
+    return date(tag.year, tag.month, calendar.monthrange(tag.year, tag.month)[1])
+
+
 def _index_fuer(termine: list[date], tag: date) -> int:
-    """Vor welcher Zahlung eine Sondertilgung wirkt: die erste mit Termin auf oder nach ihrem Datum; liegt sie
-    nach der letzten Rate, ist es `len(termine)`."""
+    """Vor welcher Zahlung eine Sondertilgung wirkt: die erste mit Termin NACH dem Monatsende ihres Datums (Stichtag
+    Monatsende, so verrechnen die meisten Banken: die Rate im selben Monat rechnet ihre Zinsen noch auf dem alten
+    Saldo). Liegt sie nach der letzten Rate, ist es `len(termine)`."""
+    ende = _monatsende(tag)
     for i, termin in enumerate(termine):
-        if termin >= tag:
+        if termin > ende:
             return i
     return len(termine)
 
@@ -322,7 +328,8 @@ def berechne(data: dict[str, Any], heute: date) -> dict[str, Any]:
 
 
 def sonder_wirkt_ab(data: dict[str, Any], tag: date) -> date | None:
-    """Ab welcher Rate eine Sondertilgung an diesem Tag wirkt (Termin dieser Rate), None ohne gueltigen Plan."""
+    """Ab welcher Rate eine Sondertilgung an diesem Tag wirkt (Termin dieser Rate, die erste nach dem Monatsende des
+    Datums), None ohne gueltigen Plan."""
     beginn = _datum(data.get(CONF_BEGINN))
     laufzeit = _zahl(data.get(CONF_LAUFZEIT_MONATE))
     if beginn is None or not laufzeit or laufzeit < 1:

@@ -7,6 +7,15 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.3] - 2026-12-20
+
+### Geändert
+- Kredit: Eine **Sondertilgung wirkt ab der ersten Rate nach dem Monatsende** ihres Datums (Issue 214). Die Rate im selben Monat rechnet ihre Zinsen noch auf dem alten Saldo, so wie die Banken es tun (Stichtag Monatsende). Beispiel: Eine Zahlung am 10., 15. oder 20. Dezember zählt ab der Januar-Rate. Die **Restschuld heute** und „Getilgt bisher“ zählen sie weiter ab ihrem Datum. Das gilt für eingetragene und geplante Sondertilgungen, Tilgungsende, Zinsen und Vorschau. Kredite ohne Sondertilgungen bleiben unverändert. Die bisherige Regel (ab der Rate auf oder nach dem Datum) rechnete einen Monatszins auf den Betrag zu wenig, bei 10.000 € und 3 % etwa 25 €.
+
+### Behoben
+- Glow-Karte (Issue 183): Felder, die auch negative Beträge erlauben (z. B. Einmalposten), haben einen **±-Knopf**, weil die Dezimal-Tastatur des iPhones kein Minuszeichen hat.
+- Glow-Karte (Issue 183): Der Preisverlauf-Dialog und seine Kachel beschrifteten Gaspreise mit **€/m³**, wenn der Gaszähler in m³ zählt. Gas und Strom werden je kWh bepreist, nur Wasser nutzt die Einheit seines Zählers. Glow-Karte 0.38.1.
+
 ## [1.37.0-rc.2] - 2026-12-20
 
 ### Hinzugefügt
