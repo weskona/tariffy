@@ -46,6 +46,8 @@ Meist rechnet der Netzbetreiber nicht bis zum 31.12. ab, sondern bis zum **Zähl
 
 Ab dem 1. Dezember zeigt die Karte **Jahresablesung fällig**, solange nichts eingetragen ist (es gibt keine Benachrichtigung). Ohne Eintrag gilt der automatische Abschluss zum 31.12. Trägst Du die Ablesung erst nach dem Jahreswechsel ein (zum Beispiel im Januar), korrigiert Tariffy das schon abgeschlossene Jahr und den Anfang des neuen Jahres. Der Tag muss im Abrechnungsjahr und darf nicht in der Zukunft liegen; der Zählerstand darf nicht negativ sein. Mit demselben Dialog kannst Du den Eintrag ändern oder löschen.
 
+**Nachträglich für ein gebuchtes Jahr:** Trägst Du die Ablesung für ein schon gebuchtes Jahr nachträglich ein (zum Beispiel über den Stift bei „Frühere Abrechnungsjahre“), rechnet Tariffy dieses Jahr aus Deinem Stand neu (Menge, Vergütung, Saldo). Jahre mit Werten laut Abrechnung des Netzbetreibers werden nie überschrieben.
+
 **Zähler und Sensor weichen ab:** Maßgeblich ist immer der Stand des Netzbetreibers, der Sensor misst am Wechselrichter und ist nur eine Gegenprobe (1–2 % Abweichung sind normal). Im Dialog siehst Du beim Eintippen den Sensorstand am gewählten Tag und die Abweichung. Bis max(50 kWh, 3 %) wird einfach Dein Stand gespeichert. Bei größerer Abweichung fragt Tariffy mit den Zahlen nach, und Du speicherst mit **Trotzdem speichern**. Gerechnet wird mit Deinem Stand: Menge des Jahres = gemeldeter Stand − Stand zum Jahresanfang, das Folgejahr startet beim gemeldeten Stand. Unter jedem früheren Abrechnungsjahr und in der Kachel steht, wie der Sensor vom Zähler abweicht (nur Anzeige).
 
 ## Vorjahre aus der Sensor-Historie berechnen

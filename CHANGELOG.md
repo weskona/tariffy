@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.6] - 2026-12-21
+
+### Fixed
+- **Feed-in:** an annual reading entered afterwards for an already booked year (e.g. via the pencil in "Earlier billing years") is now applied: the year is recalculated from the reported reading (quantity, remuneration, balance) and shows the reading. Before, the reading was saved but the booked year stayed "calculated". Years with the network operator's bill figures are never overwritten. Card 0.40.2: the sensor difference line under a billing year is left-aligned under the year; when the annual reading is due, the tile button reads "+ Enter annual reading" and opens a new reading (the last one is changed under "Earlier billing years").
+
+
 ## [1.37.0-rc.5] - 2026-12-21
 
 ### Fixed

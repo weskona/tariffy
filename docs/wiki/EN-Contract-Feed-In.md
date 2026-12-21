@@ -46,6 +46,8 @@ Usually the grid operator does not settle up to 31 December but up to the **mete
 
 From 1 December the card shows **Annual reading due** as long as nothing is entered (there is no notification). Without an entry the automatic close on 31 December applies. If you enter the reading only after the year change (for example in January), Tariffy corrects the year already closed and the start of the new year. The day must lie in the billing year and not in the future; the value must not be negative. You can change or delete the entry in the same dialog.
 
+**Entered later for a booked year:** if you enter the reading afterwards for an already booked year (for example via the pencil in "Earlier billing years"), Tariffy recalculates that year from your reading (quantity, remuneration, balance). Years with the network operator's bill figures are never overwritten.
+
 **Meter and sensor differ:** the grid operator's reading always counts; the sensor measures at the inverter and is only a cross-check (1–2 % difference is normal). While typing, the dialog shows the sensor value on the chosen day and the difference. Up to max(50 kWh, 3 %) your reading is simply saved. For a larger difference Tariffy asks with the figures and you save with **Save anyway**. The calculation uses your reading: the year's amount = reported reading − reading at the start of the year, and the next year starts at the reported reading. Under every past billing year and in the tile you see how the sensor differs from the meter (display only).
 
 ## Calculate previous years from the sensor history

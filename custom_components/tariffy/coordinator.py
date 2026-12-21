@@ -1111,6 +1111,18 @@ async def _get_price_from_costs(
     return None
 
 
+
+def _ablesung_geaendert(eintrag: dict[str, Any], ablesung: Any) -> bool:
+    """True, wenn die Jahresablesung eines gebuchten Jahres nicht mehr zu dessen gespeicherter Ablesung passt."""
+    if not ablesung:
+        return False  # eine entfernte Ablesung rechnet ein gebuchtes Jahr nicht rueckwirkend neu (wie bisher)
+    stand = eintrag.get("ablesung_stand")
+    return (
+        eintrag.get("ablesung_datum") != ablesung[0].isoformat()
+        or not isinstance(stand, (int, float))
+        or abs(float(stand) - round(float(ablesung[1]), 2)) > 0.005
+    )
+
 class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Hält Vertragsdaten aktuell, schaltet Tarife und erinnert an Kündigungen."""
 
@@ -3031,6 +3043,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 or historie[n].get("neu_rechnen")
                 or historie[n].get("beginn") != p["von"].isoformat()
                 or historie[n].get("ende") != p["bis"].isoformat()
+                or _ablesung_geaendert(historie[n], p["ablesung"])
             ):
                 neu.append(i)
         if angepasst and not neu:
