@@ -1072,3 +1072,24 @@ async def test_websocket_jahresablesung_save_asks_with_numbers_and_saves_on_conf
         assert res["success"]
     finally:
         _stop(ps)
+
+
+async def test_reading_entered_later_for_an_already_booked_year_recalculates_it(contract):
+    entry, ps = await _vj_setup(contract)
+    try:
+        run = entry.runtime_data
+        await run.async_vorjahre_uebernehmen(["2023-01-01", "2024-01-01", "2025-01-01"])
+        d = await contract.advance_to("2026-07-13")
+        vorher = _jahre(d)["2025-01-01"]
+        assert "ablesung_datum" not in vorher
+        stand = _m2(date(2026, 1, 1)) - 25.0  # der Netzbetreiber meldet 25 kWh weniger als der Sensor zeigt
+        assert await run.async_jahresablesung_setzen(date(2025, 12, 31), stand, True) is None
+        d = await contract.advance_to("2026-07-14")
+        jahr = _jahre(d)["2025-01-01"]
+        assert jahr["ablesung_datum"] == "2025-12-31" and jahr["ablesung_stand"] == round(stand, 2)
+        assert jahr["eingespeist"] != vorher["eingespeist"]
+        before = [dict(e) for e in d["historie"]]
+        d = await contract.advance_to("2026-07-15")
+        assert [dict(e) for e in d["historie"]] == before  # danach idempotent
+    finally:
+        _stop(ps)
