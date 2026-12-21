@@ -1031,7 +1031,8 @@
     "error": {
       "invalid_number": "Not a valid number. Use a dot or comma as the decimal separator (e.g. 11.2 or 11,2).",
       "invalid_date": "The day is in the future or in no billing year of the contract.",
-      "invalid_stand": "The reading is lower than the value at the start of the year or higher than the plant can feed in."
+      "invalid_stand": "The reading is not a valid number (zero or more).",
+      "stand_abweichung": "The reading differs from the sensor (the sensor measures at the inverter, the grid operator at the meter). If the reading is right, submit the same values again."
     }
   },
   "selector": {

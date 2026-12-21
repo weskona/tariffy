@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.5] - 2026-12-21
+
+### Fixed
+- **Feed-in:** entering an annual reading no longer fails on small differences between the meter and the sensor. The grid operator's meter reading counts, the sensor is only a cross-check with a tolerance of max(50 kWh, 3 %) in both directions. Only clearly wrong values (negative, not a number, date in the future or outside the contract) are still blocked. For a larger difference Tariffy asks with the figures and saves on "Save anyway". The calculation is unchanged: the year's amount is the reported reading minus the reading at the start of the year, and the next year starts at the reported reading.
+
+### Added
+- **Feed-in:** the sensor difference is shown: under every past billing year with a reading ("Meter 3,716 kWh · Sensor 3,692 kWh · Sensor 24 kWh lower (-0.6 %)", between two readings also the annual amount per sensor), live in the "Enter annual reading" dialog and in the "Annual reading" tile. Display only, nothing is calculated differently. Card 0.40.0.
 ## [1.37.0-rc.4] - 2026-12-21
 
 ### Added

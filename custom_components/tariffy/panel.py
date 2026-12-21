@@ -8,6 +8,7 @@ integration continues exactly as without a panel.
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import math
 from datetime import date, datetime
@@ -632,6 +633,7 @@ async def ws_abschlag_verlauf_save(hass: HomeAssistant, connection, msg: dict[st
         vol.Required("entry_id"): str,
         vol.Optional("datum"): vol.Any(None, str),
         vol.Optional("stand"): vol.Any(None, int, float),
+        vol.Optional("bestaetigt"): bool,
     }
 )
 @websocket_api.async_response
@@ -649,7 +651,11 @@ async def ws_jahresablesung_save(hass: HomeAssistant, connection, msg: dict[str,
             connection.send_error(msg["id"], "invalid_date", "invalid_date")
             return
     stand = float(msg["stand"]) if msg.get("stand") is not None else None
-    code = await entry.runtime_data.async_jahresablesung_setzen(datum, stand)
+    code = await entry.runtime_data.async_jahresablesung_setzen(datum, stand, bool(msg.get("bestaetigt")))
+    if isinstance(code, dict):
+        # Sensor und gemeldeter Stand passen nicht zusammen: die Zahlen gehen als JSON im Fehlertext mit, die Karte fragt nach
+        connection.send_error(msg["id"], "stand_abweichung", json.dumps(code.get("rueckfrage") or {}))
+        return
     if code:
         connection.send_error(msg["id"], code, code)
         return

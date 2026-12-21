@@ -7,6 +7,13 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.5] - 2026-12-21
+
+### Behoben
+- **Einspeisung:** Die Jahresablesung scheitert nicht mehr an kleinen Abweichungen zwischen Zähler und Sensor. Maßgeblich ist der Zählerstand des Netzbetreibers, der Sensor ist nur eine Gegenprobe mit Toleranz max(50 kWh, 3 %) in beide Richtungen. Gesperrt bleibt nur Eindeutiges (negativ, keine Zahl, Datum in der Zukunft oder außerhalb des Vertrags). Bei größerer Abweichung fragt Tariffy mit den Zahlen nach und speichert auf „Trotzdem speichern“. Die Rechnung bleibt gleich: Menge des Jahres = gemeldeter Stand − Stand zum Jahresanfang, das Folgejahr startet beim gemeldeten Stand.
+
+### Hinzugefügt
+- **Einspeisung:** Die Abweichung des Sensors wird angezeigt: unter jedem früheren Abrechnungsjahr mit Ablesung („Zähler 3.716 kWh · Sensor 3.692 kWh · Sensor 24 kWh niedriger (−0,6 %)“, zwischen zwei Ablesungen auch die Jahresmenge laut Sensor), live im Dialog „Jahresablesung eintragen“ und in der Kachel „Jahresablesung“. Nur Anzeige, gerechnet wird nichts anders. Karte 0.40.0.
 ## [1.37.0-rc.4] - 2026-12-21
 
 ### Hinzugefügt
