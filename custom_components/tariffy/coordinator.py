@@ -4636,6 +4636,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             "preisverlauf": preisverlauf(data),
             "preisverlauf_wirksam": preisverlauf_wirksam,
+            "preisverlauf_startwert": _f(data.get(CONF_VERBRAUCH_START_WERT)) is not None
+            or _f(data.get(CONF_VERBRAUCH_START_WERT_NT)) is not None,
             "preisverlauf_prognose": verlauf_kosten is not None,
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,

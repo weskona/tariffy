@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.8] - 2026-12-22
+
+### Added
+- **Price history:** if a contract counts its consumption from a meter reading at the start of the contract, the "Price history" tile and the "Price from date" dialog now say that the price history does not yet apply to "Costs so far", balance and forecast in that case (Tariffy does not know how the consumption is spread over the price periods; it calculates with the contract price). Display only, nothing is calculated differently. Card 0.40.4.
+
 ## [1.37.0-rc.7] - 2026-12-21
 
 ### Fixed

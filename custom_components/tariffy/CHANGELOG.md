@@ -7,6 +7,11 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.37.0-rc.8] - 2026-12-22
+
+### Hinzugefügt
+- **Preisverlauf:** Rechnet ein Vertrag seinen Verbrauch ab einem Zählerstand bei Vertragsbeginn, sagen die Kachel „Preisverlauf“ und der Dialog „Preis ab Datum“ jetzt, dass der Preisverlauf dann noch nicht für „Kosten bisher“, Saldo und Prognose gilt (Tariffy kennt die Verteilung des Verbrauchs auf die Preisabschnitte nicht und rechnet mit dem Preis des Vertrags). Nur eine Anzeige, an den Berechnungen ändert sich nichts. Karte 0.40.4.
+
 ## [1.37.0-rc.7] - 2026-12-21
 
 ### Behoben
