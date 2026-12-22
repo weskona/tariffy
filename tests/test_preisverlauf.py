@@ -228,6 +228,7 @@ async def test_contracts_with_their_own_price_logic_keep_the_figure_without_hist
     rows = [{"ab": "2026-04-01", "arbeitspreis": 0.35}]
     entry, base = await contract.setup({**STROM, **extra, "_preisverlauf": rows}, **GOLDEN, average_price=0.30)
     assert base["preisverlauf_wirksam"] is False
+    assert base["preisverlauf_startwert"] is bool(extra.get("verbrauch_start_wert"))  # nur der Startwert loest den Hinweis aus
 
 
 async def test_gas_counts_the_conversion_factor_in_every_period(frontend_env, contract, hass, staende):  # noqa: F811
