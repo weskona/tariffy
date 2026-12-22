@@ -57,6 +57,8 @@ The choice is saved in your user account in Home Assistant and applies on all yo
 
 To set single colours yourself, define these variables in your Home Assistant theme (or with card-mod). Without an entry everything stays as before. The names apply in the light and the dark mode of the theme, and they also override the values from the **Home Assistant** button:
 
+With glass themes that use semi-transparent cards, the **Home Assistant** mode also takes over the blur (`--ha-card-backdrop-filter`) for tiles and dialogs. Without a value in the theme nothing changes.
+
 ```yaml
 my_theme:
   tariffy-bg: "#2b2019"          # background

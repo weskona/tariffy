@@ -1017,6 +1017,7 @@ const CSS = `
 :host([data-ha][data-theme="light"]) .root,:host([data-ha][data-theme="light"]) .overlay{--bg:var(--tariffy-bg,var(--primary-background-color,#eef1f6));--tile:var(--tariffy-tile,var(--ha-card-background,var(--card-background-color,#ffffff)));
   --line:var(--tariffy-line,var(--ha-card-border-color,var(--divider-color,rgba(15,23,42,.12))));--text:var(--tariffy-text,var(--primary-text-color,#111827));--muted:var(--tariffy-muted,var(--secondary-text-color,#556070))}
 :host([data-ha]) .root,:host([data-ha]) .overlay{border-radius:var(--tariffy-radius,var(--ha-card-border-radius,22px))}
+:host([data-ha]) .tile,:host([data-ha]) .row,:host([data-ha]) .dialog{-webkit-backdrop-filter:var(--ha-card-backdrop-filter,none);backdrop-filter:var(--ha-card-backdrop-filter,none)}
 .lbl{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-weight:600;font-size:18px}

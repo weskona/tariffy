@@ -4,6 +4,9 @@ Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelo
 
 ## [0.40.3]
 
+### Hinzugefügt
+- Design „Home Assistant“: Kacheln, Zeilen und Dialog übernehmen `--ha-card-backdrop-filter` des Themes (Blur für Glas-Themes); ohne Wert unverändert.
+
 ### Behoben
 - Einspeisung, Dialog „Jahresablesung“: Bei null Abweichung steht „entspricht deinem Stand“ statt „gleich als dein Stand“ (nicht mehr orange).
 
