@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0-rc.7] - 2026-12-21
+
+### Fixed
+- **Feed-in:** the annual reading dialog says "matches your reading" instead of "equal than your reading" when the sensor shows exactly your value. Card 0.40.3.
+
+### Added
+- **Design "Home Assistant":** tiles and dialog now take over `--ha-card-backdrop-filter` of the HA theme (blur for glass themes with semi-transparent cards). Without a value in the theme nothing changes.
+
 ## [1.37.0-rc.6] - 2026-12-21
 
 ### Fixed

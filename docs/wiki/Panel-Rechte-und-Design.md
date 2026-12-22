@@ -57,6 +57,8 @@ Die Wahl wird in Deinem Benutzerkonto in Home Assistant gespeichert und gilt auf
 
 Wer einzelne Farben selbst festlegen will, setzt in seinem Home-Assistant-Theme (oder mit card-mod) diese Variablen. Ohne Eintrag bleibt alles wie bisher. Die Namen gelten im hellen und im dunklen Modus des Themes, und sie überschreiben auch die Werte aus dem Knopf **Home Assistant**:
 
+Bei Glas-Themes mit halbtransparenten Karten übernimmt der Modus „Home Assistant“ auch den Weichzeichner (`--ha-card-backdrop-filter`) für Kacheln und Dialoge. Ohne Wert im Theme ändert sich nichts.
+
 ```yaml
 my_theme:
   tariffy-bg: "#2b2019"          # Hintergrund
