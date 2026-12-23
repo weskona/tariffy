@@ -136,3 +136,21 @@ def test_the_home_assistant_design_is_a_fourth_choice_and_old_values_stay_valid(
     assert ':host([data-ha])' in js
     for var in ("--primary-background-color", "--ha-card-background", "--divider-color", "--primary-text-color", "--secondary-text-color"):
         assert var in js
+
+
+def test_metered_contracts_use_the_three_column_layout_with_a_list_of_earlier_terms():
+    """Strom, Strom HT/NT, Gas, Wasser: Layout wie die Einspeisung; Kennungen bleiben im Vertragsblock (nur für Admins)."""
+    card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert "if (metered) return this._energyBody(c, unit, folge, hintHtml);" in card
+    body = card.split("  _energyBody(c, unit, folge, hintHtml) {", 1)[1].split("\n  _contractBody(c) {", 1)[0]
+    # Spalten: Vertrag/Preise | Abrechnung/Abschlag | Prognose/Gesamt, darunter die früheren Laufzeiten
+    layout = body.split("const col1 =", 1)[1]
+    assert layout.index('T("Vertrag"), this._termRows(c)') < layout.index('T("Abrechnung")') < layout.index('T("Prognose zum Vertragsende")') < layout.index("${earlier}")
+    assert 'data-act="term-add"' in body and "this._termBtn(c, r.i)" in body
+    assert "if (act === \"term-add\") { this._openTerm(id ? this._byId(id) : null, null); return; }" in card
+    # Kennungen kommen nur aus _termRows (dort für Admins); der neue Block liest sie nicht
+    for ident in ("kundennummer", "zaehlernummer", "marktlokation", "kennzeichen"):
+        assert ident not in body
+    # Gesamt seit Beginn nur mit Historie/Einmalposten und vorhandenen Zahlen
+    assert "(hist.length || (c.einmalposten || []).length) && isNum(c.kosten_gesamt)" in body
+    assert "this._isAdmin ? `<button" in body  # "+ Laufzeit nachtragen" nur für Admins

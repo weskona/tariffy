@@ -7,6 +7,14 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.38.0-rc.1] - 2026-12-23
+
+### Geändert
+- Panel: Die Details von Strom, Strom HT/NT, Gas und Wasser haben jetzt das Layout der Einspeisung: drei Spalten (Vertrag, Preise, Preisverlauf und Einmalposten | Abrechnung, Abschläge | Prognose, zusätzliche Zähler, Gesamt seit Beginn) und darunter die früheren Laufzeiten als Liste. Die Stifte öffnen den bisherigen Dialog für eine Laufzeit, „+ Laufzeit nachtragen“ trägt eine alte Laufzeit ein. Auf schmalen Bildschirmen stehen die Spalten untereinander. Nur die Darstellung: Zahlen, Sensoren und Einstellungen bleiben unverändert, bestehende Verträge zeigen dieselben Werte wie vorher.
+
+### Hinzugefügt
+- Panel: Kachel „Gesamt seit Beginn“ (Verbrauch, Kosten gesamt, gezahlte Abschläge, Saldo) bei Verträgen mit früheren Laufzeiten oder Einmalposten, berechnet aus den schon angezeigten Zahlen.
+
 ## [1.37.0] - 2026-12-23
 
 **Bestehende Verträge laufen unverändert weiter.** Verträge ohne die neuen Funktionen behalten genau ihre Zahlen und Sensoren; nichts wird entfernt oder umbenannt. Diese Version fasst die Release Candidates `1.35.1-rc.1`, `1.36.0-rc.1` bis `1.36.0-rc.4` und `1.37.0-rc.1` bis `1.37.0-rc.8` zusammen.
