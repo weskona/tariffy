@@ -2,6 +2,14 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.41.0]
+
+### Geändert
+- Details von Strom, Strom HT/NT, Gas und Wasser im Muster der Einspeisung: drei Spalten, darunter die Liste „Frühere Laufzeiten“ (Stift öffnet den Laufzeit-Dialog, „+ Laufzeit nachtragen“), Handy: Spalten untereinander. Nur Darstellung, keine neuen Daten.
+
+### Hinzugefügt
+- Kachel „Gesamt seit Beginn“ für Verbrauchsverträge mit früheren Laufzeiten oder Einmalposten.
+
 ## [0.40.4]
 
 ### Hinzugefügt

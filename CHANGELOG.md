@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.38.0-rc.1] - 2026-12-23
+
+### Changed
+- Panel: the details of electricity, electricity HT/NT, gas and water contracts now use the layout of the feed-in contract: three columns (contract, prices, price history and one-off items | settlement, instalments | forecast, extra meters, total since the start) and the earlier terms as a list below. The pencils open the existing term dialog, "+ Add a term" adds an old term. On narrow screens the columns stack. Display only: all figures, sensors and settings are unchanged, existing contracts show the same numbers as before.
+
+### Added
+- Panel: tile "Total since the start" (usage, total cost, instalments paid, balance) for contracts with earlier terms or one-off items, calculated from the figures already shown.
+
 ## [1.37.0] - 2026-12-23
 
 **Existing contracts keep working.** Contracts without the new features keep exactly their figures and sensors; nothing is removed or renamed. This release brings together the release candidates `1.35.1-rc.1`, `1.36.0-rc.1` to `1.36.0-rc.4` and `1.37.0-rc.1` to `1.37.0-rc.8`.

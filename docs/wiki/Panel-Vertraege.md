@@ -47,6 +47,8 @@ Andere Benutzer sehen die Liste ohne Symbole und ohne den Button **Neuer Vertrag
 
 ## Die Vertragsdetails
 
+**Seit 1.38:** Bei Strom, Strom HT/NT, Gas und Wasser stehen die Details wie bei der Einspeisung in **drei Spalten**: *Vertrag, Preise, Preisverlauf, Einmalposten* | *Abrechnung, Abschlag, Gutschrift* | *Prognose zum Vertragsende, Außenzähler, Gesamt seit Beginn*. Darunter listet **Frühere Laufzeiten** jede abgeschlossene Laufzeit mit Zeitraum, Verbrauch und Saldo; der Stift öffnet den Dialog der Laufzeit, **+ Laufzeit nachtragen** trägt eine alte Laufzeit ein. Die Kachel **Gesamt seit Beginn** erscheint, sobald es frühere Laufzeiten oder Einmalposten gibt. Auf dem Handy stehen die Spalten untereinander. Es ändert sich nur die Darstellung, alle Zahlen bleiben gleich.
+
 Aufgeklappt zeigt ein Verbrauchsvertrag mehrere Blöcke nebeneinander (auf schmalen Bildschirmen untereinander):
 
 | Block | Inhalt |
