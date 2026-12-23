@@ -47,6 +47,10 @@ Also: the "Instalments paid" total in the history is now calculated from the ent
 
 Automations, templates and dashboards that use them show "entity not found" afterwards. The values stay in the contract and in the panel, where only administrators see them. Details in the [changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md).
 
-This wiki describes Tariffy **1.35.0** (stable). The sidebar panel exists since 1.27. New features arrive as a beta version first, see [Releases and beta](EN-Releases-and-Beta).
+# New in 1.37: contract type Feed-in, special repayments for loans, credit per kWh for electricity, Home Assistant design
+
+All of it is optional: contracts without the new features keep exactly their figures and sensors, nothing is removed. Details in the [changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md).
+
+This wiki describes Tariffy **1.37.0** (stable). The sidebar panel exists since 1.27. New features arrive as a beta version first, see [Releases and beta](EN-Releases-and-Beta).
 
 Source code, releases and changelog: [weskona/tariffy](https://github.com/weskona/tariffy) · [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md) · [Report a bug](https://github.com/weskona/tariffy/issues)

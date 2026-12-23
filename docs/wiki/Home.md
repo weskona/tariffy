@@ -47,6 +47,10 @@ Und: Die Summe „Gezahlte Abschläge“ in der Historie wird jetzt aus den eing
 
 Automationen, Templates und Dashboards, die sie nutzen, melden danach „Entität nicht gefunden“. Die Werte bleiben im Vertrag und im Panel, dort sehen sie nur Administratoren. Details im [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md).
 
-Dieses Wiki beschreibt Tariffy **1.35.0** (Stable). Das Panel in der Seitenleiste gibt es seit 1.27. Neue Funktionen kommen zuerst als Beta-Version, siehe [Releases und Beta](Releases-und-Beta).
+# Neu in 1.37: Sparte Einspeisung, Sondertilgungen beim Kredit, Gutschrift je kWh bei Strom, Design „Home Assistant“
+
+Alles ist optional: Verträge ohne die neuen Funktionen behalten genau ihre Zahlen und Sensoren, nichts wird entfernt. Details im [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md).
+
+Dieses Wiki beschreibt Tariffy **1.37.0** (Stable). Das Panel in der Seitenleiste gibt es seit 1.27. Neue Funktionen kommen zuerst als Beta-Version, siehe [Releases und Beta](Releases-und-Beta).
 
 Quellcode, Releases und Changelog: [weskona/tariffy](https://github.com/weskona/tariffy) · [Changelog](https://github.com/weskona/tariffy/blob/main/CHANGELOG.md) · [Fehler melden](https://github.com/weskona/tariffy/issues)

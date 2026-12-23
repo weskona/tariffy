@@ -7,117 +7,31 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
-## [1.37.0-rc.8] - 2026-12-22
+## [1.37.0] - 2026-12-23
 
-### Hinzugefügt
-- **Preisverlauf:** Rechnet ein Vertrag seinen Verbrauch ab einem Zählerstand bei Vertragsbeginn, sagen die Kachel „Preisverlauf“ und der Dialog „Preis ab Datum“ jetzt, dass der Preisverlauf dann noch nicht für „Kosten bisher“, Saldo und Prognose gilt (Tariffy kennt die Verteilung des Verbrauchs auf die Preisabschnitte nicht und rechnet mit dem Preis des Vertrags). Nur eine Anzeige, an den Berechnungen ändert sich nichts. Karte 0.40.4.
-
-## [1.37.0-rc.7] - 2026-12-21
-
-### Behoben
-- **Einspeisung:** Der Dialog „Jahresablesung“ schreibt „entspricht deinem Stand“ statt „gleich als dein Stand“, wenn der Sensor genau deinen Wert zeigt. Karte 0.40.3.
-
-### Hinzugefügt
-- **Design „Home Assistant“:** Kacheln und Dialog übernehmen `--ha-card-backdrop-filter` des HA-Themes (Unschärfe für Glas-Themes mit halbtransparenten Karten). Ohne Wert im Theme ändert sich nichts.
-
-## [1.37.0-rc.6] - 2026-12-21
-
-### Behoben
-- **Einspeisung:** Eine nachträglich eingetragene Jahresablesung für ein schon gebuchtes Jahr (z. B. über den Stift bei „Frühere Abrechnungsjahre“) wirkt jetzt: Das Jahr wird aus dem gemeldeten Zählerstand neu gerechnet (Menge, Vergütung, Saldo) und zeigt die Ablesung. Bisher wurde der Stand zwar gespeichert, das gebuchte Jahr blieb aber „berechnet“. Jahre mit Werten laut Abrechnung des Netzbetreibers werden nie überschrieben. Karte 0.40.2: Die Zeile zur Sensor-Abweichung unter einem Abrechnungsjahr steht linksbündig unter dem Jahr; ist die Ablesung fällig, heißt der Knopf in der Kachel „+ Jahresablesung eintragen“ und öffnet eine neue Ablesung (die letzte änderst Du bei „Frühere Abrechnungsjahre“).
-
-
-## [1.37.0-rc.5] - 2026-12-21
-
-### Behoben
-- **Einspeisung:** Die Jahresablesung scheitert nicht mehr an kleinen Abweichungen zwischen Zähler und Sensor. Maßgeblich ist der Zählerstand des Netzbetreibers, der Sensor ist nur eine Gegenprobe mit Toleranz max(50 kWh, 3 %) in beide Richtungen. Gesperrt bleibt nur Eindeutiges (negativ, keine Zahl, Datum in der Zukunft oder außerhalb des Vertrags). Bei größerer Abweichung fragt Tariffy mit den Zahlen nach und speichert auf „Trotzdem speichern“. Die Rechnung bleibt gleich: Menge des Jahres = gemeldeter Stand − Stand zum Jahresanfang, das Folgejahr startet beim gemeldeten Stand.
-
-### Hinzugefügt
-- **Einspeisung:** Die Abweichung des Sensors wird angezeigt: unter jedem früheren Abrechnungsjahr mit Ablesung („Zähler 3.716 kWh · Sensor 3.692 kWh · Sensor 24 kWh niedriger (−0,6 %)“, zwischen zwei Ablesungen auch die Jahresmenge laut Sensor), live im Dialog „Jahresablesung eintragen“ und in der Kachel „Jahresablesung“. Nur Anzeige, gerechnet wird nichts anders. Karte 0.40.0.
-## [1.37.0-rc.4] - 2026-12-21
-
-### Hinzugefügt
-- Glow-Karte: neue Design-Wahl **Home Assistant** (Einstellungen → Design, vierter Knopf; Kartenkonfiguration `theme: ha`). Wie Auto folgt sie Hell/Dunkel von Home Assistant und übernimmt zusätzlich Hintergrund, Kacheln, Linien, Textfarben und Eckenradius aus deinem Home-Assistant-Theme. Die Farben für Guthaben, Nachzahlung und Warnungen bleiben fest (Issue 219).
-- Glow-Karte: Die Farben lassen sich von außen mit CSS-Variablen setzen: `tariffy-bg`, `tariffy-tile`, `tariffy-tile-start`, `tariffy-tile-end`, `tariffy-line`, `tariffy-text`, `tariffy-muted`, `tariffy-dim`, `tariffy-field`, `tariffy-radius` und die Akzente `tariffy-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet`, in einem Theme oder mit card-mod. Ohne Eintrag sieht die Karte exakt aus wie bisher. Glow-Karte 0.39.0.
-
-## [1.37.0-rc.3] - 2026-12-20
-
-### Geändert
-- Kredit: Eine **Sondertilgung wirkt ab der ersten Rate nach dem Monatsende** ihres Datums (Issue 214). Die Rate im selben Monat rechnet ihre Zinsen noch auf dem alten Saldo, so wie die Banken es tun (Stichtag Monatsende). Beispiel: Eine Zahlung am 10., 15. oder 20. Dezember zählt ab der Januar-Rate. Die **Restschuld heute** und „Getilgt bisher“ zählen sie weiter ab ihrem Datum. Das gilt für eingetragene und geplante Sondertilgungen, Tilgungsende, Zinsen und Vorschau. Kredite ohne Sondertilgungen bleiben unverändert. Die bisherige Regel (ab der Rate auf oder nach dem Datum) rechnete einen Monatszins auf den Betrag zu wenig, bei 10.000 € und 3 % etwa 25 €.
-
-### Behoben
-- Glow-Karte (Issue 183): Felder, die auch negative Beträge erlauben (z. B. Einmalposten), haben einen **±-Knopf**, weil die Dezimal-Tastatur des iPhones kein Minuszeichen hat.
-- Glow-Karte (Issue 183): Der Preisverlauf-Dialog und seine Kachel beschrifteten Gaspreise mit **€/m³**, wenn der Gaszähler in m³ zählt. Gas und Strom werden je kWh bepreist, nur Wasser nutzt die Einheit seines Zählers. Glow-Karte 0.38.1.
-
-## [1.37.0-rc.2] - 2026-12-20
-
-### Hinzugefügt
-- Strom und Strom HT/NT: **Gutschrift je kWh aus einem Sensor** (Issue 215), z. B. der SmartConnect-Bonus von Octopus für gesteuert geladene Energie. Im Assistenten (Schritt „Preise“, Abschnitt „Gutschrift je kWh“) trägst Du einen aufsummierenden kWh-Sensor und einen Satz (€/kWh) ein. Die Gutschrift ist Menge × Satz, senkt die Kosten bisher, den Saldo heute und die Prognose zum Vertragsende und steht in eigenen Zeilen und Kacheln. Ein Satz kann **ab einem Datum** gelten: Neue Sätze trägst Du in den Vertragsdetails mit „+ Satz ab Datum eintragen“ ein (nur Administratoren); jeder Zeitraum rechnet mit dem Satz, der damals galt.
-- Die gutgeschriebene Menge wird nie höher gerechnet als Dein Verbrauch; die Prognose nimmt den Tagesdurchschnitt der Menge seit dem ersten Satz und kappt sie am hochgerechneten Verbrauch.
-- Zwei neue Sensoren **Gutschrift (Bisher)** und **Gutschrift Menge**, nur bei Verträgen mit Gutschrift-Sensor. Ein Folgevertrag behält den Sensor und den zuletzt geltenden Satz.
-
-### Geändert
-- Ohne Gutschrift-Sensor sind alle Werte genau wie vorher. Glow-Karte 0.38.0.
-
-## [1.37.0-rc.1] - 2026-12-20
-
-### Hinzugefügt
-- Kredit: **Sondertilgungen** (Issue 214). Eine neue Kachel in den Vertragsdetails listet sie auf; Eintragen, Ändern und Löschen (nur Administratoren) mit Live-Vorschau der Restschuld und des neuen Tilgungsendes. Eine Sondertilgung senkt die Restschuld ab der nächsten Rate, die Rate bleibt gleich, der Kredit ist früher getilgt. Die Kachel Restschuld zeigt das Tilgungsende und wie viel früher es ist, die Kachel Zins die Zinsen gesamt und die Ersparnis.
-- Kredit: optionale **geplante Sondertilgung pro Jahr** (Betrag und Datum) nur für die Prognose sowie optional das **Ende der Zinsbindung** mit der Restschuld an diesem Tag.
-- Vier neue Kredit-Sensoren: **Getilgt bisher**, **Tilgungsfortschritt**, **Tilgungsende** und **Restschuld am Ende der Zinsbindung** (nur mit Datum).
-
-### Geändert
-- Kredit: **Gezahlt bisher** zählt nur die Raten; Sondertilgungen zählen zur getilgten Summe. Ohne eingetragene Sondertilgungen sind alle Werte genau wie vorher.
-
-## [1.36.0-rc.4] - 2026-12-19
-
-### Behoben
-- Glow-Karte: Beträge mit Leerzeichen nach dem Minus (`- 175,95`) oder mit typografischem Minus (`−175,95`) werden akzeptiert, z. B. bei Einmalposten. Felder, die negative Beträge erlauben, melden im Fehlertext nicht mehr „null oder größer“.
-- Bearbeiten-Dialog, Schritt „Preisanpassung“: Ein Hinweis verweist für den Grundpreis und für die Kosten bisher auf den Preisverlauf in den Vertragsdetails. Glow-Karte 0.36.2.
-
-## [1.36.0-rc.3] - 2026-12-18
-
-### Behoben
-- Einspeisung-Details: Bei mittlerer Bildschirmbreite rutschte die dritte Spalte unter die erste und ließ eine Lücke. Die drei Spalten passen jetzt ab etwa 930 px nebeneinander, darunter nimmt die dritte die volle Breite. Glow-Karte 0.36.1.
-
-## [1.36.0-rc.2] - 2026-12-18
-
-Zweiter Release Candidate. Korrekturen nach Rückmeldungen zu 1.36.0-rc.1. **Bestehende Verträge laufen unverändert weiter**: Betroffen sind nur Verträge der Sparte Einspeisung.
-
-### Hinzugefügt
-- **Einspeisung: Vertragsende und Mindestlaufzeit sind optional.** Ohne Ende läuft der Vertrag unbefristet (keine Restlaufzeit, keine Erinnerung). Das Formular schlägt Beginn + 20 Jahre vor.
-- **Einspeisung: „Abschlag ab Datum“.** Änderungen des monatlichen Abschlags lassen sich mit Datum erfassen; Jahresabschluss und Vorjahre-Vorschau nutzen diesen Verlauf je Jahr.
-- **Einspeisung: Dialog „Jahresabrechnung“ (Stift je Jahr).** Ablesetag, Zählerstand, eingespeiste kWh, Vergütung, Messstellenbetrieb und ausgezahlte Abschläge wie auf der Abrechnung eintragen; leere Felder bleiben berechnet. Gekennzeichnet als „laut Abrechnung“, wird nie automatisch überschrieben, kann zurückgesetzt werden.
-- **Einspeisung: Kachel „Gesamt seit Beginn“** und neuer Sensor **Einspeisung gesamt** (kWh, mit Vergütung, Saldo und Jahren als Attributen).
-
-### Behoben
-- **Einspeisung: erstes Vorjahr** wird mit gesetztem Startwert aus dem Startwert berechnet (Stand am Jahresende minus Startwert) und gegen die Statistik geprüft (Hinweis bei Abweichung). Nicht voll abgedeckte Jahre werden als „(ab dd.mm.)“ markiert, statt einen späteren Wert als Jahresanfang zu nehmen.
-- Ausgezahlte Abschläge früherer Jahre kommen aus dem Abschlagsverlauf, nicht aus dem heutigen Abschlag.
-- Layout der Einspeisung-Details: einzeilige Werte, drei bündige Spalten, Salden grün/rot, kein „−0,00 €“.
-
-## [1.36.0-rc.1] - 2026-12-18
-
-Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: An deinen vorhandenen Verträgen, Zahlen und Sensoren ändert sich nichts. Die neue Sparte **Einspeisung** gibt es nur für Verträge, die du selbst anlegst.
+**Bestehende Verträge laufen unverändert weiter.** Verträge ohne die neuen Funktionen behalten genau ihre Zahlen und Sensoren; nichts wird entfernt oder umbenannt. Diese Version fasst die Release Candidates `1.35.1-rc.1`, `1.36.0-rc.1` bis `1.36.0-rc.4` und `1.37.0-rc.1` bis `1.37.0-rc.8` zusammen.
 
 ### Added
 
-- **Neue Sparte *Einspeisung* (Issue 200).** Verfolgt die Einspeisevergütung deiner Solaranlage: eingespeiste Energie (aus einem zählenden Sensor, geschützt gegen Zähler-Resets, nicht erreichbare Sensoren und unmögliche Sprünge), Satz je kWh (fest oder aus einem Sensor; ein ungültiger Sensorwert fällt auf den zuletzt gültigen und dann den festen Satz zurück, nie auf 0), optional zwei Stufen nach Anlagengröße (kWp), Messstellenbetrieb, Prognose für das Abrechnungsjahr (nach dem Vorjahr, sonst linear) und der Saldo. **Plus heißt: Du bekommst Geld, minus: Du musst zahlen.** Das Abrechnungsjahr ist das Kalenderjahr (oder das Vertragsjahr); der Vertrag läuft über die ganze Laufzeit weiter, jedes fertige Jahr wird **automatisch abgeschlossen** in die Historie gelegt, auf Wunsch mit Übernahme des Saldos. Die Einnahmen zählen nicht in die Kosten deiner anderen Verträge. **Jahresablesung:** Der Netzbetreiber rechnet meist bis zum Zählerstand eines Tages im Dezember ab; trage diesen Tag und Zählerstand ein (in Tariffy Glow oder im Optionsformular des Vertrags), dann endet das Jahr dort, die Resttage bis 31.12. zählen im nächsten Jahr, auch wenn Du sie erst nach dem Jahreswechsel einträgst. Ab 1. Dezember erscheint ein Hinweis, solange nichts eingetragen ist. Sieben Sensoren, Anlegen und Bearbeiten in Tariffy Glow (Karte 0.35.0), Wiki-Seite *Vertrag: Einspeisung*. Kennungen von Verträgen sind keine Sensoren oder Attribute. **Vorjahre auf Knopfdruck:** Eine Schaltfläche in der Historie berechnet frühere Abrechnungsjahre aus den Langzeitstatistiken des Einspeisezählers (erst Vorschau, Kennzeichnung *berechnet*, vorhandene Jahre werden nie überschrieben); mit dem Stift je Jahr trägst Du Ablesetag und Zählerstand für frühere Jahre nach (Stand aus der Sensor-Historie vorgeschlagen).
-
-### Fixed
-
-- **Tariffy Glow: Das grüne Blatt eines Ökostrom-Vertrags steht wieder in der Vertragsübersicht.** Das Panel bekam die Einstellung (`oekostrom`) nicht, deshalb erschien das Blatt nur im Dialog zum Anlegen und Bearbeiten. Jetzt steht es neben dem Namen des Vertrags in der Liste, in den Details und auf den Kacheln. Nur Anzeige; keine Zahl ändert sich.
-
-## [1.35.1-rc.1] - 2026-12-18
-
-Release Candidate der nächsten Version. Bitte melde Probleme über das Fehlerformular und nenne genau diese Version. **Bestehende Verträge laufen unverändert weiter**: Es ändert sich nur die Darstellung von Tariffy Glow (Karte 0.34.0); an deinen Verträgen, Zahlen und Sensoren wird nichts angefasst.
+- **Neue Sparte *Einspeisung* (Issues 200, 183).** Verfolgt die Einspeisevergütung deiner Solaranlage: eingespeiste Energie (aus einem zählenden Sensor, geschützt gegen Zähler-Resets, nicht erreichbare Sensoren und unmögliche Sprünge), Satz je kWh (fest oder aus einem Sensor; ein ungültiger Sensorwert fällt auf den zuletzt gültigen und dann den festen Satz zurück, nie auf 0), optional zwei Stufen nach Anlagengröße (kWp), Messstellenbetrieb, Prognose für das Abrechnungsjahr (nach dem Vorjahr, sonst linear) und der Saldo. **Plus heißt: Du bekommst Geld, minus: Du musst zahlen.** Jedes fertige Abrechnungsjahr wird **automatisch abgeschlossen** in die Historie gelegt, auf Wunsch mit Übernahme des Saldos. Die Einnahmen zählen nicht in die Kosten deiner anderen Verträge. Vertragsende und Mindestlaufzeit sind optional (ohne Ende keine Restlaufzeit und keine Erinnerung); Änderungen des monatlichen Abschlags trägst du **ab einem Datum** ein; die Kachel „Gesamt seit Beginn“ und der Sensor **Einspeisung gesamt** zählen alle Jahre zusammen. Eigene Sensoren (darunter *Einspeisung gesamt*), Anlegen und Bearbeiten in Tariffy Glow, Wiki-Seite *Vertrag: Einspeisung*. Kennungen von Verträgen sind keine Sensoren oder Attribute.
+- **Einspeisung: Jahresablesung und Jahresabrechnung.** Der Netzbetreiber rechnet meist bis zum Zählerstand eines Tages im Dezember ab: Trage diesen Tag und Zählerstand ein, dann endet das Jahr dort; die Resttage zählen im nächsten Jahr, auch wenn du sie erst nach dem Jahreswechsel einträgst. Ab 1. Dezember erscheint ein Hinweis, solange nichts eingetragen ist (der Knopf heißt dann „+ Jahresablesung eintragen“ und öffnet eine neue Ablesung mit heutigem Datum). **Maßgeblich ist immer der Zählerstand des Netzbetreibers**: Der Sensor ist nur eine Gegenprobe, Abweichungen bis max(50 kWh, 3 %) werden einfach so gespeichert, bei einer größeren fragt Tariffy mit den Zahlen nach und du speicherst mit „Trotzdem speichern“. Die Sensor-Abweichung steht unter jedem früheren Abrechnungsjahr, live im Dialog und in der Kachel „Jahresablesung“ (nur Anzeige). Eine nachträglich eingetragene Ablesung für ein schon gebuchtes Jahr rechnet dieses Jahr neu. Der Stift je Jahr öffnet den Dialog „Jahresabrechnung“: Ablesetag, Zählerstand, eingespeiste kWh, Vergütung, Messstellenbetrieb und gezahlte Abschläge genau wie auf der Abrechnung; leere Felder bleiben berechnet, eingetragene Werte sind als „laut Abrechnung“ markiert, werden nie überschrieben und lassen sich zurücksetzen.
+- **Einspeisung: Vorjahre auf Knopfdruck.** Eine Schaltfläche in der Historie berechnet frühere Abrechnungsjahre aus den Langzeitstatistiken des Einspeisezählers (erst Vorschau, Kennzeichnung *berechnet*, vorhandene Jahre werden nie überschrieben). Das erste Vorjahr rechnet ab dem Startwert, wenn er gesetzt ist; Jahre, die die Statistik nicht ganz deckt, sind mit „(ab dd.mm.)“ markiert; gezahlte Abschläge kommen aus dem Abschlagsverlauf.
+- **Kredit: Sondertilgungen (Issue 214).** Eine Kachel in den Vertragsdetails listet sie; Anlegen, Bearbeiten und Löschen (nur Administratoren) mit Live-Vorschau von Restschuld und neuem Tilgungsende. Die Rate bleibt gleich, der Kredit ist früher getilgt. **Eine Sondertilgung wirkt ab der ersten Rate nach dem Monatsende ihres Datums**, wie bei Banken (die Rate desselben Monats rechnet ihre Zinsen noch auf dem alten Saldo); die **Restschuld heute** und „Getilgt bisher“ zählen sie ab dem Zahlungstag. Dazu optional: eine **geplante Sondertilgung pro Jahr** (nur für die Prognose) und das **Ende der Zinsbindung** mit der Restschuld an diesem Tag. Vier neue Kredit-Sensoren: **Getilgt bisher**, **Tilgungsfortschritt**, **Tilgungsende** und **Restschuld am Ende der Zinsbindung** (nur mit Datum). *Gezahlt bisher* zählt nur die Raten. Ohne eingetragene Sondertilgungen bleiben alle Werte exakt wie bisher.
+- **Strom und Strom HT/NT: Gutschrift je kWh aus einem Sensor (Issue 215)**, zum Beispiel der Octopus-SmartConnect-Bonus für gesteuert geladene Energie. Trage im Schritt „Preise“ einen aufsummierenden kWh-Sensor und einen Satz (€/kWh) ein; die Gutschrift ist Menge mal Satz und senkt die Kosten bisher, das Saldo und die Prognose. Ein Satz kann **ab einem Datum** gelten („+ Satz ab Datum eintragen“ in den Vertragsdetails, nur Administratoren). Die gutgeschriebene Menge zählt nie mehr als dein Verbrauch. Neue Sensoren **Gutschrift bisher** und **Gutschrift Menge**, nur für Verträge mit Gutschrift-Sensor. Ohne Gutschrift-Sensor bleibt jeder Wert exakt wie bisher.
+- **Tariffy Glow: Design *Home Assistant* (Issue 219).** Einstellungen → Design, vierter Knopf (Kartenkonfiguration `theme: ha`): Wie Auto folgt es Hell/Dunkel von Home Assistant und übernimmt zusätzlich Hintergrund, Kacheln, Linien, Textfarben, Eckenradius und bei Glas-Themes den Weichzeichner (`--ha-card-backdrop-filter`) aus deinem Theme. Die Farben für Guthaben, Nachzahlung und Warnungen bleiben fest. Alle Farben lassen sich außerdem mit CSS-Variablen setzen (`tariffy-bg`, `tariffy-tile`, `tariffy-tile-start`, `tariffy-tile-end`, `tariffy-line`, `tariffy-text`, `tariffy-muted`, `tariffy-dim`, `tariffy-field`, `tariffy-radius`, `tariffy-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet`), in einem Theme oder mit card-mod. Ohne Eintrag sieht die Karte genau aus wie bisher.
+- **Tariffy Glow: Eingabe und Hinweise.** Zahlenfelder, die negative Beträge erlauben, haben einen **±-Knopf** (die iPhone-Tastatur hat kein Minus); Beträge wie `- 175,95` oder `−175,95` werden akzeptiert. Der Bearbeiten-Dialog verweist im Schritt „Preisanpassung“ für Grundpreis und Kosten bisher auf den Preisverlauf. Rechnet ein Vertrag seinen Verbrauch ab einem Zählerstand bei Vertragsbeginn, sagen die Kachel „Preisverlauf“ und der Dialog „Preis ab Datum“, dass der Preisverlauf dann nicht für „Kosten bisher“, Saldo und Prognose gilt (nur Anzeige).
 
 ### Changed
 
 - **Tariffy Glow: Die Auswahl der Informationsdichte heißt *Kompakt | Erweitert*** statt *Aktuell | Erweitert*.
-- **Tariffy Glow auf dem Handy: Die Filter der Übersicht sind zwei Auswahllisten**, *Vertragsart* und *Label*, statt vieler Knöpfe. Auf breiten Bildschirmen bleiben die Knöpfe. Neu ist der Filter **Ohne Label**: er zeigt die Verträge ohne Label (nur, wenn es überhaupt Labels gibt).
+- **Tariffy Glow auf dem Handy: Die Filter der Übersicht sind zwei Auswahllisten**, *Vertragsart* und *Label*, statt vieler Knöpfe; auf breiten Bildschirmen bleiben die Knöpfe. Neu ist der Filter **Ohne Label**.
 
 ### Fixed
 
-- **Tariffy Glow auf dem Handy: Die Sortierleiste in Übersicht und Verträgen bricht um**, statt die Seite breiter als den Bildschirm zu machen. Dadurch öffnete sich das Vertrags-Popup zu groß und man musste es herauszoomen; es passt sich jetzt der Bildschirmbreite und -höhe an.
+- **Tariffy Glow auf dem Handy: Die Sortierleiste in Übersicht und Verträgen bricht um**, statt die Seite breiter als den Bildschirm zu machen; das Vertrags-Popup passt sich der Bildschirmbreite und -höhe an.
+- **Tariffy Glow: Das grüne Blatt eines Ökostrom-Vertrags steht wieder in der Vertragsübersicht** (das Panel bekam die Einstellung nicht). Nur Anzeige.
+- **Tariffy Glow: Der Preisverlauf-Dialog und die Kachel beschrifteten Gaspreise mit €/m³**, wenn der Zähler in m³ zählt. Gas und Strom werden je kWh bepreist (nur Wasser nutzt die Einheit seines Zählers); gerechnet wurde schon immer je kWh.
+- **Layout der Einspeisung-Details:** einzeilige Zeilen, drei ausgerichtete Spalten, Salden grün/rot; auf mittleren Bildschirmbreiten bricht die dritte Spalte nicht mehr unter die erste.
 
 ## [1.35.0] - 2026-12-18
 
