@@ -78,6 +78,13 @@ Nur wenn die Option genutzt wird, erscheinen außerdem:
 | Arbeitspreis (Nacht) | `arbeitspreis_nacht` | Währung/kWh | Nachtpreis (Economy 7, TOU). Erscheint, wenn Nachtpreis, Jahresverbrauch Tag und Nacht sowie Arbeitspreis eingetragen sind | `verbrauch_tag`, `verbrauch_nacht`, `tou_jahreskosten` |
 | Arbeitspreis (Effektiv) | `effektiver_arbeitspreis` | Währung/kWh | durchschnittlicher Preis bei Staffelpreisen | `tier_limits`, `tier_prices`, `tiered_jahreskosten`, `aktiv` |
 
+Nur mit einem **Sensor der gutgeschriebenen Menge** (Strom und Strom HT/NT, siehe [Vertrag-Strom](Vertrag-Strom)):
+
+| Name | Schlüssel | Einheit | Bedeutung | Attribute |
+|---|---|---|---|---|
+| Gutschrift (Bisher) | `gutschrift_bisher` | Währung | Menge × Satz seit Vertragsbeginn; senkt Kosten bisher und Saldo | `satz`, `prognose_vertragsende`, `menge_gekappt` |
+| Gutschrift Menge | `gutschrift_menge` | kWh | gutgeschriebene Menge, nie höher als der Verbrauch | `prognose_vertragsende` |
+
 Mehr zum Vertrag in [Vertrag-Strom](Vertrag-Strom).
 
 ## Strom (Zweizählertarif)
@@ -150,7 +157,7 @@ Mehr in [Vertrag-Leasing](Vertrag-Leasing).
 
 ## Kredit
 
-Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch) vier Sensoren:
+Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch) acht Sensoren:
 
 | Name | Schlüssel | Einheit | Bedeutung | Attribute |
 |---|---|---|---|---|
@@ -158,8 +165,29 @@ Zusätzlich zu den Sensoren für alle Verträge (bei einem Kredit ohne Verbrauch
 | Gezahlt bisher | `kredit_gezahlt` | Währung | bisher gezahlte Raten | `zinsen`, `tilgung`, `zahlungen` |
 | Restsumme | `kredit_restsumme` | Währung | noch zu zahlende Summe | `zahlungen_offen` |
 | Zinsen bisher | `kredit_zinsen_bisher` | Währung | bisher gezahlte Zinsen | `zinsen_gesamt` |
+| Getilgt bisher | `kredit_getilgt` | Währung | bisher getilgte Summe (Raten und Sondertilgungen) | `sondertilgungen` |
+| Tilgungsfortschritt | `kredit_fortschritt` | % | getilgter Anteil der Kreditsumme | |
+| Tilgungsende | `kredit_tilgungsende` | Datum (TT.MM.JJJJ) | letzter Zahlungstermin des Plans, mit den eingetragenen Sondertilgungen | `ohne_sondertilgung`, `monate_frueher`, `prognose_mit_geplanter_sondertilgung` |
+| Restschuld am Ende der Zinsbindung | `kredit_restschuld_zinsbindung` | Währung | Restschuld an dem eingetragenen Ende der Zinsbindung (nur mit Datum) | `zinsbindung_ende` |
 
 Mehr in [Vertrag-Kredit](Vertrag-Kredit).
+
+## Einspeisung
+
+Nur die Sparte **Einspeisung** hat diese Sensoren, dazu aus den Sensoren für alle Verträge nur Restlaufzeit, Vertragsbeginn, Vertragsende, Anbieter, Tarif und Kündigungs-Erinnerung. Plus heißt: Du bekommst Geld, minus: Du musst zahlen. Kennungen (Zählernummer, Marktlokation) sind keine Sensoren.
+
+| Name | Schlüssel | Einheit | Bedeutung |
+|---|---|---|---|
+| Eingespeist bisher | `einspeisung_bisher` | kWh | im laufenden Abrechnungsjahr eingespeist |
+| Einspeisung Abrechnungsjahr (Prognose) | `einspeisung_hochgerechnet` | kWh | Schätzung für das ganze Jahr (nach Vorjahr, sonst linear) |
+| Vergütungssatz | `verguetung_satz` | Währung/kWh | der Satz, mit dem gerechnet wird (Sensor, zuletzt gültiger oder fester Satz) |
+| Vergütung bisher | `verguetung_bisher` | Währung | eingespeiste kWh mal Satz |
+| Saldo Einspeisung | `einspeisung_saldo` | Währung | Vergütung minus Messstellenbetrieb, plus Übertrag, minus Ausgezahltes |
+| Saldo Einspeisung zum Jahresende (Prognose) | `einspeisung_saldo_prognose` | Währung | Saldo am Ende des Abrechnungsjahres |
+| Einspeisung gesamt | `einspeisung_gesamt` | kWh | alles Eingespeiste seit Vertragsbeginn (Attribute: Vergütung gesamt, Saldo gesamt, Abrechnungsjahre) |
+| Empfohlener Abschlag Einspeisung | `einspeisung_abschlag_empfohlen` | Währung/Monat | nur mit Abschlag |
+
+Mehr in [Vertrag-Einspeisung](Vertrag-Einspeisung).
 
 ## Pauschalverträge
 

@@ -10,6 +10,7 @@ Die Sparte **Kredit / Finanzierung** ist für Annuitätendarlehen (Baufinanzieru
 - [Felder im Überblick](#felder-im-überblick)
 - [So rechnet Tariffy](#so-rechnet-tariffy)
 - [Was Tariffy anzeigt](#was-tariffy-anzeigt)
+- [Sondertilgungen und Zinsbindung](#sondertilgungen-und-zinsbindung)
 - [Anschlussfinanzierung: Kredit verlängern](#anschlussfinanzierung-kredit-verlängern)
 - [Rechenbeispiel](#rechenbeispiel)
 - [Typische Fehler](#typische-fehler)
@@ -42,6 +43,9 @@ Schritt 1 ist auf [Vertrag: Internet und Mobilfunk](Vertrag-Internet-und-Mobilfu
 | Rate je Zahlung (€) | nein | Die Rate aus deinem Vertrag. **Leer = Tariffy rechnet die Annuität aus** | leer |
 | Schlussrate / Restwert (€) | nein | Ein Betrag, der am Ende noch offen ist und mit der letzten Rate gezahlt wird (Autofinanzierung) | leer |
 | Datum der ersten Rate | nein | Leer = ein Zahlungsintervall nach dem Beginn (bei monatlicher Zahlung: Ende des ersten Monats) | leer |
+| Ende der Zinsbindung | nein | Wann die Zinsbindung endet. Die Restschuld an diesem Tag wird ein Sensor (nützlich für die Anschlussfinanzierung) | leer |
+| Geplante Sondertilgung pro Jahr (€) | nein | Ein Betrag, den du jedes Jahr zusätzlich tilgen willst, nur für die Prognose. Braucht das Datum darunter | leer |
+| Datum der geplanten Sondertilgung | nein | Monat und Tag, ab diesem Datum jedes Jahr wiederholt | leer |
 
 ## So rechnet Tariffy
 
@@ -52,7 +56,8 @@ Schritt 1 ist auf [Vertrag: Internet und Mobilfunk](Vertrag-Internet-und-Mobilfu
 - **Eingetragene Rate:** Sie hat Vorrang vor der berechneten. Weicht sie um **mehr als 1 %** von der Rate ab, die der Zins ergibt, meldet Tariffy das und zeigt die berechnete Rate.
 - **Schlussrate / Restwert:** Wird mit der **letzten Rate** gezahlt. Ist eine eingetragene Rate zu niedrig, bleibt am Ende ein Rest, der ebenfalls mit der letzten Rate gezahlt wird.
 - **Eine Rate zählt ab ihrem Datum**, die Rate des Tages zählt mit.
-- **Nicht enthalten:** Sondertilgungen und ein Zins, der sich innerhalb der Laufzeit ändert.
+- **Sondertilgungen** senken die Restschuld ab der ersten Rate nach dem Monatsende; die Rate bleibt gleich, der Kredit ist früher getilgt (siehe [Sondertilgungen und Zinsbindung](#sondertilgungen-und-zinsbindung)).
+- **Nicht enthalten:** ein Zins, der sich innerhalb der Laufzeit ändert.
 
 Fehlen Summe, Laufzeit, Beginn oder ein Zinssatz, lässt sich der Kredit noch nicht berechnen.
 
@@ -60,7 +65,24 @@ Fehlen Summe, Laufzeit, Beginn oder ein Zinssatz, lässt sich der Kredit noch ni
 
 - **Im Panel**, Block **Kredit**: **Restschuld**, **Gezahlt bisher** (Zinsen und Tilgung), **Restsumme** (noch zu zahlen bis zum Ende), die **Nächste Rate** mit der Aufteilung „Zinsen … · Tilgung …“, der Fortschritt **Getilgt** und die **Raten gezahlt**. In den Details kommen dazu: Kreditsumme, Sollzins, Effektiver Jahreszins, Laufzeit, Rate, Rate laut Zins, Schlussrate am Ende, Zinsen bisher, Getilgt bisher, Zinsen über die Laufzeit, Summe aller Zahlungen und Erste Rate.
 - **Hinweise:** „Der Kredit lässt sich noch nicht berechnen: Summe, Laufzeit, Beginn und ein Zinssatz werden gebraucht.“ und, wenn deine Rate abweicht: „Deine Rate weicht um … % von der ab, die der Zins ergibt (…).“
-- **Sensoren:** Jeder Kredit hat vier: **Restschuld**, **Gezahlt bisher**, **Restsumme** und **Zinsen bisher**. Die Attribute und Entity-IDs stehen in der [Sensoren-Referenz](Sensoren-Referenz).
+- **Sensoren:** Jeder Kredit hat acht: **Restschuld**, **Gezahlt bisher**, **Restsumme**, **Zinsen bisher**, **Getilgt bisher**, **Tilgungsfortschritt** und **Tilgungsende**; dazu **Restschuld am Ende der Zinsbindung**, sobald das Ende der Zinsbindung eingetragen ist. Die Attribute und Entity-IDs stehen in der [Sensoren-Referenz](Sensoren-Referenz).
+
+## Sondertilgungen und Zinsbindung
+
+Eine **Sondertilgung** ist eine zusätzliche Zahlung auf die Restschuld, wie sie bei Baufinanzierungen üblich ist. Im Tab **Verträge** hat der Kredit in den Details die Kachel **Sondertilgungen** (eintragen und ändern können nur Administratoren):
+
+- **+ Sondertilgung eintragen:** Datum und Betrag. Der Dialog zeigt eine **Vorschau**: die Restschuld danach und das neue Tilgungsende. Mit dem Stift änderst oder löschst du einen Eintrag.
+- **Wirkung:** Die Sondertilgung senkt die Restschuld ab der **ersten Rate nach dem Monatsende** ihres Datums („wirkt ab Rate …“). Die Rate im selben Monat rechnet ihre Zinsen noch auf dem alten Saldo, so wie die meisten Banken es tun (Stichtag Monatsende). Die **Rate bleibt gleich**, Zinsen und Tilgung der folgenden Raten werden neu gerechnet, der Kredit ist früher getilgt. Die **Restschuld heute** und „Getilgt bisher“ zählen die Sondertilgung schon ab ihrem Datum. Das ist eine Vereinfachung: Manche Banken rechnen taggenau oder zum Jahresende.
+- **Zukünftige Sondertilgungen** (zum Beispiel eine zugesagte) zählen ab ihrem Datum für die Restschuld; der Plan kennt sie schon vorher.
+- **Eine Sondertilgung über der Restschuld** tilgt höchstens die Restschuld.
+- **Anzeige:** Die Kachel **Restschuld** zeigt das **Tilgungsende** und wie viel früher es ohne Sondertilgung gewesen wäre, die Kachel **Zins** die **Zinsen gesamt** und was die Sondertilgungen sparen. **Gezahlt** enthält nur die Raten; die Sondertilgungen stehen daneben in einer eigenen Zeile und zählen zu **Tilgung bisher**.
+- **Ohne eingetragene Sondertilgungen** rechnet Tariffy genau wie vorher.
+
+**Geplante Sondertilgung (nur Prognose):** Trägst du bei **Vertrag bearbeiten** einen jährlichen Betrag und ein Datum ein, rechnet Tariffy für die Zukunft damit, ohne die heutigen Werte zu verändern. Das Datum gilt ab seinem Jahr jedes Jahr am selben Tag. In einem Jahr, in dem schon eine Sondertilgung eingetragen ist, gilt die Planung als erledigt. Das Ergebnis erscheint als **Mit geplanter Sondertilgung** (Tilgungsende) und fließt in die Restschuld am Ende der Zinsbindung ein.
+
+**Ende der Zinsbindung:** Mit dem Datum zeigt die Kachel Restschuld **Zinsbindung bis** und **Restschuld dann**; derselbe Wert ist der Sensor **Restschuld am Ende der Zinsbindung**. Das ist die Restschuld, mit der du in die Anschlussfinanzierung gehst. Bis dahin rechnet Tariffy mit dem heutigen Zins, einen Anschlusszins rechnet es nicht.
+
+Beim **Verlängern** (Anschlussfinanzierung) beginnt der neue Kredit ohne die alten Sondertilgungen, ohne geplante Sondertilgung und ohne Ende der Zinsbindung.
 
 ## Anschlussfinanzierung: Kredit verlängern
 

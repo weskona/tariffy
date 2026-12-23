@@ -24,16 +24,17 @@ from .const import (
     CONF_ABSCHLAG,
     CONF_ANBIETER,
     CONF_ARBEITSPREIS,
-    CONF_BEGINN,
     CONF_ARBEITSPREIS_ABWASSER,
+    CONF_ARBEITSPREIS_NT,
     CONF_ARBEITSPREIS_SENSOR,
-    CONF_EINSPEISEVERGUETUNG,
+    CONF_BEGINN,
     CONF_BONUS,
     CONF_BRENNWERT,
+    CONF_EINSPEISEVERGUETUNG,
     CONF_ENDE,
     CONF_GRUNDPREIS,
-    CONF_JAHRESVERBRAUCH,
     CONF_ICON,
+    CONF_JAHRESVERBRAUCH,
     CONF_KM_PRO_JAHR,
     CONF_KM_START,
     CONF_OEKOSTROM,
@@ -48,14 +49,14 @@ from .const import (
     ENERGIE_SPARTEN,
     GAS_SPARTE,
     NEXT_PREFIX,
-    VERBRAUCH_KWH_EINHEIT,
-    WASSER_SPARTE,
     SPARTE_ELECTRICITY_HT_NT,
+    SPARTE_FEED_IN,
     SPARTE_INSURANCE,
     SPARTE_LEASING,
     SPARTE_LOAN,
+    VERBRAUCH_KWH_EINHEIT,
     VERSICHERUNGSARTEN,
-    CONF_ARBEITSPREIS_NT,
+    WASSER_SPARTE,
 )
 from .coordinator import TariffyCoordinator
 
@@ -148,7 +149,10 @@ class VertragSensorDescription(SensorEntityDescription):
     versicherung_only: bool = False
     aussen_only: bool = False
     loan_only: bool = False
+    zinsbindung_only: bool = False  # Kredit mit eingetragenem Ende der Zinsbindung (Issue 214)
+    gutschrift_only: bool = False  # Strom mit Gutschrift je kWh aus einem Sensor (Issue 215)
     leasing_only: bool = False
+    feed_in_only: bool = False  # Einspeisung (Issue 200)
     leasing_too: bool = False  # Fahrzeugsensor der Versicherung, den auch ein Leasingvertrag bekommt
     currency_icon: bool = False
     # Strom ohne Abschlag (monatliche Abrechnung nach Verbrauch): die Abschlag-Sensoren
@@ -176,6 +180,9 @@ def _abschlag_anpassung_icon(d: dict[str, Any]) -> str:
         return "mdi:cash-sync"
     return "mdi:thumb-down" if empfehlung > aktuell else "mdi:thumb-up"
 
+
+# Sensoren, die auch eine Einspeisung bekommt (alle anderen Sensoren der anderen Sparten gibt es dort nicht)
+FEED_IN_ALLGEMEIN = frozenset({"restlaufzeit", CONF_BEGINN, CONF_ENDE, CONF_ANBIETER, CONF_TARIF, "kuendigung_erinnerung"})
 
 SENSOREN: tuple[VertragSensorDescription, ...] = (
     VertragSensorDescription(
@@ -403,6 +410,62 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
         loan_only=True,
         value_fn=lambda d: d.get("kredit_zinsen_bisher"),
         attr_fn=lambda d: {"zinsen_gesamt": d.get("kredit_zinsen_gesamt")},
+    ),
+    VertragSensorDescription(
+        key="kredit_getilgt",
+        translation_key="kredit_getilgt",
+        icon="mdi:cash-minus",
+        loan_only=True,
+        value_fn=lambda d: d.get("kredit_tilgung_bisher"),
+        attr_fn=lambda d: {"sondertilgungen": d.get("kredit_sondertilgung_summe")},
+    ),
+    VertragSensorDescription(
+        key="kredit_fortschritt",
+        translation_key="kredit_fortschritt",
+        icon="mdi:progress-check",
+        loan_only=True,
+        value_fn=lambda d: d.get("kredit_tilgung_prozent"),
+    ),
+    VertragSensorDescription(
+        key="kredit_tilgungsende",
+        translation_key="kredit_tilgungsende",
+        icon="mdi:calendar-check",
+        loan_only=True,
+        value_fn=lambda d: _fmt_date(d.get("kredit_tilgungsende")),
+        attr_fn=lambda d: {
+            "ohne_sondertilgung": _fmt_date(d.get("kredit_tilgungsende_ohne_sonder")),
+            "monate_frueher": d.get("kredit_tilgungsende_frueher_monate"),
+            "prognose_mit_geplanter_sondertilgung": _fmt_date(d.get("kredit_tilgungsende_prognose")),
+        },
+    ),
+    VertragSensorDescription(
+        key="kredit_restschuld_zinsbindung",
+        translation_key="kredit_restschuld_zinsbindung",
+        icon="mdi:calendar-clock",
+        loan_only=True,
+        zinsbindung_only=True,
+        value_fn=lambda d: d.get("kredit_restschuld_zinsbindung"),
+        attr_fn=lambda d: {"zinsbindung_ende": _fmt_date(d.get("kredit_zinsbindung_ende"))},
+    ),
+    VertragSensorDescription(
+        key="gutschrift_bisher",
+        translation_key="gutschrift_bisher",
+        icon="mdi:cash-plus",
+        gutschrift_only=True,
+        value_fn=lambda d: d.get("gutschrift_bisher"),
+        attr_fn=lambda d: {
+            "satz": d.get("gutschrift_satz"),
+            "prognose_vertragsende": d.get("gutschrift_prognose"),
+            "menge_gekappt": d.get("gutschrift_gekappt"),
+        },
+    ),
+    VertragSensorDescription(
+        key="gutschrift_menge",
+        translation_key="gutschrift_menge",
+        icon="mdi:ev-station",
+        gutschrift_only=True,
+        value_fn=lambda d: d.get("gutschrift_menge"),
+        attr_fn=lambda d: {"prognose_vertragsende": d.get("gutschrift_menge_prognose")},
     ),
     VertragSensorDescription(
         key="leasing_km_gefahren",
@@ -712,6 +775,108 @@ SENSOREN: tuple[VertragSensorDescription, ...] = (
             "abschlag_naechste_laufzeit": d.get("abschlag_naechste_laufzeit"),
         },
     ),
+    # ---- Einspeisung (Sparte feed_in, Issue 200): + heisst, man bekommt Geld, - man muss zahlen ----
+    VertragSensorDescription(
+        key="einspeisung_bisher",
+        translation_key="einspeisung_bisher",
+        icon="mdi:transmission-tower-export",
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        value_fn=lambda d: d.get("einspeisung_bisher"),
+        attr_fn=lambda d: {
+            "abrechnungsjahr_von": d.get("abrechnungsjahr_von"),
+            "abrechnungsjahr_bis": d.get("abrechnungsjahr_bis"),
+            "hinweis": d.get("verguetung_hinweis") if d.get("verguetung_hinweis") == "implausible_meter" else None,
+        },
+    ),
+    VertragSensorDescription(
+        key="einspeisung_gesamt",
+        translation_key="einspeisung_gesamt",
+        icon="mdi:transmission-tower-export",
+        state_class=SensorStateClass.MEASUREMENT,  # kein "total": eine Korrektur laut Abrechnung darf den Wert aendern
+        feed_in_only=True,
+        value_fn=lambda d: d.get("einspeisung_gesamt_kwh"),
+        attr_fn=lambda d: {
+            "verguetung_gesamt": d.get("verguetung_gesamt"),
+            "saldo_gesamt": d.get("saldo_gesamt"),
+            "abrechnungsjahre": d.get("jahre_gesamt"),
+        },
+    ),
+    VertragSensorDescription(
+        key="einspeisung_hochgerechnet",
+        translation_key="einspeisung_hochgerechnet",
+        icon="mdi:chart-line",
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        value_fn=lambda d: d.get("einspeisung_hochgerechnet"),
+        attr_fn=lambda d: {"methode": d.get("einspeisung_methode")},
+    ),
+    VertragSensorDescription(
+        key="verguetung_satz",
+        translation_key="verguetung_satz",
+        icon="mdi:cash-plus",
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        value_fn=lambda d: d.get("verguetung_satz"),
+        attr_fn=lambda d: {
+            "quelle": d.get("verguetung_quelle"),
+            "hinweis": d.get("verguetung_hinweis"),
+            "zwei_stufen": d.get("verguetung_stufen"),
+        },
+    ),
+    VertragSensorDescription(
+        key="verguetung_bisher",
+        translation_key="verguetung_bisher",
+        currency_icon=True,
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        value_fn=lambda d: d.get("verguetung_bisher"),
+        attr_fn=lambda d: {
+            "messstellenbetrieb": d.get("messstelle_bisher"),
+            "ausgezahlt": d.get("ausgezahlt_bisher"),
+        },
+    ),
+    VertragSensorDescription(
+        key="einspeisung_saldo",
+        translation_key="einspeisung_saldo",
+        icon="mdi:calculator-variant",
+        icon_fn=_guthaben_icon_fn("einspeisung_saldo"),
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        value_fn=lambda d: d.get("einspeisung_saldo"),
+        attr_fn=lambda d: {
+            "tendenz": None if d.get("einspeisung_saldo") is None else (
+                "bekommst du" if d.get("einspeisung_saldo", 0) >= 0 else "musst du zahlen"
+            ),
+            "verguetung_bisher": d.get("verguetung_bisher"),
+            "messstellenbetrieb": d.get("messstelle_bisher"),
+            "ausgezahlt": d.get("ausgezahlt_bisher"),
+        },
+    ),
+    VertragSensorDescription(
+        key="einspeisung_saldo_prognose",
+        translation_key="einspeisung_saldo_prognose",
+        icon="mdi:calculator-variant",
+        icon_fn=_guthaben_icon_fn("einspeisung_saldo_prognose"),
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        value_fn=lambda d: d.get("einspeisung_saldo_prognose"),
+        attr_fn=lambda d: {
+            "verguetung_prognose": d.get("verguetung_prognose"),
+            "messstellenbetrieb_prognose": d.get("messstelle_prognose"),
+            "methode": d.get("einspeisung_methode"),
+        },
+    ),
+    VertragSensorDescription(
+        key="einspeisung_abschlag_empfohlen",
+        translation_key="einspeisung_abschlag_empfohlen",
+        icon="mdi:cash-check",
+        state_class=SensorStateClass.MEASUREMENT,
+        feed_in_only=True,
+        mit_abschlag_only=True,
+        value_fn=lambda d: d.get("einspeisung_abschlag_empfohlen"),
+        attr_fn=lambda d: {"aktueller_abschlag": d.get(CONF_ABSCHLAG)},
+    ),
 )
 
 
@@ -740,9 +905,15 @@ async def async_setup_entry(
     hat_aussen = bool(coordinator.data.get("aussenzaehler"))
     ist_kredit = sparte == SPARTE_LOAN
     ist_leasing = sparte == SPARTE_LEASING
+    ist_feed_in = sparte == SPARTE_FEED_IN
     ohne_abschlag = bool(coordinator.data.get(CONF_OHNE_ABSCHLAG))
 
     def _passend(desc: VertragSensorDescription) -> bool:
+        if desc.feed_in_only and not ist_feed_in:
+            return False
+        if ist_feed_in and not desc.feed_in_only and desc.key not in FEED_IN_ALLGEMEIN:
+            # eine Einspeisung hat ihre eigenen Sensoren und die allgemeinen (Laufzeit, Anbieter, Erinnerung)
+            return False
         if desc.energie_only and not ist_energie:
             return False
         if desc.gas_only and not ist_gas:
@@ -762,6 +933,10 @@ async def async_setup_entry(
         if desc.aussen_only and not hat_aussen:
             return False
         if desc.loan_only and not ist_kredit:
+            return False
+        if desc.zinsbindung_only and not coordinator.data.get("kredit_zinsbindung_ende"):
+            return False
+        if desc.gutschrift_only and not coordinator.data.get("gutschrift_aktiv"):
             return False
         if desc.leasing_only and not ist_leasing:
             return False
@@ -812,7 +987,7 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
         elif key == "jahreskosten":
             self._attr_native_unit_of_measurement = currency
-        elif key in ("prognose_real", "bonus", "kosten_bisher", "kosten_monat", "prognose_monat", "guthaben_bisher", "kosten_ht_bisher", "kosten_nt_bisher", "garten_kosten", "abwasser_kosten", "kredit_restschuld", "kredit_gezahlt", "kredit_restsumme", "kredit_zinsen_bisher", "leasing_km_kosten"):
+        elif key in ("prognose_real", "bonus", "kosten_bisher", "kosten_monat", "prognose_monat", "guthaben_bisher", "kosten_ht_bisher", "kosten_nt_bisher", "garten_kosten", "abwasser_kosten", "kredit_restschuld", "kredit_gezahlt", "kredit_restsumme", "kredit_zinsen_bisher", "kredit_getilgt", "kredit_restschuld_zinsbindung", "leasing_km_kosten"):
             self._attr_native_unit_of_measurement = currency
         elif key in ("verbrauch_bisher", "verbrauch_hochgerechnet", "verbrauch_letzte_laufzeit", "garten_verbrauch", "abwasserpflichtiger_verbrauch"):
             if sparte in (GAS_SPARTE, WASSER_SPARTE):
@@ -831,8 +1006,18 @@ class VertragSensor(CoordinatorEntity[TariffyCoordinator], SensorEntity):
                 self._attr_native_unit_of_measurement = sensor_unit or fallback
             else:
                 self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
-        elif key in ("empfohlener_abschlag", "abschlag_anpassung_empfohlen"):
+        elif key in ("empfohlener_abschlag", "abschlag_anpassung_empfohlen", "einspeisung_abschlag_empfohlen"):
             self._attr_native_unit_of_measurement = f"{currency}/Monat"
+        elif key == "kredit_fortschritt":
+            self._attr_native_unit_of_measurement = "%"
+        elif key == "gutschrift_bisher":
+            self._attr_native_unit_of_measurement = currency
+        elif key in ("einspeisung_bisher", "einspeisung_hochgerechnet", "einspeisung_gesamt", "gutschrift_menge"):
+            self._attr_native_unit_of_measurement = VERBRAUCH_KWH_EINHEIT
+        elif key == "verguetung_satz":
+            self._attr_native_unit_of_measurement = f"{currency}/kWh"
+        elif key in ("verguetung_bisher", "einspeisung_saldo", "einspeisung_saldo_prognose"):
+            self._attr_native_unit_of_measurement = currency
 
     @property
     def icon(self) -> str | None:

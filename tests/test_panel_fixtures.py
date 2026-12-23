@@ -36,6 +36,8 @@ CONTRACTS = [
             "beginn": "2026-01-01", "ende": "2026-12-31", "erinnerung_monate": "3",
             "verbrauch_sensor": "sensor.strom_haus", "abschlag_warnung": True,
             "abschlag_warnung_schwelle": 50.0,
+            "gutschrift_sensor": "sensor.ladung_gesteuert",
+            "_gutschrift_verlauf": [{"ab": "2026-01-01", "satz": 0.12}, {"ab": "2026-05-01", "satz": 0.1}],
             "_preisverlauf": [{"ab": "2027-01-01", "arbeitspreis": 0.3350, "grundpreis": 12.4}],
             "_einmalposten": [
                 {"bezeichnung": "Wechselbonus", "betrag": 80.0, "datum": "2026-01-15"},
@@ -56,7 +58,8 @@ CONTRACTS = [
                 },
             ],
         },
-        {"sensor.strom_haus": ((2481.17, 2481.17), (1000.0, 1000.0), "kWh")},
+        {"sensor.strom_haus": ((2481.17, 2481.17), (1000.0, 1000.0), "kWh"),
+         "sensor.ladung_gesteuert": ((400.0, 400.0), (0.0, 0.0), "kWh")},
         {},
     ),
     (
@@ -93,7 +96,7 @@ CONTRACTS = [
     (
         "Strom Wohnung (HT/NT)",
         {
-            "sparte": "electricity_ht_nt", "anbieter": "Naturstrom", "tarif": "Zweitarif",
+            "sparte": "electricity_ht_nt", "anbieter": "Naturstrom", "tarif": "Zweitarif", "oekostrom": True,
             "arbeitspreis": 0.32, "arbeitspreis_nt": 0.21, "grundpreis": 12.0, "abschlag": 55.0,
             "beginn": "2026-02-01", "ende": "2027-01-31", "erinnerung_monate": "0",
             "verbrauch_sensor": "sensor.wohnung_ht", "verbrauch_sensor_nt": "sensor.wohnung_nt",
@@ -168,6 +171,8 @@ CONTRACTS = [
             "kredit_summe": 250000.0, "sollzins": 3.6, "effektivzins": 3.66,
             "laufzeit_monate": 240, "zahlweise": "monthly", "beginn": "2024-03-01",
             "erinnerung_monate": "0",
+            "_sondertilgungen": [{"datum": "2025-03-15", "betrag": 10000.0}, {"datum": "2026-03-15", "betrag": 10000.0}],
+            "zinsbindung_ende": "2034-03-01", "sondertilgung_geplant": 10000.0, "sondertilgung_stichtag": "2027-03-15",
         },
         {},
         {},
@@ -204,6 +209,17 @@ CONTRACTS = [
             "sf_kasko": "SF 10", "sb_teilkasko": 150.0, "sb_vollkasko": 300.0, "erinnerung_monate": "3",
         },
         {},
+        {},
+    ),
+    (
+        "Solaranlage Einspeisung",
+        {
+            "sparte": "feed_in", "anbieter": "Netzbetreiber Nord", "tarif": "EEG-Vergütung 2025",
+            "beginn": "2025-06-01", "ende": "2045-05-31", "einspeise_sensor": "sensor.pv_einspeisung_gesamt",
+            "verguetung": 0.0803, "messstelle_tag": 0.274, "abrechnungsjahr": "kalenderjahr", "ohne_abschlag": True,
+            "erinnerung_monate": "0",
+        },
+        {"sensor.pv_einspeisung_gesamt": ((6020.0, 6020.0), (200.0, 200.0), "kWh")},
         {},
     ),
 ]
@@ -258,11 +274,12 @@ async def _build(hass: HomeAssistant, freezer) -> tuple[list[dict], dict[str, di
     reconfigure: dict[str, dict] = {}
     for index, entry in enumerate(hass.config_entries.async_entries(DOMAIN), start=1):
         result = await hass.config_entries.options.async_init(entry.entry_id)
-        form = serialiser._prepare_result_json(result)
-        hass.config_entries.options.async_abort(result["flow_id"])
-        form["flow_id"] = f"flow-{index}"
-        form["handler"] = f"contract-{index}"
-        flows[f"contract-{index}"] = form
+        if result["type"] is FlowResultType.FORM:  # an Einspeisung has no next contract: its options flow aborts
+            form = serialiser._prepare_result_json(result)
+            hass.config_entries.options.async_abort(result["flow_id"])
+            form["flow_id"] = f"flow-{index}"
+            form["handler"] = f"contract-{index}"
+            flows[f"contract-{index}"] = form
 
         # The two steps of "Reconfigure": general data, then the data of the sparte. The
         # second form is what Home Assistant returns after the first one was sent unchanged.
@@ -276,7 +293,7 @@ async def _build(hass: HomeAssistant, freezer) -> tuple[list[dict], dict[str, di
         results.append(result)
         while result["type"] is FlowResultType.FORM and result["step_id"] not in (
             "reconfigure_energie", "reconfigure_energie_ht_nt", "reconfigure_gas", "reconfigure_wasser",
-            "reconfigure_pauschal", "reconfigure_kredit",
+            "reconfigure_pauschal", "reconfigure_kredit", "reconfigure_einspeisung",
         ):
             values = _form_defaults(result)
             if result["step_id"] == "reconfigure_versicherung":
@@ -301,7 +318,7 @@ async def _build(hass: HomeAssistant, freezer) -> tuple[list[dict], dict[str, di
     chains: dict[str, list[dict]] = {}
     for sparte in (
         "electricity", "electricity_ht_nt", "gas", "water", "internet", "mobile", "streaming", "other",
-        "insurance", "hauskosten", "leasing", "loan",
+        "insurance", "hauskosten", "leasing", "loan", "feed_in",
     ):
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
         values = {**_form_defaults(result), "name": "Neuer Vertrag", "sparte": sparte, "anbieter": "Anbieter"}
@@ -313,7 +330,7 @@ async def _build(hass: HomeAssistant, freezer) -> tuple[list[dict], dict[str, di
             form["flow_id"], form["handler"] = "cflow-1", DOMAIN
             chain.append(form)
             if result["type"] is not FlowResultType.FORM or result["step_id"] in (
-                "energie", "energie_ht_nt", "gas", "wasser", "pauschal", "kredit",
+                "energie", "energie_ht_nt", "gas", "wasser", "pauschal", "kredit", "einspeisung",
             ):
                 break
             values = _form_defaults(result)

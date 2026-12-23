@@ -2,6 +2,96 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.40.4]
+
+### Hinzugefügt
+- Preisverlauf: Bei Verträgen mit Zählerstand bei Vertragsbeginn zeigen die Kachel und der Dialog „Preis ab Datum“ einen Hinweis, dass der Preisverlauf dort noch nicht für Kosten bisher, Saldo und Prognose gilt.
+
+## [0.40.3]
+
+### Hinzugefügt
+- Design „Home Assistant“: Kacheln, Zeilen und Dialog übernehmen `--ha-card-backdrop-filter` des Themes (Blur für Glas-Themes); ohne Wert unverändert.
+
+### Behoben
+- Einspeisung, Dialog „Jahresablesung“: Bei null Abweichung steht „entspricht deinem Stand“ statt „gleich als dein Stand“ (nicht mehr orange).
+
+## [0.40.2]
+
+### Behoben
+- Einspeisung, Kachel „Jahresablesung“: Ist die Ablesung fällig, heißt der Knopf „+ Jahresablesung eintragen“ und öffnet eine neue Ablesung (statt die letzte zu ändern). Die letzte Ablesung lässt sich weiter unten bei „Frühere Abrechnungsjahre“ ändern.
+
+## [0.40.1]
+
+### Behoben
+- Einspeisung: Die Infozeile zur Sensor-Abweichung unter einem Abrechnungsjahr steht linksbündig unter dem Jahr statt rechts unter dem Betrag.
+
+## [0.40.0]
+
+### Geändert
+- Einspeisung, Jahresablesung: Rückfrage mit Zahlen und „Trotzdem speichern“ statt harter Fehlermeldung bei Abweichung vom Sensor; Live-Hinweis mit Sensorstand und Abweichung im Dialog, Infozeile je Abrechnungsjahr und Zeilen „Sensor am selben Tag“ und „Abweichung Sensor“ in der Kachel.
+
+## [0.39.0]
+
+### Hinzugefügt
+- Design-Wahl **Home Assistant** (Einstellungen, Kartenkonfiguration `theme: ha`): Farben, Kacheln, Linien, Text und Eckenradius aus dem Home-Assistant-Theme.
+- CSS-Variablen `tariffy-bg`, `-tile`, `-tile-start`, `-tile-end`, `-line`, `-text`, `-muted`, `-dim`, `-field`, `-radius`, `-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet` für Themes und card-mod. Ohne Eintrag unverändert.
+
+## [0.38.1]
+
+### Behoben
+- Felder mit negativen Beträgen (Einmalposten usw.) haben einen ±-Knopf, weil die Dezimal-Tastatur des iPhones kein Minus hat.
+- Preisverlauf: Gas- und Strompreise heißen €/kWh, auch bei einem Gaszähler in m³ (nur Wasser nutzt die Zählereinheit).
+
+### Geändert
+- Sondertilgung: Text „ab der Rate nach dem Monatsende“, Rate der Wirkung entsprechend der neuen Regel.
+
+## [0.38.0]
+
+### Hinzugefügt
+- Strom: Abschnitt „Gutschrift je kWh“ im Assistenten, Zeile „Gutschrift“ bei Verbrauch und Prognose, Kacheln „Gutschrift“ und „Gutschrift-Sätze“ mit Dialog zum Eintragen, Ändern und Löschen eines Satzes ab Datum.
+
+## [0.37.0]
+
+### Hinzugefügt
+- Kredit: Kachel „Sondertilgungen“ mit Liste, Dialog zum Eintragen, Ändern und Löschen und Live-Vorschau; Tilgungsende und Zinsersparnis in den Kacheln Restschuld und Zins; Felder für geplante Sondertilgung und Ende der Zinsbindung im Bearbeiten-Assistenten.
+
+## [0.36.2]
+
+### Behoben
+- Zahleneingabe: Leerzeichen und typografisches Minus werden akzeptiert; Fehlermeldung bei Feldern mit negativen Beträgen ohne „null oder größer“.
+- Bearbeiten, Schritt „Preisanpassung“: Hinweis auf den Preisverlauf (Grundpreis, Kosten bisher).
+
+## [0.36.1]
+
+### Behoben
+- Einspeisung-Details: dritte Spalte rutschte bei mittlerer Breite unter die erste (Lücke); jetzt drei Spalten ab ca. 930 px, darunter volle Breite.
+
+## [0.36.0]
+
+### Hinzugefügt
+- **Einspeisung:** Dialog *Jahresabrechnung* (Stift je Jahr, „laut Abrechnung“), *Abschlag ab Datum* mit eigener Kachel, Kachel *Gesamt seit Beginn*, Vertragsende und Mindestlaufzeit optional.
+
+### Geändert
+- Einspeisung-Details: drei bündige Spalten, einzeilige Zeilen, Salden grün/rot, kompakte Jahreshistorie, kein „−0,00 €“.
+
+## [0.35.0]
+
+### Hinzugefügt
+- **Neue Sparte *Einspeisung*** (Issue 200): Vertrag anlegen und bearbeiten in vier Schritten (Anbieter, Laufzeit, Vergütung, Abrechnung), Detailansicht mit Abrechnung des laufenden Abrechnungsjahrs (eingespeist, Vergütung, Messstellenbetrieb, Saldo; plus = du bekommst Geld, minus = du zahlst), Prognose zum Jahresende und den automatisch abgeschlossenen Jahren in der Historie. Die Einnahmen zählen nicht in die Kosten; unter *Kosten* gibt es dafür einen eigenen Abschnitt. Kein Folgevertrag und keine Verlängerung: Der Vertrag läuft über die ganze Laufzeit weiter.
+- **Jahresablesung:** Im Detaildialog einer Einspeisung gibt es *Jahresablesung eintragen* (Tag der Ablesung, vorgefüllt mit heute, und gemeldeter Zählerstand in kWh, vorgefüllt mit dem Wert des Einspeisezähler-Sensors). Ab 1. Dezember weist ein Hinweis darauf hin, solange nichts eingetragen ist. Eintrag ändern und löschen geht im selben Dialog.
+- **Vorjahre aus der Sensor-Historie:** Schaltfläche *Vorjahre aus der Sensor-Historie berechnen* mit Vorschau (Jahre wählbar, erst Übernehmen speichert; berechnete Jahre sind gekennzeichnet). Der Stift ✎ je Abrechnungsjahr trägt Ablesetag und Zählerstand für frühere Jahre nach (Stand wird aus der Sensor-Historie vorgeschlagen).
+
+## [0.34.0]
+
+### Geändert
+- **Informationsdichte:** Die Auswahl heißt jetzt **Kompakt | Erweitert** statt Aktuell | Erweitert.
+
+### Hinzugefügt
+- **Filter (Übersicht):** Auf dem Handy gibt es statt der vielen Knöpfe zwei Auswahllisten, **Vertragsart** und **Label**. Auf breiten Bildschirmen bleiben die Knöpfe. Neu ist der Filter **Ohne Label**: er zeigt die Verträge, die noch kein Label haben (nur, wenn es überhaupt Labels gibt).
+
+### Behoben
+- **Handy:** Die Sortierleiste in Übersicht und Verträgen bricht jetzt um, statt die Seite breiter als den Bildschirm zu machen. Dadurch öffnete sich das Vertrags-Popup zu groß und man musste es herauszoomen. Das Popup passt sich jetzt der Bildschirmbreite und -höhe an.
+
 ## [0.33.0]
 
 ### Geändert

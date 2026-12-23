@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import calendar
+import math
+import logging
 from collections.abc import Callable
 from datetime import date, datetime, time, timedelta
-import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
@@ -15,136 +16,155 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
-from . import forecast
-from . import leasing, loan
+from . import einspeisung, forecast, gutschrift, leasing, loan
 from .const import (
+    ABRECHNUNG_KALENDERJAHR,
+    ABWASSER_TYP_PAUSCHAL,
+    ABWASSER_TYP_PREIS,
+    ABWASSER_TYP_PROZENT,
     BASIS_FELDER,
-    CONF_AUTARKIE_MANUELL,
-    CONF_AUTARKIE_SENSOR,
-    CONF_GESAMTVERBRAUCH_SENSOR,
-    CONF_GESAMTVERBRAUCH_SENSOR_NT,
-    CONF_PROGNOSE_METHODE,
-    CONF_PREIS_AENDERUNG_DATUM,
-    CONF_ARBEITSPREIS_NEU,
-    CONF_PROGNOSE_PROFIL,
-    CONF_PV_AUTARKIE,
-    CONF_EFFEKTIVZINS,
-    CONF_KREDIT_SUMME,
-    CONF_LAUFZEIT_MONATE,
-    CONF_SOLLZINS,
-    SPARTE_LOAN,
+    CONF_ABRECHNUNGSJAHR,
     CONF_ABSCHLAG,
     CONF_ABSCHLAG_AB_DATUM,
     CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
-    CONF_PREISVERLAUF,
-    PREISVERLAUF_FELDER,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
     CONF_ABSCHLAG_WARNUNG_BESTAETIGT,
     CONF_ABSCHLAG_WARNUNG_NOTIFY_GESENDET,
     CONF_ABSCHLAG_WARNUNG_SCHWELLE,
-    DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
-    DEFAULT_ZAHLWEISE,
-    HISTORIE_MAX,
-    METERED_SPARTEN,
-    NOTIFY_ID_ABSCHLAG_PREFIX,
+    CONF_ABWASSER_TYP,
     CONF_ANBIETER,
+    CONF_ANLAGE_KWP,
     CONF_ARBEITSPREIS,
+    CONF_ARBEITSPREIS_ABWASSER,
+    CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_ARBEITSPREIS_NACHT,
+    CONF_ARBEITSPREIS_NEU,
+    CONF_ARBEITSPREIS_NT,
+    CONF_ARBEITSPREIS_SENSOR,
+    CONF_ARCHIVIERT,
+    CONF_AUSSENZAEHLER,
+    CONF_AUTARKIE_MANUELL,
+    CONF_AUTARKIE_SENSOR,
     CONF_BEGINN,
     CONF_BONUS,
     CONF_BRENNWERT,
+    CONF_EFFEKTIVZINS,
+    CONF_EINMALPOSTEN,
+    CONF_GUTSCHRIFT_SENSOR,
+    CONF_GUTSCHRIFT_START_WERT,
+    CONF_GUTSCHRIFT_VERLAUF,
+    CONF_SONDERTILGUNGEN,
+    CONF_EINSPEISE_SENSOR,
+    CONF_EINSPEISE_START_WERT,
+    CONF_EINSPEISEVERGUETUNG,
+    CONF_EINSPEISUNG_AB,
+    CONF_JAHRESABLESUNGEN,
+    ABLESUNGEN_MAX,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
     CONF_ERINNERUNG_TEXT,
     CONF_ERINNERUNG_TITEL,
     CONF_ERINNERUNG_UHRZEIT,
-    CONF_KUENDIGUNGSFRIST,
-    CONF_KUENDIGUNGSFRIST_TAGE,
-    CONF_MINDESTLAUFZEIT,
     CONF_ERSTE_ZAHLUNG,
-    CONF_ARCHIVIERT,
     CONF_GAS_EINHEIT,
+    CONF_GESAMTVERBRAUCH_SENSOR,
+    CONF_GESAMTVERBRAUCH_SENSOR_NT,
     CONF_GRUNDPREIS,
-    CONF_AUSSENZAEHLER,
-    CONF_EINMALPOSTEN,
-    CONF_HISTORIE,
-    CONF_JAHRESVERBRAUCH,
-    CONF_KUENDIGUNG_BESTAETIGT,
-    CONF_KENNZEICHEN,
-    CONF_KM_PRO_JAHR,
-    CONF_KASKO,
-    CONF_SB_TEILKASKO,
-    CONF_SB_VOLLKASKO,
-    CONF_SF_HAFTPFLICHT,
-    CONF_SF_KASKO,
     CONF_GRUPPE,
-    CONF_ICON,
-    CONF_KM_AKTUELL,
-    CONF_KM_GESAMT,
-    CONF_KM_SENSOR,
-    CONF_KM_START,
-    CONF_KM_TOL_OBEN,
-    CONF_KM_TOL_UNTEN,
-    CONF_PREIS_MEHRKM,
-    CONF_PREIS_MINDERKM,
-    SPARTE_LEASING,
-    CONF_KUNDENNUMMER,
-    CONF_MARKTLOKATION,
-    CONF_NOTIFY_GESENDET,
-    CONF_NOTIFY_TARGET,
-    CONF_OEKOSTROM,
-    CONF_OHNE_ABSCHLAG,
-    CONF_SALDO_UEBERNEHMEN,
-    UEBERTRAG_KENNZEICHEN,
-    CONF_PREISGARANTIE,
-    CONF_SPARTE,
-    CONF_TARIF,
-    CONF_VERBRAUCH_LETZTE_LAUFZEIT,
-    CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
-    CONF_VERBRAUCH_SENSOR,
-    CONF_VERBRAUCH_START_WERT,
     CONF_HAUSKOSTENART,
-    CONF_VERSICHERUNGSART,
-    CONF_ZAEHLERNUMMER,
-    CONF_ZAHLWEISE,
-    CONF_ZUSTANDSZAHL,
-    ABWASSER_TYP_PAUSCHAL,
-    ABWASSER_TYP_PROZENT,
-    ABWASSER_TYP_PREIS,
-    CONF_ABWASSER_TYP,
-    CONF_ARBEITSPREIS_ABWASSER,
-    CONF_ARBEITSPREIS_NACHT,
-    CONF_ARBEITSPREIS_SENSOR,
-    CONF_ARBEITSPREIS_AUFSCHLAG,
-    CONF_KOSTEN_STATISTIK,
-    CONF_EINSPEISEVERGUETUNG,
+    CONF_HISTORIE,
+    CONF_ICON,
+    CONF_JAHRESVERBRAUCH,
     CONF_JAHRESVERBRAUCH_HT,
     CONF_JAHRESVERBRAUCH_NACHT,
     CONF_JAHRESVERBRAUCH_NT,
     CONF_JAHRESVERBRAUCH_TAG,
+    CONF_KASKO,
+    CONF_KENNZEICHEN,
+    CONF_KM_AKTUELL,
+    CONF_KM_GESAMT,
+    CONF_KM_PRO_JAHR,
+    CONF_KM_SENSOR,
+    CONF_KM_START,
+    CONF_KM_TOL_OBEN,
+    CONF_KM_TOL_UNTEN,
+    CONF_KOSTEN_STATISTIK,
+    CONF_KREDIT_SUMME,
+    CONF_KUENDIGUNG_BESTAETIGT,
+    CONF_KUENDIGUNGSFRIST,
+    CONF_KUENDIGUNGSFRIST_TAGE,
+    CONF_KUNDENNUMMER,
+    CONF_LAUFZEIT_MONATE,
+    CONF_MARKTLOKATION,
+    CONF_MESSSTELLE_TAG,
+    CONF_MINDESTLAUFZEIT,
+    CONF_NOTIFY_GESENDET,
+    CONF_NOTIFY_TARGET,
+    CONF_OEKOSTROM,
+    CONF_OHNE_ABSCHLAG,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_PREIS_MEHRKM,
+    CONF_PREIS_MINDERKM,
+    CONF_PREISGARANTIE,
+    CONF_PREISVERLAUF,
+    CONF_PROGNOSE_METHODE,
+    CONF_PROGNOSE_PROFIL,
+    CONF_PV_AUTARKIE,
+    CONF_SALDO_UEBERNEHMEN,
+    CONF_SB_TEILKASKO,
+    CONF_SB_VOLLKASKO,
+    CONF_SF_HAFTPFLICHT,
+    CONF_SF_KASKO,
+    CONF_SOLLZINS,
+    CONF_SPARTE,
+    CONF_STUFE_GRENZE_KWP,
+    CONF_TARIF,
     CONF_TIER_LIMITS,
     CONF_TIER_PRICES,
     CONF_TIERED,
+    CONF_VERBRAUCH_LETZTE_LAUFZEIT,
+    CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
+    CONF_VERBRAUCH_SENSOR,
+    CONF_VERBRAUCH_SENSOR_NT,
+    CONF_VERBRAUCH_START_WERT,
+    CONF_VERBRAUCH_START_WERT_NT,
+    CONF_VERGUETUNG,
+    CONF_VERGUETUNG_2,
+    CONF_VERGUETUNG_LETZTER,
+    CONF_VERGUETUNG_SENSOR,
+    CONF_VERSICHERUNGSART,
     CONF_WASSER_EINHEIT,
-    MAX_TIERS,
+    CONF_ZAEHLERNUMMER,
+    CONF_ZAEHLERNUMMER_NT,
+    CONF_ZAHLWEISE,
+    CONF_ZUSTANDSZAHL,
+    DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
+    DEFAULT_ZAHLWEISE,
+    EINMALPOSTEN_MAX,
     GAS_SPARTE,
+    HISTORIE_MAX,
+    MAX_TIERS,
+    METERED_SPARTEN,
+    NEXT_PREFIX,
+    NOTIFY_ID_ABSCHLAG_PREFIX,
+    NOTIFY_ID_PREFIX,
+    PREISVERLAUF_FELDER,
     PROGNOSE_HISTORIE,
     PROGNOSE_HISTORIE_2,
     PROGNOSE_HISTORIE_3,
     PROGNOSE_LINEAR,
     PROGNOSE_PROFIL,
-    WASSER_SPARTE,
-    NEXT_PREFIX,
-    NOTIFY_ID_PREFIX,
-    SPARTEN_MIGRATION,
-    ZAHLWEISE_MONATE,
     SPARTE_ELECTRICITY,
     SPARTE_ELECTRICITY_HT_NT,
-    CONF_ARBEITSPREIS_NT,
-    CONF_VERBRAUCH_SENSOR_NT,
-    CONF_VERBRAUCH_START_WERT_NT,
-    CONF_ZAEHLERNUMMER_NT,
+    SPARTE_FEED_IN,
+    SPARTE_LEASING,
+    SPARTE_LOAN,
+    SPARTEN_MIGRATION,
+    UEBERTRAG_KENNZEICHEN,
+    WASSER_SPARTE,
+    ZAHLWEISE_MONATE,
 )
 
 if TYPE_CHECKING:
@@ -658,7 +678,9 @@ async def _get_historic_value(
     """
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         tz = dt_util.get_default_time_zone()
         # Suche ab dem Vortag bis 3 Tage danach um den nächsten verfügbaren Wert zu finden
@@ -753,7 +775,9 @@ async def _get_summe_am_tag(hass: HomeAssistant, entity_id: str, tag: date) -> f
     Wirft nie."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         tz = dt_util.get_default_time_zone()
         start_dt = datetime.combine(tag, datetime.min.time()).replace(tzinfo=tz)
@@ -772,6 +796,31 @@ async def _get_summe_am_tag(hass: HomeAssistant, entity_id: str, tag: date) -> f
     return None
 
 
+async def _get_first_stat_day(hass: HomeAssistant, entity_id: str, seit: date) -> date | None:
+    """Der erste Tag ab `seit`, fuer den der Zaehler eine Langzeitstatistik (Summe) hat; None ohne. Wirft nie."""
+    try:
+        from homeassistant.components.recorder import get_instance
+        from homeassistant.components.recorder.statistics import statistics_during_period
+
+        tz = dt_util.get_default_time_zone()
+        start = datetime.combine(seit, datetime.min.time()).replace(tzinfo=tz)
+        stats = await get_instance(hass).async_add_executor_job(
+            lambda: statistics_during_period(
+                hass, start, None, statistic_ids={entity_id}, period="day", units={}, types={"sum", "state"}
+            )
+        )
+        for entry in stats.get(entity_id, []):
+            s, _t = _entry_sum_state(entry)
+            ts = entry.get("start")
+            if s is None or ts is None:
+                continue
+            moment = datetime.fromtimestamp(float(ts), tz) if isinstance(ts, (int, float)) else ts.astimezone(tz)
+            return moment.date()
+    except Exception:  # noqa: BLE001 - ohne Statistik gibt es nur einen Hinweis
+        _LOGGER.debug("Tariffy: keine Statistik fuer %s", entity_id, exc_info=True)
+    return None
+
+
 async def _get_latest_sum(hass: HomeAssistant, entity_id: str) -> tuple[float | None, float | None]:
     """Liest den neuesten verfügbaren kumulierten 'sum'-Wert UND den dazu
     gehörigen rohen 'state' aus den Long-Term Statistics, als (sum, state)-
@@ -780,7 +829,9 @@ async def _get_latest_sum(hass: HomeAssistant, entity_id: str) -> tuple[float | 
     """
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         instance = get_instance(hass)
         end_dt = dt_util.now()
@@ -872,7 +923,9 @@ async def _get_average_price(
     eingegebenen Arbeitspreis zurueck."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         instance = get_instance(hass)
         stats = await instance.async_add_executor_job(
@@ -914,7 +967,9 @@ async def _get_price_stats(
     ist der zweite Wert None und der Aufrufer nimmt den einfachen Mittelwert."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         ids = {price_id} | ({consumption_id} if consumption_id else set())
         stats = await get_instance(hass).async_add_executor_job(
@@ -1028,7 +1083,9 @@ async def _get_price_from_costs(
     zurueck, wenn das nicht geht -- der Aufrufer nimmt dann Preissensor oder Vertragspreis."""
     try:
         from homeassistant.components.recorder import get_instance
-        from homeassistant.components.recorder.statistics import statistics_during_period
+        from homeassistant.components.recorder.statistics import (
+            statistics_during_period,
+        )
 
         instance = get_instance(hass)
         stats = await instance.async_add_executor_job(
@@ -1054,6 +1111,18 @@ async def _get_price_from_costs(
     return None
 
 
+
+def _ablesung_geaendert(eintrag: dict[str, Any], ablesung: Any) -> bool:
+    """True, wenn die Jahresablesung eines gebuchten Jahres nicht mehr zu dessen gespeicherter Ablesung passt."""
+    if not ablesung:
+        return False  # eine entfernte Ablesung rechnet ein gebuchtes Jahr nicht rueckwirkend neu (wie bisher)
+    stand = eintrag.get("ablesung_stand")
+    return (
+        eintrag.get("ablesung_datum") != ablesung[0].isoformat()
+        or not isinstance(stand, (int, float))
+        or abs(float(stand) - round(float(ablesung[1]), 2)) > 0.005
+    )
+
 class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Hält Vertragsdaten aktuell, schaltet Tarife und erinnert an Kündigungen."""
 
@@ -1076,6 +1145,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_date_nt: date | None = None
         # Aussenzaehler eines Wasservertrags: Offset je Sensor (Datum, sum, state)
         self._aussen_offsets: dict[str, tuple[date, float, float | None]] = {}
+        self._gutschrift_cache: dict[tuple[Any, ...], float] = {}
         # (sum, state) eines Zaehlers an einem vergangenen Tag (Preisverlauf): aendert sich nicht mehr
         self._tag_staende: dict[tuple[str, date], tuple[float, float | None]] = {}
         # Stand des Zaehlers am Beginn des laufenden Monats (Strom ohne Abschlag)
@@ -1380,6 +1450,16 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             new_data[feld] = wert if wert not in (None, "") else self.entry.data.get(feld)
         if new_data.get(CONF_ZAHLWEISE) is None:  # Verbrauchsvertraege haben keine Zahlweise
             new_data.pop(CONF_ZAHLWEISE, None)
+        # Gutschrift je kWh (Issue 215): der Sensor bleibt angeschlossen, der zuletzt geltende Satz gilt ab dem
+        # neuen Beginn weiter (der Verlauf und der Startwert gehoerten zur alten Laufzeit)
+        if self.entry.data.get(CONF_GUTSCHRIFT_SENSOR):
+            new_data[CONF_GUTSCHRIFT_SENSOR] = self.entry.data[CONF_GUTSCHRIFT_SENSOR]
+            alte_saetze = gutschrift.zeilen(self.entry.data)
+            neuer_beginn = _parse_date(new_data.get(CONF_BEGINN))
+            if alte_saetze and neuer_beginn is not None:
+                heute = dt_util.now().date()
+                geltend = [z for z in alte_saetze if z[0] <= heute] or alte_saetze[:1]
+                new_data[CONF_GUTSCHRIFT_VERLAUF] = [{"ab": neuer_beginn.isoformat(), "satz": geltend[-1][1]}]
         # Auf Wunsch den Saldo (Guthaben/Nachzahlung) der Vorlaufzeit mitnehmen: ein Einmalposten "Uebertrag"
         # mit Datum des neuen Beginns. Es ist derselbe Wert, der in der Historie als Saldo steht. Der Posten
         # gleicht sich aus, wenn die Jahres- oder Endrechnung als Einmalposten erfasst wird.
@@ -1428,6 +1508,7 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._verbrauch_offset_state_nt = None
         self._verbrauch_offset_date_nt = None
         self._aussen_offsets = {}
+        self._gutschrift_cache = {}
         self._tag_staende = {}
         self.hass.config_entries.async_update_entry(
             self.entry, data=new_data, options={}
@@ -1915,6 +1996,69 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if sum_val is not None:
             self._aussen_offsets[entity_id] = (beginn, sum_val, state_val)
         return sum_val, state_val
+
+    async def _gutschrift_kumuliert(
+        self, sensor: str, start_wert: float | None, beginn: date, tag: date, faktor: float
+    ) -> float | None:
+        """Die Menge des Gutschrift-Sensors vom Vertragsbeginn bis `tag` (kWh), aus der Statistik; None, wenn sie
+        fuer den Tag fehlt. Wie der Verbrauch: ein von Hand eingetragener Startwert hat Vorrang, sonst die
+        reset-sichere Summe mit Absicherung durch den rohen Zustand."""
+        if tag <= beginn:
+            return 0.0
+        schluessel = (sensor, tag, beginn, start_wert)
+        if schluessel in self._gutschrift_cache:
+            return self._gutschrift_cache[schluessel]
+        summe, zustand = await _get_historic_value(self.hass, sensor, tag)
+        if start_wert is not None:
+            wert = None if zustand is None else round((zustand - start_wert) * faktor, 2)
+        else:
+            off_summe, off_zustand = await self._get_aussen_offset(sensor, beginn)
+            wert = _pick_verbrauch_delta(summe, off_summe, zustand, off_zustand, faktor)
+        if wert is not None:
+            self._gutschrift_cache[schluessel] = wert
+        return wert
+
+    async def _gutschrift_rechnen(
+        self, data: dict[str, Any], beginn: date | None, heute: date, verbrauch_bisher: float | None
+    ) -> dict[str, Any]:
+        """Die Gutschrift je kWh (Issue 215): Menge aus dem Sensor mal der Satz, der im jeweiligen Zeitraum galt, nie
+        mehr Menge als Verbrauch. `aktiv` zeigt, dass ein Sensor eingetragen ist; Menge und Betrag sind None, solange
+        sie sich nicht rechnen lassen (kein Satz bis heute, Sensor ohne Wert). Ohne Sensor ist alles leer und nichts
+        aendert sich."""
+        sensor = data.get(CONF_GUTSCHRIFT_SENSOR)
+        rows = gutschrift.zeilen(data)
+        leer: dict[str, Any] = {
+            "aktiv": False, "menge": None, "betrag": None, "gekappt": False, "satz": None, "ergebnis": None, "rows": rows,
+        }
+        if not sensor or beginn is None:
+            return leer
+        ergebnis_leer = {**leer, "aktiv": True, "satz": gutschrift.satz_am(rows, heute)}
+        start_wert = _f(data.get(CONF_GUTSCHRIFT_START_WERT))
+        gesamt = await self._verbrauch_bisher_fuer_sensor(sensor, start_wert, beginn, self._get_aussen_offset)
+        if gesamt is None or not rows:
+            return ergebnis_leer
+        faktor = await _einheit_faktor(self.hass, sensor)
+        kumuliert: dict[date, float | None] = {}
+        for tag in gutschrift.schnitte(rows, beginn, heute + timedelta(days=1)):
+            if tag > beginn:
+                kumuliert[tag] = await self._gutschrift_kumuliert(sensor, start_wert, beginn, tag, faktor)
+        ergebnis = gutschrift.bisher(rows, beginn, heute, kumuliert, gesamt, verbrauch_bisher)
+        if ergebnis is None:
+            return ergebnis_leer
+        return {
+            **ergebnis_leer, "menge": ergebnis["menge"], "betrag": ergebnis["betrag"], "gekappt": ergebnis["gekappt"],
+            "ergebnis": ergebnis,
+        }
+
+    @staticmethod
+    def _gutschrift_saetze(data: dict[str, Any]) -> list[dict[str, Any]]:
+        """Die Saetze fuer die Oberflaeche in der gespeicherten Reihenfolge (der Index gehoert zu den Befehlen zum
+        Aendern und Loeschen)."""
+        zeilen: list[dict[str, Any]] = []
+        for eintrag in data.get(CONF_GUTSCHRIFT_VERLAUF) or []:
+            if isinstance(eintrag, dict):
+                zeilen.append({"ab": eintrag.get("ab"), "satz": _f(eintrag.get("satz"))})
+        return zeilen
 
     async def _aussenzaehler(
         self,
@@ -2683,6 +2827,840 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return None
         return round((verbrauch_ht or 0.0) + (verbrauch_nt or 0.0), 2)
 
+    # ---------- Einspeisung (Issue 200) ----------
+
+    async def _einspeisung_zwischen(self, sensor_id: str, von: date, bis: date) -> float | None:
+        """Eingespeiste kWh zwischen dem Anfang von `von` und dem Anfang von `bis` aus den Langzeitstatistiken
+        (reset-sicher wie sonst, siehe _pick_verbrauch_delta). None, wenn die Statistik fehlt."""
+        sum_a, state_a = await _get_historic_value(self.hass, sensor_id, von)
+        sum_b, state_b = await _get_historic_value(self.hass, sensor_id, bis)
+        if sum_a is None or sum_b is None:
+            return None
+        return _pick_verbrauch_delta(sum_b, sum_a, state_b, state_a, await _einheit_faktor(self.hass, sensor_id))
+
+    async def _einspeisung_vorjahr_anteil(
+        self, sensor_id: str, beginn: date, von: date, heute: date
+    ) -> float | None:
+        """Anteil der Jahresmenge des Vorjahres, der bis zum selben Tag eingespeist war (None ohne Vorjahr)."""
+        von_vj = einspeisung._plus_jahre(von, -1)
+        if von_vj < beginn:
+            return None
+        gesamt = await self._einspeisung_zwischen(sensor_id, von_vj, von)
+        bis_heute = await self._einspeisung_zwischen(sensor_id, von_vj, einspeisung._plus_jahre(heute, -1))
+        if gesamt is None or bis_heute is None or gesamt <= 0 or bis_heute <= 0 or bis_heute > gesamt:
+            return None
+        return bis_heute / gesamt
+
+    async def _einspeisung_bisher(
+        self, data: dict[str, Any], beginn: date, von: date, heute: date
+    ) -> tuple[float | None, bool]:
+        """Eingespeiste kWh im Abrechnungsjahr seit `von` und ob der Wert unplausibel war (dann None)."""
+        sensor = data.get(CONF_EINSPEISE_SENSOR)
+        if not sensor:
+            return None, False
+        start = _f(data.get(CONF_EINSPEISE_START_WERT)) if von == beginn else None
+        wert = await self._verbrauch_bisher_fuer_sensor(sensor, start, von, self._get_verbrauch_offset)
+        if wert is not None and not einspeisung.plausibel(wert, data, einspeisung.tage(von, heute)):
+            return None, True
+        return wert, False
+
+    def _einspeisung_satz(self, data: dict[str, Any]) -> tuple[float | None, str | None, bool]:
+        """Der Satz je kWh, seine Quelle und ob er ein Ersatzwert ist. Der gueltige Wert des Satz-Sensors gilt (und
+        wird als letzter gueltiger gemerkt), sonst der letzte gueltige Wert, sonst der feste Satz."""
+        fest = einspeisung.satz_gewichtet(data)
+        sensor_id = data.get(CONF_VERGUETUNG_SENSOR)
+        letzter = einspeisung.satz_pruefen(data.get(CONF_VERGUETUNG_LETZTER))
+        if not sensor_id:
+            return fest, (einspeisung.QUELLE_FEST if fest is not None else None), False
+        state = self.hass.states.get(sensor_id)
+        live = einspeisung.satz_pruefen(state.state) if state is not None else None
+        if live is not None and live != letzter:
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, CONF_VERGUETUNG_LETZTER: live}
+            )
+        satz, quelle = einspeisung.satz_bestimmen(state.state if state is not None else None, letzter, fest)
+        return satz, quelle, quelle in (einspeisung.QUELLE_LETZTER, einspeisung.QUELLE_FEST)
+
+    def _einspeisung_ausgezahlt(self, data: dict[str, Any], von: date, bis: date) -> float:
+        """Bis `bis` ausgezahlte Abschlaege im Abrechnungsjahr ab `von` (rechnerisch, wie bei den anderen Vertraegen)."""
+        if data.get(CONF_OHNE_ABSCHLAG):
+            return 0.0
+        abschlag = _f(data.get(CONF_ABSCHLAG))
+        if abschlag is None or abschlag <= 0:
+            return 0.0
+        return round(_abschlag_bisher_gezahlt(abschlag, einspeisung.monate(von, bis), von, data), 2)
+
+    def _ausgezahlt_jahr(self, data: dict[str, Any], von: date, bis: date, berechnet: bool = False) -> float:
+        """Ausgezahlte Abschlaege eines Abrechnungsjahres. Ein aus der Sensor-Historie berechnetes Jahr kennt den damals
+        gezahlten Abschlag nur aus dem Abschlagsverlauf; ohne Verlauf ist er unbekannt (0), nie der heutige Abschlag."""
+        if berechnet and not abschlag_plan(data):
+            return 0.0
+        return self._einspeisung_ausgezahlt(data, von, bis)
+
+    async def _start_paar(
+        self, sensor: str, effs: list[dict[str, Any]], i: int
+    ) -> tuple[float | None, float | None]:
+        """(Summe, Stand) des Zaehlers am Anfang des Abrechnungsjahres `i`. Nach einer Jahresablesung beginnt das Jahr
+        beim abgelesenen Stand (in der Summe des Zaehlers ausgedrueckt)."""
+        if i > 0 and effs[i - 1]["ablesung"]:
+            s0, t0 = await self._start_paar(sensor, effs, i - 1)
+            if s0 is None or t0 is None:
+                return None, None
+            stand = effs[i - 1]["ablesung"][1] / await _einheit_faktor(self.hass, sensor)
+            return s0 + (stand - t0), stand
+        return await _get_historic_value(self.hass, sensor, effs[i].get("von_stat") or effs[i]["von"])
+
+    def _ablese_betroffen(self, effs: list[dict[str, Any]], i: int) -> bool:
+        return effs[i]["ablesung"] is not None or (i > 0 and effs[i - 1]["ablesung"] is not None)
+
+    async def _einspeisung_ablese_menge(
+        self, sensor: str, effs: list[dict[str, Any]], i: int, offen: bool
+    ) -> float | None:
+        """Eingespeiste kWh eines Abrechnungsjahres, das mit einer Jahresablesung beginnt oder endet."""
+        p = effs[i]
+        s0, t0 = await self._start_paar(sensor, effs, i)
+        if s0 is None or t0 is None:
+            return None
+        faktor = await _einheit_faktor(self.hass, sensor)
+        if p["ablesung"]:
+            return max(0.0, (p["ablesung"][1] / faktor - t0) * faktor)
+        if offen:
+            s1, t1 = await _get_latest_sum(self.hass, sensor)
+        else:
+            s1, t1 = await _get_historic_value(self.hass, sensor, p["bis"] + timedelta(days=1))
+        if s1 is None:
+            return None
+        return _pick_verbrauch_delta(s1, s0, t1, t0, faktor)
+
+    async def _einspeisung_menge_jahr(
+        self, data: dict[str, Any], beginn: date, effs: list[dict[str, Any]], i: int, heute: date, offen: bool
+    ) -> tuple[float | None, bool]:
+        """Eingespeiste kWh eines Abrechnungsjahres und ob der Wert unplausibel war (dann None)."""
+        menge, unplausibel, _hinweis = await self._einspeisung_menge_jahr_h(data, beginn, effs, i, heute, offen)
+        return menge, unplausibel
+
+    async def _einspeisung_menge_jahr_h(
+        self, data: dict[str, Any], beginn: date, effs: list[dict[str, Any]], i: int, heute: date, offen: bool
+    ) -> tuple[float | None, bool, str | None]:
+        """Wie _einspeisung_menge_jahr, dazu ein Hinweis (\"statistik_weicht_ab\"). Beginnt die Statistik des Zaehlers erst
+        spaeter als drei Tage nach dem Jahresanfang, zaehlt das Jahr erst ab dem ersten Statistiktag (`von_stat` wird in
+        der Periode gesetzt), nie ab einem spaeteren Wert, der fuer den Jahresanfang ausgegeben wird. Hat der Vertrag
+        einen Startwert des Zaehlers und beginnt in diesem Jahr, gilt: Stand am Jahresende minus Startwert."""
+        sensor = data.get(CONF_EINSPEISE_SENSOR)
+        if not sensor:
+            return None, False, None
+        p = effs[i]
+        if self._ablese_betroffen(effs, i):
+            wert = await self._einspeisung_ablese_menge(sensor, effs, i, offen)
+            bis = heute if offen else p["bis"]
+            if wert is not None and not einspeisung.plausibel(wert, data, einspeisung.tage(p.get("von_stat") or p["von"], bis)):
+                return None, True, None
+            return wert, False, None
+        if offen:
+            wert, unplausibel = await self._einspeisung_bisher(data, beginn, p["von"], heute)
+            return wert, unplausibel, None
+        erster = await _get_first_stat_day(self.hass, sensor, p["von"])
+        start_wert = _f(data.get(CONF_EINSPEISE_START_WERT))
+        if start_wert is not None and p["von"] == beginn and (erster is None or erster <= p["bis"] + timedelta(days=4)):
+            _s, stand_ende = await _get_historic_value(self.hass, sensor, p["bis"] + timedelta(days=1))
+            if stand_ende is not None and stand_ende >= start_wert:
+                menge_sw = round((stand_ende - start_wert) * await _einheit_faktor(self.hass, sensor), 2)
+                if not einspeisung.plausibel(menge_sw, data, einspeisung.tage(p["von"], p["bis"])):
+                    return None, True, None
+                # Gegenprobe aus der Statistik (ein Jahr, das sie nicht deckt, zaehlt nur ab ihrem ersten Tag)
+                gegen = dict(p)
+                gegen.pop("von_stat", None)
+                if erster is not None and erster > p["von"] + timedelta(days=3):
+                    gegen["von_stat"] = erster
+                roh = await self._einspeisung_zwischen(sensor, gegen.get("von_stat") or p["von"], p["bis"] + timedelta(days=1))
+                hinweis = None
+                if roh is not None and abs(roh - menge_sw) > max(50.0, 0.05 * menge_sw):
+                    hinweis = "statistik_weicht_ab"
+                p.pop("von_stat", None)
+                return menge_sw, False, hinweis
+        if not p.get("von_stat") and erster is not None and erster > p["von"] + timedelta(days=3):
+            if erster > p["bis"]:
+                return None, False, None
+            p["von_stat"] = erster
+        start = p.get("von_stat") or p["von"]
+        roh = await self._einspeisung_zwischen(sensor, start, p["bis"] + timedelta(days=1))
+        if roh is not None and not einspeisung.plausibel(roh, data, einspeisung.tage(start, p["bis"])):
+            return None, True, None
+        return roh, False, None
+
+    async def _einspeisung_jahreswechsel(
+        self, data: dict[str, Any], beginn: date | None, ende: date | None, heute: date, satz: float | None
+    ) -> dict[str, Any]:
+        """Schliesst fertige Abrechnungsjahre ab: sie kommen (einmal) in die Historie, mit dem Saldo als Uebertrag
+        ins neue Jahr, wenn gewuenscht. Holt versaeumte Jahre nach (Home Assistant war offline) und legt nie ein
+        Jahr zweimal an. Eine Jahresablesung, die erst nach dem Abschluss eingetragen wird, korrigiert den
+        gebuchten Eintrag (gleicher Schluessel, andere Grenzen). Gibt die (neuen) Vertragsdaten zurueck."""
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        # Jahre vor dem ersten Lauf werden nicht nachgebucht (ein alter Vertrag bekommt keine erfundenen Jahre)
+        ab = _parse_date(data.get(CONF_EINSPEISUNG_AB))
+        if ab is None:
+            ab = heute
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, CONF_EINSPEISUNG_AB: heute.isoformat()}
+            )
+            data = dict(self.entry.data)
+        effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+        aktuell = einspeisung.aktuelle_effektiv(effs, heute)
+        historie = list(data.get(CONF_HISTORIE) or [])
+        index = {
+            str(e.get("feed_in_jahr")): n for n, e in enumerate(historie) if isinstance(e, dict) and e.get("feed_in_jahr")
+        }
+        # ein schon gebuchtes Jahr (auch ein berechnetes vor dem ersten Lauf) bleibt bei einer neuen Ablesung korrigierbar
+        faellig = [
+            i for i, p in enumerate(effs)
+            if aktuell is not None and i < aktuell and (p["bis"] >= ab or p["key"].isoformat() in index)
+        ]
+        for i in faellig:  # ein berechnetes erstes Jahr zaehlt erst ab dem ersten Statistikpunkt
+            n = index.get(effs[i]["key"].isoformat())
+            teil = _parse_date(historie[n].get("teil_ab")) if n is not None else None
+            if teil is not None:
+                effs[i]["von_stat"] = teil
+        neu = []
+        angepasst = False
+        for i in faellig:
+            p = effs[i]
+            n = index.get(p["key"].isoformat())
+            if n is not None and historie[n].get("abrechnung") and not historie[n].get("neu_rechnen"):
+                # Werte laut Abrechnung des Netzbetreibers werden nie ueberschrieben; nur Grenzen und Ablesung ziehen nach
+                e = dict(historie[n])
+                e["beginn"], e["ende"] = p["von"].isoformat(), p["bis"].isoformat()
+                if p["ablesung"]:
+                    e["ablesung_datum"], e["ablesung_stand"] = p["ablesung"][0].isoformat(), round(p["ablesung"][1], 2)
+                else:
+                    e.pop("ablesung_datum", None)
+                    e.pop("ablesung_stand", None)
+                if e != historie[n]:
+                    historie[n] = e
+                    angepasst = True
+                continue
+            if (
+                n is None
+                or historie[n].get("neu_rechnen")
+                or historie[n].get("beginn") != p["von"].isoformat()
+                or historie[n].get("ende") != p["bis"].isoformat()
+                or _ablesung_geaendert(historie[n], p["ablesung"])
+            ):
+                neu.append(i)
+        if angepasst and not neu:
+            self.hass.config_entries.async_update_entry(self.entry, data={**self.entry.data, CONF_HISTORIE: historie})
+            return dict(self.entry.data)
+        if not neu:
+            return data
+        einmal = list(data.get(CONF_EINMALPOSTEN) or [])
+        messstelle_tag = einspeisung.messstelle_aus(data)
+        englisch = str(getattr(self.hass.config, "language", "") or "").lower().startswith("en")
+        for i in neu:
+            p = effs[i]
+            von, bis = p["von"], p["bis"]
+            alt = index.get(p["key"].isoformat())
+            if alt is not None:  # Korrektur: der alte Uebertrag ins Folgejahr entfaellt
+                try:
+                    alt_ende = date.fromisoformat(str(historie[alt].get("ende")))
+                except ValueError:
+                    alt_ende = None
+                if alt_ende is not None:
+                    einmal = [
+                        e for e in einmal
+                        if not (isinstance(e, dict) and e.get(UEBERTRAG_KENNZEICHEN)
+                                and str(e.get("datum"))[:10] == (alt_ende + timedelta(days=1)).isoformat())
+                    ]
+            eingespeist, _ = await self._einspeisung_menge_jahr(data, beginn, effs, i, heute, False)
+            tage_n = einspeisung.tage(p.get("von_stat") or von, bis)
+            war_berechnet = alt is not None and bool(historie[alt].get("berechnet"))
+            ausgezahlt = self._ausgezahlt_jahr(data, von, bis, war_berechnet)
+            uebertrag = _uebertrag_summe({CONF_EINMALPOSTEN: einmal}, von, bis)
+            werte = einspeisung.abrechnung(eingespeist, satz, messstelle_tag, tage_n, ausgezahlt, uebertrag)
+            eintrag = {
+                "sparte": SPARTE_FEED_IN,
+                "anbieter": data.get(CONF_ANBIETER),
+                "tarif": data.get(CONF_TARIF),
+                "beginn": von.isoformat(),
+                "ende": bis.isoformat(),
+                "arbeitspreis": round(satz, 6) if satz is not None else None,
+                "abschlag": None if data.get(CONF_OHNE_ABSCHLAG) else _f(data.get(CONF_ABSCHLAG)),
+                "eingespeist": round(eingespeist, 2) if eingespeist is not None else None,
+                "verguetung": werte["verguetung"],
+                "messstelle": werte["messstelle"],
+                "ausgezahlt": ausgezahlt,
+                "saldo": werte["saldo"],
+                "abgeschlossen": heute.isoformat(),
+                "automatisch": True,
+                "feed_in_jahr": p["key"].isoformat(),
+            }
+            if p.get("von_stat"):
+                eintrag["teil_ab"] = p["von_stat"].isoformat()
+            if war_berechnet and not p["ablesung"]:  # ein berechnetes Jahr bleibt berechnet (etwa nach "Zuruecksetzen")
+                eintrag["berechnet"] = True
+                eintrag["automatisch"] = False
+            if p["ablesung"]:
+                eintrag["ablesung_datum"] = p["ablesung"][0].isoformat()
+                eintrag["ablesung_stand"] = round(p["ablesung"][1], 2)
+            if alt is not None:
+                historie[alt] = eintrag
+            else:
+                index[p["key"].isoformat()] = len(historie)
+                historie.append(eintrag)
+            saldo = werte["saldo"]
+            if data.get(CONF_SALDO_UEBERNEHMEN) and saldo is not None and abs(saldo) >= 0.005:
+                einmal.append(
+                    {
+                        "bezeichnung": "Carry-over from the previous year" if englisch else "Übertrag aus dem Vorjahr",
+                        "betrag": saldo,
+                        "datum": (bis + timedelta(days=1)).isoformat(),
+                        UEBERTRAG_KENNZEICHEN: True,
+                    }
+                )
+        neue_daten = {**self.entry.data, CONF_HISTORIE: historie[-HISTORIE_MAX:], CONF_EINMALPOSTEN: einmal[-EINMALPOSTEN_MAX:]}
+        if not einmal:
+            neue_daten.pop(CONF_EINMALPOSTEN, None)
+        self.hass.config_entries.async_update_entry(self.entry, data=neue_daten)
+        return dict(self.entry.data)
+
+    @staticmethod
+    def _letzte_ablesung(data: dict[str, Any], heute: date) -> dict[str, Any] | None:
+        gueltig = [(d, jahr, s) for jahr, (d, s) in einspeisung.ablesungen(data).items() if d <= heute]
+        if not gueltig:
+            return None
+        d, jahr, s = max(gueltig)
+        return {"jahr": jahr.isoformat(), "datum": d.isoformat(), "stand": round(s, 2)}
+
+    async def _einspeisung_zaehlerstand(self, sensor_id: str | None) -> float | None:
+        """Der aktuelle Stand des Einspeisezaehlers in kWh (nur ein gueltiger Wert), zum Vorfuellen der Jahresablesung."""
+        if not sensor_id:
+            return None
+        state = self.hass.states.get(sensor_id)
+        wert = einspeisung.zahl(state.state) if state is not None else None
+        if wert is None or wert < 0:
+            return None
+        return round(wert * await _einheit_faktor(self.hass, sensor_id), 2)
+
+    async def _ablesung_mit_sensor(self, abl: dict[str, Any] | None) -> dict[str, Any] | None:
+        """Die letzte Jahresablesung samt Sensorstand am selben Tag (nur Anzeige; fehlt, wenn der Sensor am Tag keinen Wert hat)."""
+        if abl is None:
+            return None
+        tag = _parse_date(abl.get("datum"))
+        sensor = await self.async_ablesung_vorschlag(tag) if tag is not None else None
+        return {**abl, "sensor_stand": sensor} if sensor is not None else abl
+
+    async def _historie_mit_sensor(self, historie: list[Any]) -> list[Any]:
+        """Die Historie fuer die Anzeige: je Jahr mit Ablesung der Sensorstand am Ablesetag und, bei zwei aufeinander
+        folgenden Ablesungen, Zaehler- und Sensormenge des Jahres. Nur Anzeige, die Rechnung bleibt unveraendert."""
+        if not self.entry.data.get(CONF_EINSPEISE_SENSOR):
+            return historie
+        ergebnis: list[Any] = []
+        vorher: dict[str, Any] | None = None
+        for e in historie:
+            if not isinstance(e, dict) or not e.get("feed_in_jahr") or not e.get("ablesung_datum"):
+                ergebnis.append(e)
+                vorher = e if isinstance(e, dict) and e.get("feed_in_jahr") else None
+                continue
+            tag, stand = _parse_date(e.get("ablesung_datum")), _f(e.get("ablesung_stand"))
+            sensor = await self.async_ablesung_vorschlag(tag) if tag is not None else None
+            neu = dict(e)
+            if sensor is not None:
+                neu["sensor_stand"] = sensor
+                if vorher and vorher.get("sensor_stand") is not None and stand is not None and _f(vorher.get("ablesung_stand")) is not None:
+                    neu["zaehler_menge"] = round(stand - _f(vorher["ablesung_stand"]), 2)
+                    neu["sensor_menge"] = round(sensor - vorher["sensor_stand"], 2)
+            ergebnis.append(neu)
+            vorher = neu
+        return ergebnis
+
+    async def _ablesung_gegenprobe(
+        self, data: dict[str, Any], sensor: str, effs: list[dict[str, Any]], i: int, datum: date, stand: float, heute: date
+    ) -> dict[str, Any] | None:
+        """Gegenprobe der Jahresablesung gegen den Sensor. Der Netzzaehler und die Messung des Wechselrichters weichen
+        leicht voneinander ab, deshalb gilt eine Toleranz von max(50 kWh, 3 % des Sensorstands). None, wenn der Stand
+        passt oder der Sensor keine Werte hat; sonst die Zahlen fuer die Rueckfrage."""
+        _s0, t0 = await self._start_paar(sensor, effs, i)
+        if t0 is None:
+            return None
+        faktor = await _einheit_faktor(self.hass, sensor)
+        anfang = round(t0 * faktor, 2)
+        toleranz = max(50.0, 0.03 * abs(anfang))
+        menge = stand - anfang
+        tage_n = einspeisung.tage(effs[i]["von"], datum)
+        anlage = einspeisung.zahl(data.get(CONF_ANLAGE_KWP))
+        grenze = round(anlage * 24.0 * tage_n, 2) if anlage and anlage > 0 and tage_n > 0 else None
+        gruende: list[str] = []
+        if menge < -toleranz:
+            gruende.append("unter_anfang")
+        if grenze is not None and menge - toleranz > grenze:
+            gruende.append("zu_viel")
+        # nicht mehr als der Zaehler am Ende des Abrechnungsjahres (bzw. heute) hatte
+        nach = effs[i]["nominal_bis"] + timedelta(days=1)
+        if nach <= heute:
+            _s1, t1 = await _get_historic_value(self.hass, sensor, nach)
+        else:
+            _s1, t1 = await _get_latest_sum(self.hass, sensor)
+        ende = round(t1 * faktor, 2) if (t1 is not None and t1 >= t0) else None
+        if ende is not None and stand > ende + max(50.0, 0.03 * abs(ende)):
+            gruende.append("ueber_ende")
+        if not gruende:
+            return None
+        return {
+            "gruende": gruende,
+            "stand": round(float(stand), 2),
+            "anfang_datum": effs[i]["von"].isoformat(),
+            "anfang": anfang,
+            "ende_datum": nach.isoformat() if nach <= heute else heute.isoformat(),
+            "ende": ende,
+            "max_menge": grenze,
+            "toleranz": round(toleranz, 2),
+        }
+
+    async def async_jahresablesung_setzen(
+        self, datum: date | None, stand: float | None, bestaetigt: bool = False
+    ) -> str | dict[str, Any] | None:
+        """Traegt die Jahresablesung ein (Tag und Zaehlerstand in kWh) oder loescht die letzte (`datum` None). Gibt
+        None bei Erfolg zurueck, sonst den Fehlercode (invalid_date, invalid_stand, not_available). Der gemeldete
+        Stand des Netzbetreibers ist massgeblich, der Sensor nur eine Gegenprobe: Kleine Abweichungen (Wechselrichter
+        gegen Netzzaehler) sind in Ordnung, bei groesseren kommt `{"rueckfrage": {...}}` mit den Zahlen, und mit
+        `bestaetigt` wird trotzdem gespeichert."""
+        data = dict(self.entry.data)
+        if data.get(CONF_SPARTE) != SPARTE_FEED_IN:
+            return "not_available"
+        heute = dt_util.now().date()
+        beginn = _parse_date(data.get(CONF_BEGINN))
+        ende = _parse_date(data.get(CONF_ENDE))
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        liste = [dict(e) for e in (data.get(CONF_JAHRESABLESUNGEN) or []) if isinstance(e, dict)]
+        if datum is None:
+            letzte = self._letzte_ablesung(data, heute)
+            if letzte is None:
+                return "invalid_date"
+            liste = [e for e in liste if str(e.get("jahr")) != letzte["jahr"]]
+        else:
+            if stand is None or not math.isfinite(stand) or stand < 0 or datum > heute or beginn is None:
+                return "invalid_stand" if datum <= heute else "invalid_date"
+            effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+            i = next((n for n, p in enumerate(effs) if p["von"] <= datum <= p["nominal_bis"]), None)
+            if i is None:
+                return "invalid_date"
+            sensor = data.get(CONF_EINSPEISE_SENSOR)
+            if sensor and not bestaetigt:
+                rueckfrage = await self._ablesung_gegenprobe(data, sensor, effs, i, datum, stand, heute)
+                if rueckfrage is not None:
+                    return {"rueckfrage": rueckfrage}
+            key = effs[i]["key"].isoformat()
+            liste = [e for e in liste if str(e.get("jahr")) != key]
+            liste.append({"jahr": key, "datum": datum.isoformat(), "stand": round(float(stand), 2)})
+        neu = {**self.entry.data, CONF_JAHRESABLESUNGEN: liste[-ABLESUNGEN_MAX:]}
+        if not liste:
+            neu.pop(CONF_JAHRESABLESUNGEN, None)
+        self.hass.config_entries.async_update_entry(self.entry, data=neu)
+        return None
+
+    async def _vorjahre_zeilen(self, data: dict[str, Any], heute: date) -> dict[str, Any]:
+        """Die Vorjahre einer Einspeisung aus der Sensor-Historie (nichts wird gespeichert): je Abrechnungsjahr vom
+        Vertragsbeginn bis vor das laufende die eingespeisten kWh aus der Langzeitstatistik, die Verguetung mit dem
+        heutigen Satz und der Messstellenbetrieb. Nur Jahre, die die Statistik deckt; ein Anfangsjahr zaehlt ab dem
+        ersten Statistikpunkt ("ab"). Bereits gebuchte Jahre stehen als "vorhanden" da und werden nie neu gerechnet."""
+        beginn = _parse_date(data.get(CONF_BEGINN))
+        ende = _parse_date(data.get(CONF_ENDE))
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        sensor = data.get(CONF_EINSPEISE_SENSOR)
+        satz, quelle, _ersatz = self._einspeisung_satz(data)
+        tag = einspeisung.messstelle_aus(data)
+        effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+        aktuell = einspeisung.aktuelle_effektiv(effs, heute)
+        historie = [e for e in (data.get(CONF_HISTORIE) or []) if isinstance(e, dict) and e.get("feed_in_jahr")]
+        vorhanden = {str(e["feed_in_jahr"]): e for e in historie}
+        erster = await _get_first_stat_day(self.hass, sensor, beginn) if (sensor and beginn) else None
+        plan = [] if data.get(CONF_OHNE_ABSCHLAG) else abschlag_plan(data)
+        zeilen: list[dict[str, Any]] = []
+        for i, p in enumerate(effs if aktuell is not None else []):
+            if i >= aktuell:
+                break
+            key = p["key"].isoformat()
+            zeile: dict[str, Any] = {
+                "key": key, "von": p["von"].isoformat(), "bis": p["bis"].isoformat(), "ab": None,
+                "eingespeist": None, "verguetung": None, "messstelle": None, "ausgezahlt": None, "saldo": None,
+                "hinweis": None,
+            }
+            if key in vorhanden:
+                e = vorhanden[key]
+                art = (
+                    "abrechnung" if e.get("abrechnung") else "abgelesen" if e.get("ablesung_datum")
+                    else "berechnet" if e.get("berechnet") else "automatisch"
+                )
+                zeile.update(status="vorhanden", art=art, eingespeist=e.get("eingespeist"), verguetung=e.get("verguetung"),
+                             messstelle=e.get("messstelle"), ausgezahlt=e.get("ausgezahlt"), saldo=e.get("saldo"))
+                zeilen.append(zeile)
+                continue
+            zeile.update(status="keine_statistik", art=None)
+            if sensor:
+                q = dict(p)
+                effs2 = list(effs)
+                effs2[i] = q
+                if self._ablese_betroffen(effs, i):
+                    s0, _t0 = await self._start_paar(sensor, effs, i)
+                    if erster is not None and erster > p["von"] + timedelta(days=3):
+                        s0 = None  # eine spaete Statistik gilt nie als Jahresanfang
+                    menge, unplausibel, hinweis = (None, False, None)
+                    if s0 is not None:
+                        menge, unplausibel, hinweis = await self._einspeisung_menge_jahr_h(data, beginn, effs2, i, heute, False)
+                else:
+                    menge, unplausibel, hinweis = await self._einspeisung_menge_jahr_h(data, beginn, effs2, i, heute, False)
+                if unplausibel:
+                    zeile["status"] = "unplausibel"
+                elif menge is not None:
+                    start = q.get("von_stat") or p["von"]
+                    if q.get("von_stat"):
+                        zeile["ab"] = q["von_stat"].isoformat()
+                    ausgezahlt = self._einspeisung_ausgezahlt(data, p["von"], p["bis"]) if plan else 0.0
+                    w = einspeisung.abrechnung(menge, satz, tag, einspeisung.tage(start, p["bis"]), ausgezahlt, 0.0)
+                    zeile.update(status="neu", eingespeist=round(menge, 2), verguetung=w["verguetung"],
+                                 messstelle=w["messstelle"], ausgezahlt=ausgezahlt if plan else None, saldo=w["saldo"],
+                                 hinweis=hinweis)
+            zeilen.append(zeile)
+        return {
+            "jahre": zeilen, "satz": satz, "satz_quelle": quelle, "messstelle_tag": tag,
+            "statistik_ab": erster.isoformat() if erster else None, "sensor": sensor,
+            "abschlaege": bool(plan),
+            "hinweis": next((z["hinweis"] for z in zeilen if z.get("hinweis")), None),
+        }
+
+    async def async_vorjahre_vorschau(self) -> dict[str, Any] | str:
+        """Die Vorschau der berechenbaren Vorjahre (siehe _vorjahre_zeilen) oder ein Fehlercode."""
+        data = dict(self.entry.data)
+        if data.get(CONF_SPARTE) != SPARTE_FEED_IN:
+            return "not_available"
+        if not data.get(CONF_EINSPEISE_SENSOR) or _parse_date(data.get(CONF_BEGINN)) is None:
+            return "no_sensor"
+        return await self._vorjahre_zeilen(data, dt_util.now().date())
+
+    async def async_vorjahre_uebernehmen(self, keys: list[str]) -> int | str:
+        """Speichert die gewaehlten berechneten Vorjahre in der Historie (gekennzeichnet \"berechnet\"). Gebuchte Jahre
+        werden nie ueberschrieben oder doppelt angelegt. Gibt die Zahl der neuen Eintraege oder einen Fehlercode zurueck."""
+        vorschau = await self.async_vorjahre_vorschau()
+        if isinstance(vorschau, str):
+            return vorschau
+        heute = dt_util.now().date()
+        satz = vorschau["satz"]
+        historie = list(self.entry.data.get(CONF_HISTORIE) or [])
+        schon = {str(e.get("feed_in_jahr")) for e in historie if isinstance(e, dict)}
+        neu = 0
+        for z in vorschau["jahre"]:
+            if z["key"] not in keys or z["status"] != "neu" or z["key"] in schon:
+                continue
+            eintrag = {
+                "sparte": SPARTE_FEED_IN,
+                "anbieter": self.entry.data.get(CONF_ANBIETER),
+                "tarif": self.entry.data.get(CONF_TARIF),
+                "beginn": z["von"],
+                "ende": z["bis"],
+                "arbeitspreis": round(satz, 6) if satz is not None else None,
+                "abschlag": None,
+                "eingespeist": z["eingespeist"],
+                "verguetung": z["verguetung"],
+                "messstelle": z["messstelle"],
+                "ausgezahlt": z["ausgezahlt"] or 0.0,
+                "saldo": z["saldo"],
+                "abgeschlossen": heute.isoformat(),
+                "automatisch": False,
+                "berechnet": True,
+                "feed_in_jahr": z["key"],
+            }
+            if z["ab"]:
+                eintrag["teil_ab"] = z["ab"]
+            historie.append(eintrag)
+            neu += 1
+        if neu:
+            historie.sort(key=lambda e: str(e.get("beginn") or "") if isinstance(e, dict) else "")
+            self.hass.config_entries.async_update_entry(
+                self.entry, data={**self.entry.data, CONF_HISTORIE: historie[-HISTORIE_MAX:]}
+            )
+        return neu
+
+    async def async_ablesung_vorschlag(self, datum: date) -> float | None:
+        """Der Zaehlerstand (kWh) am Ende des Tages `datum` aus der Sensor-Historie, zum Vorschlagen im Dialog."""
+        sensor = self.entry.data.get(CONF_EINSPEISE_SENSOR)
+        if not sensor or self.entry.data.get(CONF_SPARTE) != SPARTE_FEED_IN:
+            return None
+        heute = dt_util.now().date()
+        if datum >= heute:
+            return await self._einspeisung_zaehlerstand(sensor)
+        erster = await _get_first_stat_day(self.hass, sensor, datum)
+        if erster is not None and erster > datum + timedelta(days=4):
+            return None  # eine spaete Statistik gilt nie als Stand dieses Tages
+        _s, t = await _get_historic_value(self.hass, sensor, datum + timedelta(days=1))
+        if t is None:
+            return None
+        return round(t * await _einheit_faktor(self.hass, sensor), 2)
+
+    @staticmethod
+    def _sondertilgungen_liste(data: dict[str, Any]) -> list[dict[str, Any]]:
+        """Die Sondertilgungen des Kredits fuer die Oberflaeche, in der gespeicherten Reihenfolge (der Index gehoert
+        zu den Befehlen zum Aendern und Loeschen), je mit der Rate, ab der sie wirkt."""
+        zeilen: list[dict[str, Any]] = []
+        for eintrag in data.get(CONF_SONDERTILGUNGEN) or []:
+            if not isinstance(eintrag, dict):
+                continue
+            tag = _parse_date(eintrag.get("datum"))
+            zeilen.append(
+                {
+                    "datum": eintrag.get("datum"),
+                    "betrag": _f(eintrag.get("betrag")),
+                    "wirkt_ab": loan.sonder_wirkt_ab(data, tag) if tag else None,
+                }
+            )
+        return zeilen
+
+    def _saldo_kette(self, data: dict[str, Any], historie: list[dict[str, Any]], einmal: list[dict[str, Any]], ab: int) -> list[dict[str, Any]]:
+        """Rechnet den Saldo des Jahres `ab` und aller folgenden gebuchten Jahre neu (Vergütung − Messstelle − ausgezahlt
+        + Übertrag) und fuehrt den Uebertrag ins jeweils naechste Jahr nach (nur mit \"Saldo uebernehmen\"). Aendert die
+        Liste `einmal` und gibt sie zurueck."""
+        englisch = str(getattr(self.hass.config, "language", "") or "").lower().startswith("en")
+        for n in range(ab, len(historie)):
+            e = historie[n]
+            if not isinstance(e, dict) or not e.get("feed_in_jahr"):
+                continue
+            von, bis = _parse_date(e.get("beginn")), _parse_date(e.get("ende"))
+            if von is None or bis is None:
+                continue
+            verguetung = _f(e.get("verguetung"))
+            if verguetung is not None:
+                uebertrag = _uebertrag_summe({CONF_EINMALPOSTEN: einmal}, von, bis)
+                e["saldo"] = round(
+                    verguetung - (_f(e.get("messstelle")) or 0.0) - (_f(e.get("ausgezahlt")) or 0.0) + uebertrag, 2
+                )
+            if not data.get(CONF_SALDO_UEBERNEHMEN):
+                continue
+            tag = (bis + timedelta(days=1)).isoformat()
+            einmal = [
+                x for x in einmal
+                if not (isinstance(x, dict) and x.get(UEBERTRAG_KENNZEICHEN) and str(x.get("datum"))[:10] == tag)
+            ]
+            saldo = _f(e.get("saldo"))
+            if saldo is not None and abs(saldo) >= 0.005:
+                einmal.append({
+                    "bezeichnung": "Carry-over from the previous year" if englisch else "Übertrag aus dem Vorjahr",
+                    "betrag": saldo, "datum": tag, UEBERTRAG_KENNZEICHEN: True,
+                })
+        return einmal
+
+    async def async_jahr_abrechnung_setzen(
+        self, key: str, werte: dict[str, Any] | None, zuruecksetzen: bool = False
+    ) -> str | dict[str, Any]:
+        """Uebernimmt die Werte der Jahresabrechnung des Netzbetreibers fuer ein gebuchtes Abrechnungsjahr (eingespeist,
+        Verguetung, Messstellenbetrieb, ausgezahlt; leere Felder bleiben wie berechnet). Der Saldo wird neu gerechnet,
+        das Jahr bekommt das Kennzeichen `abrechnung` und wird nie wieder automatisch ueberschrieben. Mit
+        `zuruecksetzen` wird das Jahr wieder wie sonst berechnet. Gibt {} oder {\"warnung\": ...} zurueck, sonst einen
+        Fehlercode (not_available, invalid_date, invalid_value)."""
+        data = dict(self.entry.data)
+        if data.get(CONF_SPARTE) != SPARTE_FEED_IN:
+            return "not_available"
+        historie = [dict(e) if isinstance(e, dict) else e for e in (data.get(CONF_HISTORIE) or [])]
+        n = next((i for i, e in enumerate(historie) if isinstance(e, dict) and str(e.get("feed_in_jahr")) == str(key)), None)
+        if n is None:
+            return "invalid_date"
+        e = historie[n]
+        if zuruecksetzen:
+            e["neu_rechnen"] = True
+            self.hass.config_entries.async_update_entry(self.entry, data={**data, CONF_HISTORIE: historie})
+            return {}
+        clean: dict[str, float] = {}
+        for feld in ("eingespeist", "verguetung", "messstelle", "ausgezahlt"):
+            roh = (werte or {}).get(feld)
+            if roh in (None, ""):
+                continue
+            try:
+                zahl = float(roh)
+            except (TypeError, ValueError):
+                return "invalid_value"
+            if not math.isfinite(zahl) or zahl < 0:
+                return "invalid_value"
+            clean[feld] = round(zahl, 2)
+        if not clean:
+            return "invalid_value"
+        e.update(clean)
+        if "eingespeist" in clean and "verguetung" not in clean and _f(e.get("arbeitspreis")) is not None:
+            e["verguetung"] = round(clean["eingespeist"] * _f(e.get("arbeitspreis")), 2)
+        e["abrechnung"] = True
+        e.pop("neu_rechnen", None)
+        einmal = [x for x in (data.get(CONF_EINMALPOSTEN) or []) if isinstance(x, dict)]
+        einmal = self._saldo_kette(data, historie, einmal, n)
+        neu = {**data, CONF_HISTORIE: historie, CONF_EINMALPOSTEN: einmal[-EINMALPOSTEN_MAX:]}
+        if not einmal:
+            neu.pop(CONF_EINMALPOSTEN, None)
+        self.hass.config_entries.async_update_entry(self.entry, data=neu)
+        von, bis = _parse_date(e.get("beginn")), _parse_date(e.get("ende"))
+        menge = clean.get("eingespeist")
+        if menge is not None and von is not None and bis is not None and not einspeisung.plausibel(menge, data, einspeisung.tage(von, bis)):
+            return {"warnung": "menge_unplausibel"}
+        return {}
+
+    async def _update_einspeisung(self, data: dict[str, Any], heute: date) -> dict[str, Any]:
+        """Alle Werte eines Einspeisevertrags (Sparte feed_in), siehe einspeisung.py."""
+        beginn = _parse_date(data.get(CONF_BEGINN))
+        ende = _parse_date(data.get(CONF_ENDE))
+        modus = data.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+        satz, quelle, ersatz = self._einspeisung_satz(data)
+        data = await self._einspeisung_jahreswechsel(data, beginn, ende, heute, satz)
+        effs = einspeisung.perioden_effektiv(beginn, ende, heute, modus, einspeisung.ablesungen(data))
+        i_aktuell = einspeisung.aktuelle_effektiv(effs, heute)
+        periode = (effs[i_aktuell]["von"], effs[i_aktuell]["bis"]) if i_aktuell is not None else None
+        messstelle_tag = einspeisung.messstelle_aus(data)
+        ohne_abschlag = bool(data.get(CONF_OHNE_ABSCHLAG))
+        abschlag = None if ohne_abschlag else _f(data.get(CONF_ABSCHLAG))
+
+        werte: dict[str, Any] = {}
+        unplausibel = False
+        if beginn is not None and periode is not None:
+            von, bis = periode
+            bis_heute = min(max(heute, von), bis)
+            tage_vergangen = einspeisung.tage(von, bis_heute) if heute >= von else 0
+            tage_gesamt = einspeisung.tage(von, bis)
+            bisher, unplausibel = await self._einspeisung_menge_jahr(
+                data, beginn, effs, i_aktuell, heute, effs[i_aktuell]["ablesung"] is None
+            )
+            anteil = None
+            if bisher is not None and data.get(CONF_EINSPEISE_SENSOR) and heute <= bis:
+                anteil = await self._einspeisung_vorjahr_anteil(data[CONF_EINSPEISE_SENSOR], beginn, von, heute)
+            prognose, methode = einspeisung.hochrechnen(bisher, tage_vergangen, tage_gesamt, anteil)
+            ausgezahlt = self._einspeisung_ausgezahlt(data, von, bis_heute)
+            uebertrag = _uebertrag_summe(data, von, heute)
+            jetzt = einspeisung.abrechnung(bisher, satz, messstelle_tag, tage_vergangen, ausgezahlt, uebertrag)
+            monate_gesamt = einspeisung.monate(von, bis)
+            ausgezahlt_ende = self._einspeisung_ausgezahlt(data, von, bis)
+            ende_werte = einspeisung.abrechnung(prognose, satz, messstelle_tag, tage_gesamt, ausgezahlt_ende, uebertrag)
+            empfehlung = None
+            if abschlag is not None and ende_werte["verguetung"] is not None and monate_gesamt > 0:
+                netto = ende_werte["verguetung"] - ende_werte["messstelle"] + uebertrag
+                empfehlung = round(max(netto, 0.0) / monate_gesamt, 2)
+            werte = {
+                "einspeisung_bisher": bisher,
+                "einspeisung_hochgerechnet": prognose,
+                "einspeisung_methode": methode,
+                "verguetung_bisher": jetzt["verguetung"],
+                "messstelle_bisher": jetzt["messstelle"],
+                "ausgezahlt_bisher": ausgezahlt,
+                "einspeisung_saldo": jetzt["saldo"],
+                "verguetung_prognose": ende_werte["verguetung"],
+                "messstelle_prognose": ende_werte["messstelle"],
+                "einspeisung_saldo_prognose": ende_werte["saldo"],
+                "einspeisung_abschlag_empfohlen": empfehlung,
+                "abrechnungsjahr_von": von,
+                "abrechnungsjahr_bis": bis,
+                "abrechnungsjahr_tage": tage_vergangen,
+                "uebertrag": uebertrag or None,
+            }
+
+        laufend = (
+            {"eingespeist": werte.get("einspeisung_bisher"), "verguetung": werte.get("verguetung_bisher"),
+             "messstelle": werte.get("messstelle_bisher"), "ausgezahlt": werte.get("ausgezahlt_bisher")}
+            if werte else None
+        )
+        gesamt = einspeisung.gesamt(data.get(CONF_HISTORIE), laufend)
+        restlaufzeit = (ende - heute).days if ende is not None else None
+        monate = int(data.get(CONF_ERINNERUNG_MONATE) or 0)
+        bestaetigt = bool(data.get(CONF_KUENDIGUNG_BESTAETIGT))
+        frist = _monate_wert(data.get(CONF_KUENDIGUNGSFRIST))
+        frist_tage = _tage_wert(data.get(CONF_KUENDIGUNGSFRIST_TAGE))
+        mindest = _monate_wert(data.get(CONF_MINDESTLAUFZEIT))
+        kuendigung_bis = _kuendigung_bis(ende, frist, frist_tage)
+        erinnerung_datum = (
+            _minus_months(ende, monate + frist) - timedelta(days=frist_tage) if (ende is not None and monate) else None
+        )
+        archiviert_am = _parse_date(data.get(CONF_ARCHIVIERT))
+        archiviert = archiviert_am is not None
+        aktiv = bool(
+            erinnerung_datum is not None
+            and ende is not None
+            and erinnerung_datum <= heute <= ende
+            and not bestaetigt
+            and not archiviert
+        )
+        await self._handle_reminder(aktiv, ende, data)
+        historie = list(data.get(CONF_HISTORIE) or [])
+        hinweis = None
+        if unplausibel:
+            hinweis = "implausible_meter"
+        elif ersatz and data.get(CONF_VERGUETUNG_SENSOR):
+            hinweis = "satz_ersatz"
+        elif satz is None:
+            hinweis = "satz_unbekannt"
+        return {
+            "currency": self.hass.config.currency or "EUR",
+            CONF_SPARTE: SPARTE_FEED_IN,
+            CONF_ANBIETER: data.get(CONF_ANBIETER),
+            CONF_TARIF: data.get(CONF_TARIF),
+            CONF_ICON: data.get(CONF_ICON) or None,
+            CONF_GRUPPE: str(data.get(CONF_GRUPPE) or "").strip()[:60] or None,
+            CONF_BEGINN: beginn,
+            CONF_ENDE: ende,
+            "restlaufzeit": restlaufzeit,
+            CONF_ABRECHNUNGSJAHR: modus,
+            CONF_EINSPEISE_SENSOR: data.get(CONF_EINSPEISE_SENSOR),
+            CONF_VERGUETUNG_SENSOR: data.get(CONF_VERGUETUNG_SENSOR),
+            "verguetung_satz": satz,
+            "verguetung_quelle": quelle,
+            "verguetung_hinweis": hinweis,
+            "verguetung_stufen": bool(
+                _f(data.get(CONF_ANLAGE_KWP)) and _f(data.get(CONF_VERGUETUNG_2)) is not None
+            ),
+            CONF_VERGUETUNG: _f(data.get(CONF_VERGUETUNG)),
+            CONF_VERGUETUNG_2: _f(data.get(CONF_VERGUETUNG_2)),
+            CONF_ANLAGE_KWP: _f(data.get(CONF_ANLAGE_KWP)),
+            CONF_STUFE_GRENZE_KWP: _f(data.get(CONF_STUFE_GRENZE_KWP)),
+            CONF_MESSSTELLE_TAG: messstelle_tag,
+            CONF_OHNE_ABSCHLAG: ohne_abschlag,
+            CONF_ABSCHLAG: abschlag,
+            "zahlweise": "monthly",
+            "abschlag_je_zahlung": abschlag,
+            "abschlag_geplant": (
+                {"ab": geplant[0].isoformat(), "betrag_je_zahlung": round(geplant[1], 2)}
+                if (geplant := abschlag_geplant(data)) and not ohne_abschlag
+                else None
+            ),
+            CONF_SALDO_UEBERNEHMEN: bool(data.get(CONF_SALDO_UEBERNEHMEN)),
+            **werte,
+            **gesamt,
+            "ablesung_faellig": bool(i_aktuell is not None and einspeisung.ablesung_faellig(effs[i_aktuell], heute)),
+            "jahresablesung": await self._ablesung_mit_sensor(self._letzte_ablesung(data, heute)),
+            "einspeisung_zaehlerstand": await self._einspeisung_zaehlerstand(data.get(CONF_EINSPEISE_SENSOR)),
+            # die Einnahmen zaehlen nicht in die Kosten der anderen Vertraege
+            "kosten_bisher": None,
+            "guthaben_bisher": werte.get("einspeisung_saldo"),
+            "kosten_gesamt": None,
+            "kosten_gesamt_vollstaendig": True,
+            "laufzeiten_anzahl": len(historie) + (0 if archiviert else 1),
+            "seit": beginn,
+            "erinnerung_datum": erinnerung_datum,
+            "erinnerung_aktiv": aktiv,
+            "erinnerung_bestaetigt": bestaetigt,
+            "erinnerung_monate": monate,
+            "kuendigungsfrist": frist or None,
+            "kuendigungsfrist_tage": frist_tage or None,
+            "erinnerung_uhrzeit": (
+                _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)).strftime("%H:%M")
+                if _uhrzeit_wert(data.get(CONF_ERINNERUNG_UHRZEIT)) is not None
+                else None
+            ),
+            "kuendigung_bis": kuendigung_bis,
+            "mindestlaufzeit": mindest or None,
+            "abschlag_warnung_aktiv": False,
+            "abschlag_warnung_zu_bestaetigen": False,
+            "wechsel": None,
+            "next": {},
+            "archiviert": archiviert,
+            "archiviert_am": archiviert_am,
+            "archivierbar": bool(ende is not None and ende < heute and not archiviert),
+            "historie": await self._historie_mit_sensor(historie),
+            "verlaengerbar": False,
+            "einmalposten": [e for e in (data.get(CONF_EINMALPOSTEN) or []) if isinstance(e, dict)],
+            "abschlagsverlauf": [
+                {"ab": tag.isoformat(), "betrag": round(betrag, 6), "betrag_je_zahlung": round(betrag, 2)}
+                for tag, betrag in ([] if ohne_abschlag else abschlag_plan(data))
+            ],
+        }
+
     async def _async_update_data(self) -> dict[str, Any]:
         heute = dt_util.now().date()
 
@@ -2713,6 +3691,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self.hass.config_entries.async_update_entry(
                 self.entry, data=data
             )
+
+        if data.get(CONF_SPARTE) == SPARTE_FEED_IN:
+            return await self._update_einspeisung(data, heute)
 
         ende = _parse_date(data.get(CONF_ENDE))
         beginn = _parse_date(data.get(CONF_BEGINN))
@@ -3052,6 +4033,12 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         6,
                     )
 
+        # Gutschrift je kWh (Strom und Strom HT/NT): ohne Sensor ist alles leer und nichts aendert sich
+        gut: dict[str, Any] = {"aktiv": False, "menge": None, "betrag": None, "gekappt": False, "satz": None, "ergebnis": None, "rows": []}
+        gut_prognose: dict[str, Any] | None = None
+        if sparte in (SPARTE_ELECTRICITY, SPARTE_ELECTRICITY_HT_NT) and data.get(CONF_GUTSCHRIFT_SENSOR):
+            gut = await self._gutschrift_rechnen(data, beginn, heute, verbrauch_bisher)
+
         aussen: dict[str, Any] = {}
         wasserpreis_voll: float | None = None  # nur mit Aussenzaehler: der Preis, ohne den Gartenanteil gewichtet
         if sparte == WASSER_SPARTE and data.get(CONF_AUSSENZAEHLER):
@@ -3271,6 +4258,13 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     )
                     if verlauf_kosten is not None:
                         geschaetzte_kosten_real = verlauf_kosten
+                    # Gutschrift je kWh: senkt die Kosten der ganzen Laufzeit um die erwartete Gutschrift
+                    if gut["ergebnis"] is not None:
+                        gut_prognose = gutschrift.prognose(
+                            gut["rows"], heute, ende_prognose, gut["ergebnis"], verbrauch_kwh_real
+                        )
+                        if gut_prognose is not None:
+                            geschaetzte_kosten_real = round(geschaetzte_kosten_real - gut_prognose["betrag"], 2)
                     if abschlag is not None:
                         # Abschlaege ueber die gesamte Laufzeit: das, was bis
                         # heute wirklich gezahlt wurde (eine Abschlags-Aenderung
@@ -3362,6 +4356,9 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         if _mit_verlauf is not None:
                             kosten_bisher = _mit_verlauf
                             preisverlauf_wirksam = True
+                    # Gutschrift je kWh: die bisher gutgeschriebene Summe senkt die Kosten bisher
+                    if gut["betrag"]:
+                        kosten_bisher = round(kosten_bisher - gut["betrag"], 2)
                     # Guthaben/Nachzahlung bisher: Abschlag, der bis heute
                     # tatsaechlich faellig war, gegen die echten Kosten bisher —
                     # anders als prognose_real KEINE Hochrechnung auf die
@@ -3639,9 +4636,20 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             ),
             "preisverlauf": preisverlauf(data),
             "preisverlauf_wirksam": preisverlauf_wirksam,
+            "preisverlauf_startwert": _f(data.get(CONF_VERBRAUCH_START_WERT)) is not None
+            or _f(data.get(CONF_VERBRAUCH_START_WERT_NT)) is not None,
             "preisverlauf_prognose": verlauf_kosten is not None,
             "einmalposten": einmal_liste,
             "einmal_summe": einmal_gesamt,
+            "sondertilgungen": self._sondertilgungen_liste(data) if ist_kredit else [],
+            "gutschrift_aktiv": gut["aktiv"],
+            "gutschrift_bisher": gut["betrag"],
+            "gutschrift_menge": gut["menge"],
+            "gutschrift_gekappt": gut["gekappt"],
+            "gutschrift_satz": gut["satz"],
+            "gutschrift_prognose": gut_prognose["betrag"] if gut_prognose else None,
+            "gutschrift_menge_prognose": gut_prognose["menge"] if gut_prognose else None,
+            "gutschrift_saetze": self._gutschrift_saetze(data),
             "verbrauch_letzte_laufzeit": verbrauch_letzte_laufzeit,
             "verbrauch_letzte_laufzeit_monate": verbrauch_letzte_laufzeit_monate,
             "empfohlener_abschlag": empfohlener_abschlag,

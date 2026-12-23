@@ -154,6 +154,35 @@ CONF_KM_TOL_UNTEN = "km_toleranz_unten"
 CONF_PREIS_MEHRKM = "preis_mehrkm"
 CONF_PREIS_MINDERKM = "preis_minderkm"
 
+# Einspeisung (Sparte "feed_in", Issue 200): der Netzbetreiber verguetet die ins Netz eingespeiste Menge (kWh) mit einem
+# festen Satz, ueber die Laufzeit der Festschreibung (oft 20 Jahre). Abgerechnet wird je Abrechnungsjahr (Kalenderjahr
+# oder Vertragsjahr); das Jahr wechselt im selben Vertrag, das fertige Jahr kommt automatisch in die Historie.
+# Vorzeichen: Verguetung = +, Messstellenbetrieb = -, Saldo = Verguetung - Messstelle - ausgezahlte Abschlaege
+# (+ = ich bekomme noch Geld, - = ich muss zahlen).
+SPARTE_FEED_IN = "feed_in"
+CONF_EINSPEISE_SENSOR = "einspeise_sensor"  # Zaehler der eingespeisten Energie (kWh)
+CONF_EINSPEISE_START_WERT = "einspeise_start_wert"  # Zaehlerstand zum Vertragsbeginn (optional)
+CONF_VERGUETUNG = "verguetung"  # Satz 1 in Waehrung je kWh
+CONF_VERGUETUNG_SENSOR = "verguetung_sensor"  # Satz live aus einer Entitaet (hat Vorrang, wenn gueltig)
+CONF_VERGUETUNG_2 = "verguetung_2"  # Satz 2 (ueber der Grenze)
+CONF_ANLAGE_KWP = "anlage_kwp"
+CONF_STUFE_GRENZE_KWP = "stufe_grenze_kwp"
+CONF_MESSSTELLE_TAG = "messstelle_tag"  # Messstellenbetrieb je Tag
+CONF_ABRECHNUNGSJAHR = "abrechnungsjahr"
+ABRECHNUNG_KALENDERJAHR = "kalenderjahr"
+ABRECHNUNG_VERTRAGSJAHR = "vertragsjahr"
+ABRECHNUNGSJAHRE = [ABRECHNUNG_KALENDERJAHR, ABRECHNUNG_VERTRAGSJAHR]
+# EEG-Saetze liegen bei wenigen Cent; alles ueber dieser Grenze (je kWh) ist ein Fehler (Cent/Euro verwechselt)
+VERGUETUNG_MAX = 1.0
+# interner Zustand: der letzte gueltige Wert des Satz-Sensors (bleibt beim Bearbeiten erhalten)
+CONF_VERGUETUNG_LETZTER = "_verguetung_letzter"
+# interner Zustand: ab diesem Tag verfolgt Tariffy die Einspeisung; Jahre davor werden nicht nachgebucht
+CONF_EINSPEISUNG_AB = "_einspeisung_ab"
+# Jahresablesungen der Einspeisung: Liste von {"jahr": Beginn des Abrechnungsjahres, "datum": Ablesetag, "stand": kWh}
+CONF_JAHRESABLESUNGEN = "jahresablesungen"
+ABLESUNGEN_MAX = 50
+STUFE_GRENZE_STANDARD = 10.0
+
 # Einspeiseverguetung (nur Strom)
 CONF_EINSPEISEVERGUETUNG = "einspeiseverguetung"
 
@@ -362,6 +391,26 @@ CONF_EFFEKTIVZINS = "effektivzins"
 CONF_LAUFZEIT_MONATE = "laufzeit_monate"
 CONF_KREDIT_RATE = "kredit_rate"
 CONF_SCHLUSSRATE = "schlussrate"
+# Sondertilgungen (Issue 214): interne Liste von {datum, betrag} am Kredit; sie senken die Restschuld ab der
+# naechsten Rate, die Rate bleibt gleich. Dazu eine optionale geplante jaehrliche Sondertilgung (nur fuer die
+# Prognose) und das Ende der Zinsbindung.
+CONF_SONDERTILGUNGEN = "_sondertilgungen"
+SONDERTILGUNGEN_MAX = 50
+CONF_SONDER_GEPLANT = "sondertilgung_geplant"
+CONF_SONDER_STICHTAG = "sondertilgung_stichtag"
+CONF_ZINSBINDUNG_ENDE = "zinsbindung_ende"
+
+# Gutschrift je kWh (Issue 215, Strom und Strom HT/NT): ein Satz in EUR/kWh, der auf eine gemessene Menge aus einem
+# aufsummierenden Sensor gutgeschrieben wird (z. B. Octopus SmartConnect-Bonus). Die Saetze stehen als Verlauf
+# "ab Datum" in `_gutschrift_verlauf` ([{ab, satz}]). Die Formularfelder `gutschrift_satz` und `gutschrift_ab`
+# sind nur die Eingabe fuer eine Zeile des Verlaufs und werden nie gespeichert.
+CONF_GUTSCHRIFT_SATZ = "gutschrift_satz"
+CONF_GUTSCHRIFT_AB = "gutschrift_ab"
+CONF_GUTSCHRIFT_SENSOR = "gutschrift_sensor"
+CONF_GUTSCHRIFT_START_WERT = "gutschrift_start_wert"
+CONF_GUTSCHRIFT_VERLAUF = "_gutschrift_verlauf"
+GUTSCHRIFT_VERLAUF_MAX = 50
+GUTSCHRIFT_SATZ_MAX = 1.0  # EUR/kWh; mehr ist ein Tippfehler
 
 SPARTEN = [
     "electricity",
@@ -373,6 +422,7 @@ SPARTEN = [
     SPARTE_STREAMING,
     SPARTE_LOAN,
     SPARTE_LEASING,
+    SPARTE_FEED_IN,
     SPARTE_INSURANCE,
     SPARTE_HAUSKOSTEN,
     "other",

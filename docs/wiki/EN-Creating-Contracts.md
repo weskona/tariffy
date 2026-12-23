@@ -41,6 +41,7 @@ The **Category** selection offers these entries in this order:
 | Streaming | flat rate | **Cost** | [Contract streaming](EN-Contract-Streaming) |
 | Loan / financing | own repayment plan, not part of the totals of the contracts | **Loan / financing** | [Contract loan](EN-Contract-Loan) |
 | Leasing | flat rate plus kilometres | **Leasing**, then **Cost** | [Contract leasing](EN-Contract-Leasing) |
+| Feed-in | feed-in tariff (income) | **Feed-in** | [Contract feed-in](EN-Contract-Feed-In) |
 | Insurance | flat rate | **Insurance**, for a car **Car insurance**, then **Cost** | [Contract insurance](EN-Contract-Insurance) |
 | House costs | flat rate plus type | **House costs** (type), then **Cost** | [Contract house costs](EN-Contract-House-Costs) |
 | Other | flat rate | **Cost** | [Contract other](EN-Contract-Other) |

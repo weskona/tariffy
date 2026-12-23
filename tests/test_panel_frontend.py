@@ -30,7 +30,7 @@ def test_no_html_sinks(sink, path):
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
 def test_every_file_is_small_enough_to_ship(path):
-    assert len(path.read_bytes()) < (450_000 if path.name == "tariffy-glow.js" else 190_000)
+    assert len(path.read_bytes()) < (500_000 if path.name == "tariffy-glow.js" else 190_000)
 
 
 def test_the_wrapper_defines_the_element_the_backend_announces():
@@ -69,10 +69,21 @@ def test_the_glow_price_history_is_collapsed_admin_only_and_saved_through_the_ba
     assert "if (!items.length && !this._isAdmin) return \"\";" in card  # nothing shows for a viewer without entries
 
 
+def test_the_price_dialogs_use_the_price_unit_and_negative_fields_have_a_sign_button():
+    """Issue 183: a gas meter in m³ must not turn the price labels into EUR/m³ (gas and electricity are priced per
+    kWh), and the iPhone decimal keypad has no minus, so a field that accepts negative amounts gets a sign button."""
+    card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert '_priceUnit(c) { return c.sparte === "water" ? this._unit(c) : "kWh"; }' in card
+    assert card.count("const unit = this._priceUnit(c);") == 2  # the price history dialog and its tile
+    assert 'f.kind === "number" && f.min === null) input = `<span class="signrow">' in card
+    assert 'data-sign="${n}"' in card and "[data-sign=" in card
+    assert "Vorzeichen wechseln (+/−)" in card
+
+
 def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
     """Issue: editing uses the steps for every category; the card reads the steps of the form up to the cost or credit step."""
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
-    assert 'const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit"])' in card
+    assert 'const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit", "reconfigure_einspeisung"])' in card
     assert "_edLayoutOther(dlg)" in card and "midSteps" in card
     assert 'sent.versicherungsart = "car"' in card  # the probe asks as a car insurance, so the car step is known
     assert 'case "kfz": return v.versicherungsart === "car";' in card
@@ -82,7 +93,7 @@ def test_the_edit_page_walks_every_step_of_the_form_for_all_categories():
 def test_the_create_wizard_walks_the_form_steps_of_every_category():
     """Creating a contract uses the pages for every category; the card walks the steps of the form and posts each one."""
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
-    assert 'const CREATE_FINAL = new Set(["pauschal", "kredit"])' in card
+    assert 'const CREATE_FINAL = new Set(["pauschal", "kredit", "einspeisung"])' in card
     assert "this._openFlow(null, \"create\"" not in card  # no category falls back to the plain dialog any more
     assert "_wzPages(dlg)" in card and "dlg.midSteps.find" in card
     assert 'dlg.sparte !== "loan" && empty("tarif")' in card  # a loan needs no tariff
@@ -102,3 +113,26 @@ def test_the_next_contract_dialog_uses_pages_and_an_empty_date_no_longer_removes
 def test_the_next_contract_dialog_has_a_vehicle_step_for_a_car_insurance():
     card = (Path(__file__).parent.parent / "custom_components" / "tariffy" / "frontend" / "tariffy-glow.js").read_text(encoding="utf-8")
     assert 'key: "fahrzeug"' in card and '"next_sf_haftpflicht"' in card and '{ cur: "fahrzeug" }' in card
+
+
+def test_the_card_colours_can_be_set_from_outside_and_default_to_the_old_values():
+    """Theme variables (issue 219): every colour falls back to the former fixed value, so nothing changes without a theme entry."""
+    js = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    for name, dark, light in (
+        ("bg", "#0b0d12", "#eef1f6"), ("tile", "#14171e", "#ffffff"), ("text", "#f3f5f9", "#111827"),
+        ("muted", "#8b91a1", "#556070"), ("tile-start", "#161920", "#ffffff"), ("tile-end", "#12151b", "#f6f8fb"),
+        ("green", "#34d399", "#047857"), ("red", "#f87171", "#b91c1c"),
+    ):
+        assert f"var(--tariffy-{name},{dark})" in js, name
+        assert f"var(--tariffy-{name},{light})" in js, name
+    assert "border-radius:var(--tariffy-radius,22px)" in js
+
+
+def test_the_home_assistant_design_is_a_fourth_choice_and_old_values_stay_valid():
+    js = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    assert 'b("ha", "Home Assistant")' in js
+    assert '["auto", "light", "dark", "ha"].includes(id)' in js
+    assert 'm === "home_assistant"' in js  # card configuration
+    assert ':host([data-ha])' in js
+    for var in ("--primary-background-color", "--ha-card-background", "--divider-color", "--primary-text-color", "--secondary-text-color"):
+        assert var in js

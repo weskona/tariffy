@@ -6,7 +6,6 @@ from datetime import date, timedelta
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.config_entries import (
     ConfigFlow,
     ConfigFlowResult,
@@ -18,158 +17,184 @@ from homeassistant.helpers import selector
 from homeassistant.util import dt as dt_util
 
 from . import autarkie as pv
-from . import forecast
+from . import forecast, gutschrift
 from .backup import BackupError, sanitize_contract
-from .kontakt import kontakt_bereinigen, kontakt_fehler
 from .const import (
+    ABRECHNUNG_KALENDERJAHR,
+    ABRECHNUNGSJAHRE,
+    ABWASSER_TYP_PAUSCHAL,
+    ABWASSER_TYP_PREIS,
+    ABWASSER_TYP_PROZENT,
+    ABWASSER_TYPEN,
+    CONF_ABRECHNUNGSJAHR,
     CONF_ABSCHLAG,
-    CONF_AUTARKIE_MANUELL,
-    CONF_AUTARKIE_SENSOR,
-    CONF_GESAMTVERBRAUCH_SENSOR,
-    CONF_GESAMTVERBRAUCH_SENSOR_NT,
-    CONF_PROGNOSE_METHODE,
-    CONF_PREIS_AENDERUNG_DATUM,
-    CONF_ARBEITSPREIS_NEU,
-    CONF_PROGNOSE_PROFIL,
-    CONF_PV_AUTARKIE,
-    CONF_EFFEKTIVZINS,
-    CONF_KREDIT_RATE,
-    CONF_KREDIT_SUMME,
-    CONF_LAUFZEIT_MONATE,
-    CONF_SCHLUSSRATE,
-    CONF_SOLLZINS,
-    SPARTE_LOAN,
-    SPARTE_STREAMING,
-    CONF_AUSSENZAEHLER,
-    CONF_EINMALPOSTEN,
     CONF_ABSCHLAG_AB_DATUM,
     CONF_ABSCHLAG_GEPLANT,
     CONF_ABSCHLAG_VERLAUF,
-    CONF_PREISVERLAUF,
     CONF_ABSCHLAG_VORHERIGER_WERT,
     CONF_ABSCHLAG_WARNUNG,
     CONF_ABSCHLAG_WARNUNG_BESTAETIGT,
     CONF_ABSCHLAG_WARNUNG_NOTIFY_GESENDET,
     CONF_ABSCHLAG_WARNUNG_SCHWELLE,
-    DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
+    CONF_ABWASSER_TYP,
     CONF_ANBIETER,
+    CONF_ANLAGE_KWP,
     CONF_ARBEITSPREIS,
+    CONF_ARBEITSPREIS_ABWASSER,
+    CONF_ARBEITSPREIS_AUFSCHLAG,
+    CONF_ARBEITSPREIS_NACHT,
+    CONF_ARBEITSPREIS_NEU,
+    CONF_ARBEITSPREIS_NT,
+    CONF_ARBEITSPREIS_SENSOR,
+    CONF_ARCHIVIERT,
+    CONF_AUSSENZAEHLER,
+    CONF_AUTARKIE_MANUELL,
+    CONF_AUTARKIE_SENSOR,
     CONF_BEGINN,
     CONF_BONUS,
     CONF_BRENNWERT,
+    CONF_EFFEKTIVZINS,
+    CONF_EINMALPOSTEN,
+    CONF_EINSPEISE_SENSOR,
+    CONF_EINSPEISE_START_WERT,
+    CONF_EINSPEISEVERGUETUNG,
+    CONF_EINSPEISUNG_AB,
     CONF_ENDE,
     CONF_ERINNERUNG_MONATE,
     CONF_ERINNERUNG_TEXT,
     CONF_ERINNERUNG_TITEL,
     CONF_ERINNERUNG_UHRZEIT,
-    CONF_KUENDIGUNGSFRIST,
-    CONF_KUENDIGUNGSFRIST_TAGE,
-    CONF_MINDESTLAUFZEIT,
-    CONF_KUENDIGUNG_BESTAETIGT,
-    CONF_NOTIFY_GESENDET,
-    CONF_VERBRAUCH_LETZTE_LAUFZEIT,
-    CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
-    CONF_HISTORIE,
-    CONF_ARCHIVIERT,
+    CONF_ERSTE_ZAHLUNG,
+    CONF_GAS_EINHEIT,
+    CONF_GESAMTVERBRAUCH_SENSOR,
+    CONF_GESAMTVERBRAUCH_SENSOR_NT,
     CONF_GRUNDPREIS,
-    CONF_JAHRESVERBRAUCH,
-    CONF_KENNZEICHEN,
-    CONF_KM_PRO_JAHR,
-    CONF_KASKO,
-    CONF_SB_TEILKASKO,
-    CONF_SB_VOLLKASKO,
-    CONF_SF_HAFTPFLICHT,
-    CONF_SF_KASKO,
-    KASKO_ARTEN,
     CONF_GRUPPE,
+    CONF_HAUSKOSTENART,
+    CONF_HISTORIE,
     CONF_ICON,
+    CONF_JAHRESVERBRAUCH,
+    CONF_JAHRESVERBRAUCH_HT,
+    CONF_JAHRESVERBRAUCH_NACHT,
+    CONF_JAHRESVERBRAUCH_NT,
+    CONF_JAHRESVERBRAUCH_TAG,
+    CONF_KASKO,
+    CONF_KENNZEICHEN,
     CONF_KM_AKTUELL,
     CONF_KM_GESAMT,
+    CONF_KM_PRO_JAHR,
     CONF_KM_SENSOR,
     CONF_KM_START,
     CONF_KM_TOL_OBEN,
     CONF_KM_TOL_UNTEN,
-    CONF_PREIS_MEHRKM,
-    CONF_PREIS_MINDERKM,
-    SPARTE_LEASING,
-    CONF_KUNDENNUMMER,
-    CONF_JAHRESVERBRAUCH_HT,
-    CONF_JAHRESVERBRAUCH_NT,
+    CONF_KOSTEN_STATISTIK,
+    CONF_KREDIT_RATE,
+    CONF_KREDIT_SUMME,
+    CONF_KUENDIGUNG_BESTAETIGT,
     CONF_KUENDIGUNG_EMAIL,
     CONF_KUENDIGUNG_POST,
+    CONF_KUENDIGUNGSFRIST,
+    CONF_KUENDIGUNGSFRIST_TAGE,
+    CONF_KUNDENNUMMER,
+    CONF_LAUFZEIT_MONATE,
     CONF_MARKTLOKATION,
-    CONF_NOTIZ,
-    CONF_PORTAL_URL,
-    CONF_TELEFON,
-    CONF_VERTRAGSNUMMER,
+    CONF_MESSSTELLE_TAG,
+    CONF_MINDESTLAUFZEIT,
+    CONF_NOTIFY_GESENDET,
     CONF_NOTIFY_TARGET,
+    CONF_NOTIZ,
     CONF_OEKOSTROM,
     CONF_OHNE_ABSCHLAG,
-    CONF_SALDO_UEBERNEHMEN,
+    CONF_PORTAL_URL,
+    CONF_PREIS_AENDERUNG_DATUM,
+    CONF_PREIS_MEHRKM,
+    CONF_PREIS_MINDERKM,
     CONF_PREISGARANTIE,
+    CONF_PREISVERLAUF,
+    CONF_PROGNOSE_METHODE,
+    CONF_PROGNOSE_PROFIL,
+    CONF_PV_AUTARKIE,
+    CONF_SALDO_UEBERNEHMEN,
+    CONF_SB_TEILKASKO,
+    CONF_SB_VOLLKASKO,
+    CONF_SCHLUSSRATE,
+    CONF_SONDER_GEPLANT,
+    CONF_SONDER_STICHTAG,
+    CONF_SONDERTILGUNGEN,
+    CONF_ZINSBINDUNG_ENDE,
+    CONF_SF_HAFTPFLICHT,
+    CONF_SF_KASKO,
+    CONF_SOLLZINS,
     CONF_SPARTE,
+    CONF_STUFE_GRENZE_KWP,
     CONF_TARIF,
-    CONF_HAUSKOSTENART,
-    CONF_VERSICHERUNGSART,
-    CONF_ZAEHLERNUMMER,
-    CONF_ERSTE_ZAHLUNG,
-    CONF_ZAHLWEISE,
-    CONF_ZUSTANDSZAHL,
-    CONF_ABWASSER_TYP,
-    ABWASSER_TYPEN,
-    ABWASSER_TYP_PREIS,
-    ABWASSER_TYP_PROZENT,
-    ABWASSER_TYP_PAUSCHAL,
-    CONF_ARBEITSPREIS_ABWASSER,
-    CONF_GAS_EINHEIT,
-    CONF_ARBEITSPREIS_NACHT,
-    CONF_ARBEITSPREIS_SENSOR,
-    CONF_ARBEITSPREIS_AUFSCHLAG,
-    CONF_KOSTEN_STATISTIK,
-    CONF_EINSPEISEVERGUETUNG,
-    CONF_JAHRESVERBRAUCH_NACHT,
-    CONF_JAHRESVERBRAUCH_TAG,
-
-    CONF_TIERED,
+    CONF_TELEFON,
     CONF_TIER_LIMITS,
     CONF_TIER_PRICES,
-    LAENDER_TAG_NACHT,
-    LAENDER_TIERED,
-    LAENDER_ABWASSER_PROZENT,
-    LAENDER_ABWASSER_PAUSCHAL,
-    MAX_TIERS,
+    CONF_TIERED,
+    CONF_VERBRAUCH_LETZTE_LAUFZEIT,
+    CONF_VERBRAUCH_LETZTE_LAUFZEIT_MONATE,
     CONF_VERBRAUCH_SENSOR,
+    CONF_VERBRAUCH_SENSOR_NT,
+    CONF_GUTSCHRIFT_AB,
+    CONF_GUTSCHRIFT_SATZ,
+    CONF_GUTSCHRIFT_SENSOR,
+    CONF_GUTSCHRIFT_START_WERT,
+    CONF_GUTSCHRIFT_VERLAUF,
+    GUTSCHRIFT_SATZ_MAX,
+    GUTSCHRIFT_VERLAUF_MAX,
     CONF_VERBRAUCH_START_WERT,
+    CONF_VERBRAUCH_START_WERT_NT,
+    CONF_VERGUETUNG,
+    CONF_VERGUETUNG_2,
+    CONF_VERGUETUNG_LETZTER,
+    CONF_VERGUETUNG_SENSOR,
+    CONF_VERSICHERUNGSART,
+    CONF_VERTRAGSNUMMER,
     CONF_WASSER_EINHEIT,
+    CONF_ZAEHLERNUMMER,
+    CONF_ZAEHLERNUMMER_NT,
+    CONF_ZAHLWEISE,
+    CONF_ZUSTANDSZAHL,
+    DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
+    DEFAULT_ZAHLWEISE,
     DOMAIN,
     ENERGIE_SPARTEN,
-    DEFAULT_ZAHLWEISE,
     ERINNERUNG_OPTIONS,
     GAS_EINHEITEN,
+    GAS_SPARTE,
+    HAUSKOSTENARTEN,
+    KASKO_ARTEN,
+    LAENDER_ABWASSER_PAUSCHAL,
+    LAENDER_ABWASSER_PROZENT,
+    LAENDER_TAG_NACHT,
+    LAENDER_TIERED,
+    MAX_TIERS,
+    NEXT_PREFIX,
     PROGNOSE_HISTORIE,
     PROGNOSE_HISTORIE_2,
     PROGNOSE_HISTORIE_3,
     PROGNOSE_LINEAR,
     PROGNOSE_PROFIL,
-    GAS_SPARTE,
-    NEXT_PREFIX,
-    SPARTEN,
-    VERSICHERUNGSART_KFZ,
-    VERSICHERUNGSARTEN,
-    VERBRAUCH_EINHEIT,
-    VERBRAUCH_M3_EINHEIT,
-    WASSER_EINHEITEN,
-    WASSER_SPARTE,
     SPARTE_ELECTRICITY_HT_NT,
-    HAUSKOSTENARTEN,
+    SPARTE_FEED_IN,
     SPARTE_HAUSKOSTEN,
     SPARTE_INSURANCE,
-    CONF_ARBEITSPREIS_NT,
-    CONF_VERBRAUCH_SENSOR_NT,
-    CONF_VERBRAUCH_START_WERT_NT,
-    CONF_ZAEHLERNUMMER_NT,
+    SPARTE_LEASING,
+    SPARTE_LOAN,
+    SPARTE_STREAMING,
+    SPARTEN,
+    STUFE_GRENZE_STANDARD,
+    VERBRAUCH_EINHEIT,
+    VERBRAUCH_M3_EINHEIT,
+    VERGUETUNG_MAX,
+    VERSICHERUNGSART_KFZ,
+    VERSICHERUNGSARTEN,
+    WASSER_EINHEITEN,
+    WASSER_SPARTE,
     ZAHLWEISE_MONATE,
 )
+from .kontakt import kontakt_bereinigen, kontakt_fehler
 
 
 # --------------------------------------------------------------------- helpers
@@ -300,10 +325,14 @@ _INTERNER_ZUSTAND = (
     CONF_HISTORIE,
     CONF_ARCHIVIERT,
     CONF_EINMALPOSTEN,
+    CONF_SONDERTILGUNGEN,
     CONF_AUSSENZAEHLER,
     CONF_ABSCHLAG_VERLAUF,
     CONF_ABSCHLAG_GEPLANT,
     CONF_PREISVERLAUF,
+    CONF_VERGUETUNG_LETZTER,
+    CONF_EINSPEISUNG_AB,
+    CONF_GUTSCHRIFT_VERLAUF,
 )
 
 
@@ -662,6 +691,59 @@ def _pv_fehler(user_input: dict[str, Any]) -> dict[str, str]:
     return {}
 
 
+def _gutschrift_fields(d: dict[str, Any]) -> dict[Any, Any]:
+    """Gutschrift je kWh aus einem Sensor (Issue 215): Satz ab Datum, Menge-Sensor, Startwert.
+
+    Satz und Datum sind nur Eingabe fuer eine Zeile des Verlaufs (`_gutschrift_verlauf`) und werden nicht
+    gespeichert; beim Umkonfigurieren zeigen sie den zuletzt geltenden Satz."""
+    satz, ab = d.get(CONF_GUTSCHRIFT_SATZ), d.get(CONF_GUTSCHRIFT_AB)
+    if satz is None and ab is None:
+        heute = dt_util.now().date()
+        zeilen = [z for z in gutschrift.zeilen(d) if z[0] <= heute] or gutschrift.zeilen(d)[:1]
+        if zeilen:
+            ab, satz = zeilen[-1][0].isoformat(), zeilen[-1][1]
+    return {
+        _opt(CONF_GUTSCHRIFT_SATZ, satz): _preis(0.0001),
+        _opt(CONF_GUTSCHRIFT_AB, ab): selector.DateSelector(),
+        _opt(CONF_GUTSCHRIFT_SENSOR, d.get(CONF_GUTSCHRIFT_SENSOR)): selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="sensor")
+        ),
+        **_verbrauch_start_wert_field(d, key=CONF_GUTSCHRIFT_START_WERT),
+    }
+
+
+def _gutschrift_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Der Satz der Gutschrift liegt zwischen 0 und 1 EUR/kWh."""
+    satz = _parse_dezimal(user_input.get(CONF_GUTSCHRIFT_SATZ))
+    if satz is not None and not 0 <= satz <= GUTSCHRIFT_SATZ_MAX:
+        return {CONF_GUTSCHRIFT_SATZ: "gutschrift_satz"}
+    return {}
+
+
+def _strom_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    return _pv_fehler(user_input) or _gutschrift_fehler(user_input)
+
+
+def _gutschrift_uebernehmen(alt: dict[str, Any], neu: dict[str, Any]) -> dict[str, Any]:
+    """Macht aus Satz und Datum des Formulars eine Zeile des Verlaufs (ohne Datum: ab Vertragsbeginn).
+
+    Dieselbe Zeile (gleiches Datum) wird ersetzt, sonst kommt eine dazu. Ohne Satz bleibt der Verlauf, wie er war."""
+    ergebnis = dict(neu)
+    satz = _parse_dezimal(ergebnis.pop(CONF_GUTSCHRIFT_SATZ, None))
+    ab = ergebnis.pop(CONF_GUTSCHRIFT_AB, None)
+    if satz is None:
+        return ergebnis
+    tag = str(ab or ergebnis.get(CONF_BEGINN) or alt.get(CONF_BEGINN) or dt_util.now().date().isoformat())[:10]
+    vorhanden = [
+        {"ab": t.isoformat(), "satz": s}
+        for t, s in gutschrift.zeilen({CONF_GUTSCHRIFT_VERLAUF: alt.get(CONF_GUTSCHRIFT_VERLAUF)})
+    ]
+    zeilen = [z for z in vorhanden if z["ab"] != tag] + [{"ab": tag, "satz": round(satz, 4)}]
+    zeilen.sort(key=lambda z: z["ab"])
+    ergebnis[CONF_GUTSCHRIFT_VERLAUF] = zeilen[-GUTSCHRIFT_VERLAUF_MAX:]
+    return ergebnis
+
+
 def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Schema:
     """Schritt 2 für Strom."""
     f = features or {}
@@ -693,6 +775,7 @@ def _energie_schema(d: dict[str, Any], features: dict | None = None) -> vol.Sche
             **_preis_wechsel_fields(d),
             **_pv_autarkie_fields(d),
             **_einspeisung_fields(d),
+            **_gutschrift_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
             vol.Required(
                 CONF_OEKOSTROM, default=bool(d.get(CONF_OEKOSTROM, False))
@@ -746,6 +829,7 @@ def _energie_ht_nt_schema(d: dict[str, Any], features: dict | None = None) -> vo
             **_prognose_methode_field(d),
             **_pv_autarkie_fields(d, ht_nt=True),
             **_einspeisung_fields(d),
+            **_gutschrift_fields(d),
             _opt(CONF_BONUS, d.get(CONF_BONUS)): _preis(0.01),
             vol.Required(
                 CONF_OEKOSTROM, default=bool(d.get(CONF_OEKOSTROM, False))
@@ -894,6 +978,82 @@ def _leasing_schema(d: dict[str, Any]) -> vol.Schema:
     )
 
 
+def _einspeisung_schema(d: dict[str, Any], vorschlag: float | None = None) -> vol.Schema:
+    """Schritt 2 der Einspeisung (Issue 200): Zaehler, Verguetung, optionale zwei Stufen, Messstellenbetrieb, Abschlag.
+    `vorschlag` ist ein vorgefuellter Satz aus dem Strom-Vertrag (nur eine Kopie des Werts)."""
+    kwp = selector.NumberSelector(
+        selector.NumberSelectorConfig(min=0, step="any", mode=selector.NumberSelectorMode.BOX, unit_of_measurement="kWp")
+    )
+    kwh = selector.NumberSelector(
+        selector.NumberSelectorConfig(min=0, step="any", mode=selector.NumberSelectorMode.BOX, unit_of_measurement="kWh")
+    )
+    satz_vorgabe = d.get(CONF_VERGUETUNG)
+    if satz_vorgabe in (None, "") and vorschlag is not None:
+        satz_vorgabe = vorschlag
+    return vol.Schema(
+        {
+            vol.Required(CONF_EINSPEISE_SENSOR, default=d.get(CONF_EINSPEISE_SENSOR) or vol.UNDEFINED): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor")
+            ),
+            _opt(CONF_VERGUETUNG, satz_vorgabe): _preis(0.0001),
+            _opt(CONF_VERGUETUNG_SENSOR, d.get(CONF_VERGUETUNG_SENSOR)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor")
+            ),
+            _opt(CONF_ANLAGE_KWP, d.get(CONF_ANLAGE_KWP)): kwp,
+            _opt(CONF_STUFE_GRENZE_KWP, d.get(CONF_STUFE_GRENZE_KWP, STUFE_GRENZE_STANDARD)): kwp,
+            _opt(CONF_VERGUETUNG_2, d.get(CONF_VERGUETUNG_2)): _preis(0.0001),
+            _opt(CONF_EINSPEISE_START_WERT, d.get(CONF_EINSPEISE_START_WERT)): kwh,
+            _opt(CONF_MESSSTELLE_TAG, d.get(CONF_MESSSTELLE_TAG)): _preis(0.0001),
+            _opt(CONF_ZAEHLERNUMMER, d.get(CONF_ZAEHLERNUMMER)): selector.TextSelector(),
+            _opt(CONF_MARKTLOKATION, d.get(CONF_MARKTLOKATION)): selector.TextSelector(),
+            vol.Required(
+                CONF_ABRECHNUNGSJAHR, default=d.get(CONF_ABRECHNUNGSJAHR) or ABRECHNUNG_KALENDERJAHR
+            ): _select(ABRECHNUNGSJAHRE, translation_key="abrechnungsjahr"),
+            vol.Optional(
+                CONF_OHNE_ABSCHLAG, default=bool(d.get(CONF_OHNE_ABSCHLAG, False))
+            ): selector.BooleanSelector(),
+            _opt(CONF_ABSCHLAG, d.get(CONF_ABSCHLAG)): _preis(0.01),
+            vol.Optional(
+                CONF_SALDO_UEBERNEHMEN, default=bool(d.get(CONF_SALDO_UEBERNEHMEN, False))
+            ): selector.BooleanSelector(),
+        }
+    )
+
+
+def _einspeisung_fehler(user_input: dict[str, Any]) -> dict[str, str]:
+    """Pruefung der Einspeisung: ein Satz (fest oder aus einem Sensor), Saetze im plausiblen Bereich, Stufen vollstaendig."""
+    fehler: dict[str, str] = {}
+    satz = user_input.get(CONF_VERGUETUNG)
+    if satz in (None, "") and not user_input.get(CONF_VERGUETUNG_SENSOR):
+        fehler[CONF_VERGUETUNG] = "verguetung_fehlt"
+    for key in (CONF_VERGUETUNG, CONF_VERGUETUNG_2):
+        wert = user_input.get(key)
+        if wert in (None, ""):
+            continue
+        try:
+            zahl = float(wert)
+        except (TypeError, ValueError):
+            fehler[key] = "verguetung_ungueltig"
+            continue
+        if not (0 <= zahl <= VERGUETUNG_MAX):
+            fehler[key] = "verguetung_ungueltig"
+    if user_input.get(CONF_VERGUETUNG_2) not in (None, "") and not user_input.get(CONF_ANLAGE_KWP):
+        fehler[CONF_ANLAGE_KWP] = "stufen_unvollstaendig"
+    return fehler
+
+
+def _verguetung_vorschlag(hass: HomeAssistant) -> float | None:
+    """Der Satz aus dem Strom-Vertrag (Feld Einspeiseverguetung), wenn es genau einen gibt: nur als Vorgabe, eine Kopie."""
+    werte = {
+        round(float(e.data[CONF_EINSPEISEVERGUETUNG]), 6)
+        for e in hass.config_entries.async_entries(DOMAIN)
+        if e.data.get(CONF_EINSPEISEVERGUETUNG) not in (None, "")
+        and e.data.get(CONF_SPARTE) in ENERGIE_SPARTEN
+        and 0 < float(e.data[CONF_EINSPEISEVERGUETUNG]) <= VERGUETUNG_MAX
+    }
+    return werte.pop() if len(werte) == 1 else None
+
+
 def _pauschal_schema(d: dict[str, Any]) -> vol.Schema:
     """Kosten-Schritt für Pauschalverträge (Internet, Mobilfunk, Versicherung, …); bei einer
     Versicherung kommen die Versicherungsangaben in eigenen Schritten davor.
@@ -940,6 +1100,9 @@ def _kredit_schema(d: dict[str, Any]) -> vol.Schema:
             _opt(CONF_KREDIT_RATE, d.get(CONF_KREDIT_RATE)): _preis(0.01),
             _opt(CONF_SCHLUSSRATE, d.get(CONF_SCHLUSSRATE)): _preis(0.01),
             _opt(CONF_ERSTE_ZAHLUNG, d.get(CONF_ERSTE_ZAHLUNG)): selector.DateSelector(),
+            _opt(CONF_ZINSBINDUNG_ENDE, d.get(CONF_ZINSBINDUNG_ENDE)): selector.DateSelector(),
+            _opt(CONF_SONDER_GEPLANT, d.get(CONF_SONDER_GEPLANT)): _preis(0.01),
+            _opt(CONF_SONDER_STICHTAG, d.get(CONF_SONDER_STICHTAG)): selector.DateSelector(),
         }
     )
 
@@ -951,6 +1114,8 @@ def _kredit_fehler(user_input: dict[str, Any]) -> dict[str, str]:
         fehler[CONF_KREDIT_SUMME] = "kredit_summe"
     if user_input.get(CONF_SOLLZINS) is None and user_input.get(CONF_EFFEKTIVZINS) is None:
         fehler["base"] = "kredit_zins"
+    if (user_input.get(CONF_SONDER_GEPLANT) in (None, "", 0)) != (user_input.get(CONF_SONDER_STICHTAG) in (None, "")):
+        fehler["base"] = fehler.get("base") or "kredit_sonder"  # nur zusammen: Betrag und Datum
     return fehler
 
 
@@ -1196,6 +1361,8 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_kredit()
             if user_input[CONF_SPARTE] == SPARTE_LEASING:
                 return await self.async_step_leasing()
+            if user_input[CONF_SPARTE] == SPARTE_FEED_IN:
+                return await self.async_step_einspeisung()
             return await self.async_step_pauschal()
         return self.async_show_form(
             step_id="user",
@@ -1216,9 +1383,9 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_energie(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
-            data = {**self._data, **user_input}
+            data = _gutschrift_uebernehmen({}, {**self._data, **user_input})
             return self.async_create_entry(title=self._entry_title, data=data)
         return self.async_show_form(
             step_id="energie",
@@ -1229,13 +1396,27 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_energie_ht_nt(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
-            data = {**self._data, **user_input}
+            data = _gutschrift_uebernehmen({}, {**self._data, **user_input})
             return self.async_create_entry(title=self._entry_title, data=data)
         return self.async_show_form(
             step_id="energie_ht_nt",
             data_schema=_energie_ht_nt_schema(dict(user_input or {}), _country_features(self.hass)),
+            errors=errors,
+        )
+
+    async def async_step_einspeisung(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Einspeisung: Zaehler, Verguetung, Messstellenbetrieb und Abschlag in einem Schritt (Issue 200)."""
+        errors = _einspeisung_fehler(user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
+            data = {**self._data, **user_input}
+            return self.async_create_entry(title=self._entry_title, data=data)
+        return self.async_show_form(
+            step_id="einspeisung",
+            data_schema=_einspeisung_schema(dict(user_input or {}), _verguetung_vorschlag(self.hass)),
             errors=errors,
         )
 
@@ -1359,6 +1540,8 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
                 return await self.async_step_reconfigure_kredit()
             if user_input[CONF_SPARTE] == SPARTE_LEASING:
                 return await self.async_step_reconfigure_leasing()
+            if user_input[CONF_SPARTE] == SPARTE_FEED_IN:
+                return await self.async_step_reconfigure_einspeisung()
             return await self.async_step_reconfigure_pauschal()
         return self.async_show_form(
             step_id="reconfigure",
@@ -1372,10 +1555,13 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
             neu = _keep_internal_state(
-                entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
+                entry.data,
+                _stamp_abschlag_change(
+                    entry.data, _gutschrift_uebernehmen(entry.data, {**self._data, **user_input})
+                ),
             )
             return self.async_update_reload_and_abort(
                 entry, title=self._entry_title or entry.title, data=neu
@@ -1390,10 +1576,13 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         entry = self._get_reconfigure_entry()
-        errors = _pv_fehler(user_input) if user_input is not None else {}
+        errors = _strom_fehler(user_input) if user_input is not None else {}
         if user_input is not None and not errors:
             neu = _keep_internal_state(
-                entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
+                entry.data,
+                _stamp_abschlag_change(
+                    entry.data, _gutschrift_uebernehmen(entry.data, {**self._data, **user_input})
+                ),
             )
             return self.async_update_reload_and_abort(
                 entry, title=self._entry_title or entry.title, data=neu
@@ -1479,6 +1668,24 @@ class TariffyConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="reconfigure_versicherung_kfz",
             data_schema=_kfz_schema(dict(entry.data)),
             last_step=False,
+        )
+
+    async def async_step_reconfigure_einspeisung(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        entry = self._get_reconfigure_entry()
+        errors = _einspeisung_fehler(user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
+            neu = _keep_internal_state(
+                entry.data, _stamp_abschlag_change(entry.data, {**self._data, **user_input})
+            )
+            return self.async_update_reload_and_abort(
+                entry, title=self._entry_title or entry.title, data=neu
+            )
+        return self.async_show_form(
+            step_id="reconfigure_einspeisung",
+            data_schema=_einspeisung_schema(dict(user_input or entry.data)),
+            errors=errors,
         )
 
     async def async_step_reconfigure_leasing(
@@ -1569,9 +1776,59 @@ class TariffyOptionsFlow(OptionsFlowWithReload):
             ),
         )
 
+    async def async_step_jahresablesung(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Einspeisung: die Jahresablesung des Netzbetreibers (Tag und Zaehlerstand) eintragen."""
+        coordinator = self.config_entry.runtime_data
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            datum = user_input.get("ablese_datum")
+            stand = user_input.get("ablese_stand")
+            try:
+                tag = date.fromisoformat(str(datum)[:10]) if datum else None
+            except ValueError:
+                tag = None
+            if tag is None:
+                errors["ablese_datum"] = "invalid_date"
+            else:
+                zahl = float(stand) if stand not in (None, "") else None
+                # nach einer Rueckfrage (Sensor weicht ab) genuegt es, dieselben Werte noch einmal abzuschicken
+                code = await coordinator.async_jahresablesung_setzen(
+                    tag, zahl, bestaetigt=getattr(self, "_ablese_rueckfrage", None) == (tag, zahl)
+                )
+                if isinstance(code, dict):
+                    self._ablese_rueckfrage = (tag, zahl)
+                    errors["ablese_stand"] = "stand_abweichung"
+                elif code:
+                    errors["ablese_stand" if code == "invalid_stand" else "ablese_datum"] = code
+                else:
+                    await coordinator.async_refresh()
+                    return self.async_create_entry(title="", data=dict(self.config_entry.options))
+        vorschlag = (coordinator.data or {}).get("einspeisung_zaehlerstand")
+        return self.async_show_form(
+            step_id="jahresablesung",
+            data_schema=vol.Schema(
+                {
+                    vol.Required("ablese_datum", default=dt_util.now().date().isoformat()): selector.DateSelector(),
+                    vol.Required(
+                        "ablese_stand",
+                        **({"default": vorschlag} if vorschlag is not None else {}),
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            min=0, step="any", mode=selector.NumberSelectorMode.BOX, unit_of_measurement="kWh"
+                        )
+                    ),
+                }
+            ),
+            errors=errors,
+        )
+
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        if self.config_entry.data.get(CONF_SPARTE) == SPARTE_FEED_IN:
+            return await self.async_step_jahresablesung(user_input)  # kein Folgevertrag: der Vertrag laeuft durch
         gas = self.config_entry.data.get(CONF_SPARTE) == GAS_SPARTE
         if self.config_entry.data.get(CONF_SPARTE) == SPARTE_STREAMING:
             return await self._async_step_streaming(user_input)

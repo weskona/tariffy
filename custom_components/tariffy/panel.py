@@ -8,15 +8,15 @@ integration continues exactly as without a panel.
 from __future__ import annotations
 
 import asyncio
-from datetime import date, datetime
-from functools import partial
+import json
 import logging
 import math
+from datetime import date, datetime
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-
 from homeassistant.components import frontend, panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
@@ -27,8 +27,9 @@ from homeassistant.helpers.dispatcher import (
 )
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
 
-from . import backup, history
+from . import backup, history, loan
 from .const import (
     CONF_GAS_EINHEIT,
     CONF_SPARTE,
@@ -36,6 +37,7 @@ from .const import (
     DOMAIN,
     GAS_SPARTE,
     NEXT_PREFIX,
+    SPARTE_FEED_IN,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -85,12 +87,55 @@ PROGNOSE_FELDER = (
     "prognose_preiswechsel",
 )
 
+# Nur bei einer Einspeisung (Sparte feed_in) Teil der Nutzdaten; alle anderen Vertraege behalten genau ihre bisherigen Felder.
+FEED_IN_FELDER = (
+    "einspeisung_gesamt_kwh",
+    "verguetung_gesamt",
+    "messstelle_gesamt",
+    "ausgezahlt_gesamt",
+    "saldo_gesamt",
+    "jahre_gesamt",
+    "jahre_ohne_menge",
+    "einspeise_sensor",
+    "verguetung_sensor",
+    "verguetung",
+    "verguetung_2",
+    "anlage_kwp",
+    "stufe_grenze_kwp",
+    "messstelle_tag",
+    "abrechnungsjahr",
+    "saldo_uebernehmen",
+    "verguetung_satz",
+    "verguetung_quelle",
+    "verguetung_hinweis",
+    "verguetung_stufen",
+    "einspeisung_bisher",
+    "einspeisung_hochgerechnet",
+    "einspeisung_methode",
+    "verguetung_bisher",
+    "messstelle_bisher",
+    "ausgezahlt_bisher",
+    "einspeisung_saldo",
+    "verguetung_prognose",
+    "messstelle_prognose",
+    "einspeisung_saldo_prognose",
+    "einspeisung_abschlag_empfohlen",
+    "abrechnungsjahr_von",
+    "abrechnungsjahr_bis",
+    "abrechnungsjahr_tage",
+    "ablesung_faellig",
+    "jahresablesung",
+    "einspeisung_zaehlerstand",
+    "uebertrag",
+)
+
 CONTRACT_FIELDS = (
     "jahresverbrauch_ht",
     "jahresverbrauch_nt",
     "ht_nt_jahreskosten",
     "sparte",
     "anbieter",
+    "oekostrom",
     "tarif",
     "icon",
     "versicherungsart",
@@ -186,7 +231,7 @@ CONTRACT_FIELDS = (
     "historie",
     "einmalposten",
     "preisverlauf",
-    "preisverlauf_wirksam", "preisverlauf_prognose",
+    "preisverlauf_wirksam", "preisverlauf_prognose", "preisverlauf_startwert",
     "abschlagsverlauf",
     "aussenzaehler",
     "autarkie_aktiv",
@@ -223,6 +268,26 @@ CONTRACT_FIELDS = (
     "kredit_naechste_betrag",
     "kredit_zins_anteil",
     "kredit_tilgung_anteil",
+    "kredit_sondertilgung_summe",
+    "kredit_sondertilgung_anzahl",
+    "kredit_tilgungsende",
+    "kredit_tilgungsende_ohne_sonder",
+    "kredit_tilgungsende_frueher_monate",
+    "kredit_zinsen_ersparnis",
+    "kredit_tilgungsende_prognose",
+    "kredit_zinsbindung_ende",
+    "kredit_restschuld_zinsbindung",
+    "kredit_sonder_geplant",
+    "kredit_sonder_stichtag",
+    "sondertilgungen",
+    "gutschrift_aktiv",
+    "gutschrift_bisher",
+    "gutschrift_menge",
+    "gutschrift_gekappt",
+    "gutschrift_satz",
+    "gutschrift_prognose",
+    "gutschrift_menge_prognose",
+    "gutschrift_saetze",
     "garten_verbrauch",
     "garten_kosten",
     "abwasserpflichtiger_verbrauch",
@@ -261,6 +326,9 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     payload: dict[str, Any] = {"entry_id": entry.entry_id, "title": entry.title}
     for key in CONTRACT_FIELDS:
         payload[key] = _json_safe(data.get(key))
+    if data.get("sparte") == SPARTE_FEED_IN:
+        for key in FEED_IN_FELDER:
+            payload[key] = _json_safe(data.get(key))
     if data.get("verbrauch_rollierend"):  # nur bei offenen Vertraegen ueber ein Jahr (Bestandsvertraege behalten ihre Felder)
         payload["verbrauch_rollierend"] = True
     if data.get("abschlag_geplant"):  # nur mit einer geplanten Aenderung (Bestandsvertraege behalten ihre Felder)
@@ -561,6 +629,122 @@ async def ws_abschlag_verlauf_save(hass: HomeAssistant, connection, msg: dict[st
 @websocket_api.require_admin
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): "tariffy/jahresablesung_save",
+        vol.Required("entry_id"): str,
+        vol.Optional("datum"): vol.Any(None, str),
+        vol.Optional("stand"): vol.Any(None, int, float),
+        vol.Optional("bestaetigt"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_jahresablesung_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Traegt die Jahresablesung einer Einspeisung ein (Tag und Zaehlerstand in kWh); ohne Tag wird die letzte geloescht."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    datum = None
+    if msg.get("datum"):
+        try:
+            datum = date.fromisoformat(str(msg["datum"])[:10])
+        except ValueError:
+            connection.send_error(msg["id"], "invalid_date", "invalid_date")
+            return
+    stand = float(msg["stand"]) if msg.get("stand") is not None else None
+    code = await entry.runtime_data.async_jahresablesung_setzen(datum, stand, bool(msg.get("bestaetigt")))
+    if isinstance(code, dict):
+        # Sensor und gemeldeter Stand passen nicht zusammen: die Zahlen gehen als JSON im Fehlertext mit, die Karte fragt nach
+        connection.send_error(msg["id"], "stand_abweichung", json.dumps(code.get("rueckfrage") or {}))
+        return
+    if code:
+        connection.send_error(msg["id"], code, code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "tariffy/vorjahre_vorschau", vol.Required("entry_id"): str})
+@websocket_api.async_response
+async def ws_vorjahre_vorschau(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: die Vorjahre, die sich aus der Sensor-Historie berechnen lassen (nichts wird gespeichert)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    ergebnis = await entry.runtime_data.async_vorjahre_vorschau()
+    if isinstance(ergebnis, str):
+        connection.send_error(msg["id"], ergebnis, ergebnis)
+        return
+    connection.send_result(msg["id"], _json_safe(ergebnis))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "tariffy/vorjahre_uebernehmen", vol.Required("entry_id"): str, vol.Required("keys"): [str]}
+)
+@websocket_api.async_response
+async def ws_vorjahre_uebernehmen(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: speichert die gewaehlten berechneten Vorjahre in der Historie (nie ein gebuchtes Jahr)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    ergebnis = await entry.runtime_data.async_vorjahre_uebernehmen(msg["keys"][:200])
+    if isinstance(ergebnis, str):
+        connection.send_error(msg["id"], ergebnis, ergebnis)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True, "gespeichert": ergebnis})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/jahr_abrechnung_save",
+        vol.Required("entry_id"): str,
+        vol.Required("jahr"): str,
+        vol.Optional("values"): {vol.Optional(k): vol.Any(None, str, int, float) for k in ("eingespeist", "verguetung", "messstelle", "ausgezahlt")},
+        vol.Optional("reset"): bool,
+    }
+)
+@websocket_api.async_response
+async def ws_jahr_abrechnung_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: Werte der Jahresabrechnung des Netzbetreibers fuer ein gebuchtes Jahr (oder zurueck auf berechnet)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    ergebnis = await entry.runtime_data.async_jahr_abrechnung_setzen(msg["jahr"], msg.get("values"), bool(msg.get("reset")))
+    if isinstance(ergebnis, str):
+        connection.send_error(msg["id"], ergebnis, ergebnis)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True, **ergebnis})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {vol.Required("type"): "tariffy/ablesung_vorschlag", vol.Required("entry_id"): str, vol.Required("datum"): str}
+)
+@websocket_api.async_response
+async def ws_ablesung_vorschlag(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Einspeisung: der Zaehlerstand eines Tages aus der Sensor-Historie (Vorschlag fuer die Jahresablesung)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        datum = date.fromisoformat(msg["datum"][:10])
+    except ValueError:
+        connection.send_error(msg["id"], "invalid_date", "invalid_date")
+        return
+    connection.send_result(msg["id"], {"stand": await entry.runtime_data.async_ablesung_vorschlag(datum)})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): "tariffy/preisverlauf_save",
         vol.Required("entry_id"): str,
         vol.Required("values"): HISTORY_VALUES,
@@ -654,6 +838,131 @@ async def ws_einmal_delete(hass: HomeAssistant, connection, msg: dict[str, Any])
         return
     await entry.runtime_data.async_refresh()
     connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/gutschrift_save",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_gutschrift_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Legt einen Satz der Gutschrift je kWh (ab Datum) an oder ersetzt ihn."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_gutschrift(hass, entry, msg["values"], msg.get("index"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/gutschrift_delete",
+        vol.Required("entry_id"): str,
+        vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_gutschrift_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Loescht einen Satz der Gutschrift je kWh."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.delete_gutschrift(hass, entry, msg["index"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/sondertilgung_save",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_sondertilgung_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Legt eine Sondertilgung eines Kredits an oder ersetzt sie."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.save_sondertilgung(hass, entry, msg["values"], msg.get("index"))
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/sondertilgung_delete",
+        vol.Required("entry_id"): str,
+        vol.Required("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_sondertilgung_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Loescht eine Sondertilgung eines Kredits."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        history.delete_sondertilgung(hass, entry, msg["index"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/sondertilgung_vorschau",
+        vol.Required("entry_id"): str,
+        vol.Required("values"): HISTORY_VALUES,
+        vol.Optional("index"): vol.All(int, vol.Range(min=0)),
+    }
+)
+@websocket_api.async_response
+async def ws_sondertilgung_vorschau(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Rechnet vorab, was eine Sondertilgung bewirkt (Restschuld danach, Tilgungsende); speichert nichts."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        posten = history._sonder_posten(entry, msg["values"])
+    except history.HistoryError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    ergebnis = loan.vorschau(
+        dict(entry.data), dt_util.now().date(), date.fromisoformat(posten["datum"]), posten["betrag"], msg.get("index")
+    )
+    connection.send_result(msg["id"], _json_safe(ergebnis))
 
 
 @websocket_api.require_admin
@@ -926,9 +1235,19 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_abschlag_verlauf_save)
             websocket_api.async_register_command(hass, ws_abschlag_geplant_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_save)
+            websocket_api.async_register_command(hass, ws_jahresablesung_save)
+            websocket_api.async_register_command(hass, ws_vorjahre_vorschau)
+            websocket_api.async_register_command(hass, ws_vorjahre_uebernehmen)
+            websocket_api.async_register_command(hass, ws_ablesung_vorschlag)
+            websocket_api.async_register_command(hass, ws_jahr_abrechnung_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
+            websocket_api.async_register_command(hass, ws_gutschrift_save)
+            websocket_api.async_register_command(hass, ws_gutschrift_delete)
+            websocket_api.async_register_command(hass, ws_sondertilgung_save)
+            websocket_api.async_register_command(hass, ws_sondertilgung_delete)
+            websocket_api.async_register_command(hass, ws_sondertilgung_vorschau)
             websocket_api.async_register_command(hass, ws_aussen_save)
             websocket_api.async_register_command(hass, ws_aussen_delete)
             for command in (

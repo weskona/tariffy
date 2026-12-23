@@ -78,6 +78,13 @@ Only if the option is used, these appear as well:
 | Unit price (night) | `arbeitspreis_nacht` | currency/kWh | night price (Economy 7, TOU). Appears when a night price, annual day and night consumption and a unit price are entered | `verbrauch_tag`, `verbrauch_nacht`, `tou_jahreskosten` |
 | Unit price (effective) | `effektiver_arbeitspreis` | currency/kWh | average price with tiered pricing | `tier_limits`, `tier_prices`, `tiered_jahreskosten`, `aktiv` |
 
+Only with a **credited quantity sensor** (Electricity and Electricity HT/NT, see [Contract-Electricity](EN-Contract-Electricity)):
+
+| Name | Key | Unit | Meaning | Attributes |
+|---|---|---|---|---|
+| Credit (so far) | `gutschrift_bisher` | currency | quantity × rate since the contract start; lowers cost so far and balance | `satz`, `prognose_vertragsende`, `menge_gekappt` |
+| Credit quantity | `gutschrift_menge` | kWh | credited quantity, never higher than the consumption | `prognose_vertragsende` |
+
 More about the contract in [Contract-Electricity](EN-Contract-Electricity).
 
 ## Electricity (dual tariff)
@@ -150,7 +157,7 @@ More in [Contract-Leasing](EN-Contract-Leasing).
 
 ## Loan
 
-In addition to the sensors for all contracts (without consumption for a loan) four sensors:
+In addition to the sensors for all contracts (without consumption for a loan) eight sensors:
 
 | Name | Key | Unit | Meaning | Attributes |
 |---|---|---|---|---|
@@ -158,8 +165,29 @@ In addition to the sensors for all contracts (without consumption for a loan) fo
 | Paid so far | `kredit_gezahlt` | currency | instalments paid so far | `zinsen`, `tilgung`, `zahlungen` |
 | Remaining payments | `kredit_restsumme` | currency | sum still to pay | `zahlungen_offen` |
 | Interest paid so far | `kredit_zinsen_bisher` | currency | interest paid so far | `zinsen_gesamt` |
+| Repaid so far | `kredit_getilgt` | currency | principal repaid so far (rates and special repayments) | `sondertilgungen` |
+| Repayment progress | `kredit_fortschritt` | % | share of the loan amount repaid | |
+| Repayment end | `kredit_tilgungsende` | date (DD.MM.YYYY) | last payment date of the plan, with the entered special repayments | `ohne_sondertilgung`, `monate_frueher`, `prognose_mit_geplanter_sondertilgung` |
+| Remaining debt at the end of the fixed interest period | `kredit_restschuld_zinsbindung` | currency | remaining debt on the entered end of the fixed interest period (only with a date) | `zinsbindung_ende` |
 
 More in [Contract-Loan](EN-Contract-Loan).
+
+## Feed-in
+
+Only the **Feed-in** type has these sensors, and from the sensors for all contracts only remaining term, start, end, provider, tariff and cancellation reminder. Plus means you receive money, minus means you pay. Identifiers (meter number, market location) are no sensors.
+
+| Name | Key | Unit | Meaning |
+|---|---|---|---|
+| Fed in so far | `einspeisung_bisher` | kWh | fed in during the current billing year |
+| Feed-in billing year (forecast) | `einspeisung_hochgerechnet` | kWh | estimate for the whole year (by last year, otherwise linear) |
+| Remuneration rate | `verguetung_satz` | currency/kWh | the rate used (sensor, last valid or fixed rate) |
+| Remuneration so far | `verguetung_bisher` | currency | kWh fed in times rate |
+| Feed-in balance | `einspeisung_saldo` | currency | payment minus metering fee, plus carry-over, minus amounts already paid out |
+| Feed-in balance at year end (forecast) | `einspeisung_saldo_prognose` | currency | balance at the end of the billing year |
+| Feed-in total | `einspeisung_gesamt` | kWh | everything fed in since contract start (attributes: total remuneration, total balance, billing years) |
+| Recommended feed-in instalment | `einspeisung_abschlag_empfohlen` | currency/month | only with an instalment |
+
+More in [Contract-Feed-In](EN-Contract-Feed-In).
 
 ## Flat-rate contracts
 

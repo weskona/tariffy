@@ -251,6 +251,7 @@ const EN = {
   "Arbeitspreis Hochtarif": "Unit price high tariff",
   "Abwasserpreis": "Wastewater price",
   "Noch nichts eingetragen: Es gilt der aktuelle Preis.": "Nothing entered yet: the current price applies.",
+  "Dein Vertrag rechnet mit einem Zählerstand bei Vertragsbeginn. Dann gilt der Preisverlauf noch nicht für „Kosten bisher“, Saldo und Prognose: Tariffy kennt die Verteilung des Verbrauchs auf die Preisabschnitte nicht. Gerechnet wird mit dem Preis des Vertrags.": "Your contract uses a meter reading at the start of the contract. The price history then does not apply to \"Costs so far\", balance and forecast yet: Tariffy does not know how the consumption is spread over the price periods. It calculates with the contract price.",
   "Preis ab Datum eintragen": "Enter a price from a date",
   "Preisverlauf": "Price history",
   "Hier hältst du fest, ab wann sich ein Preis ändert. Die Kosten bisher rechnen jeden Zeitraum mit dem Preis, der damals galt (davor mit dem Preis des Vertrags, trage den früheren Preis also ab Vertragsbeginn mit ein). Prognose und Abschlag-Empfehlung rechnen den Rest der Laufzeit mit dem Preis, der dann gilt. Rückwirkende Änderungen ändern auch die Kosten der Vergangenheit.": "Here you note from when a price changes. The costs so far work out each period with the price that applied then (before that with the contract's price, so also enter the earlier price from the contract start). Forecast and instalment recommendation work out the rest of the term with the price that applies then. Changes made retroactively also change the costs of the past.",
@@ -271,7 +272,7 @@ const EN = {
   "Für diesen Vertrag gibt es keinen Preisverlauf.": "This contract has no price history.",
   "Konditionen": "Terms",
   "Preisanpassung": "Price change",
-  "Hat dein Anbieter einen neuen Arbeitspreis angekündigt? Trag ihn mit dem Datum ein. Er wirkt nur auf die Prognose, nicht auf die bisherigen Kosten.": "Has your provider announced a new unit price? Enter it with the date. It only affects the forecast, not past costs.",
+  "Hat dein Anbieter einen neuen Arbeitspreis angekündigt? Trag ihn mit dem Datum ein. Er wirkt nur auf die Prognose, nicht auf die bisherigen Kosten. Für den Grundpreis und für die Kosten bisher: Preisverlauf in den Vertragsdetails (Preis ab Datum eintragen).": "Has your provider announced a new unit price? Enter it with the date. It only affects the forecast, not past costs. For the base price and for costs so far: price history in the contract details (enter a price from a date).",
   "Ändere, was sich geändert hat, und speichere. Über die Schritte oben kannst du springen. Die Sparte lässt sich nicht ändern.": "Change what has changed and save. You can jump between the steps above. The category cannot be changed.",
   "Preisanpassung eintragen": "Enter a price change",
   "Sparte: {s} (lässt sich nicht ändern)": "Category: {s} (cannot be changed)",
@@ -373,6 +374,17 @@ const EN = {
   "Anbieter": "Provider",
   "Tarif": "Tariff",
   "Zähler": "Meter",
+  "Sensor": "Sensor",
+  "niedriger": "lower",
+  "höher": "higher",
+  "gleich": "equal",
+  "Jahresmenge laut Sensor {s} kWh, laut Zähler {z} kWh": "Annual amount per sensor {s} kWh, per meter {z} kWh",
+  "Maßgeblich ist der abgelesene Zählerstand, der Sensor ist nur eine Gegenprobe. Messgeräte weichen oft um 1–2 % ab.": "The meter reading counts; the sensor is only a cross-check. Measuring devices often differ by 1–2 %.",
+  "Sensor am selben Tag": "Sensor on the same day",
+  "Abweichung Sensor": "Sensor difference",
+  "Sensor am {datum}: {wert} kWh, entspricht deinem Stand.": "Sensor on {datum}: {wert} kWh, matches your reading.",
+  "Sensor am {datum}: {wert} kWh, {abw} als dein Stand. Gespeichert wird dein Stand.": "Sensor on {datum}: {wert} kWh, {abw} than your reading. Your reading is saved.",
+  "Der Sensor am {datum} zeigt {wert} kWh, {abw} als dein Stand. Das ist ungewöhnlich viel. Beim Speichern fragt Tariffy noch einmal nach.": "The sensor on {datum} shows {wert} kWh, {abw} than your reading. That is unusually large. Tariffy asks once more when saving.",
   "Kein Abschlag nötig: Das Guthaben deckt die Kosten bis Vertragsende.": "No instalment needed: the credit covers the costs until the contract ends.",
   "Beim aktuellen Verbrauch ist eine Nachzahlung von etwa": "At the current usage a balance due of about",
   "zu erwarten. Abschlag auf": "is expected. Raise the instalment to",
@@ -429,6 +441,7 @@ const EN = {
   "Home Assistant hat das Formular beendet: {m}": "Home Assistant ended the form: {m}",
   "Das Formular konnte nicht geladen werden: {m}": "The form could not be loaded: {m}",
   "Pflichtfeld": "Required",
+  "Keine gültige Zahl (Komma oder Punkt).": "Not a valid number (decimal comma or point).",
   "Keine gültige Zahl (null oder größer, Komma oder Punkt).": "Not a valid number (zero or more, decimal comma or point).",
   "Speichern fehlgeschlagen: {m}": "Saving failed: {m}",
   "Gespeichert, aber die Kündigung konnte nicht als erledigt markiert werden. Bitte „Kündigung bestätigen“ benutzen.": "Saved, but the cancellation could not be marked as done. Please use “Acknowledge cancellation”.",
@@ -520,6 +533,54 @@ const EN = {
   "Es gibt zu viele Außenzähler (10).": "There are too many outdoor meters (10).",
   "Trage einen Betrag für den ersten Monat ein.": "Enter an amount for the first month.",
   "Einmalposten hinzufügen": "Add a one-time item",
+  "Sondertilgung eintragen": "Enter a special repayment",
+  "Sondertilgung bearbeiten": "Edit special repayment",
+  "Vorzeichen wechseln (+/−)": "Switch sign (+/−)",
+  "Eine zusätzliche Zahlung auf die Restschuld. Sie senkt die Schuld ab der Rate nach dem Monatsende, die Rate bleibt gleich.": "An extra payment on the remaining debt. It lowers the debt from the first rate after the end of the month; the rate stays the same.",
+  "Diese Sondertilgung löschen?": "Delete this special repayment?",
+  "Sondertilgung löschen": "Delete special repayment",
+  "{n} weniger als ohne Sondertilgung": "{n} less than without special repayments",
+  "Sondertilgungen": "Special repayments",
+  "Tilgungsende": "Repayment end",
+  "{n} Jahr früher als ohne Sondertilgung ({d})": "{n} year earlier than without special repayments ({d})",
+  "{n} Jahre früher als ohne Sondertilgung ({d})": "{n} years earlier than without special repayments ({d})",
+  "{n} Monat früher als ohne Sondertilgung ({d})": "{n} month earlier than without special repayments ({d})",
+  "{n} Monate früher als ohne Sondertilgung ({d})": "{n} months earlier than without special repayments ({d})",
+  "Mit geplanter Sondertilgung": "With planned special repayment",
+  "Zinsbindung bis": "Fixed interest until",
+  "Restschuld dann": "Remaining debt then",
+  "wirkt ab Rate {d}": "applies from the rate of {d}",
+  "Zusammen": "Together",
+  "Die Rate bleibt gleich, die Schuld ist früher getilgt. Ohne Einträge rechnet Tariffy wie bisher.": "The rate stays the same and the debt is repaid sooner. Without entries Tariffy calculates as before.",
+  "Geplant pro Jahr": "Planned per year",
+  "({n} Monat früher als jetzt)": "({n} month earlier than now)",
+  "({n} Monate früher als jetzt)": "({n} months earlier than now)",
+  "Vorschau: Restschuld danach {r} · Tilgungsende {e}": "Preview: remaining debt afterwards {r} · repayment end {e}",
+  "Zu viele Sondertilgungen (höchstens 50).": "Too many special repayments (at most 50).",
+  "Nur ein Kredit hat Sondertilgungen.": "Only a loan has special repayments.",
+  "Diese Sondertilgung gibt es nicht mehr.": "This special repayment no longer exists.",
+  "Gutschrift je kWh": "Credit per kWh",
+  "zum Beispiel Bonus für gesteuertes Laden": "for example a bonus for smart charging",
+  "Gutschrift": "Credit",
+  "davon Gutschrift": "of which credit",
+  "Gutgeschrieben bisher": "Credited so far",
+  "Aktueller Satz": "Current rate",
+  "Gutschrift bisher": "Credit so far",
+  "Prognose bis Vertragsende": "Forecast until contract end",
+  "Die Menge war zeitweise höher als dein Verbrauch und wurde darauf begrenzt.": "The quantity was at times higher than your consumption and was limited to it.",
+  "Die Menge wird nie höher gerechnet als dein Verbrauch.": "The quantity is never counted higher than your consumption.",
+  "Satz bearbeiten": "Edit rate",
+  "Satz ab Datum eintragen": "Enter a rate from a date",
+  "Gutschrift-Sätze": "Credit rates",
+  "Satz (€/kWh)": "Rate (€/kWh)",
+  "Trage einen Satz zwischen 0 und 1 €/kWh ein.": "Enter a rate between 0 and 1 €/kWh.",
+  "Zu viele Sätze (höchstens 50).": "Too many rates (at most 50).",
+  "Für dieses Datum gibt es schon einen Satz.": "There is already a rate for this date.",
+  "Nur ein Strom-Vertrag hat eine Gutschrift.": "Only an electricity contract has a credit.",
+  "Diesen Satz gibt es nicht mehr.": "This rate no longer exists.",
+  "Der Satz gilt ab diesem Tag. Die Gutschrift rechnet jeden Zeitraum mit dem Satz, der damals galt; rückwirkende Änderungen ändern auch die bisherige Gutschrift.": "The rate applies from this day. The credit works out each period with the rate that applied then; changes made retroactively also change the credit so far.",
+  "Diesen Satz löschen?": "Delete this rate?",
+  "Satz löschen": "Delete rate",
   "Posten bearbeiten": "Edit item",
   "Außenzähler hinzufügen": "Add an outdoor meter",
   "Außenzähler bearbeiten": "Edit outdoor meter",
@@ -600,14 +661,19 @@ const EN = {
   "An": "On",
   "Auto": "Auto",
   "Hell": "Light",
+  "Home Assistant": "Home Assistant",
   "Dunkel": "Dark",
-  "Auto folgt dem Design von Home Assistant (hell oder dunkel). Die Wahl wird in deinem Benutzerkonto gespeichert und gilt auf allen deinen Geräten.": "Auto follows the Home Assistant theme (light or dark). Your choice is saved in your user account and applies on all your devices.",
+  "Auto folgt dem Design von Home Assistant (hell oder dunkel). „Home Assistant“ übernimmt zusätzlich Hintergrund, Kacheln, Linien und Textfarben deines Themes. Die Wahl wird in deinem Benutzerkonto gespeichert und gilt auf allen deinen Geräten.": "Auto follows the Home Assistant theme (light or dark). “Home Assistant” also takes the background, tiles, lines and text colours of your theme. Your choice is saved in your user account and applies on all your devices.",
   "Reihenfolge der Integration": "Order of the integration",
   "Getilgt": "Repaid",
   "Bei Rückgabe": "At return",
   "Pro Jahr": "Per year",
   "Informationsdichte": "Level of detail",
-  "Aktuell": "Current",
+  "Kompakt": "Compact",
+  "Vertragsart": "Contract type",
+  "Label": "Label",
+  "Alle Labels": "All labels",
+  "Ohne Label": "No label",
   "Erweitert": "Extended",
   "Gruppieren": "Group by",
   "Nach Sparte": "By category",
@@ -661,7 +727,7 @@ const EN = {
   "Tarif (gleichzeitig Name des Vertrags)": "Plan (also the name of the contract)",
   "Was kostet der Vertrag? Der Betrag steht auf deiner Rechnung.": "What does the contract cost? The amount is on your invoice.",
   "Bei welcher Bank hast du den Kredit? Die Bezeichnung ist freiwillig.": "Which bank is the loan with? The label is optional.",
-  "Wie sieht der Kredit aus? Tariffy rechnet daraus den Tilgungsplan; ohne Rate wird sie berechnet. Sollzins oder Effektivzins ist nötig.": "What does the loan look like? Tariffy builds the repayment plan from it; without an instalment it is calculated. Nominal or effective interest rate is required.",
+  "Wie sieht der Kredit aus? Tariffy rechnet daraus den Tilgungsplan; ohne Rate wird sie berechnet. Sollzins oder Effektivzins ist nötig. Das Ende der Zinsbindung und eine geplante jährliche Sondertilgung sind freiwillig; bereits gezahlte Sondertilgungen trägst du in den Vertragsdetails ein.": "What does the loan look like? Tariffy builds the repayment plan from it; without an instalment it is calculated. Nominal or effective interest rate is required. The end of the fixed interest period and a planned yearly special repayment are optional; enter special repayments you already made in the contract details.",
   "Was versichert der Vertrag? Bei einer Kfz-Versicherung folgt der Schritt Fahrzeug, sonst geht es mit den Kosten weiter.": "What does the contract insure? For car insurance the Vehicle step follows, otherwise it continues with the costs.",
   "Alles hier ist optional und dient der Dokumentation: Tariffy rechnet nichts damit.": "Everything here is optional and for documentation: Tariffy calculates nothing with it.",
   "Um welche Hauskosten geht es? Danach folgen die Kosten.": "Which household costs are these? The costs follow.",
@@ -686,6 +752,113 @@ const EN = {
   "Dynamischer Tarif": "Dynamic tariff",
   "Börsenpreis als Sensor": "Exchange price as a sensor",
   "Einspeisung": "Feed-in",
+  "Ablesetag": "Reading day",
+  "Eingespeist laut Abrechnung (kWh)": "Fed in per statement (kWh)",
+  "Vergütung laut Abrechnung (€)": "Remuneration per statement (€)",
+  "Messstellenbetrieb laut Abrechnung (€)": "Metering fee per statement (€)",
+  "Ausgezahlte Abschläge laut Abrechnung (€)": "Advance payments paid per statement (€)",
+  "Minus heißt: Nachzahlung.": "Minus means: you have to pay.",
+  "Trage mindestens einen Wert ein.": "Enter at least one value.",
+  "Gespeichert. Die Menge ist höher, als die Anlage einspeisen kann: bitte prüfen.": "Saved. The amount is higher than the plant can feed in: please check it.",
+  "laut Abrechnung": "per statement",
+  "Abschläge laut Abschlagsverlauf. Der Saldo ist Vergütung minus Messstellenbetrieb minus ausgezahlte Abschläge.": "Advance payments from the payment history. The balance is remuneration minus metering fee minus advance payments paid.",
+  "Statistik weicht ab: Für das erste Jahr zählt der Stand am Jahresende minus Startwert des Zählers.": "Statistics differ: for the first year the reading at the end of the year minus the start value of the meter counts.",
+  "Abschlag ab Datum": "Advance payment from date",
+  "Jahresabrechnung": "Annual statement",
+  "Trage ein, was auf der Abrechnung des Netzbetreibers steht. Leere Felder bleiben wie berechnet. Mit Ablesetag und Zählerstand endet das Jahr am Ablesetag; der Stand lässt sich aus der Sensor-Historie vorschlagen.": "Enter what the grid operator's statement says. Empty fields stay as calculated. With reading day and meter value the year ends on the reading day; the value can be suggested from the sensor history.",
+  "Ab diesem Tag gilt der Betrag. Liegt der Tag in der Vergangenheit, kommt er in den Abschlagsverlauf (damit die Abrechnungsjahre richtig rechnen); liegt er in der Zukunft, übernimmt Tariffy ihn an dem Tag von selbst.": "The amount applies from this day. A day in the past goes into the payment history (so the billing years are calculated correctly); a day in the future is applied by Tariffy on that day.",
+  "Auf berechnet zurücksetzen": "Reset to calculated",
+  "aus der Sensor-Historie berechnet": "calculated from the sensor history",
+  "Verlauf bearbeiten": "Edit history",
+  "Mon": "mo",
+  "1 Jahr ohne Menge": "1 year without amount",
+  "{n} Jahre ohne Menge": "{n} years without amount",
+  "Gesamt seit Beginn": "Total since start",
+  "Eingespeist gesamt": "Fed in in total",
+  "Vergütung gesamt": "Remuneration in total",
+  "Messstellenbetrieb gesamt": "Metering fee in total",
+  "Abschläge ausgezahlt gesamt": "Advance payments paid in total",
+  "Saldo gesamt": "Balance in total",
+  "Die Zahlen müssen null oder größer sein.": "The numbers must be zero or greater.",
+  "Das Datum ist ungültig (ein Tag in der Zukunft nur vor dem Vertragsende).": "The date is invalid (a day in the future only before the end of the contract).",
+  "Der aktuelle Abschlag muss über null liegen.": "The current advance payment must be above zero.",
+  "Zählerstand bei Ablesung (kWh)": "Meter reading at the reading date (kWh)",
+  "Vorschlag aus der Sensor-Historie für diesen Tag, bitte mit dem gemeldeten Stand vergleichen.": "Suggested from the sensor history for this day, please compare it with the reading you reported.",
+  "Für diesen Tag gibt es keinen Wert in der Sensor-Historie. Trage den gemeldeten Stand ein.": "There is no value in the sensor history for this day. Enter the reading you reported.",
+  "Die Vorjahre lassen sich gerade nicht berechnen. Prüfe den Sensor für die Einspeisung.": "The previous years cannot be calculated right now. Check the feed-in sensor.",
+  "schon vorhanden": "already there",
+  "keine Statistik": "no statistics",
+  "aktueller Satz, für alle Jahre": "current rate, used for all years",
+  "Abschläge sind unbekannt und bleiben leer. Der Saldo ist Vergütung minus Messstellenbetrieb.": "Advance payments are unknown and stay empty. The balance is remuneration minus metering fee.",
+  "Vorjahre berechnen": "Calculate previous years",
+  "Tariffy rechnet die früheren Abrechnungsjahre aus der Statistik des Einspeisezählers nach. Es wird erst gespeichert, wenn du übernimmst. Vorhandene Jahre werden nie überschrieben.": "Tariffy recalculates the earlier billing years from the statistics of the feed-in meter. Nothing is saved until you apply it. Existing years are never overwritten.",
+  "Wird berechnet …": "Calculating …",
+  "Es gibt keine früheren Abrechnungsjahre zum Berechnen.": "There are no earlier billing years to calculate.",
+  "1 Jahr übernehmen": "Apply 1 year",
+  "{n} Jahre übernehmen": "Apply {n} years",
+  "Die Vorjahre konnten nicht übernommen werden.": "The previous years could not be applied.",
+  "Das Jahr endet am Tag der Ablesung, das nächste Jahr beginnt am Tag danach. Der Zählerstand wird aus der Sensor-Historie vorgeschlagen; vergleiche ihn mit dem Stand, den du gemeldet hast.": "The year ends on the reading day, the next year starts the day after. The reading is suggested from the sensor history; compare it with the reading you reported.",
+  "Stand vom Sensor holen": "Get reading from sensor",
+  "Ablesetag eintragen": "Enter reading day",
+  "Vorjahre aus der Sensor-Historie berechnen": "Calculate previous years from the sensor history",
+  "Rechnet die Jahre vor dem Start aus der Statistik des Zählers nach. Du siehst erst eine Vorschau.": "Recalculates the years before the start from the meter statistics. You see a preview first.",
+  "Tag der Ablesung": "Reading day",
+  "Zählerstand (kWh)": "Meter reading (kWh)",
+  "Der Zählerstand kommt vom Sensor, bitte mit dem Zähler vergleichen.": "The meter reading comes from the sensor, please compare it with the meter.",
+  "Der Tag darf nicht in der Zukunft liegen.": "The day must not be in the future.",
+  "Jahresablesung eintragen": "Enter annual reading",
+  "Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Tag der Ablesung und den Zählerstand ein, den du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.": "The grid operator settles up to the reported meter reading. Enter the day of the reading and the meter value you reported. Whatever is fed in after that until the end of the year counts in the next billing year.",
+  "Jahresablesung fällig: Zählerstand und Datum eintragen.": "Annual reading due: enter the meter value and the date.",
+  "Jahresablesung ändern": "Change annual reading",
+  "Letzte Jahresablesung": "Last annual reading",
+  "Jahresablesung": "Annual reading",
+  "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.": "The day is in the future or in no billing year of the contract.",
+  "Der Zählerstand ist keine gültige Zahl (null oder größer).": "The reading is not a valid number (zero or more).",
+  "Dein Stand {stand} kWh weicht vom Sensor ab.": "Your reading of {stand} kWh differs from the sensor.",
+  "Sensor am {datum}: {wert} kWh.": "Sensor on {datum}: {wert} kWh.",
+  "Größte mögliche Menge seit Jahresanfang: {menge} kWh.": "Largest possible amount since the start of the year: {menge} kWh.",
+  "Der Sensor misst am Wechselrichter, der Netzbetreiber am Zähler, kleine Unterschiede sind normal. Stimmt der Stand vom Netzbetreiber, tippe noch einmal auf Speichern.": "The sensor measures at the inverter, the grid operator at the meter, small differences are normal. If the grid operator's reading is right, tap Save once more.",
+  "Ökostrom": "Green electricity",
+  "Satz fehlt": "Rate missing",
+  "Zähler prüfen": "Check meter",
+  "Zu zahlen": "To pay",
+  "Vergütung": "Payment",
+  "Netzbetreiber und Vertrag": "Grid operator and contract",
+  "Wer zahlt dir die Einspeisevergütung, und wie heißt dein Tarif?": "Who pays you the feed-in tariff, and what is your tariff called?",
+  "Laufzeit und Abrechnungsjahr": "Term and billing year",
+  "Wie lange ist die Vergütung festgeschrieben? Vertragsende und Mindestlaufzeit sind freiwillig: Ohne Ende läuft der Vertrag unbegrenzt weiter. Jedes Abrechnungsjahr wird automatisch abgeschlossen.": "How long is the rate fixed? Contract end and minimum term are optional: without an end the contract runs indefinitely. Each billing year is closed automatically.",
+  "Zähler und Vergütung": "Meter and rate",
+  "Zwei Vergütungsstufen": "Two rate tiers",
+  "zum Beispiel bis 10 kWp und darüber": "for example up to 10 kWp and above",
+  "Welcher Sensor zählt die eingespeiste Energie, und was bekommst du je kWh? Der Satz kann auch aus einem Sensor kommen.": "Which sensor counts the energy fed in, and what do you get per kWh? The rate can also come from a sensor.",
+  "Abrechnung": "Settlement",
+  "Was wird dir ausgezahlt oder berechnet? Plus heißt: du bekommst Geld, minus: du zahlst.": "What is paid out to you or charged? Plus means you receive money, minus means you pay.",
+  "Eingespeist": "Fed in",
+  "Messstelle": "Metering",
+  "Zum Jahresende": "At year end",
+  "Einnahmen zählen nicht in die Kosten. Plus bedeutet: du bekommst Geld, minus: du musst zahlen.": "Income is not part of the costs. Plus means you receive money, minus means you pay.",
+  "Kein gültiger Vergütungssatz: Trage einen festen Satz ein oder wähle einen Sensor. Bis dahin wird nichts gerechnet.": "No valid rate: enter a fixed rate or choose a sensor. Nothing is calculated until then.",
+  "Der Sensor für den Satz liefert gerade keinen gültigen Wert. Tariffy rechnet mit dem zuletzt gültigen oder dem festen Satz.": "The rate sensor currently has no valid value. Tariffy uses the last valid or the fixed rate.",
+  "Der Zählerstand springt unplausibel hoch. Prüfe den Sensor, der Wert wird bis dahin nicht übernommen.": "The meter value jumps implausibly high. Check the sensor; the value is not used until then.",
+  "aus dem Sensor": "from the sensor",
+  "zuletzt gültiger Wert": "last valid value",
+  "fester Satz": "fixed rate",
+  "nach dem Vorjahr": "based on last year",
+  "linear hochgerechnet": "linear projection",
+  "Abrechnungsjahr": "Billing year",
+  "Vergütungssatz": "Feed-in rate",
+  "Messstellenbetrieb": "Metering fee",
+  "Schon ausgezahlt": "Already paid out",
+  "Saldo bisher": "Balance so far",
+  "Eingespeist zum Jahresende": "Fed in by year end",
+  "Saldo zum Jahresende": "Balance at year end",
+  "automatisch abgeschlossen": "closed automatically",
+  "Prognose zum Jahresende": "Forecast for year end",
+  "Frühere Abrechnungsjahre": "Earlier billing years",
+  "Plus bedeutet: du bekommst Geld, minus: du musst zahlen. Der Vertrag läuft weiter, jedes Abrechnungsjahr wird automatisch abgeschlossen.": "Plus means you receive money, minus means you pay. The contract keeps running, each billing year is closed automatically.",
+  "1 Abrechnungsjahr": "1 billing year",
+  "Abrechnungsjahre": "billing years",
+  "Noch kein Abrechnungsjahr abgeschlossen.": "No billing year closed yet.",
   "Einspeisevergütung (Solar)": "Feed-in tariff (solar)",
   "Abschlag-Warnung": "Instalment warning",
   "Meldung bei zu niedrigem Abschlag": "Message if the instalment is too low",
@@ -717,7 +890,7 @@ const T = (key, vars) => {
   return s;
 };
 const langOf = (code) => (String(code || "de").toLowerCase().startsWith("de") ? "de" : "en");
-const VERSION = "0.33.0";
+const VERSION = "0.40.4";
 const PV_SRC = { gesamtverbrauch: "Gesamtverbrauch des Hauses", entitaet: "Autarkie-Sensor", manuell: "Eigene Werte" };
 // Schrift „Outfit“ (SIL Open Font License 1.1, © The Outfit Project Authors), gleiche Datei wie im Car Dashboard. Lizenz: https://openfontlicense.org
 const FONT_WOFF2 = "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";
@@ -729,6 +902,7 @@ const ICONS = {
   internet: "M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01",
   mobile: "M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM11 18h2",
   streaming: "M5 4h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM9 20h6M10 8.5l4 2-4 2z",
+  feed_in: "M12 2v3M4.200 6.200l2.100 2.100M19.800 6.200l-2.100 2.100M2 13h3M19 13h3M7 13a5 5 0 0 1 10 0M5 21h14M8 21l1.500-4M16 21l-1.500-4M12 17v4",
   insurance: "M12 3 5 6v5c0 4.500 3 8 7 10 4-2 7-5.500 7-10V6l-7-3Z",
   leasing: "M4 16v-4l2-5h12l2 5v4M4 16h16M7 16v2M17 16v2M6.5 12h11",
   hauskosten: "M3 11 12 3l9 8M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5",
@@ -740,14 +914,14 @@ const TONE_COLOR = { red: "#f87171", orange: "#fb923c", green: "#34d399", blue: 
 const SPARTE_COLOR = {
   electricity: "#f7b733", electricity_ht_nt: "#fcd34d", gas: "#fb923c", water: "#38bdf8",
   internet: "#a78bfa", mobile: "#c084fc", streaming: "#e879f9", insurance: "#34d399", other: "#94a3b8",
-  hauskosten: "#2dd4bf", loan: "#818cf8", leasing: "#f472b6",
+  hauskosten: "#2dd4bf", loan: "#818cf8", leasing: "#f472b6", feed_in: "#fbbf24",
 };
 const SPARTE_NAME = {
   get electricity() { return T("Strom"); }, get electricity_ht_nt() { return T("Strom HT/NT"); }, get gas() { return T("Gas"); }, get water() { return T("Wasser"); }, get internet() { return T("Internet"); },
-  get mobile() { return T("Mobilfunk"); }, get streaming() { return T("Streaming"); }, get insurance() { return T("Versicherung"); }, get loan() { return T("Kredit"); }, get leasing() { return T("Leasing"); }, get hauskosten() { return T("Hauskosten"); }, get other() { return T("Sonstiges"); },
+  get mobile() { return T("Mobilfunk"); }, get streaming() { return T("Streaming"); }, get insurance() { return T("Versicherung"); }, get feed_in() { return T("Einspeisung"); }, get loan() { return T("Kredit"); }, get leasing() { return T("Leasing"); }, get hauskosten() { return T("Hauskosten"); }, get other() { return T("Sonstiges"); },
 };
 const GROUPS = [
-  { key: "energy", get label() { return T("Energie & Wasser"); }, color: "#38bdf8", sparten: ["electricity", "electricity_ht_nt", "gas", "water"] },
+  { key: "energy", get label() { return T("Energie & Wasser"); }, color: "#38bdf8", sparten: ["electricity", "electricity_ht_nt", "gas", "water", "feed_in"] },
   { key: "abos", get label() { return T("Telefon & Abos"); }, color: "#a78bfa", sparten: ["internet", "mobile", "streaming"] },
   { key: "misc", get label() { return T("Versicherung & Sonstiges"); }, color: "#34d399", sparten: ["insurance", "other"] },
   { key: "house", get label() { return T("Hauskosten"); }, color: "#2dd4bf", sparten: ["hauskosten"] },
@@ -777,15 +951,15 @@ const WIZ_SPARTEN = new Set(["electricity", "electricity_ht_nt", "gas", "water"]
 // Felder des Assistenten mit Sternchen (Pflichtangaben; Mindestlaufzeit oder Ende reicht)
 // Beim Bearbeiten klappt ein Abschnitt von selbst auf, wenn eines dieser Felder benutzt wird
 const WZ_USED = {
-  kontakt: ["portal_url", "kuendigung_email", "kuendigung_post", "telefon", "notiz"], dynamisch: ["arbeitspreis_sensor"], einspeisung: ["einspeiseverguetung"],
+  kontakt: ["portal_url", "kuendigung_email", "kuendigung_post", "telefon", "notiz"], dynamisch: ["arbeitspreis_sensor"], einspeisung: ["einspeiseverguetung"], gutschrift: ["gutschrift_satz", "gutschrift_sensor"],
   warnung: ["abschlag_warnung"], tag_nacht: ["arbeitspreis_nacht"], staffel: ["tiered"], prognose: ["pv_autarkie", "prognose_methode"],
 };
 // Vertrag bearbeiten für alle anderen Sparten: Das Formular von Home Assistant hat dort mehrere Schritte (Versicherung: Art, Fahrzeug; Hauskosten: Art; Leasing: Kilometer),
 // der letzte ist der Kosten- oder Kredit-Schritt
-const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit"]);
+const EDIT_FINAL = new Set(["reconfigure_pauschal", "reconfigure_kredit", "reconfigure_einspeisung"]);
 const WZ_REQUIRED = new Set(["anbieter", "tarif", "beginn", "mindestlaufzeit", "ende", "arbeitspreis", "arbeitspreis_nt", "abschlag", "kredit_summe", "laufzeit_monate"]);
 // Neuer Vertrag: der letzte Schritt des Formulars von Home Assistant bei den Sparten ohne Energie-Assistent
-const CREATE_FINAL = new Set(["pauschal", "kredit"]);
+const CREATE_FINAL = new Set(["pauschal", "kredit", "einspeisung"]);
 // Formulare von Home Assistant: Folgevertrag (Konfigurieren), Vertragsdaten (Neu konfigurieren), neuer Vertrag (Hinzufügen)
 const FLOWS = {
   next: { api: "config/config_entries/options/flow", body: (c) => ({ handler: c.entry_id }), category: "options" },
@@ -824,20 +998,27 @@ const groupOf = (c) => {
 const CSS = `
 :host{display:block}
 *{box-sizing:border-box}
-.root,.overlay{--bg:#0b0d12;--tile:#14171e;--line:rgba(255,255,255,.07);--text:#f3f5f9;--muted:#8b91a1;--dim:#5d6373;
-  --green:#34d399;--red:#f87171;--orange:#fb923c;--blue:#60a5fa;--gold:#f7b733;--cyan:#38bdf8;--violet:#a78bfa;
-  --c1:#161920;--c2:#12151b;--field:#14171e;--cs:dark;--scrim:rgba(5,7,10,.72);--code-bg:#0d0f15;--code-fg:#cbd2e1;
+.root,.overlay{--bg:var(--tariffy-bg,#0b0d12);--tile:var(--tariffy-tile,#14171e);--line:var(--tariffy-line,rgba(255,255,255,.07));--text:var(--tariffy-text,#f3f5f9);--muted:var(--tariffy-muted,#8b91a1);--dim:var(--tariffy-dim,#5d6373);
+  --green:var(--tariffy-green,#34d399);--red:var(--tariffy-red,#f87171);--orange:var(--tariffy-orange,#fb923c);--blue:var(--tariffy-blue,#60a5fa);--gold:var(--tariffy-gold,#f7b733);--cyan:var(--tariffy-cyan,#38bdf8);--violet:var(--tariffy-violet,#a78bfa);
+  --c1:var(--tariffy-tile-start,#161920);--c2:var(--tariffy-tile-end,#12151b);--field:var(--tariffy-field,#14171e);--cs:dark;--scrim:rgba(5,7,10,.72);--code-bg:#0d0f15;--code-fg:#cbd2e1;
   --w02:rgba(255,255,255,.02);--w025:rgba(255,255,255,.025);--w03:rgba(255,255,255,.03);--w04:rgba(255,255,255,.04);--w06:rgba(255,255,255,.06);
   --w07:rgba(255,255,255,.07);--w08:rgba(255,255,255,.08);--w09:rgba(255,255,255,.09);--w12:rgba(255,255,255,.12);--w14:rgba(255,255,255,.14);
   font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);font-size:15px;line-height:1.45;
-  background:var(--bg);border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:14px}
+  background:var(--bg);border-radius:var(--tariffy-radius,22px);padding:18px;display:flex;flex-direction:column;gap:14px}
 .num{font-variant-numeric:tabular-nums}
-:host([data-theme="light"]) .root,:host([data-theme="light"]) .overlay{--bg:#eef1f6;--tile:#ffffff;--line:rgba(15,23,42,.12);--text:#111827;--muted:#556070;--dim:#6b7686;
-  --green:#047857;--red:#b91c1c;--orange:#b45309;--blue:#1d4ed8;--gold:#92400e;--cyan:#0369a1;--violet:#6d28d9;
-  --c1:#ffffff;--c2:#f6f8fb;--field:#ffffff;--cs:light;--scrim:rgba(30,41,59,.45);--code-bg:#f3f5f9;--code-fg:#1f2937;
+:host([data-theme="light"]) .root,:host([data-theme="light"]) .overlay{--bg:var(--tariffy-bg,#eef1f6);--tile:var(--tariffy-tile,#ffffff);--line:var(--tariffy-line,rgba(15,23,42,.12));--text:var(--tariffy-text,#111827);--muted:var(--tariffy-muted,#556070);--dim:var(--tariffy-dim,#6b7686);
+  --green:var(--tariffy-green,#047857);--red:var(--tariffy-red,#b91c1c);--orange:var(--tariffy-orange,#b45309);--blue:var(--tariffy-blue,#1d4ed8);--gold:var(--tariffy-gold,#92400e);--cyan:var(--tariffy-cyan,#0369a1);--violet:var(--tariffy-violet,#6d28d9);
+  --c1:var(--tariffy-tile-start,#ffffff);--c2:var(--tariffy-tile-end,#f6f8fb);--field:var(--tariffy-field,#ffffff);--cs:light;--scrim:rgba(30,41,59,.45);--code-bg:#f3f5f9;--code-fg:#1f2937;
   --w02:rgba(15,23,42,.02);--w025:rgba(15,23,42,.03);--w03:rgba(15,23,42,.035);--w04:rgba(15,23,42,.045);--w06:rgba(15,23,42,.07);
   --w07:rgba(15,23,42,.08);--w08:rgba(15,23,42,.09);--w09:rgba(15,23,42,.10);--w12:rgba(15,23,42,.14);--w14:rgba(15,23,42,.18)}
 :host([data-theme="light"]) .tile,:host([data-theme="light"]) .row,:host([data-theme="light"]) .dialog{box-shadow:0 1px 2px rgba(15,23,42,.06)}
+:host([data-ha]) .root,:host([data-ha]) .overlay{--bg:var(--tariffy-bg,var(--primary-background-color,#0b0d12));--tile:var(--tariffy-tile,var(--ha-card-background,var(--card-background-color,#14171e)));
+  --line:var(--tariffy-line,var(--ha-card-border-color,var(--divider-color,rgba(255,255,255,.07))));--text:var(--tariffy-text,var(--primary-text-color,#f3f5f9));--muted:var(--tariffy-muted,var(--secondary-text-color,#8b91a1));
+  --c1:var(--tariffy-tile-start,var(--tile));--c2:var(--tariffy-tile-end,var(--tile));--field:var(--tariffy-field,var(--tile))}
+:host([data-ha][data-theme="light"]) .root,:host([data-ha][data-theme="light"]) .overlay{--bg:var(--tariffy-bg,var(--primary-background-color,#eef1f6));--tile:var(--tariffy-tile,var(--ha-card-background,var(--card-background-color,#ffffff)));
+  --line:var(--tariffy-line,var(--ha-card-border-color,var(--divider-color,rgba(15,23,42,.12))));--text:var(--tariffy-text,var(--primary-text-color,#111827));--muted:var(--tariffy-muted,var(--secondary-text-color,#556070))}
+:host([data-ha]) .root,:host([data-ha]) .overlay{border-radius:var(--tariffy-radius,var(--ha-card-border-radius,22px))}
+:host([data-ha]) .tile,:host([data-ha]) .row,:host([data-ha]) .dialog{-webkit-backdrop-filter:var(--ha-card-backdrop-filter,none);backdrop-filter:var(--ha-card-backdrop-filter,none)}
 .lbl{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{font-weight:600;font-size:18px}
@@ -894,11 +1075,14 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .tl em{font-style:normal;color:var(--muted);font-size:12px}
 .bar-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .fchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fsel{display:none;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
+.fsel select{font:inherit;font-size:13px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:5px 8px;color-scheme:var(--cs);max-width:100%}
+@media (max-width:600px){.fsel{display:flex}.fchips{display:none}}
 .vsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .fchip{font:inherit;font-size:13px;color:var(--muted);background:var(--w03);border:1px solid var(--line);border-radius:30px;padding:5px 12px;cursor:pointer}
 .fchip.on{color:var(--text);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}
 .fchip b{font-weight:500;margin-left:4px;color:var(--dim)}
-.sortbox{display:flex;align-items:center;gap:8px}
+.sortbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;max-width:100%}
 .sortbox select{font:inherit;font-size:13px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:5px 8px;color-scheme:var(--cs)}
 .sortbox select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .dirbtn{font:inherit;font-size:14px;color:var(--muted);background:var(--w04);border:1px solid var(--line);border-radius:10px;padding:4px 9px;cursor:pointer}
@@ -957,6 +1141,33 @@ button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .mini .lbl{display:block;margin-bottom:6px;font-size:10.5px}
 .kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:4px 0}
 .kv span{color:var(--muted)}
+.cols.fi,.dialog.wide .cols.fi{grid-template-columns:repeat(auto-fit,minmax(290px,1fr));align-items:stretch}
+.fi .full{grid-column:1/-1}
+.fi .fi-col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.fi .fi-col>.mini:last-child{flex:1 1 auto}
+@media (max-width:720px){.fi .fi-col>.mini:last-child{flex:none}}
+@media (min-width:721px) and (max-width:960px){.cols.fi .fi-col:nth-of-type(3){grid-column:1/-1;flex-direction:row}.cols.fi .fi-col:nth-of-type(3)>.mini{flex:1 1 0}}
+.fi .kv{flex-wrap:nowrap;align-items:baseline}
+.fi .kv>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+.fi .kv>b{white-space:nowrap;flex:none}
+.fi .kv b .t-green{color:var(--green)}.fi .kv b .t-red{color:var(--red)}.fi .kv b .t-orange{color:var(--orange)}
+.fi .kvh{text-align:right;font-size:12px;color:var(--muted);margin-top:-2px;padding-bottom:3px}
+.fi .mini .lbl.lblrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.fi .mini.one{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.fi .mini.one .lbl{margin:0}
+.fi .sbtn,.sbtn{padding:3px 10px;font-size:12px;min-height:0;line-height:1.5}
+.fi .fy .fy-sensor{text-align:left;margin:0}
+.fy{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.fy .fy-n{white-space:nowrap;font-size:13px}
+.fy .fy-m{display:flex;align-items:center;gap:8px;min-width:0}
+.fy .fy-k{font-size:12px;color:var(--muted);white-space:nowrap}
+.fy .fy-s{margin-left:auto;font-weight:600;white-space:nowrap;font-size:13px}
+.fy .fy-b{font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.fy .fy-b.b-abr{color:var(--blue);border-color:rgba(96,165,250,.45)}
+.fy .fy-b.b-ber{color:var(--orange);border-color:rgba(251,191,36,.45)}
+.fy .fy-b.b-abl{color:var(--green);border-color:rgba(52,211,153,.45)}
+.fy .t-green{color:var(--green)}.fy .t-red{color:var(--red)}
+@media (max-width:420px){.fi .kv{flex-wrap:wrap}.fi .kv>span{white-space:normal}.fi .kv>b{white-space:normal;margin-left:auto}.fy .fy-m{order:5;flex-basis:100%}}
 .kv b{font-weight:500;text-align:right;overflow-wrap:normal;min-width:0;white-space:nowrap}
 .kv>span{min-width:0}
 .hint{margin-top:12px;font-size:13px;color:var(--orange)}
@@ -1030,10 +1241,13 @@ textarea.yaml{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px
 .dialog h2{margin:0;font-size:19px;font-weight:600}
 .dialog .hint{margin:0;color:var(--muted);font-size:13.5px}
 .fields{display:flex;flex-direction:column;gap:12px}
+.fields.two{display:grid;grid-template-columns:1fr 1fr}
+@media (max-width:600px){.fields.two{grid-template-columns:1fr}}
 .fld{display:flex;flex-direction:column;gap:5px}
 .fld.bool{flex-direction:row;align-items:center;gap:10px}
 .fld .lbl{letter-spacing:.06em;text-transform:none;font-size:12.5px;font-weight:500;color:var(--muted)}
 .fld input[type=text],.fld input[type=date],.fld select,.fld textarea{font:inherit;font-size:14px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color-scheme:var(--cs);width:100%}
+.signrow{display:flex;gap:6px;align-items:stretch}.signrow input{flex:1;min-width:0}.sgn{flex:none;min-width:44px;font:inherit;font-size:16px;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:10px;cursor:pointer}.sgn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .fld.bad input,.fld.bad select{border-color:rgba(248,113,113,.6)}
 .fld input:focus-visible,.fld select:focus-visible,.confirm-name:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .ferr{font-size:12.5px;color:var(--red)}
@@ -1049,6 +1263,8 @@ textarea.yaml{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px
 .wzhead .dn span{font-size:13.5px;color:var(--muted)}
 .wzleaf{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:11px;background:rgba(52,211,153,.12);color:var(--green);margin-left:-4px}
 .wzleaf[hidden]{display:none}
+.lfb{display:inline-flex;vertical-align:-2px;margin-left:6px;color:var(--green)}
+.lfb svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wzleaf svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wzf[hidden],.row2[hidden],.wznote[hidden],.fnote[hidden]{display:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1157,6 +1373,8 @@ input.file::file-selector-button{font:inherit;font-size:13px;color:var(--text);b
 .mid .cols{grid-template-columns:1fr 1fr}
 @media (max-width:420px){.narrow .cols{grid-template-columns:1fr}.narrow .cgrid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
+.root{max-width:100%;overflow-x:clip}
+@media (max-width:600px){.overlay{padding:8px}.dialog,.dialog.wide{width:100%;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:14px;border-radius:16px}.dhead .dn{min-width:0}.dialog .cols,.dialog.wide .cols{grid-template-columns:1fr}}
 `;
 
 // Sortierung der Kacheln auf der Übersicht. dir: Standardrichtung (-1 = absteigend, 1 = aufsteigend)
@@ -1243,7 +1461,8 @@ class TariffyGlow extends HTMLElement {
   // Design: eigene Wahl (Einstellungen) vor Kartenkonfiguration (theme:) vor dem Design von Home Assistant (hass.themes.darkMode)
   _themeMode() {
     const m = (this._colors && this._colors.theme) || (this._config && this._config.theme);
-    return m === "light" || m === "dark" ? m : "auto";
+    if (m === "home_assistant") return "ha";
+    return m === "light" || m === "dark" || m === "ha" ? m : "auto";
   }
 
   _applyTheme() {
@@ -1251,6 +1470,8 @@ class TariffyGlow extends HTMLElement {
     const dark = m === "dark" ? true : m === "light" ? false : !(this._hass && this._hass.themes && this._hass.themes.darkMode === false);
     const v = dark ? "dark" : "light";
     if (this.getAttribute("data-theme") !== v) this.setAttribute("data-theme", v);
+    // „Home Assistant“: Farben zusätzlich aus den Variablen des Themes (siehe CSS :host([data-ha]))
+    if (m === "ha") { if (!this.hasAttribute("data-ha")) this.setAttribute("data-ha", ""); } else if (this.hasAttribute("data-ha")) this.removeAttribute("data-ha");
   }
 
   // Tariffy lädt die Karte auf Wunsch auf jeder Home-Assistant-Seite, damit „custom:tariffy-glow“ auch auf normalen Dashboards geht
@@ -1300,8 +1521,8 @@ class TariffyGlow extends HTMLElement {
   _themeTile() {
     const m = this._themeMode();
     const b = (v, label) => `<button type="button" data-act="theme-set" data-id="${v}" class="${m === v ? "on" : ""}" aria-pressed="${m === v}">${T(label)}</button>`;
-    return `<div class="tile"><div class="lbl" style="margin-bottom:12px">${T("Design")}</div><div class="bk-body"><p>${T("Auto folgt dem Design von Home Assistant (hell oder dunkel). Die Wahl wird in deinem Benutzerkonto gespeichert und gilt auf allen deinen Geräten.")}</p>
-      <div class="seg" role="group" aria-label="${esc(T("Design"))}" style="margin-top:0">${b("auto", "Auto")}${b("light", "Hell")}${b("dark", "Dunkel")}</div></div></div>`;
+    return `<div class="tile"><div class="lbl" style="margin-bottom:12px">${T("Design")}</div><div class="bk-body"><p>${T("Auto folgt dem Design von Home Assistant (hell oder dunkel). „Home Assistant“ übernimmt zusätzlich Hintergrund, Kacheln, Linien und Textfarben deines Themes. Die Wahl wird in deinem Benutzerkonto gespeichert und gilt auf allen deinen Geräten.")}</p>
+      <div class="seg" role="group" aria-label="${esc(T("Design"))}" style="margin-top:0">${b("auto", "Auto")}${b("light", "Hell")}${b("dark", "Dunkel")}${b("ha", "Home Assistant")}</div></div></div>`;
   }
 
   set hass(hass) {
@@ -1413,6 +1634,7 @@ class TariffyGlow extends HTMLElement {
   }
 
   _monthly(c) {
+    if (c.sparte === "feed_in") return 0;
     if (c.ohne_abschlag && isNum(c.prognose_monat)) return c.prognose_monat;
     if (c.sparte === "loan") return isNum(c.kredit_rate) ? c.kredit_rate / this._stepMonths(c) : 0;
     if (isNum(c.abschlag_jahr)) return c.abschlag_jahr / 12;
@@ -1653,6 +1875,7 @@ class TariffyGlow extends HTMLElement {
   _passFilter(c) {
     const f = this._filter;
     if (f === "all") return true;
+    if (f === "nolabel") return !this._labelsOf(c).length;
     if (f.startsWith("label:")) return this._labelsOf(c).some((l) => `label:${l.id}` === f);
     return groupOf(c).key === f;
   }
@@ -1745,6 +1968,7 @@ class TariffyGlow extends HTMLElement {
   // Laufzeiten eines Vertrags mit Zahlungsplan: die laufende (sofern nicht archiviert) und die früheren aus der Historie
   _payTerms(c) {
     const out = [];
+    if (c.sparte === "feed_in") return out;  // Einnahmen zählen nicht in die Kosten
     const step = this._stepMonths(c);
     if (c.sparte === "loan") {
       const first = this._ymd(c.kredit_erste_zahlung) || this._ymd(c.beginn);
@@ -1859,6 +2083,9 @@ class TariffyGlow extends HTMLElement {
         value: short ? this._eur(prog, 0) : "",
       });
     }
+    if (c.sparte === "feed_in" && (c.verguetung_hinweis === "satz_unbekannt" || c.verguetung_hinweis === "implausible_meter")) {
+      out.push({ rank: 1, tone: "orange", chip: c.verguetung_hinweis === "satz_unbekannt" ? T("Satz fehlt") : T("Zähler prüfen"), title: c.title, sub: this._feedInHint(c), value: "" });
+    }
     if (c.erinnerung_aktiv) {
       const until = c.kuendigung_bis || c.ende;
       const days = this._days(until);
@@ -1892,6 +2119,9 @@ class TariffyGlow extends HTMLElement {
     const issue = this._issues(c)[0];
     if (issue) return issue;
     if (c.archivierbar) return { rank: 4, tone: "gray", chip: T("Abgelaufen"), value: "" };
+    if (c.sparte === "feed_in" && isNum(c.einspeisung_saldo)) {
+      return { rank: 3, tone: c.einspeisung_saldo < 0 ? "red" : "green", chip: c.einspeisung_saldo < 0 ? T("Zu zahlen") : T("Vergütung"), value: this._eur(c.einspeisung_saldo, 0, true) };
+    }
     if (METERED.has(c.sparte) && isNum(this._prog(c)) && this._prog(c) > 0) {
       return { rank: 3, tone: "green", chip: T("Guthaben"), value: this._eur(this._prog(c), 0, true) };
     }
@@ -1916,6 +2146,7 @@ class TariffyGlow extends HTMLElement {
   }
 
   _totalCost(c) {
+    if (c.sparte === "feed_in") return null;
     if (c.sparte === "loan" && isNum(c.kredit_gesamtkosten)) return c.kredit_gesamtkosten;
     for (const k of ["kosten_gesamt", "kosten_bisher", "kosten_jahr"]) if (isNum(c[k])) return c[k];
     return null;
@@ -2009,10 +2240,10 @@ class TariffyGlow extends HTMLElement {
     return list.length ? `<div class="facts">${list.map(([l, v, cls]) => `<div><span>${esc(l)}</span><b class="num ${cls}">${esc(v)}</b></div>`).join("")}</div>` : "";
   }
 
-  // Auswahl „Aktuell | Erweitert“
+  // Auswahl „Kompakt | Erweitert“
   _densSeg() {
     const ext = this._dens === "ext";
-    return `<div class="seg" role="group" aria-label="${esc(T("Informationsdichte"))}" style="margin:0"><button type="button" data-dens="now" class="${ext ? "" : "on"}" aria-pressed="${!ext}">${T("Aktuell")}</button><button type="button" data-dens="ext" class="${ext ? "on" : ""}" aria-pressed="${ext}">${T("Erweitert")}</button></div>`;
+    return `<div class="seg" role="group" aria-label="${esc(T("Informationsdichte"))}" style="margin:0"><button type="button" data-dens="now" class="${ext ? "" : "on"}" aria-pressed="${!ext}">${T("Kompakt")}</button><button type="button" data-dens="ext" class="${ext ? "on" : ""}" aria-pressed="${ext}">${T("Erweitert")}</button></div>`;
   }
 
   // ---------- Format ----------
@@ -2021,7 +2252,8 @@ class TariffyGlow extends HTMLElement {
   _eur(v, d = 2, plus = false) {
     if (!isNum(v)) return "–";
     const s = this._num(Math.abs(v), d);
-    return `${v < 0 ? "−" : plus && v > 0 ? "+" : ""}${s} €`;
+    const zero = Number(Math.abs(v).toFixed(d)) === 0;  // „−0,00 €“ gibt es nicht
+    return `${!zero && v < 0 ? "−" : plus && !zero && v > 0 ? "+" : ""}${s} €`;
   }
   _date(iso) {
     if (!iso) return "–";
@@ -2032,6 +2264,13 @@ class TariffyGlow extends HTMLElement {
     const d = new Date(iso + "T00:00:00");
     return d.toLocaleDateString(this._lang, { day: "2-digit", month: "2-digit" });
   }
+  // kleines grünes Blatt neben dem Titel eines Ökostrom-Vertrags (nur Anzeige)
+  _leaf(c) {
+    if (!c || !c.oekostrom) return "";
+    const l = T("Ökostrom");
+    return `<span class="lfb" title="${esc(l)}" role="img" aria-label="${esc(l)}"><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14M5 19c2-4 5-7 9-9"/></svg></span>`;
+  }
+
   _icon(sparte, tone, own) {
     const color = this._sparteColor(sparte);
     // Vorrang: eigenes Symbol des Vertrags in Tariffy, dann die Wahl für die Sparte (Einstellungen oder icons: in der Kartenkonfiguration)
@@ -2041,6 +2280,9 @@ class TariffyGlow extends HTMLElement {
     }
     return `<span class="ico" style="color:${color}"><svg viewBox="0 0 24 24"><path d="${ICONS[sparte] || ICONS.other}"/></svg></span>`;
   }
+  // die Einheit der PREISE: Strom und Gas rechnen in €/kWh (auch bei einem Gaszähler in m³), Wasser in €/Einheit des Zählers
+  _priceUnit(c) { return c.sparte === "water" ? this._unit(c) : "kWh"; }
+
   _unit(c) {
     // die Einheit kommt vom Zähler-Sensor: nur kurze, harmlose Einheiten (kWh, m³, L, ft³ …) werden angezeigt
     if (typeof c.verbrauch_einheit === "string" && /^[\p{L}\p{N}³²µ/ .·%-]{1,12}$/u.test(c.verbrauch_einheit)) return c.verbrauch_einheit;
@@ -2198,7 +2440,7 @@ class TariffyGlow extends HTMLElement {
     const tile = (s) => `<button type="button" class="ptile" data-psp="${esc(s)}">${this._icon(s)}<b>${esc(SPARTE_NAME[s] || s)}</b></button>`;
     const group = (label, items) => `<div class="pgrp"><h3>${esc(label)}</h3><div class="pgrid">${items.map(tile).join("")}</div></div>`;
     const body = `<span class="wzstep">${esc(T("Schritt {n}", { n: 1 }))}</span><h2 id="dlg-title">${esc(T("Was für einen Vertrag willst du anlegen?"))}</h2>
-      ${group(T("Energie & Wasser"), ["electricity", "electricity_ht_nt", "gas", "water"])}${group(T("Kommunikation & Medien"), ["internet", "mobile", "streaming"])}
+      ${group(T("Energie & Wasser"), ["electricity", "electricity_ht_nt", "gas", "water", "feed_in"])}${group(T("Kommunikation & Medien"), ["internet", "mobile", "streaming"])}
       <div class="pgrp2">${group(T("Versicherung"), ["insurance"])}${group(T("Haus"), ["hauskosten"])}</div>${group(T("Kredite & Leasing"), ["loan", "leasing"])}${group(T("Sonstiges"), ["other"])}
       <div class="acts"><button type="button" class="btn" data-d="close">${esc(T("Abbrechen"))}</button></div>`;
     const el = this._dlgEl || (this._dlgEl = document.createElement("div"));
@@ -2308,6 +2550,7 @@ class TariffyGlow extends HTMLElement {
         strom ? row(["abschlag", "ohne_abschlag"]) : one("abschlag"),
         strom ? acc("dynamisch", T("Dynamischer Tarif"), T("Börsenpreis als Sensor"), [one("arbeitspreis_sensor"), one("arbeitspreis_aufschlag"), one("kosten_statistik")]) : null,
         strom ? acc("einspeisung", T("Einspeisung"), T("Einspeisevergütung (Solar)"), [one("einspeiseverguetung")]) : null,
+        strom ? acc("gutschrift", T("Gutschrift je kWh"), T("zum Beispiel Bonus für gesteuertes Laden"), [row(["gutschrift_satz", "gutschrift_ab"]), one("gutschrift_sensor"), one("gutschrift_start_wert", { vis: "gstart" })]) : null,
         acc("warnung", T("Abschlag-Warnung"), T("Meldung bei zu niedrigem Abschlag"), [one("abschlag_warnung"), one("abschlag_warnung_schwelle", { vis: "warnung" })]),
         acc("tag_nacht", T("Tag-/Nachttarif"), T("gibt es nur in manchen Ländern"), ["arbeitspreis_nacht", "jahresverbrauch_tag", "jahresverbrauch_nacht"].map((n) => one(n))),
         acc("staffel", T("Staffelpreise"), T("gibt es nur in manchen Ländern"), [one("tiered"), ...[0, 1, 2, 3, 4].map((i) => row([`tier_limit_${i}`, `tier_price_${i}`]))])],
@@ -2362,8 +2605,17 @@ class TariffyGlow extends HTMLElement {
     if (s === "loan") {
       add("anbieter", T("Bank"), T("Bank und Vertrag"), anbieter, "", T("Bei welcher Bank hast du den Kredit? Die Bezeichnung ist freiwillig."));
       add("konditionen", T("Konditionen"), T("Vertragskonditionen"), konditionen, "", iKond);
-      add("kredit", T("Kredit"), T("Kredit"), [row(["kredit_summe", "kredit_rate"]), row(["laufzeit_monate", "zahlweise"]), row(["sollzins", "effektivzins"]), row(["schlussrate", "erste_zahlung"])], "",
-        T("Wie sieht der Kredit aus? Tariffy rechnet daraus den Tilgungsplan; ohne Rate wird sie berechnet. Sollzins oder Effektivzins ist nötig."));
+      add("kredit", T("Kredit"), T("Kredit"), [row(["kredit_summe", "kredit_rate"]), row(["laufzeit_monate", "zahlweise"]), row(["sollzins", "effektivzins"]), row(["schlussrate", "erste_zahlung"]), row(["zinsbindung_ende"]), row(["sondertilgung_geplant", "sondertilgung_stichtag"])], "",
+        T("Wie sieht der Kredit aus? Tariffy rechnet daraus den Tilgungsplan; ohne Rate wird sie berechnet. Sollzins oder Effektivzins ist nötig. Das Ende der Zinsbindung und eine geplante jährliche Sondertilgung sind freiwillig; bereits gezahlte Sondertilgungen trägst du in den Vertragsdetails ein."));
+    } else if (s === "feed_in") {
+      add("anbieter", T("Anbieter"), T("Netzbetreiber und Vertrag"), anbieter, "", T("Wer zahlt dir die Einspeisevergütung, und wie heißt dein Tarif?"));
+      add("konditionen", T("Laufzeit"), T("Laufzeit und Abrechnungsjahr"), [row(["beginn", "mindestlaufzeit"]), one("ende", { hint: "ende" }), one("abrechnungsjahr"), one("erinnerung_monate", { hint: "erinnerung" })], "",
+        T("Wie lange ist die Vergütung festgeschrieben? Vertragsende und Mindestlaufzeit sind freiwillig: Ohne Ende läuft der Vertrag unbegrenzt weiter. Jedes Abrechnungsjahr wird automatisch abgeschlossen."));
+      add("verguetung", T("Vergütung"), T("Zähler und Vergütung"), [one("einspeise_sensor"), row(["verguetung", "verguetung_sensor"]), row(["einspeise_start_wert"]),
+        acc("stufen", T("Zwei Vergütungsstufen"), T("zum Beispiel bis 10 kWp und darüber"), [row(["anlage_kwp", "stufe_grenze_kwp"]), one("verguetung_2")])], "",
+        T("Welcher Sensor zählt die eingespeiste Energie, und was bekommst du je kWh? Der Satz kann auch aus einem Sensor kommen."));
+      add("abrechnung", T("Abrechnung"), T("Abrechnung"), [row(["messstelle_tag", "ohne_abschlag"]), one("abschlag"), one("saldo_uebernehmen"), row(["zaehlernummer", "marktlokation"])], "",
+        T("Was wird dir ausgezahlt oder berechnet? Plus heißt: du bekommst Geld, minus: du zahlst."));
     } else {
       add("anbieter", T("Anbieter"), T("Anbieter und Tarif"), anbieter, "", T("Wer ist dein Anbieter, und wie heißt dein Tarif? Das steht auf deiner Rechnung."));
       add("konditionen", T("Konditionen"), T("Vertragskonditionen"), konditionen, "", iKond);
@@ -2417,6 +2669,7 @@ class TariffyGlow extends HTMLElement {
     const v = dlg.values;
     switch (key) {
       case "startwert": return String(v.verbrauch_sensor || "").trim() !== "";
+      case "gstart": return String(v.gutschrift_sensor || "").trim() !== "";
       case "startwert_nt": return String(v.verbrauch_sensor_nt || "").trim() !== "";
       case "volumen": return ["m³", "CCF", "ft³"].includes(v.gas_einheit);
       case "profil": return v.prognose_methode === "profil";
@@ -2472,8 +2725,9 @@ class TariffyGlow extends HTMLElement {
       const key = dlg.pageKeys[page];
       const num = (n) => Number(String(v[n] ?? "").replace(",", "."));
       if (key === "anbieter") { if (empty("anbieter")) miss.push("anbieter"); if (dlg.sparte !== "loan" && empty("tarif")) miss.push("tarif"); }
-      if (key === "konditionen") { if (empty("beginn")) miss.push("beginn"); if (empty("mindestlaufzeit") && empty("ende")) miss.push("mindestlaufzeit"); }
+      if (key === "konditionen") { if (empty("beginn")) miss.push("beginn"); if (dlg.sparte !== "feed_in" && empty("mindestlaufzeit") && empty("ende")) miss.push("mindestlaufzeit"); }
       if (key === "kosten" && empty("abschlag")) miss.push("abschlag");
+      if (key === "verguetung") { if (empty("einspeise_sensor")) miss.push("einspeise_sensor"); if (empty("verguetung") && empty("verguetung_sensor")) miss.push("verguetung"); }
       if (key === "kredit") {
         if (empty("kredit_summe") || !(num("kredit_summe") > 0)) miss.push("kredit_summe");
         if (empty("laufzeit_monate")) miss.push("laufzeit_monate");
@@ -2496,7 +2750,9 @@ class TariffyGlow extends HTMLElement {
     if (name === "ende") dlg.endeManual = String(dlg.values.ende || "").trim() !== "";
     if (name === "versicherungsart" && (dlg.mode === "editpage" || dlg.mode === "wizard")) { dlg.refocus = false; this._renderDialog(); return; }  // die Seite Fahrzeug kommt dazu oder entfällt
     if ((name === "beginn" || name === "mindestlaufzeit") && !dlg.endeManual) {
-      dlg.values.ende = this._wzEnde(dlg.values.beginn, dlg.values.mindestlaufzeit);
+      // Einspeisung: ohne Mindestlaufzeit schlägt das Formular 20 Jahre vor (die übliche Festschreibung); das Ende darf leer bleiben
+      const monate = dlg.sparte === "feed_in" && String(dlg.values.mindestlaufzeit ?? "").trim() === "" ? 240 : dlg.values.mindestlaufzeit;
+      dlg.values.ende = this._wzEnde(dlg.values.beginn, monate);
       const input = [...el.querySelectorAll("[data-fname]")].find((i) => i.dataset.fname === "ende");
       if (input) input.value = dlg.values.ende;
     }
@@ -2530,7 +2786,7 @@ class TariffyGlow extends HTMLElement {
     const f = dlg.byName[name];
     if (!f) return "";
     dlg.shown.push(f);
-    const html = this._fieldMarkup(dlg, { ...f, star: (!dlg.edit && WZ_REQUIRED.has(name) && !(dlg.sparte === "loan" && name === "tarif")) || (dlg.isNext && name === "next_beginn") });
+    const html = this._fieldMarkup(dlg, { ...f, star: (!dlg.edit && WZ_REQUIRED.has(name) && !(dlg.sparte === "feed_in" && (name === "ende" || name === "mindestlaufzeit")) && !(dlg.sparte === "loan" && name === "tarif")) || (dlg.isNext && name === "next_beginn") });
     return vis ? `<div class="wzf" data-vis="${esc(vis)}">${html}</div>` : `<div class="wzf">${html}</div>`;
   }
 
@@ -2710,7 +2966,7 @@ class TariffyGlow extends HTMLElement {
 
   // Der Vertrag lädt sich nach dem Anlegen erst noch: bis dahin meldet die Aktion „not_found“
   async _wzAussen(dlg, entryId) {
-    const num = (x) => { const raw = String(x ?? "").trim().replace(",", "."); return raw === "" ? null : Number(raw); };
+    const num = (x) => { const raw = String(x ?? "").trim().replace(/[\s\u00a0]/g, "").replace(/[\u2212\u2013\u2012]/g, "-").replace(",", "."); return raw === "" ? null : Number(raw); };
     const values = { name: String(dlg.values.aussen_name).trim(), sensor: String(dlg.values.aussen_sensor).trim() };
     for (const [key, name] of [["start_wert", "aussen_start_wert"], ["preis", "aussen_preis"]]) { const n = num(dlg.values[name]); if (n !== null) values[key] = n; }
     for (let attempt = 0; attempt < 12; attempt += 1) {
@@ -2900,7 +3156,7 @@ class TariffyGlow extends HTMLElement {
         <button type="button" class="ib2" data-d="close" aria-label="${esc(T("Schließen"))}" title="${esc(T("Schließen"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
       const names = dlg.pageNames || [T("Anbieter"), T("Konditionen"), T("Preise"), T("Verbrauch"), T("Darstellung"), T("Preisanpassung")];
       const chips = `<div class="edchips" role="tablist">${pages.map((i) => `<button type="button" class="edchip${i === dlg.page ? " on" : ""}${Object.keys(dlg.fieldErrors).some((n) => dlg.pageOf[n] === i) ? " bad" : ""}" role="tab" aria-selected="${i === dlg.page}" data-chip="${i}">${pages.indexOf(i) + 1} · ${esc(names[i])}</button>`).join("")}</div>`;
-      const intro = dlg.pageIntros ? dlg.pageIntros[dlg.page] : !dlg.pageNames && dlg.page === 5 ? T("Hat dein Anbieter einen neuen Arbeitspreis angekündigt? Trag ihn mit dem Datum ein. Er wirkt nur auf die Prognose, nicht auf die bisherigen Kosten.") : pos === 0 ? T("Ändere, was sich geändert hat, und speichere. Über die Schritte oben kannst du springen. Die Sparte lässt sich nicht ändern.") : "";
+      const intro = dlg.pageIntros ? dlg.pageIntros[dlg.page] : !dlg.pageNames && dlg.page === 5 ? T("Hat dein Anbieter einen neuen Arbeitspreis angekündigt? Trag ihn mit dem Datum ein. Er wirkt nur auf die Prognose, nicht auf die bisherigen Kosten. Für den Grundpreis und für die Kosten bisher: Preisverlauf in den Vertragsdetails (Preis ab Datum eintragen).") : pos === 0 ? T("Ändere, was sich geändert hat, und speichere. Über die Schritte oben kannst du springen. Die Sparte lässt sich nicht ändern.") : "";
       const blocks = dlg.layout[dlg.page].map((b) => this._wzBlock(dlg, b)).join("");
       dlg.fields = dlg.shown;
       body = `${head}${chips}${intro ? `<p class="hint">${esc(intro)}</p>` : ""}<div class="fields">${blocks}</div>`;
@@ -3036,10 +3292,10 @@ class TariffyGlow extends HTMLElement {
     const s = this._status(c);
     const loan = c.sparte === "loan";
     const value = loan ? `${this._num(c.kredit_rate)} € <small>${T("/ Mon")}</small>` : s.tone === "red" || s.tone === "green" ? `<span class="t-${s.tone}">${esc(s.value)}</span>` : `${this._num(this._monthly(c))} € <small>${T("/ Mon")}</small>`;
-    const head = `<div class="dhead">${this._icon(c.sparte, null, c.icon)}<div class="dn"><b id="dlg-title">${esc(c.title)}</b><span>${esc([c.anbieter, c.tarif].filter(Boolean).join(" · "))}</span></div>
+    const head = `<div class="dhead">${this._icon(c.sparte, null, c.icon)}<div class="dn"><b id="dlg-title">${esc(c.title)}${this._leaf(c)}</b><span>${esc([c.anbieter, c.tarif].filter(Boolean).join(" · "))}</span></div>
       <span class="chip ${s.tone}">${esc(s.chip)}</span><span class="v num">${value}</span>${this._rowIcons(c)}
       <button type="button" class="ib2" data-d="close" aria-label="${esc(T("Schließen"))}" title="${esc(T("Schließen"))}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>`;
-    const body = loan ? this._loanBody(c) : c.sparte === "leasing" ? this._leasingBody(c) : this._contractBody(c);
+    const body = loan ? this._loanBody(c) : c.sparte === "leasing" ? this._leasingBody(c) : c.sparte === "feed_in" ? this._feedInBody(c) : this._contractBody(c);
     const el = this._dlgEl || (this._dlgEl = document.createElement("div"));
     el.className = "overlay";
     this._mount(el, `<div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="dlg-title">${head}${body}${this._adminActions(c)}</div>`);
@@ -3066,8 +3322,8 @@ class TariffyGlow extends HTMLElement {
       const raw = String(dlg.values[f.name] ?? "").trim();
       if (raw === "") { if (f.required) errors[f.name] = T("Pflichtfeld"); continue; }
       if (f.kind === "number") {
-        const n = Number(raw.replace(",", "."));
-        if (!Number.isFinite(n) || (f.min !== null && n < f.min)) errors[f.name] = T("Keine gültige Zahl (null oder größer, Komma oder Punkt).");
+        const n = Number(raw.replace(/[\s\u00a0]/g, "").replace(/[\u2212\u2013\u2012]/g, "-").replace(",", "."));
+        if (!Number.isFinite(n) || (f.min !== null && n < f.min)) errors[f.name] = T(f.min === null ? "Keine gültige Zahl (Komma oder Punkt)." : "Keine gültige Zahl (null oder größer, Komma oder Punkt).");
         else values[f.name] = n;
       } else {
         values[f.name] = f.kind === "select" && f.custom && f.labelled ? this._optionKey(f, raw) : raw;
@@ -3270,7 +3526,7 @@ class TariffyGlow extends HTMLElement {
     const busy = this._busy === c.entry_id ? " disabled" : "";
     const icon = (act, label, path) => `<button type="button" class="ib2" data-act="${act}" data-id="${id}" title="${esc(label)}" aria-label="${esc(label)}"${busy}><svg viewBox="0 0 24 24"><path d="${path}"/></svg></button>`;
     const renew = c.verlaengerbar ? icon("renew", T(c.sparte === "loan" ? "Anschlussfinanzierung" : "Vertrag verlängern"), "M20 11a8 8 0 0 0-14.5-4M4 5v3.5h3.5M4 13a8 8 0 0 0 14.500 4M20 19v-3.500h-3.500") : "";
-    const next = c.sparte === "loan" ? "" : icon("flow-next", T(c.next && c.next.beginn ? "Folgevertrag bearbeiten" : "Folgevertrag planen"), "M4 6.500h16v13H4zM4 10.500h16M8 3.500v4M16 3.500v4M12 13v4.500M9.750 15.250h4.500");
+    const next = c.sparte === "loan" || c.sparte === "feed_in" ? "" : icon("flow-next", T(c.next && c.next.beginn ? "Folgevertrag bearbeiten" : "Folgevertrag planen"), "M4 6.500h16v13H4zM4 10.500h16M8 3.500v4M16 3.500v4M12 13v4.500M9.750 15.250h4.500");
     return `<span class="ract">${renew}${next}${icon("flow-edit", T("Vertrag bearbeiten"), "M4 20h4l10.500-10.500a2.100 2.100 0 0 0-3-3L5 17zM13.500 7.500l3 3")}</span>`;
   }
 
@@ -3322,12 +3578,213 @@ class TariffyGlow extends HTMLElement {
     } else if (f.multiline) input = `<textarea id="f-${n}" data-fname="${n}" rows="3" autocomplete="off"></textarea>`;
     else if (f.kind === "text" && f.suggest && f.suggest.length) input = `<input type="text" id="f-${n}" data-fname="${n}" list="dl-${n}" autocomplete="off"><datalist id="dl-${n}">${f.suggest.map((id) => `<option value="${esc(id)}"></option>`).join("")}</datalist>`;
     else input = `<input type="${f.kind === "date" ? "date" : f.kind === "time" ? "time" : "text"}" id="f-${n}" data-fname="${n}"${f.kind === "number" ? ' inputmode="decimal"' : ""} autocomplete="off">`;
+    // Felder, die auch negative Beträge erlauben: die Dezimal-Tastatur des iPhones hat kein Minus, darum ein Knopf für das Vorzeichen
+    if (f.kind === "number" && f.min === null) input = `<span class="signrow">${input}<button type="button" class="sgn" data-sign="${n}" aria-label="${esc(T("Vorzeichen wechseln (+/−)"))}" title="${esc(T("Vorzeichen wechseln (+/−)"))}">±</button></span>`;
     const note = dlg.mode === "renew" && f.name === "abschlag" ? `<div class="fnote" data-note="change">${esc(this._renewChange(dlg))}</div>` : "";
     return `<label class="fld${f.kind === "boolean" ? " bool" : ""}${error ? " bad" : ""}" for="f-${n}">${f.kind === "boolean" ? `${input}<span class="lbl">${esc(f.label)}</span>` : `<span class="lbl${f.star ? " wzreq" : ""}">${esc(f.label)}</span>${input}`}${note}${error ? `<div class="ferr">${esc(error)}</div>` : ""}</label>`;
   }
 
   // ---------- Einmalposten, gezahlte Abschläge, Außenzähler (nur Admins) ----------
   _spec(name, kind, label, extra = {}) { return { name, kind, label, required: false, min: null, domains: [], custom: false, options: [], initial: "", ...extra }; }
+
+  // Einspeisung: die Jahresablesung des Netzbetreibers (Tag und gemeldeter Zählerstand in kWh)
+  _openAblesung(c) {
+    this._closeFlow(false);
+    const abl = c.ablesung_faellig ? null : c.jahresablesung;  // fällig: neue Ablesung, die alte steht unten in der Historie
+    const live = isNum(c.einspeisung_zaehlerstand) ? c.einspeisung_zaehlerstand : null;
+    this._dlg = {
+      mode: "ablesung", stage: "form", id: c.entry_id, name: c.title, contract: c, index: abl ? 0 : null, flowId: null, localize: () => "", asking: null,
+      fields: [this._spec("datum", "date", T("Tag der Ablesung"), { required: true }), this._spec("stand", "number", T("Zählerstand (kWh)"), { required: true, min: 0 })],
+      values: { datum: abl ? abl.datum : this._todayIso(), stand: abl ? String(abl.stand) : live !== null ? String(live) : "" },
+      note: !abl && live !== null ? T("Der Zählerstand kommt vom Sensor, bitte mit dem Zähler vergleichen.") : null,
+      fieldErrors: {}, message: null,
+    };
+    this._renderDialog();
+  }
+
+  // Einspeisung: Ablesetag und Stand für ein früheres Abrechnungsjahr nachtragen (Stand-Vorschlag aus der Sensor-Historie)
+  _openAblesungJahr(c, x) {
+    this._closeFlow(false);
+    const jahr = this._feedInYear(x);
+    const num = (v) => (isNum(v) ? String(v) : "");
+    const abr = Boolean(x.abrechnung);
+    const f = (name, label) => this._spec(name, "number", label, { min: 0 });
+    this._dlg = {
+      mode: "ablesung", stage: "form", id: c.entry_id, name: c.title, contract: c, index: null, jahr, jahrKey: x.feed_in_jahr, entryJahr: x, hasAbr: abr, flowId: null, localize: () => "", asking: null,
+      fields: [this._spec("datum", "date", T("Ablesetag")), f("stand", T("Zählerstand bei Ablesung (kWh)")), f("eingespeist", T("Eingespeist laut Abrechnung (kWh)")),
+        f("verguetung", T("Vergütung laut Abrechnung (€)")), f("messstelle", T("Messstellenbetrieb laut Abrechnung (€)")), f("ausgezahlt", T("Ausgezahlte Abschläge laut Abrechnung (€)"))],
+      values: { datum: x.ablesung_datum || "", stand: num(x.ablesung_stand), eingespeist: abr ? num(x.eingespeist) : "", verguetung: abr ? num(x.verguetung) : "", messstelle: abr ? num(x.messstelle) : "", ausgezahlt: abr ? num(x.ausgezahlt) : "" },
+      note: null, fieldErrors: {}, message: null,
+    };
+    this._renderDialog();
+  }
+
+  // Saldo des Jahres aus den eingetragenen (sonst den gespeicherten) Werten, live im Dialog
+  _jahrSaldo(dlg, el) {
+    const box = el.querySelector("[data-jahr-saldo]");
+    const x = dlg.entryJahr;
+    if (!box || !x) return;
+    const n = (name) => { const r = String(dlg.values[name] ?? "").trim().replace(/[\s\u00a0]/g, "").replace(/[\u2212\u2013\u2012]/g, "-").replace(",", "."); return r === "" ? null : Number(r); };
+    const r2 = (v) => Math.round(v * 100) / 100;
+    const e = n("eingespeist");
+    const verg = n("verguetung") ?? (e !== null && isNum(x.arbeitspreis) ? r2(e * x.arbeitspreis) : isNum(x.verguetung) ? x.verguetung : null);
+    const mess = n("messstelle") ?? (isNum(x.messstelle) ? x.messstelle : 0);
+    const ausg = n("ausgezahlt") ?? (isNum(x.ausgezahlt) ? x.ausgezahlt : 0);
+    const ueb = isNum(x.saldo) && isNum(x.verguetung) ? r2(x.saldo - (x.verguetung - (x.messstelle || 0) - (x.ausgezahlt || 0))) : 0;
+    if (!isNum(verg) || [verg, mess, ausg].some(Number.isNaN)) { box.textContent = ""; box.className = "hint2"; return; }
+    const saldo = r2(verg - mess - ausg + ueb);
+    box.className = `hint2 ${this._tone(saldo)}`;
+    box.textContent = `${T("Saldo")} ${dlg.jahr}: ${this._eur(saldo, 2, true)} (${this._num(verg, 2)} − ${this._num(mess, 2)} − ${this._num(ausg, 2)}${ueb ? ` ${ueb > 0 ? "+" : "−"} ${this._num(Math.abs(ueb), 2)}` : ""}). ${T("Minus heißt: Nachzahlung.")}`;
+  }
+
+  async _saveJahr(dlg) {
+    const { values, errors } = this._collectFlow(dlg);
+    dlg.fieldErrors = errors;
+    dlg.message = null;
+    if (Object.keys(errors).length) { this._renderDialog(); return; }
+    const hasAbl = values.datum !== undefined || values.stand !== undefined;
+    if (hasAbl && (values.datum === undefined || values.stand === undefined)) { dlg.fieldErrors = { [values.datum === undefined ? "datum" : "stand"]: T("Pflichtfeld") }; this._renderDialog(); return; }
+    if (values.datum !== undefined && values.datum > this._todayIso()) { dlg.fieldErrors = { datum: T("Der Tag darf nicht in der Zukunft liegen.") }; this._renderDialog(); return; }
+    const vals = {};
+    for (const k of ["eingespeist", "verguetung", "messstelle", "ausgezahlt"]) if (values[k] !== undefined) vals[k] = values[k];
+    if (!hasAbl && !Object.keys(vals).length) { dlg.message = T("Trage mindestens einen Wert ein."); this._renderDialog(); return; }
+    dlg.stage = "saving";
+    this._renderDialog();
+    let res = null;
+    try {
+      const bestaetigt = dlg.bestaetigt && dlg.bestaetigt.datum === String(values.datum) && dlg.bestaetigt.stand === String(dlg.values.stand);
+      if (hasAbl) await this._hass.callWS({ type: "tariffy/jahresablesung_save", entry_id: dlg.id, datum: values.datum, stand: values.stand, ...(bestaetigt ? { bestaetigt: true } : {}) });
+      if (Object.keys(vals).length) res = await this._hass.callWS({ type: "tariffy/jahr_abrechnung_save", entry_id: dlg.id, jahr: dlg.jahrKey, values: vals });
+    } catch (err) {
+      if (this._dlg !== dlg) return;
+      dlg.stage = "form";
+      dlg.message = this._sideError(err, dlg);
+      this._renderDialog();
+      return;
+    }
+    if (this._dlg !== dlg) return;
+    if (res && res.warnung) { dlg.stage = "form"; dlg.message = T("Gespeichert. Die Menge ist höher, als die Anlage einspeisen kann: bitte prüfen."); this._renderDialog(); return; }
+    this._closeFlow();
+    this._render();
+  }
+
+  // Einspeisung: ein Abschlag ab einem Tag (Vergangenheit: in den Verlauf, Zukunft: geplante Änderung)
+  _openAbschlagAb(c) {
+    this._closeFlow(false);
+    this._dlg = { mode: "plan", abab: true, stage: "form", id: c.entry_id, name: c.title, contract: c, index: null, flowId: null, localize: () => "", asking: null, planned: false,
+      fields: [this._spec("ab", "date", T("Ab"), { required: true }), this._spec("betrag", "number", T("Betrag je Zahlung (€)"), { required: true, min: 0 })],
+      values: { ab: "", betrag: "" }, fieldErrors: {}, message: null };
+    this._renderDialog();
+  }
+
+  // Abweichung des Sensors vom Zähler als Text: „23,9 kWh niedriger (−0,6 %)“ (nur Anzeige)
+  _abw(zaehler, sensor) {
+    const d = sensor - zaehler;
+    if (Math.abs(d) < 0.05) return { d: 0, txt: T("gleich") };
+    const p = zaehler ? (d / zaehler) * 100 : null;
+    const pct = p === null ? "" : ` (${p < 0 ? "−" : "+"}${this._num(Math.abs(p), 1)} %)`;
+    return { d, txt: `${this._num(Math.abs(d), 1)} kWh ${d < 0 ? T("niedriger") : T("höher")}${pct}` };
+  }
+
+  // Live-Hinweis im Dialog „Jahresablesung“: Sensorstand am gewählten Tag und Abweichung zum eingetippten Stand
+  async _sensorHint(dlg, el) {
+    const datum = dlg.values.datum;
+    if (datum !== dlg.sensorFor) {
+      dlg.sensorFor = datum;
+      dlg.sensorVal = null;
+      if (datum) {
+        try { const r = await this._hass.callWS({ type: "tariffy/ablesung_vorschlag", entry_id: dlg.id, datum }); dlg.sensorVal = r && isNum(r.stand) ? r.stand : null; } catch (_e) { dlg.sensorVal = null; }
+        if (this._dlg !== dlg) return;
+      }
+    }
+    this._sensorHintShow(dlg, el);
+  }
+
+  _sensorHintShow(dlg, el) {
+    const box = el.querySelector("[data-abl-sensor]");
+    if (!box) return;
+    const raw = String(dlg.values.stand ?? "").trim().replace(/[\s\u00a0]/g, "").replace(",", ".");
+    const stand = raw === "" ? NaN : Number(raw);
+    if (!Number.isFinite(stand) || !isNum(dlg.sensorVal) || !dlg.values.datum) { box.textContent = ""; box.className = "hint2"; return; }
+    const a = this._abw(stand, dlg.sensorVal);
+    const big = Math.abs(a.d) > Math.max(50, 0.03 * Math.abs(dlg.sensorVal));
+    box.className = "hint2";
+    box.style.color = big ? "var(--red)" : a.d === 0 ? "var(--muted)" : "var(--orange)";
+    box.textContent = a.d === 0 ? T("Sensor am {datum}: {wert} kWh, entspricht deinem Stand.", { datum: this._date(dlg.values.datum), wert: this._num(dlg.sensorVal, 2) }) : T(big ? "Der Sensor am {datum} zeigt {wert} kWh, {abw} als dein Stand. Das ist ungewöhnlich viel. Beim Speichern fragt Tariffy noch einmal nach." : "Sensor am {datum}: {wert} kWh, {abw} als dein Stand. Gespeichert wird dein Stand.", { datum: this._date(dlg.values.datum), wert: this._num(dlg.sensorVal, 2), abw: a.txt });
+  }
+
+  async _suggestStand(dlg) {
+    const datum = dlg.values.datum;
+    if (!datum) return;
+    try {
+      const r = await this._hass.callWS({ type: "tariffy/ablesung_vorschlag", entry_id: dlg.id, datum });
+      if (this._dlg !== dlg) return;
+      if (r && isNum(r.stand)) { dlg.values.stand = String(r.stand); dlg.note = T("Vorschlag aus der Sensor-Historie für diesen Tag, bitte mit dem gemeldeten Stand vergleichen."); }
+      else dlg.note = T("Für diesen Tag gibt es keinen Wert in der Sensor-Historie. Trage den gemeldeten Stand ein.");
+    } catch (_e) { return; }
+    this._renderDialog();
+  }
+
+  // Einspeisung: Vorjahre aus der Sensor-Historie berechnen (erst Vorschau, gespeichert wird erst auf Knopfdruck)
+  async _openVorjahre(c) {
+    this._closeFlow(false);
+    const dlg = { mode: "vorjahre", stage: "loading", id: c.entry_id, name: c.title, contract: c, flowId: null, localize: () => "", asking: null, fields: [], values: {}, jahre: [], picked: new Set(), message: null };
+    this._dlg = dlg;
+    this._renderDialog();
+    try {
+      const r = await this._hass.callWS({ type: "tariffy/vorjahre_vorschau", entry_id: c.entry_id });
+      if (this._dlg !== dlg) return;
+      dlg.vs = r;
+      dlg.jahre = (r && r.jahre) || [];
+      dlg.picked = new Set(dlg.jahre.filter((y) => y.status === "neu").map((y) => y.key));
+      dlg.stage = "form";
+    } catch (err) {
+      if (this._dlg !== dlg) return;
+      dlg.stage = "form";
+      dlg.message = T("Die Vorjahre lassen sich gerade nicht berechnen. Prüfe den Sensor für die Einspeisung.");
+    }
+    this._renderDialog();
+  }
+
+  _renderVorjahre() {
+    const dlg = this._dlg, vs = dlg.vs || {};
+    tokens = [];
+    const busy = dlg.stage === "saving" || dlg.stage === "loading";
+    const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : "–");
+    const ART = { abrechnung: T("laut Abrechnung"), abgelesen: T("abgelesen"), berechnet: T("berechnet"), automatisch: T("automatisch abgeschlossen") };
+    const rows = dlg.jahre.map((y) => {
+      const ok = y.status === "neu";
+      const lbl = `${esc(this._feedInYear({ beginn: y.von, ende: y.bis, feed_in_jahr: y.key }))}${y.ab ? ` <span class="t2">(${esc(T("ab"))} ${esc(this._date(y.ab))})</span>` : ""}`;
+      const info = ok ? `${this._num(y.eingespeist, 0)} kWh · ${sgn(y.saldo)}`
+        : y.status === "vorhanden" ? `<span class="t2">${esc(T("schon vorhanden"))}${ART[y.art] ? ` · ${esc(ART[y.art])}` : ""}</span>`
+        : `<span class="t2">${esc(T("keine Statistik"))}</span>`;
+      return `<label style="display:flex;align-items:center;gap:10px;padding:7px 0;${ok ? "" : "opacity:.6;"}"><input type="checkbox" data-vj="${esc(y.key)}"${ok && !busy ? "" : " disabled"}><span style="flex:1">${lbl}</span><span style="text-align:right">${info}</span></label>`;
+    }).join("");
+    const n = dlg.picked.size;
+    const info = [];
+    if (isNum(vs.satz)) info.push(`${T("Vergütungssatz")}: ${this._num(vs.satz, 4)} €/kWh (${T("aktueller Satz, für alle Jahre")})`);
+    if (isNum(vs.messstelle_tag)) info.push(`${T("Messstellenbetrieb")}: ${this._num(vs.messstelle_tag * 365, 2)} €/${T("Jahr")}`);
+    info.push(vs.abschlaege ? T("Abschläge laut Abschlagsverlauf. Der Saldo ist Vergütung minus Messstellenbetrieb minus ausgezahlte Abschläge.") : T("Abschläge sind unbekannt und bleiben leer. Der Saldo ist Vergütung minus Messstellenbetrieb."));
+    if (vs.hinweis === "statistik_weicht_ab") info.push(T("Statistik weicht ab: Für das erste Jahr zählt der Stand am Jahresende minus Startwert des Zählers."));
+    let body = `<h2 id="dlg-title">${esc(T("Vorjahre berechnen"))}</h2><p class="hint">${esc(dlg.name)}</p>`
+      + `<p class="hint">${esc(T("Tariffy rechnet die früheren Abrechnungsjahre aus der Statistik des Einspeisezählers nach. Es wird erst gespeichert, wenn du übernimmst. Vorhandene Jahre werden nie überschrieben."))}</p>`;
+    if (dlg.stage === "loading") body += `<p class="hint">${esc(T("Wird berechnet …"))}</p>`;
+    else if (dlg.jahre.length) body += `<div>${rows}</div><div class="hint2" style="margin-top:10px">${info.map((t) => esc(t)).join("<br>")}</div>`;
+    else if (!dlg.message) body += `<p class="hint">${esc(T("Es gibt keine früheren Abrechnungsjahre zum Berechnen."))}</p>`;
+    if (dlg.message) body += `<div class="err" role="alert">${esc(dlg.message)}</div>`;
+    const btn = (d, label, cls = "", dis = "") => `<button type="button" class="btn ${cls}" data-d="${d}"${dis}>${esc(label)}</button>`;
+    body += `<div class="acts">${btn("vj-apply", dlg.stage === "saving" ? T("Wird gespeichert …") : n === 1 ? T("1 Jahr übernehmen") : T("{n} Jahre übernehmen", { n }), "go", n && !busy ? "" : " disabled")}${btn("close", T("Abbrechen"))}</div>`;
+    const el = this._dlgEl || (this._dlgEl = document.createElement("div"));
+    el.className = "overlay";
+    this._mount(el, `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">${body}</div>`);
+    tokens = [];
+    if (!el.isConnected) this.shadowRoot.appendChild(el);
+    this._bindDialog(dlg, el, busy);
+    el.querySelectorAll("[data-vj]").forEach((i) => {
+      i.checked = dlg.picked.has(i.dataset.vj);
+      i.onchange = () => { if (i.checked) dlg.picked.add(i.dataset.vj); else dlg.picked.delete(i.dataset.vj); this._renderVorjahre(); };
+    });
+  }
 
   _openOnce(c, index) {
     this._closeFlow(false);
@@ -3343,7 +3800,7 @@ class TariffyGlow extends HTMLElement {
 
   // Preisverlauf: ein Preis (Arbeitspreis, Grundpreis …) ab einem Tag festhalten, auch in der Zukunft (Stufe 1: nur speichern und anzeigen)
   _pvFields(c) {
-    const unit = this._unit(c);
+    const unit = this._priceUnit(c);
     const f = [["arbeitspreis", T(c.sparte === "electricity_ht_nt" ? "Arbeitspreis Hochtarif (€/{u})" : "Arbeitspreis (€/{u})", { u: unit })]];
     if (c.sparte === "electricity_ht_nt") f.push(["arbeitspreis_nt", T("Arbeitspreis Niedertarif (€/{u})", { u: unit })]);
     if (c.sparte === "water") f.push(["arbeitspreis_abwasser", T("Abwasserpreis (€/{u})", { u: unit })]);
@@ -3459,8 +3916,39 @@ class TariffyGlow extends HTMLElement {
       if (texts[code]) return T(texts[code]);
     }
     if (dlg.mode === "aussen" && code === "too_many") return T("Es gibt zu viele Außenzähler (10).");
+    if (dlg.mode === "plan" && dlg.abab) {
+      const texts = { invalid_dates: "Das Datum ist ungültig (ein Tag in der Zukunft nur vor dem Vertragsende).", invalid_abschlag: "Trage einen Betrag über null ein.", last_zero: "Der aktuelle Abschlag muss über null liegen.", not_available: "Dieser Vertrag hat keine Abschläge." };
+      if (texts[code]) return T(texts[code]);
+    }
     if (dlg.mode === "plan") {
       const texts = { invalid_dates: "Der Tag muss in der Zukunft und vor dem Vertragsende liegen.", invalid_abschlag: "Trage einen Betrag über null ein.", not_available: "Dieser Vertrag hat keine Abschläge." };
+      if (texts[code]) return T(texts[code]);
+    }
+    if (dlg.mode === "sonder") {
+      const texts = { invalid_dates: "Das Datum ist ungültig.", invalid_betrag: "Trage einen Betrag über null ein.", too_many: "Zu viele Sondertilgungen (höchstens 50).", not_available: "Nur ein Kredit hat Sondertilgungen.", not_found: "Diese Sondertilgung gibt es nicht mehr." };
+      if (texts[code]) return T(texts[code]);
+    }
+    if (dlg.mode === "gutschrift") {
+      const texts = { invalid_dates: "Das Datum ist ungültig.", invalid_satz: "Trage einen Satz zwischen 0 und 1 €/kWh ein.", too_many: "Zu viele Sätze (höchstens 50).", duplicate_date: "Für dieses Datum gibt es schon einen Satz.", not_available: "Nur ein Strom-Vertrag hat eine Gutschrift.", not_found: "Diesen Satz gibt es nicht mehr." };
+      if (texts[code]) return T(texts[code]);
+    }
+    if (dlg.mode === "vorjahre") return T("Die Vorjahre konnten nicht übernommen werden.");
+    if (dlg.mode === "ablesung" && code === "stand_abweichung") {
+      let r = null;
+      try { r = JSON.parse(String((err && err.message) || "")); } catch (e) { r = null; }
+      if (r && typeof r === "object") {
+        dlg.bestaetigt = { datum: String(dlg.values.datum), stand: String(dlg.values.stand) };
+        const kwh = (v) => this._num(v, 2);
+        const parts = [T("Dein Stand {stand} kWh weicht vom Sensor ab.", { stand: kwh(r.stand) })];
+        if (isNum(r.anfang)) parts.push(T("Sensor am {datum}: {wert} kWh.", { datum: this._date(r.anfang_datum), wert: kwh(r.anfang) }));
+        if (isNum(r.ende)) parts.push(T("Sensor am {datum}: {wert} kWh.", { datum: this._date(r.ende_datum), wert: kwh(r.ende) }));
+        if (isNum(r.max_menge)) parts.push(T("Größte mögliche Menge seit Jahresanfang: {menge} kWh.", { menge: kwh(r.max_menge) }));
+        parts.push(T("Der Sensor misst am Wechselrichter, der Netzbetreiber am Zähler, kleine Unterschiede sind normal. Stimmt der Stand vom Netzbetreiber, tippe noch einmal auf Speichern."));
+        return parts.join(" ");
+      }
+    }
+    if (dlg.mode === "ablesung") {
+      const texts = { invalid_value: "Die Zahlen müssen null oder größer sein.", invalid_date: "Der Tag liegt in der Zukunft oder in keinem Abrechnungsjahr des Vertrags.", invalid_stand: "Der Zählerstand ist keine gültige Zahl (null oder größer)." };
       if (texts[code]) return T(texts[code]);
     }
     if (dlg.mode === "pv") {
@@ -3500,6 +3988,14 @@ class TariffyGlow extends HTMLElement {
       dlg.fieldErrors = errors;
       dlg.message = null;
       if (Object.keys(errors).length) { this._renderDialog(); return; }
+      if (dlg.abab && values.ab <= this._todayIso()) {
+        const c = dlg.contract;
+        const ver = (c.abschlagsverlauf || []).map((e) => ({ ab: e.ab, betrag: e.betrag_je_zahlung }));
+        let rows = ver.length ? ver : isNum(c.abschlag) && c.beginn && c.beginn < values.ab ? [{ ab: c.beginn, betrag: c.abschlag }] : [];
+        rows = rows.filter((r) => r.ab !== values.ab);
+        rows.push({ ab: values.ab, betrag: values.betrag });
+        return this._callSide(dlg, { type: "tariffy/abschlag_verlauf_save", entry_id: dlg.id, rows });
+      }
       return this._callSide(dlg, { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id, row: { ab: values.ab, betrag: values.betrag } });
     }
     if (dlg.mode === "pv") {
@@ -3509,6 +4005,16 @@ class TariffyGlow extends HTMLElement {
       if (Object.keys(errors).length) { this._renderDialog(); return; }
       if (!Object.keys(values).some((n) => n !== "ab")) { dlg.message = this._sideError({ code: "invalid_preis" }, dlg); this._renderDialog(); return; }
       return this._callSide(dlg, { type: "tariffy/preisverlauf_save", entry_id: dlg.id, values, ...(dlg.index === null ? {} : { index: dlg.index }) });
+    }
+    if (dlg.mode === "ablesung" && dlg.jahr) return this._saveJahr(dlg);
+    if (dlg.mode === "ablesung") {
+      const { values, errors } = this._collectFlow(dlg);
+      dlg.fieldErrors = errors;
+      dlg.message = null;
+      if (Object.keys(errors).length) { this._renderDialog(); return; }
+      if (values.datum > this._todayIso()) { dlg.fieldErrors = { datum: T("Der Tag darf nicht in der Zukunft liegen.") }; this._renderDialog(); return; }
+      const ok = dlg.bestaetigt && dlg.bestaetigt.datum === String(values.datum) && dlg.bestaetigt.stand === String(dlg.values.stand);
+      return this._callSide(dlg, { type: "tariffy/jahresablesung_save", entry_id: dlg.id, datum: values.datum, stand: Number(values.stand), ...(ok ? { bestaetigt: true } : {}) });
     }
     if (dlg.mode === "term") {
       const { values, errors } = this._collectFlow(dlg);
@@ -3524,15 +4030,16 @@ class TariffyGlow extends HTMLElement {
     dlg.fieldErrors = errors;
     dlg.message = null;
     if (Object.keys(errors).length) { this._renderDialog(); return; }
-    const kind = dlg.mode === "once" ? "einmal" : "aussen";
+    const kind = dlg.mode === "once" ? "einmal" : dlg.mode === "sonder" ? "sondertilgung" : dlg.mode === "gutschrift" ? "gutschrift" : "aussen";
     return this._callSide(dlg, { type: `tariffy/${kind}_save`, entry_id: dlg.id, values, ...(dlg.index === null ? {} : { index: dlg.index }) });
   }
 
   _deleteSide() {
     const dlg = this._dlg;
     if (dlg.mode === "pv") return this._callSide(dlg, { type: "tariffy/preisverlauf_delete", entry_id: dlg.id, index: dlg.index });
+    if (dlg.mode === "ablesung") return this._callSide(dlg, { type: "tariffy/jahresablesung_save", entry_id: dlg.id });
     if (dlg.mode === "term") return this._callSide(dlg, { type: "tariffy/history_delete", entry_id: dlg.values.entry_id, index: dlg.index });
-    const kind = dlg.mode === "once" ? "einmal" : "aussen";
+    const kind = dlg.mode === "once" ? "einmal" : dlg.mode === "sonder" ? "sondertilgung" : dlg.mode === "gutschrift" ? "gutschrift" : "aussen";
     return this._callSide(dlg, { type: `tariffy/${kind}_delete`, entry_id: dlg.id, index: dlg.index });
   }
 
@@ -3543,23 +4050,31 @@ class TariffyGlow extends HTMLElement {
     const dis = busy ? " disabled" : "";
     const btn = (d, label, cls = "", extra = "") => `<button type="button" class="btn ${cls}" data-d="${d}"${extra || dis}>${esc(label)}</button>`;
     const flat = dlg.contract && this._amountWord(dlg.contract) === "Betrag";
-    const title = dlg.mode === "once" ? T(dlg.index === null ? "Einmalposten hinzufügen" : "Posten bearbeiten")
+    const title = dlg.mode === "gutschrift" ? T(dlg.index === null ? "Satz ab Datum eintragen" : "Satz bearbeiten")
+      : dlg.mode === "sonder" ? T(dlg.index === null ? "Sondertilgung eintragen" : "Sondertilgung bearbeiten")
+      : dlg.mode === "once" ? T(dlg.index === null ? "Einmalposten hinzufügen" : "Posten bearbeiten")
       : dlg.mode === "aussen" ? T(dlg.index === null ? "Außenzähler hinzufügen" : "Außenzähler bearbeiten")
-      : dlg.mode === "plan" ? T("Geplante Änderung")
+      : dlg.mode === "plan" ? T(dlg.abab ? "Abschlag ab Datum" : "Geplante Änderung")
+      : dlg.mode === "ablesung" ? (dlg.jahr ? `${T("Jahresabrechnung")} ${dlg.jahr}` : T("Jahresablesung eintragen"))
       : dlg.mode === "pv" ? T(dlg.index === null ? "Preis ab Datum eintragen" : "Eintrag bearbeiten")
       : dlg.mode === "term" ? T(dlg.index === null ? "Alten Vertrag hinzufügen" : "Laufzeit bearbeiten") : T(flat ? "Gezahlte Beträge" : "Gezahlte Abschläge");
-    const hint = dlg.mode === "once" ? T("Ein positiver Betrag ist eine Gutschrift (z. B. Wechselbonus), ein negativer eine Rechnung (z. B. Honorar für den Makler). Er zählt ab seinem Datum im Saldo und in den Gesamtkosten.")
+    const hint = dlg.mode === "gutschrift" ? T("Der Satz gilt ab diesem Tag. Die Gutschrift rechnet jeden Zeitraum mit dem Satz, der damals galt; rückwirkende Änderungen ändern auch die bisherige Gutschrift.")
+      : dlg.mode === "sonder" ? T("Eine zusätzliche Zahlung auf die Restschuld. Sie senkt die Schuld ab der Rate nach dem Monatsende, die Rate bleibt gleich.")
+      : dlg.mode === "once" ? T("Ein positiver Betrag ist eine Gutschrift (z. B. Wechselbonus), ein negativer eine Rechnung (z. B. Honorar für den Makler). Er zählt ab seinem Datum im Saldo und in den Gesamtkosten.")
       : dlg.mode === "aussen" ? T("Wasser, das nicht in die Kanalisation fließt (Garten, Pool, Bewässerung). Sein Verbrauch ist im Hauptzähler enthalten und wird ohne Abwasser berechnet.")
+      : dlg.mode === "ablesung" && dlg.jahr ? T("Trage ein, was auf der Abrechnung des Netzbetreibers steht. Leere Felder bleiben wie berechnet. Mit Ablesetag und Zählerstand endet das Jahr am Ablesetag; der Stand lässt sich aus der Sensor-Historie vorschlagen.")
+      : dlg.mode === "ablesung" ? T("Der Netzbetreiber rechnet bis zum gemeldeten Zählerstand ab. Trage den Tag der Ablesung und den Zählerstand ein, den du gemeldet hast. Was danach bis zum Jahresende eingespeist wird, zählt im nächsten Abrechnungsjahr.")
       : dlg.mode === "pv" ? T("Trage den Tag ein, ab dem der neue Preis gilt (auch in der Zukunft), und nur die Preise, die sich ändern: Leere Felder bleiben unverändert. Liegt der Tag in der Vergangenheit, rechnen die Kosten bisher ab diesem Tag mit dem neuen Preis. Vor dem ersten Eintrag gilt der Preis des Vertrags: Trage den früheren Preis darum ab Vertragsbeginn mit ein.")
+      : dlg.mode === "plan" && dlg.abab ? T("Ab diesem Tag gilt der Betrag. Liegt der Tag in der Vergangenheit, kommt er in den Abschlagsverlauf (damit die Abrechnungsjahre richtig rechnen); liegt er in der Zukunft, übernimmt Tariffy ihn an dem Tag von selbst.")
       : dlg.mode === "plan" ? T("Der Preis des Vertrags ändert sich an einem Tag in der Zukunft (zum Beispiel eine vom Anbieter angekündigte Preiserhöhung). Trage den Tag und den neuen Betrag je Zahlung ein: Tariffy übernimmt ihn an diesem Tag von selbst. Bis dahin ändert sich nichts. Die Zahlungen davor behalten den alten Betrag.")
       : dlg.mode === "term" ? T("Trage die Laufzeit eines früheren Vertrags ein. Lass die grau hinterlegten Felder leer, dann werden sie automatisch berechnet (der Verbrauch aus den Statistiken des Zählers, der Rest daraus und aus deinen Preisen). In jedes Feld kannst du auch selbst einen Wert eintragen.")
       : T("Trage für jede Zahlung der Laufzeit ein, was gezahlt wurde: bei monatlicher Zahlweise ein Feld je Monat, bei vierteljährlicher vier im Jahr, bei halbjährlicher zwei, bei jährlicher eins. Zahlungen, die noch nicht fällig waren, sind gesperrt und zeigen den aktuellen Abschlag. Eine Änderung gilt auch für die folgenden Zahlungen, die noch denselben Betrag haben; ändere also nur die, die abweichen. Die letzte Zahlung ist der aktuelle Abschlag.");
-    let body = `<h2 id="dlg-title">${esc(title)}</h2>${dlg.mode === "term" ? "" : `<p class="hint">${esc(dlg.name)}</p>`}<p class="hint">${esc(hint)}</p>`;
+    let body = `<h2 id="dlg-title">${esc(title)}</h2>${dlg.mode === "term" ? "" : `<p class="hint">${esc(dlg.name)}</p>`}<p class="hint">${esc(hint)}</p>${dlg.mode === "pv" && dlg.contract && dlg.contract.preisverlauf_startwert ? `<p class="hint" style="color:var(--orange)">${esc(T("Dein Vertrag rechnet mit einem Zählerstand bei Vertragsbeginn. Dann gilt der Preisverlauf noch nicht für „Kosten bisher“, Saldo und Prognose: Tariffy kennt die Verteilung des Verbrauchs auf die Preisabschnitte nicht. Gerechnet wird mit dem Preis des Vertrags."))}</p>` : ""}`;
     if (dlg.mode === "instal") {
       body += dlg.months.length
         ? `<div class="instal-grid"><div class="instal-head"><span>${esc(T(dlg.interval === 1 ? "Monat" : "Zahlung"))}</span><span>${esc(T(dlg.interval === 1 ? (flat ? "Betrag (€)" : "Abschlag (€)") : "Betrag je Zahlung (€)"))}</span></div>${dlg.months.map((m, i) => `<label class="instal-row${m.future ? " instal-future" : ""}"><span>${esc(m.label)}</span><span class="fld"><input type="text" inputmode="decimal" autocomplete="off" data-mi="${i}" aria-label="${esc(m.label)}"${m.future || busy ? " disabled" : ""}></span></label>`).join("")}</div>`
         : `<p class="hint">${esc(T("Der Vertrag braucht einen Beginn, bevor sich die Abschläge nach Monaten eintragen lassen."))}</p>`;
-    } else body += `<div class="fields">${dlg.fields.map((f) => this._fieldMarkup(dlg, f)).join("")}</div>`;
+    } else body += `<div class="fields${dlg.jahr ? " two" : ""}">${dlg.fields.map((f) => this._fieldMarkup(dlg, f)).join("")}</div>${dlg.jahr ? '<div class="hint2" data-jahr-saldo></div>' : ""}${dlg.mode === "ablesung" ? '<div class="hint2" data-abl-sensor></div>' : ""}${dlg.note ? `<p class="hint">${esc(dlg.note)}</p>` : ""}${dlg.mode === "sonder" ? '<div class="hint2 t-green" data-sonder-vorschau hidden></div>' : ""}`;
     if (dlg.mode === "term") {
       const grid = (dlg.months || []).length
         ? `<div class="instal-grid"><div class="instal-head"><span>${esc(T(dlg.interval === 1 ? "Monat" : "Zahlung"))}</span><span>${esc(T("Betrag je Zahlung (€)"))}</span></div>${dlg.months.map((m, i) => `<label class="instal-row"><span>${esc(m.label)}</span><span class="fld"><input type="text" inputmode="decimal" autocomplete="off" data-mi="${i}" aria-label="${esc(m.label)}"${busy ? " disabled" : ""}></span></label>`).join("")}</div>`
@@ -3569,11 +4084,12 @@ class TariffyGlow extends HTMLElement {
     if (dlg.message) body += `<div class="err" role="alert">${esc(dlg.message)}</div>`;
     let buttons;
     if (dlg.asking === "delete") {
-      buttons = `<div class="ask"><span>${esc(T(dlg.mode === "pv" ? "Diesen Eintrag löschen?" : dlg.mode === "once" ? "Diesen Posten löschen?" : dlg.mode === "term" ? "Diese Laufzeit aus der Historie löschen?" : "Diesen Außenzähler löschen?"))}</span>${btn("yes-delete-item", T("Ja, löschen"), "red")}${btn("cancel-ask", T("Abbrechen"))}</div>`;
+      buttons = `<div class="ask"><span>${esc(T(dlg.mode === "pv" || dlg.mode === "ablesung" ? "Diesen Eintrag löschen?" : dlg.mode === "gutschrift" ? "Diesen Satz löschen?" : dlg.mode === "sonder" ? "Diese Sondertilgung löschen?" : dlg.mode === "once" ? "Diesen Posten löschen?" : dlg.mode === "term" ? "Diese Laufzeit aus der Historie löschen?" : "Diesen Außenzähler löschen?"))}</span>${btn("yes-delete-item", T("Ja, löschen"), "red")}${btn("cancel-ask", T("Abbrechen"))}</div>`;
     } else {
       buttons = btn("submit", T(busy ? "Wird gespeichert …" : "Speichern"), "go", busy || (dlg.mode === "instal" && !dlg.months.some((x) => !x.future)) ? " disabled" : "") + btn("close", T("Abbrechen"));
+      if (dlg.mode === "ablesung" && dlg.jahr) buttons += btn("abl-suggest", T("Stand vom Sensor holen")) + (dlg.hasAbr ? btn("abr-reset", T("Auf berechnet zurücksetzen"), "red") : "");
       if (dlg.mode === "plan" && dlg.planned) buttons += btn("plan-remove", T("Plan entfernen"), "red");
-      if (dlg.mode !== "instal" && dlg.index !== null) buttons += btn("ask-delete", T(dlg.mode === "pv" ? "Eintrag löschen" : dlg.mode === "once" ? "Posten löschen" : dlg.mode === "term" ? "Laufzeit löschen" : "Zähler löschen"), "red");
+      if (dlg.mode !== "instal" && dlg.index !== null) buttons += btn("ask-delete", T(dlg.mode === "pv" || dlg.mode === "ablesung" ? "Eintrag löschen" : dlg.mode === "gutschrift" ? "Satz löschen" : dlg.mode === "sonder" ? "Sondertilgung löschen" : dlg.mode === "once" ? "Posten löschen" : dlg.mode === "term" ? "Laufzeit löschen" : "Zähler löschen"), "red");
     }
     body += `<div class="acts">${buttons}</div>`;
     const el = this._dlgEl || (this._dlgEl = document.createElement("div"));
@@ -3583,6 +4099,9 @@ class TariffyGlow extends HTMLElement {
     if (!el.isConnected) this.shadowRoot.appendChild(el);
     this._bindDialog(dlg, el, busy);
     if (dlg.mode === "term") this._termHook(dlg, el);
+    if (dlg.jahr) this._jahrSaldo(dlg, el);
+    if (dlg.mode === "ablesung") this._sensorHint(dlg, el);
+    if (dlg.mode === "sonder") this._sonderVorschau(dlg, el);
     if (!dlg.focused) { dlg.focused = true; const first = el.querySelector("input:not([disabled]), select:not([disabled])"); if (first) first.focus(); }
   }
 
@@ -3711,7 +4230,8 @@ class TariffyGlow extends HTMLElement {
     if (dlg.mode === "pick") { this._renderPick(); return; }
     if (dlg.mode === "wizard") { this._renderWizard(); return; }
     if (dlg.mode === "editpage") { this._renderEditPage(); return; }
-    if (dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv") { this._renderSideDialog(); return; }
+    if (dlg.mode === "vorjahre") { this._renderVorjahre(); return; }
+    if (dlg.mode === "once" || dlg.mode === "sonder" || dlg.mode === "gutschrift" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" || dlg.mode === "ablesung") { this._renderSideDialog(); return; }
     tokens = [];
     const busy = dlg.stage === "saving";
     const title = dlg.mode === "renew" ? T(dlg.kredit ? "Anschlussfinanzierung" : "Vertrag verlängern")
@@ -3786,9 +4306,19 @@ class TariffyGlow extends HTMLElement {
         const note = el.querySelector('[data-note="change"]');
         if (note && dlg.mode === "renew") note.textContent = this._renewChange(dlg);
         if (dlg.mode === "wizard" || dlg.mode === "editpage") this._wzChanged(dlg, f.name, el);
+        if (dlg.mode === "ablesung" && dlg.jahr) this._jahrSaldo(dlg, el);
+        if (dlg.mode === "ablesung") this._sensorHint(dlg, el);
+        if (dlg.mode === "sonder") this._sonderVorschau(dlg, el);
       };
       input.oninput = update;
       input.onchange = update;
+      const sign = el.querySelector(`[data-sign="${f.name}"]`);
+      if (sign) sign.onclick = () => {
+        const t = String(input.value).trim();
+        input.value = /^[\u2212\u2013-]/.test(t) ? t.replace(/^[\u2212\u2013-]\s*/, "") : `-${t}`;
+        update();
+        input.focus();
+      };
     }
     const mark = el.querySelector("[data-markdone]");
     if (mark) { mark.checked = Boolean(dlg.markDone); mark.onchange = () => { dlg.markDone = mark.checked; }; }
@@ -3824,8 +4354,11 @@ class TariffyGlow extends HTMLElement {
     }
     const actions = {
       "yes-delete-item": () => this._deleteSide(),
-      submit: () => (dlg.mode === "renew" ? this._saveRenew() : dlg.mode === "once" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" ? this._saveSide() : this._submitFlow(false)),
+      submit: () => (dlg.mode === "renew" ? this._saveRenew() : dlg.mode === "once" || dlg.mode === "sonder" || dlg.mode === "gutschrift" || dlg.mode === "aussen" || dlg.mode === "instal" || dlg.mode === "term" || dlg.mode === "plan" || dlg.mode === "pv" || dlg.mode === "ablesung" ? this._saveSide() : this._submitFlow(false)),
       "plan-remove": () => this._callSide(dlg, { type: "tariffy/abschlag_geplant_save", entry_id: dlg.id }),
+      "abr-reset": () => this._callSide(dlg, { type: "tariffy/jahr_abrechnung_save", entry_id: dlg.id, jahr: dlg.jahrKey, reset: true }),
+      "abl-suggest": () => { const i = el.querySelector('[data-fname="datum"]'); if (i) dlg.values.datum = i.value; this._suggestStand(dlg); },
+      "vj-apply": () => { if (dlg.picked.size) { dlg.stage = "saving"; this._renderVorjahre(); this._callSide(dlg, { type: "tariffy/vorjahre_uebernehmen", entry_id: dlg.id, keys: [...dlg.picked] }); } },
       close: () => this._closeFlow(),
       "ed-save": () => this._edSubmit(),
       "ed-next": () => this._edGo(1),
@@ -3876,6 +4409,7 @@ class TariffyGlow extends HTMLElement {
     $$("[data-menu]").forEach((b) => b.addEventListener("click", () => this.dispatchEvent(new CustomEvent("hass-toggle-menu", { bubbles: true, composed: true, detail: { open: true } }))));
     $$("[data-tab]").forEach((b) => b.addEventListener("click", () => this._setTab(b.dataset.tab)));
     $$("[data-k]").forEach((b) => b.addEventListener("click", () => { this._noLoan = b.dataset.k === "nok"; this._render(); }));
+    $$("[data-fsel]").forEach((s) => s.addEventListener("change", () => { this._filter = s.value; this._render(); }));
     $$("[data-f]").forEach((b) => b.addEventListener("click", () => { this._filter = b.dataset.f; this._render(); }));
     $$("[data-go]").forEach((b) => b.addEventListener("click", () => { const c = this._byId(b.dataset.go); if (c) this._openDetail(c); }));
     $$("[data-act]").forEach((b) => b.addEventListener("click", () => this._act(b.dataset.act, b.dataset.id, b.dataset, b)));
@@ -3925,8 +4459,14 @@ class TariffyGlow extends HTMLElement {
 
   _act(act, id, ds = {}, el = null) {
     const bk = this._bk;
-    if (["flow-edit", "flow-next", "renew", "once-add", "once-edit", "aussen-add", "aussen-edit", "instal-edit", "plan-edit", "pv-add", "pv-edit"].includes(act) && this._dlg && this._dlg.mode === "detail") this._returnTo = this._dlg.id;
+    if (["flow-edit", "flow-next", "renew", "abl-edit", "once-add", "once-edit", "sonder-add", "sonder-edit", "gutschrift-add", "gutschrift-edit", "aussen-add", "aussen-edit", "instal-edit", "plan-edit", "pv-add", "pv-edit", "abl-year", "vj-open", "abab-add"].includes(act) && this._dlg && this._dlg.mode === "detail") this._returnTo = this._dlg.id;
     if (act === "flow-create") { this._openCreate(); return; }
+    if (act === "abl-year") { const c = this._byId(id); const x = c && (c.historie || []).find((h) => h && h.feed_in_jahr === ds.key); if (x) this._openAblesungJahr(c, x); return; }
+    if (act === "abab-add") { const c = this._byId(id); if (c) this._openAbschlagAb(c); return; }
+    if (act === "vj-open") { const c = this._byId(id); if (c) this._openVorjahre(c); return; }
+    if (act === "abl-edit") { const c = this._byId(id); if (c) this._openAblesung(c); return; }
+    if (act === "gutschrift-add" || act === "gutschrift-edit") { const c = this._byId(id); if (c) this._openGutschrift(c, act === "gutschrift-add" ? null : Number(ds.idx)); return; }
+    if (act === "sonder-add" || act === "sonder-edit") { const c = this._byId(id); if (c) this._openSonder(c, act === "sonder-add" ? null : Number(ds.idx)); return; }
     if (act === "once-add" || act === "once-edit") { const c = this._byId(id); if (c) this._openOnce(c, act === "once-add" ? null : Number(ds.idx)); return; }
     if (act === "aussen-add" || act === "aussen-edit") { const c = this._byId(id); if (c) this._openAussen(c, act === "aussen-add" ? null : Number(ds.idx)); return; }
     if (act === "term-add") { this._openTerm(null, null); return; }
@@ -3953,7 +4493,7 @@ class TariffyGlow extends HTMLElement {
     if (act === "glow-title-reset") { this._glowTitleSet(""); return; }
     if (act === "glow-reload") { this._glow.failed = false; this._glowLoad(); return; }
     if (act === "glow-set") { if (id === "on" || id === "off") this._glowSet(id === "on"); return; }
-    if (act === "theme-set") { if (["auto", "light", "dark"].includes(id)) { this._colors.theme = id === "auto" ? undefined : id; this._saveColors(); this._applyTheme(); this._render(); } return; }
+    if (act === "theme-set") { if (["auto", "light", "dark", "ha"].includes(id)) { this._colors.theme = id === "auto" ? undefined : id; this._saveColors(); this._applyTheme(); this._render(); } return; }
     if (act === "col-reset-all") { this._colors = { sparte: {}, group: {}, icon: {}, theme: this._colors.theme }; this._saveColors(); this._render(); return; }
     if (act === "col-copy") {
       const text = this._colorYaml();
@@ -4038,7 +4578,9 @@ class TariffyGlow extends HTMLElement {
     for (const c of live) for (const l of this._labelsOf(c)) { const o = labelMap.get(l.id) || { k: `label:${l.id}`, l: l.name, n: 0, color: this._labelColor(l) }; o.n += 1; labelMap.set(l.id, o); }
     const labelFilters = [...labelMap.values()].sort((a, b) => a.l.localeCompare(b.l));
     if (this._filter.startsWith("label:") && !labelMap.has(this._filter.slice(6))) this._filter = "all";
-    const list = this._sorted(live.filter((c) => this._filter === "all" || (this._filter.startsWith("label:") ? this._labelsOf(c).some((l) => `label:${l.id}` === this._filter) : groupOf(c).key === this._filter)));
+    if (this._filter === "nolabel" && !labelFilters.length) this._filter = "all";
+    const list = this._sorted(live.filter((c) => this._passFilter(c)));
+    const nolabel = labelFilters.length ? live.filter((c) => !this._labelsOf(c).length).length : 0;
     const sortUi = `<div class="sortbox">${this._newButton()}<label class="lbl" for="tg-sort">${T("Sortieren")}</label>
       <select id="tg-sort">${Object.entries(SORTS).map(([k, s]) => `<option value="${k}"${this._sort === k ? " selected" : ""}>${s.label}</option>`).join("")}</select>
       <button type="button" class="dirbtn" data-dir aria-label="${T("Reihenfolge umkehren")}" title="${T("Reihenfolge umkehren")}">⇅</button>${this._densSeg()}</div>`;
@@ -4049,8 +4591,8 @@ class TariffyGlow extends HTMLElement {
       const col = TONE_COLOR[s.tone === "gray" ? "blue" : s.tone];
       const glow = s.tone === "gray" ? "" : `g-${s.tone}`;
       return `<button type="button" class="tile ctile ${glow}" data-go="${esc(c.entry_id)}">
-        <div class="h">${this._icon(c.sparte, null, c.icon)}<div style="min-width:0"><div class="n">${esc(c.title)}</div><div class="p">${esc([c.anbieter || SPARTE_NAME[c.sparte] || "", ...this._labelsOf(c).map((l) => l.name)].filter(Boolean).join(" · "))}</div></div></div>
-        <div class="price num">${this._num(this._monthly(c))} € <small>${T("/ Mon")}</small></div>
+        <div class="h">${this._icon(c.sparte, null, c.icon)}<div style="min-width:0"><div class="n">${esc(c.title)}${this._leaf(c)}</div><div class="p">${esc([c.anbieter || SPARTE_NAME[c.sparte] || "", ...this._labelsOf(c).map((l) => l.name)].filter(Boolean).join(" · "))}</div></div></div>
+        <div class="price num">${c.sparte === "feed_in" ? `<span class="${this._tone(c.einspeisung_saldo)}">${isNum(c.einspeisung_saldo) ? this._eur(c.einspeisung_saldo, 0, true) : "–"}</span> <small>${T("Saldo")}</small>` : `${this._num(this._monthly(c))} € <small>${T("/ Mon")}</small>`}</div>
         ${pct === null ? "" : `<div class="bar" style="color:${col}"><i style="width:${pct}%;background:${col}"></i></div>`}
         ${this._sortText(c) ? `<div class="sv num">${esc(this._sortText(c))}</div>` : ""}
         ${this._dens === "ext" ? this._factsHtml(c, 4) : ""}
@@ -4065,18 +4607,23 @@ class TariffyGlow extends HTMLElement {
       <div class="tile"><div class="bar-row"><span class="lbl">${T("Braucht dich")}</span>${alerts.length ? `<span class="chip ${alerts[0].tone}">${alerts.length}</span>` : ""}</div>${alertHtml}</div>
       <div class="tile"><div class="lbl">${T("Nächste Termine")}</div>${tl}</div>
     </div>
-    <div class="bar-row"><div class="fchips">${filters.map((f) => `<button type="button" data-f="${f.k}" class="fchip ${this._filter === f.k ? "on" : ""}">${f.l}<b>${f.n}</b></button>`).join("")}
-      ${labelFilters.length ? `<span class="vsep"></span>${labelFilters.map((f) => `<button type="button" data-f="${esc(f.k)}" class="fchip ${this._filter === f.k ? "on" : ""}"><i class="dot" style="background:${f.color};margin-right:6px"></i>${esc(f.l)}<b>${f.n}</b></button>`).join("")}` : ""}</div>${sortUi}</div>
+    <div class="bar-row"><div class="fsel">
+      <label class="lbl" for="tg-ftype">${T("Vertragsart")}</label><select id="tg-ftype" data-fsel>${filters.map((f) => `<option value="${f.k}"${this._filter === f.k ? " selected" : ""}>${esc(f.l)} (${f.n})</option>`).join("")}</select>
+      ${labelFilters.length ? `<label class="lbl" for="tg-flabel">${T("Label")}</label><select id="tg-flabel" data-fsel><option value="all">${T("Alle Labels")}</option>${nolabel ? `<option value="nolabel"${this._filter === "nolabel" ? " selected" : ""}>${T("Ohne Label")} (${nolabel})</option>` : ""}${labelFilters.map((f) => `<option value="${esc(f.k)}"${this._filter === f.k ? " selected" : ""}>${esc(f.l)} (${f.n})</option>`).join("")}</select>` : ""}</div>
+      <div class="fchips">${filters.map((f) => `<button type="button" data-f="${f.k}" class="fchip ${this._filter === f.k ? "on" : ""}">${f.l}<b>${f.n}</b></button>`).join("")}
+      ${labelFilters.length ? `<span class="vsep"></span>${labelFilters.map((f) => `<button type="button" data-f="${esc(f.k)}" class="fchip ${this._filter === f.k ? "on" : ""}"><i class="dot" style="background:${f.color};margin-right:6px"></i>${esc(f.l)}<b>${f.n}</b></button>`).join("")}${nolabel ? `<button type="button" data-f="nolabel" class="fchip ${this._filter === "nolabel" ? "on" : ""}">${T("Ohne Label")}<b>${nolabel}</b></button>` : ""}` : ""}</div>${sortUi}</div>
     <div class="cgrid">${tiles}</div>`;
   }
 
   // ---------- Kosten ----------
   _costSoFar(c) {
+    if (c.sparte === "feed_in") return null;
     if (isNum(c.kosten_bisher)) return c.kosten_bisher;
     return !METERED.has(c.sparte) && isNum(c.abschlag_bisher_gezahlt) ? c.abschlag_bisher_gezahlt : null;
   }
 
   _yearTerms(c) {
+    if (c.sparte === "feed_in") return [];
     const today = new Date().toISOString().slice(0, 10);
     const terms = (c.historie || []).map((x) => ({ from: x.beginn, to: x.ende, cost: isNum(x.kosten) ? x.kosten : x.abschlag_gezahlt }));
     if (!c.archiviert && c.beginn) {
@@ -4142,6 +4689,7 @@ class TariffyGlow extends HTMLElement {
   }
 
   _cpValue(c, R) {
+    if (c.sparte === "feed_in") return 0;
     const loan = c.sparte === "loan";
     if (R.a) {
       if (this._costMode === "due") return this._dueCost(c, R.a, R.b);
@@ -4240,7 +4788,8 @@ class TariffyGlow extends HTMLElement {
   _costsView() {
     const hide = this._config?.show_loans === false;
     const cs = (this._contracts || []).filter((c) => !c.archiviert);
-    const live = cs.filter((c) => c.sparte !== "loan" && c.sparte !== "leasing");
+    const live = cs.filter((c) => c.sparte !== "loan" && c.sparte !== "leasing" && c.sparte !== "feed_in");
+    const feedIn = cs.filter((c) => c.sparte === "feed_in");
     const loans = hide ? [] : cs.filter((c) => c.sparte === "loan");
     const leasing = hide ? [] : cs.filter((c) => c.sparte === "leasing");
     const metered = live.filter((c) => METERED.has(c.sparte));
@@ -4288,6 +4837,14 @@ class TariffyGlow extends HTMLElement {
       return section(title, list.length, addPeriod([T("Vertrag"), T("Kosten"), T("Restlaufzeit"), T("Ende"), title === T("Hauskosten") ? T("Betrag") : T("Abschlag")], rows, "1.6fr repeat(4,1fr)") + `<div class="hint2">${hint}</div>`);
     };
     if (flat.length) out += flatSection(T("Pauschalverträge"), flat, T("Bei Pauschalverträgen sind die Kosten bisher die bis heute fälligen Abschläge."));
+    if (feedIn.length) {
+      // Einnahmen: eigener Abschnitt, nicht in den Kosten und Summen oben (plus = du bekommst Geld)
+      const rows = feedIn.map((c) => ({ cells: [this._nameCell(c), isNum(c.einspeisung_bisher) ? `${this._num(c.einspeisung_bisher, 0)} kWh` : "–", bal(c.verguetung_bisher), isNum(c.messstelle_bisher) ? bal(-c.messstelle_bisher) : "–", bal(c.einspeisung_saldo), bal(c.einspeisung_saldo_prognose)] }));
+      const total = (k) => sum(feedIn, (c) => c[k]);
+      rows.push({ cls: "tot", cells: [T("Gesamt"), "", bal(total("verguetung_bisher")), bal(-total("messstelle_bisher")), bal(total("einspeisung_saldo")), bal(total("einspeisung_saldo_prognose"))] });
+      out += section(T("Einspeisung"), feedIn.length, this._tbl([T("Vertrag"), T("Eingespeist"), T("Vergütung"), T("Messstelle"), T("Saldo heute"), T("Zum Jahresende")], rows, "1.6fr repeat(5,1fr)")
+        + `<div class="hint2">${T("Einnahmen zählen nicht in die Kosten. Plus bedeutet: du bekommst Geld, minus: du musst zahlen.")}</div>`);
+    }
     if (house.length) out += flatSection(T("Hauskosten"), house, T("Hauskosten wie Abfallgebühren oder Grundsteuer sind Pauschalverträge und zählen in den Summen mit. Die Kosten bisher sind die bis heute fälligen Beträge."));
 
     // Verträge mit demselben Gruppennamen (Feld „Gruppe“) werden je Gruppe zusammengezählt, z. B. die Teile einer Wasserrechnung
@@ -4362,7 +4919,7 @@ class TariffyGlow extends HTMLElement {
     const hint = { share: T("Anteilig: Jede Zahlung zählt auf die Monate verteilt, für die sie gilt."), due: T("Fällig: Es zählen die Zahlungen, die im jeweiligen Monat anfallen."),
       real: T("Verbrauch: Bei Strom, Gas und Wasser zählt der Verbrauch desselben Monats im Vorjahr zum heutigen Preis, sonst der Abschlag anteilig.") }[this._costMode];
     const filterNote = this._filter !== "all"
-      ? `<div class="alert blue" style="cursor:default"><span class="t">${T("Filter aus der Übersicht aktiv")}<span>${esc(this._filter.startsWith("label:") ? (this._labelsOf(contracts[0] || {}).find((l) => `label:${l.id}` === this._filter) || { name: this._filter.slice(6) }).name : (GROUPS.find((g) => g.key === this._filter) || {}).label || "")}</span></span><button type="button" class="btn" data-act="fclear">${T("Aufheben")}</button></div>` : "";
+      ? `<div class="alert blue" style="cursor:default"><span class="t">${T("Filter aus der Übersicht aktiv")}<span>${esc(this._filter.startsWith("label:") ? (this._labelsOf(contracts[0] || {}).find((l) => `label:${l.id}` === this._filter) || { name: this._filter.slice(6) }).name : this._filter === "nolabel" ? T("Ohne Label") : (GROUPS.find((g) => g.key === this._filter) || {}).label || "")}</span></span><button type="button" class="btn" data-act="fclear">${T("Aufheben")}</button></div>` : "";
     if (!contracts.length) return `<div class="rows" style="gap:14px">${bar}${filterNote}<div class="tile state">${T("Keine Verträge für die Vorschau.")}</div></div>`;
 
     const chart = rows.map((r) => {
@@ -4540,7 +5097,7 @@ class TariffyGlow extends HTMLElement {
     return `<div class="row ${open ? "open" : ""}" data-hrow="${esc(c.entry_id)}">
         <button type="button" class="rh" data-htoggle="${esc(c.entry_id)}" aria-expanded="${open}">
           ${this._icon(c.sparte, null, c.icon)}
-          <span class="n"><b>${esc(c.title)}</b><span>${esc(sub)}</span><span class="st" style="color:var(--muted)">${esc(meta)}</span></span>
+          <span class="n"><b>${esc(c.title)}${this._leaf(c)}</b><span>${esc(sub)}</span><span class="st" style="color:var(--muted)">${esc(meta)}</span></span>
           <span class="chip gray">${esc(meta || T("Frühere Laufzeiten"))}</span>
           ${sum ? `<span class="v num">${sum} <small>${T("gesamt")}</small></span>` : ""}
           <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -4567,6 +5124,7 @@ class TariffyGlow extends HTMLElement {
     }
     const block = (c) => {
       if (METERED.has(c.sparte)) return this._priceBlock(c);
+      if (c.sparte === "feed_in") return this._feedInHistory(c);
       const terms = (c.historie || []).slice().reverse();
       const rows = terms.map((x, k) => ({ cells: [
         `${this._date(x.beginn)} – ${x.ende ? this._date(x.ende) : "–"}<span class="t2">${esc([x.anbieter, x.tarif].filter(Boolean).join(" · ") || "–")}</span>`,
@@ -4591,7 +5149,7 @@ class TariffyGlow extends HTMLElement {
       return `<div class="row ${open ? "open" : ""}" data-hrow="${esc(c.entry_id)}">
         <button type="button" class="rh" data-htoggle="${esc(c.entry_id)}" aria-expanded="${open}">
           ${this._icon(c.sparte, null, c.icon)}
-          <span class="n"><b>${esc(c.title)}</b><span>${esc(sub)}</span><span class="st" style="color:var(--muted)">${esc(meta)}</span></span>
+          <span class="n"><b>${esc(c.title)}${this._leaf(c)}</b><span>${esc(sub)}</span><span class="st" style="color:var(--muted)">${esc(meta)}</span></span>
           <span class="chip gray">${esc(meta || T("Frühere Laufzeiten"))}</span>
           ${sum ? `<span class="v num">${sum} <small>${T("gesamt")}</small></span>` : ""}
           <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
@@ -4731,12 +5289,12 @@ class TariffyGlow extends HTMLElement {
     return `<div class="row tone-${s.tone} ${open ? "open" : ""}" data-row="${esc(c.entry_id)}">
       <div class="row-top"><button type="button" class="rh" data-toggle="${esc(c.entry_id)}" aria-expanded="${open}">
         ${this._icon(c.sparte, null, c.icon)}
-        <span class="n"><b>${esc(c.title)}</b><span>${esc([c.anbieter, c.tarif].filter(Boolean).join(" · "))}</span><span class="st" style="color:${TONE_COLOR[s.tone]}">${esc(s.chip)}</span></span>
+        <span class="n"><b>${esc(c.title)}${this._leaf(c)}</b><span>${esc([c.anbieter, c.tarif].filter(Boolean).join(" · "))}</span><span class="st" style="color:${TONE_COLOR[s.tone]}">${esc(s.chip)}</span></span>
         <span class="chip ${s.tone}">${esc(s.chip)}</span>
         <span class="v num">${value}</span>
       </button>${this._rowIcons(c)}<button type="button" class="ib2 rchev" data-toggle="${esc(c.entry_id)}" aria-label="${esc(T("Details"))}"><svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button></div>
       ${this._dens === "ext" ? this._factsHtml(c) : ""}
-      <div class="rb">${loan ? this._loanBody(c) : c.sparte === "leasing" ? this._leasingBody(c) : this._contractBody(c)}${this._adminActions(c)}</div></div>`;
+      <div class="rb">${loan ? this._loanBody(c) : c.sparte === "leasing" ? this._leasingBody(c) : c.sparte === "feed_in" ? this._feedInBody(c) : this._contractBody(c)}${this._adminActions(c)}</div></div>`;
   }
 
   // Zeilen zu Laufzeit und Kündigung (Vertragskachel)
@@ -4765,7 +5323,7 @@ class TariffyGlow extends HTMLElement {
     const items = c.preisverlauf || [];
     if (!items.length && !this._isAdmin) return "";
     const id = esc(c.entry_id);
-    const unit = this._unit(c);
+    const unit = this._priceUnit(c);
     const names = { arbeitspreis: c.sparte === "electricity_ht_nt" ? T("Arbeitspreis Hochtarif") : T("Arbeitspreis"), arbeitspreis_nt: T("Arbeitspreis Niedertarif"), arbeitspreis_abwasser: T("Abwasserpreis"), grundpreis: T("Grundpreis") };
     const text = (it) => this._pvFields(c).filter(([n]) => isNum(it[n])).map(([n]) => `${names[n]} ${n === "grundpreis" ? `${this._num(it[n])} ${T("€/Mon")}` : `${this._num(it[n], 4)} €/${unit}`}`).join(" · ");
     const rows = items.map((it, i) => `<div class="kv"><span>${esc(T("Ab"))} ${this._date(it.ab)}${it.ab > this._todayIso() ? ` · ${esc(T("geplant"))}` : ""}<span class="t2">${esc(text(it))}</span></span><b class="num">${this._isAdmin ? `<button type="button" class="ib2 sm" data-act="pv-edit" data-id="${id}" data-idx="${i}" title="${esc(T("Eintrag bearbeiten"))}" aria-label="${esc(T("Eintrag bearbeiten"))}"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.500-10.500a2.100 2.100 0 0 0-3-3L5 17zM13.500 7.500l3 3"/></svg></button>` : ""}</b></div>`).join("");
@@ -4773,8 +5331,9 @@ class TariffyGlow extends HTMLElement {
     const lines = [];
     if (c.preisverlauf_wirksam) lines.push(T("Wird in „Kosten bisher“ berücksichtigt."));
     if (c.preisverlauf_prognose) lines.push(T("Wird in Prognose und Abschlag-Empfehlung berücksichtigt."));
-    if (items.length && !lines.length) lines.push(T("Für diesen Vertrag noch nicht berechenbar (zum Beispiel Börsenpreis, Staffel oder fehlende Zählerstatistik): Kosten bisher, Prognose und Abschlag-Empfehlung rechnen mit dem aktuellen Preis."));
-    const status = lines.map((l) => `<div class="hint2">${esc(l)}</div>`).join("");
+    if (items.length && !lines.length && c.preisverlauf_startwert) lines.push(T("Dein Vertrag rechnet mit einem Zählerstand bei Vertragsbeginn. Dann gilt der Preisverlauf noch nicht für „Kosten bisher“, Saldo und Prognose: Tariffy kennt die Verteilung des Verbrauchs auf die Preisabschnitte nicht. Gerechnet wird mit dem Preis des Vertrags."));
+    else if (items.length && !lines.length) lines.push(T("Für diesen Vertrag noch nicht berechenbar (zum Beispiel Börsenpreis, Staffel oder fehlende Zählerstatistik): Kosten bisher, Prognose und Abschlag-Empfehlung rechnen mit dem aktuellen Preis."));
+    const status = lines.map((l) => `<div class="hint2"${l === T("Dein Vertrag rechnet mit einem Zählerstand bei Vertragsbeginn. Dann gilt der Preisverlauf noch nicht für „Kosten bisher“, Saldo und Prognose: Tariffy kennt die Verteilung des Verbrauchs auf die Preisabschnitte nicht. Gerechnet wird mit dem Preis des Vertrags.") ? ' style="color:var(--orange)"' : ""}>${esc(l)}</div>`).join("");
     const add = this._isAdmin ? `<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="pv-add" data-id="${id}">+ ${esc(T("Preis ab Datum eintragen"))}</button></div>` : "";
     return `<div class="mini"><details class="pvd"><summary class="lbl">${esc(T("Preisverlauf"))}${items.length ? ` (${items.length})` : ""}</summary><div class="hint2">${esc(T("Hier hältst du fest, ab wann sich ein Preis ändert. Die Kosten bisher rechnen jeden Zeitraum mit dem Preis, der damals galt (davor mit dem Preis des Vertrags, trage den früheren Preis also ab Vertragsbeginn mit ein). Prognose und Abschlag-Empfehlung rechnen den Rest der Laufzeit mit dem Preis, der dann gilt. Rückwirkende Änderungen ändern auch die Kosten der Vergangenheit."))}</div>${rows || none}${status}${add}</details></div>`;
   }
@@ -4880,6 +5439,37 @@ class TariffyGlow extends HTMLElement {
   }
 
   // Prognose der Restlaufzeit: Methode, Verteilung, Preisänderung und die Monate (nur mit gewählter Methode oder Preiswechsel)
+  // Strom: Gutschrift je kWh aus einem Sensor (Issue 215): die Zahlen und die Sätze mit Datum
+  _gutschriftTiles(c) {
+    if (c.sparte !== "electricity" && c.sparte !== "electricity_ht_nt") return "";
+    const id = esc(c.entry_id);
+    const items = c.gutschrift_saetze || [];
+    let html = "";
+    if (c.gutschrift_aktiv) {
+      const kwh = (v) => (isNum(v) ? `${this._num(v, 1)} kWh` : "–");
+      html += `<div class="mini"><span class="lbl">${esc(T("Gutschrift"))}</span>${this._kv(T("Gutgeschrieben bisher"), kwh(c.gutschrift_menge))}${isNum(c.gutschrift_satz) ? this._kv(T("Aktueller Satz"), `${this._num(c.gutschrift_satz, 4)} €/kWh`) : ""}${this._kv(T("Gutschrift bisher"), `<span class="t-green">${this._eur(isNum(c.gutschrift_bisher) ? c.gutschrift_bisher : 0, 2)}</span>`)}${isNum(c.gutschrift_prognose) ? this._kv(T("Prognose bis Vertragsende"), `<span class="t-green">${this._eur(c.gutschrift_prognose, 2)}</span>`) : ""}${c.gutschrift_gekappt ? `<div class="hint2">${esc(T("Die Menge war zeitweise höher als dein Verbrauch und wurde darauf begrenzt."))}</div>` : ""}<div class="sub" style="margin-top:6px">${esc(T("Die Menge wird nie höher gerechnet als dein Verbrauch."))}</div></div>`;
+    }
+    if (items.length || (this._isAdmin && c.gutschrift_aktiv)) {
+      const edit = (i) => (this._isAdmin ? ` <button type="button" class="ib2 sm" data-act="gutschrift-edit" data-id="${id}" data-idx="${i}" title="${esc(T("Satz bearbeiten"))}" aria-label="${esc(T("Satz bearbeiten"))}"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.500-10.500a2.100 2.100 0 0 0-3-3L5 17zM13.500 7.500l3 3"/></svg></button>` : "");
+      const rows = items.map((it, i) => ({ it, i })).sort((a, b) => String(b.it.ab).localeCompare(String(a.it.ab))).map(({ it, i }) => `<div class="kv"><span>${esc(T("Ab"))} ${this._date(it.ab)}${it.ab > this._todayIso() ? ` · ${esc(T("geplant"))}` : ""}</span><b class="num">${this._num(it.satz, 4)} €/kWh${edit(i)}</b></div>`).join("");
+      const add = this._isAdmin ? `<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="gutschrift-add" data-id="${id}">+ ${esc(T("Satz ab Datum eintragen"))}</button></div>` : "";
+      html += `<div class="mini"><span class="lbl">${esc(T("Gutschrift-Sätze"))}</span>${rows}${add}</div>`;
+    }
+    return html;
+  }
+
+  _openGutschrift(c, index) {
+    this._closeFlow(false);
+    const item = index === null ? {} : (c.gutschrift_saetze || [])[index] || {};
+    this._dlg = {
+      mode: "gutschrift", stage: "form", id: c.entry_id, name: c.title, contract: c, index, flowId: null, localize: () => "", asking: null,
+      fields: [this._spec("ab", "date", T("Gilt ab"), { required: true }), this._spec("satz", "number", T("Satz (€/kWh)"), { required: true, min: 0 })],
+      values: { ab: item.ab || "", satz: isNum(item.satz) ? String(item.satz) : "" },
+      fieldErrors: {}, message: null, seq: 0,
+    };
+    this._renderDialog();
+  }
+
   _progTile(c) {
     const months = Array.isArray(c.prognose_monate) ? c.prognose_monate.filter((m) => m && m.monat) : [];
     if (!months.length) return "";
@@ -4896,6 +5486,7 @@ class TariffyGlow extends HTMLElement {
       METHODS[c.prognose_methode_verwendet] ? this._kv(T("Verwendete Methode"), esc(METHODS[c.prognose_methode_verwendet])) : "",
       chosen,
       SPREADS[c.prognose_verteilung] ? this._kv(T("Verteilung auf die Monate"), esc(SPREADS[c.prognose_verteilung])) : "",
+      c.gutschrift_aktiv && isNum(c.gutschrift_prognose) && c.gutschrift_prognose > 0 ? this._kv(T("davon Gutschrift"), `<span class="t-green">${this._eur(-c.gutschrift_prognose, 2, true)}</span>`) : "",
       pw && isNum(pw.arbeitspreis_neu) ? this._kv(T("Preisänderung ab {date}", { date: this._date(pw.datum) }), `${this._num(pw.arbeitspreis_neu, 4)} €/${c.sparte === "water" ? unit : "kWh"} · ${T("Durchschnitt der Laufzeit {v}", { v: `${this._num(pw.arbeitspreis_gemischt, 4)} €` })}`) : "",
     ].join("");
     const bars = `<div class="pbars" role="img" aria-label="${esc(T("Prognose der Restlaufzeit"))}">${months.map((m) => `<div title="${esc(label(m.monat, { month: "long", year: "numeric" }))}"><i style="height:${Math.max(3, Math.round(((isNum(m.kosten) ? m.kosten : 0) / max) * 100))}%"></i><span>${esc(label(m.monat, { month: "narrow" }))}</span></div>`).join("")}</div>`;
@@ -4921,6 +5512,7 @@ class TariffyGlow extends HTMLElement {
       kv(T("Bisher, Hochtarif"), amount(c.verbrauch_bisher_ht)),
       kv(T("Bisher, Niedertarif"), amount(c.verbrauch_bisher_nt)),
       kv(this._lastTermLabel(c), amount(c.verbrauch_letzte_laufzeit)),
+      c.gutschrift_aktiv && isNum(c.gutschrift_bisher) && c.gutschrift_bisher > 0 ? kv(T("Gutschrift"), `<span class="t-green">${this._eur(-c.gutschrift_bisher, 2, true)}</span>`) : "",
       kv(T("Kosten bisher"), eur(c.kosten_bisher)),
       kv(T("Gartenwasser-Kosten"), eur(c.garten_kosten)),
       kv(T("Abwasserkosten"), eur(c.abwasser_kosten)),
@@ -4957,8 +5549,151 @@ class TariffyGlow extends HTMLElement {
       else hint.push(T("Der Abschlag passt."));
     }
     const warn = metered && isNum(c.prognose_real) && c.prognose_real < 0 && !hint.length ? T("Es droht eine Nachzahlung.") : "";
-    return `<div class="cols">${tile(T("Vertrag"), this._termRows(c))}${tile(T("Preise"), this._priceRows(c, unit))}${tile(metered ? T("Verbrauch") : T("Kosten"), verbrauch)}${this._progTile(c)}${this._onceTile(c)}${this._instalTile(c)}${this._pvTile(c)}${tile(T("Folgevertrag"), folge)}${this._aussenTile(c)}</div>
+    return `<div class="cols">${tile(T("Vertrag"), this._termRows(c))}${tile(T("Preise"), this._priceRows(c, unit))}${tile(metered ? T("Verbrauch") : T("Kosten"), verbrauch)}${this._progTile(c)}${this._onceTile(c)}${this._instalTile(c)}${this._pvTile(c)}${this._gutschriftTiles(c)}${tile(T("Folgevertrag"), folge)}${this._aussenTile(c)}</div>
       ${hint.length || warn ? `<div class="hint" style="color:${isNum(c.prognose_real) && c.prognose_real < 0 ? "var(--orange)" : "var(--muted)"}">${esc(hint.join(" ") || warn)}</div>` : ""}`;
+  }
+
+  // „2025“ für ein Kalenderjahr, sonst von – bis
+  _feedInYear(x) {
+    const b = String(x.beginn || x.feed_in_jahr || ""), e = String(x.ende || "");
+    if (/-01-01$/.test(b) && /-12-31$/.test(e) && b.slice(0, 4) === e.slice(0, 4)) return b.slice(0, 4);
+    return e ? `${this._date(b)} – ${this._date(e)}` : this._date(b);
+  }
+
+  // Kennzeichnung eines Abrechnungsjahrs: abgelesen, berechnet oder automatisch, dazu (für Admins) der Stift für den Ablesetag
+  _feedInBadge(x) {
+    const dd = (iso) => { const m = /^\d{4}-(\d\d)-(\d\d)$/.exec(String(iso || "")); return m ? `${m[2]}.${m[1]}.` : ""; };
+    const full = (txt, cls, tip) => `<span class="fy-b ${cls}" title="${esc(tip || txt)}">${esc(txt)}</span>`;
+    if (x.abrechnung) return full(T("laut Abrechnung"), "b-abr");
+    if (x.ablesung_datum) return full(`${T("abgelesen")} ${this._date(x.ablesung_datum)}`, "b-abl");
+    if (x.berechnet) return full(`${T("berechnet")}${x.ende ? ` · ${T("bis")} ${dd(x.ende)}` : ""}`, "b-ber", T("aus der Sensor-Historie berechnet"));
+    if (x.automatisch) return full(T("automatisch"), "", T("automatisch abgeschlossen"));
+    return "";
+  }
+
+  _feedInPen(c, x) {
+    if (!this._isAdmin) return "";
+    const label = `${T("Jahresabrechnung")} ${this._feedInYear(x)}`;
+    return `<button type="button" class="ib2 sm" data-act="abl-year" data-id="${esc(c.entry_id)}" data-key="${esc(x.feed_in_jahr)}" title="${esc(label)}" aria-label="${esc(label)}"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.500-10.500a2.100 2.100 0 0 0-3-3L5 17zM13.500 7.500l3 3"/></svg></button>`;
+  }
+
+  _feedInVorjahreBtn(c) {
+    if (!this._isAdmin) return "";
+    return `<button type="button" class="btn sbtn" data-act="vj-open" data-id="${esc(c.entry_id)}" title="${esc(T("Rechnet die Jahre vor dem Start aus der Statistik des Zählers nach. Du siehst erst eine Vorschau."))}">⟳ ${esc(T("Vorjahre berechnen"))}</button>`;
+  }
+
+  // Frühere Abrechnungsjahre: je Jahr eine kompakte Zeile (Jahr, Abzeichen, kWh, Saldo, Stift)
+  _feedInYearRows(c, years) {
+    const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : "–");
+    return years.map((x) => `<div class="fy"><span class="fy-n">${esc(this._feedInYear(x))}</span><span class="fy-m">${this._feedInBadge(x)}<span class="fy-k">${isNum(x.eingespeist) ? `${this._num(x.eingespeist, 0)} kWh` : "–"}</span></span><span class="fy-s">${sgn(x.saldo)}</span>${this._feedInPen(c, x)}${this._feedInSensorLine(x)}</div>`).join("") + (years.some((x) => isNum(x.sensor_stand)) ? `<div class="hint2">${esc(T("Maßgeblich ist der abgelesene Zählerstand, der Sensor ist nur eine Gegenprobe. Messgeräte weichen oft um 1–2 % ab."))}</div>` : "");
+  }
+
+  // Infozeile unter einem Abrechnungsjahr mit Ablesung: Zähler gegen Sensor (nur Anzeige)
+  _feedInSensorLine(x) {
+    if (!isNum(x.sensor_stand) || !isNum(x.ablesung_stand)) return "";
+    const a = this._abw(x.ablesung_stand, x.sensor_stand);
+    const lines = [`${esc(T("Zähler"))} ${this._num(x.ablesung_stand, 0)} kWh · ${esc(T("Sensor"))} ${this._num(x.sensor_stand, 0)} kWh · ${esc(T("Sensor"))} ${esc(a.txt)}`];
+    if (isNum(x.sensor_menge) && isNum(x.zaehler_menge)) lines.push(`${esc(T("Jahresmenge laut Sensor {s} kWh, laut Zähler {z} kWh", { s: this._num(x.sensor_menge, 0), z: this._num(x.zaehler_menge, 0) }))} · ${esc(this._abw(x.zaehler_menge, x.sensor_menge).txt)}`);
+    return `<div class="fy-sensor kvh" style="flex-basis:100%">${lines.join("<br>")}</div>`;
+  }
+
+  // Abschlag mit Verlauf (+ Abschlag ab Datum)
+  _feedInAbschlagTile(c) {
+    const ver = c.abschlagsverlauf || [];
+    if (!isNum(c.abschlag) && !ver.length && !this._isAdmin) return "";
+    const id = esc(c.entry_id);
+    const sum = ver.length > 1 ? `<div class="kvh">${ver.map((e) => `${this._eur(e.betrag_je_zahlung)} ${esc(T("ab"))} ${this._date(e.ab)}`).join(" · ")}</div>` : "";
+    const planned = c.abschlag_geplant ? `<div class="kvh">${this._eur(c.abschlag_geplant.betrag_je_zahlung)} ${esc(T("ab"))} ${this._date(c.abschlag_geplant.ab)} (${esc(T("geplant"))})</div>` : "";
+    const btns = this._isAdmin ? `<div class="acts" style="margin-top:8px;justify-content:center"><button type="button" class="btn sbtn" data-act="abab-add" data-id="${id}">+ ${esc(T("Abschlag ab Datum"))}</button>${ver.length ? `<button type="button" class="btn sbtn" data-act="instal-edit" data-id="${id}">${esc(T("Verlauf bearbeiten"))}</button>` : ""}</div>` : "";
+    const cur = isNum(c.abschlag) ? this._kv(T("Abschlag"), `${this._eur(c.abschlag)} / ${esc(T("Mon"))}`) : this._kv(T("Abschlag"), esc(T("keiner")));
+    return `<div class="mini"><span class="lbl">${esc(T("Abschlag"))}</span>${cur}${sum}${planned}${btns}</div>`;
+  }
+
+  _feedInOnceTile(c) {
+    if ((c.einmalposten || []).length) return this._onceTile(c);
+    if (!this._isAdmin) return "";
+    return `<div class="mini one"><span class="lbl">${esc(T("Einmalposten"))}</span><button type="button" class="btn sbtn" data-act="once-add" data-id="${esc(c.entry_id)}">+ ${esc(T("Posten hinzufügen"))}</button></div>`;
+  }
+
+  // Gesamtzahlen seit Beginn (alle gebuchten Jahre plus das laufende bisher)
+  _feedInGesamtTile(c) {
+    if (!isNum(c.jahre_gesamt) || c.jahre_gesamt < 1) return "";
+    const kv = (l, v) => (v === null || v === undefined ? "" : this._kv(l, v));
+    const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : null);
+    const n = c.jahre_gesamt;
+    const seit = c.beginn ? `${T("seit")} ${this._date(c.beginn)} · ${n === 1 ? T("1 Abrechnungsjahr") : `${n} ${T("Abrechnungsjahre")}`}` : "";
+    const ohne = c.jahre_ohne_menge > 0 ? `<div class="kvh">${esc(c.jahre_ohne_menge === 1 ? T("1 Jahr ohne Menge") : T("{n} Jahre ohne Menge", { n: c.jahre_ohne_menge }))}</div>` : "";
+    return `<div class="mini"><span class="lbl">${esc(T("Gesamt seit Beginn"))}</span>${kv(T("Eingespeist gesamt"), isNum(c.einspeisung_gesamt_kwh) ? `${this._num(c.einspeisung_gesamt_kwh, 0)} kWh` : null)}${kv(T("Vergütung gesamt"), sgn(c.verguetung_gesamt))}${kv(T("Messstellenbetrieb gesamt"), isNum(c.messstelle_gesamt) ? this._eur(-c.messstelle_gesamt) : null)}${kv(T("Abschläge ausgezahlt gesamt"), isNum(c.ausgezahlt_gesamt) ? this._eur(c.ausgezahlt_gesamt) : null)}${kv(T("Saldo gesamt"), sgn(c.saldo_gesamt))}${seit ? `<div class="kvh">${esc(seit)}</div>` : ""}${ohne}</div>`;
+  }
+
+  // Hinweis zum Vergütungssatz oder Zähler einer Einspeisung (Text für die Karte)
+  _feedInHint(c) {
+    switch (c.verguetung_hinweis) {
+      case "satz_unbekannt": return T("Kein gültiger Vergütungssatz: Trage einen festen Satz ein oder wähle einen Sensor. Bis dahin wird nichts gerechnet.");
+      case "satz_ersatz": return T("Der Sensor für den Satz liefert gerade keinen gültigen Wert. Tariffy rechnet mit dem zuletzt gültigen oder dem festen Satz.");
+      case "implausible_meter": return T("Der Zählerstand springt unplausibel hoch. Prüfe den Sensor, der Wert wird bis dahin nicht übernommen.");
+      default: return "";
+    }
+  }
+
+  // Einspeisung: Abrechnung des laufenden Abrechnungsjahrs (+ ich bekomme, − ich muss zahlen)
+  _feedInBody(c) {
+    const kv = (l, v) => (v === null || v === undefined || v === "" ? "" : this._kv(l, v));
+    const kwh = (v, d = 0) => (isNum(v) ? `${this._num(v, d)} kWh` : null);
+    const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : null);
+    const price = (v) => (isNum(v) ? `${this._num(v, 4)} €/kWh` : null);
+    const SRC = { sensor: T("aus dem Sensor"), letzter: T("zuletzt gültiger Wert"), fest: T("fester Satz") };
+    const METH = { vorjahr: T("nach dem Vorjahr"), linear: T("linear hochgerechnet") };
+    const von = c.abrechnungsjahr_von ? this._date(c.abrechnungsjahr_von) : "", bis = c.abrechnungsjahr_bis ? this._date(c.abrechnungsjahr_bis) : "";
+    const jahr = von && bis ? `${von} – ${bis}` : "";
+    const abrechnung = [
+      kv(T("Abrechnungsjahr"), jahr),
+      kv(T("Eingespeist"), kwh(c.einspeisung_bisher)),
+      kv(T("Vergütungssatz"), price(c.verguetung_satz) || T("unbekannt")),
+      price(c.verguetung_satz) && SRC[c.verguetung_quelle] ? `<div class="kvh">${esc(SRC[c.verguetung_quelle])}</div>` : "",
+      kv(T("Vergütung"), sgn(c.verguetung_bisher)),
+      kv(T("Messstellenbetrieb"), isNum(c.messstelle_bisher) ? sgn(-c.messstelle_bisher) : null),
+      isNum(c.ausgezahlt_bisher) && c.ausgezahlt_bisher !== 0 ? kv(T("Schon ausgezahlt"), sgn(-c.ausgezahlt_bisher)) : "",
+      kv(T("Saldo bisher"), sgn(c.einspeisung_saldo)),
+    ].join("");
+    const prognose = [
+      kv(T("Eingespeist zum Jahresende"), kwh(c.einspeisung_hochgerechnet)),
+      METH[c.einspeisung_methode] ? kv(T("Hochrechnung"), esc(METH[c.einspeisung_methode])) : "",
+      kv(T("Vergütung"), sgn(c.verguetung_prognose)),
+      kv(T("Messstellenbetrieb"), isNum(c.messstelle_prognose) ? sgn(-c.messstelle_prognose) : null),
+      kv(T("Saldo zum Jahresende"), sgn(c.einspeisung_saldo_prognose)),
+      isNum(c.einspeisung_abschlag_empfohlen) ? kv(T("Empfohlener Abschlag"), `${this._num(c.einspeisung_abschlag_empfohlen)} ${T("€/Mon")}`) : "",
+    ].join("");
+    const years = (c.historie || []).filter((x) => x && x.feed_in_jahr).slice().reverse();
+    const tile = (label, html) => (html ? `<div class="mini"><span class="lbl">${label}</span>${html}</div>` : "");
+    const hist = years.length || this._isAdmin
+      ? `<div class="mini full"><span class="lbl lblrow"><span>${esc(T("Frühere Abrechnungsjahre"))}</span>${this._feedInVorjahreBtn(c)}</span>${this._feedInYearRows(c, years)}</div>` : "";
+    const abl = c.jahresablesung;
+    const due = c.ablesung_faellig ? `<div class="hint2" style="color:var(--orange)">${esc(T("Jahresablesung fällig: Zählerstand und Datum eintragen."))}</div>` : "";
+    const ablBtn = this._isAdmin ? `<div class="acts" style="margin-top:8px"><button type="button" class="btn sbtn" data-act="abl-edit" data-id="${esc(c.entry_id)}">${esc(abl && !c.ablesung_faellig ? T("Jahresablesung ändern") : `+ ${T("Jahresablesung eintragen")}`)}</button></div>` : "";
+    const ablesung = abl || due || this._isAdmin ? `${abl ? this._kv(`${esc(T("Letzte Jahresablesung"))}<span class="t2">${esc(this._date(abl.datum))}</span>`, `${this._num(abl.stand, 0)} kWh`) + (isNum(abl.sensor_stand) ? this._kv(esc(T("Sensor am selben Tag")), `${this._num(abl.sensor_stand, 0)} kWh`) + this._kv(esc(T("Abweichung Sensor")), `<span style="color:var(--orange)">${esc(this._abw(abl.stand, abl.sensor_stand).txt)}</span>`) : "") : ""}${due}${ablBtn}` : "";
+    const hint = this._feedInHint(c);
+    return `<div class="cols fi"><div class="fi-col">${tile(T("Vertrag"), this._termRows(c))}${tile(T("Jahresablesung"), ablesung)}${this._feedInOnceTile(c)}</div><div class="fi-col">${tile(T("Abrechnung"), abrechnung)}${this._feedInAbschlagTile(c)}</div><div class="fi-col">${tile(T("Prognose zum Jahresende"), prognose)}${this._feedInGesamtTile(c)}</div>${hist}</div>
+      <div class="hint2">${esc(T("Plus bedeutet: du bekommst Geld, minus: du musst zahlen. Der Vertrag läuft weiter, jedes Abrechnungsjahr wird automatisch abgeschlossen."))}</div>
+      ${hint ? `<div class="hint" style="color:var(--orange)">${esc(hint)}</div>` : ""}`;
+  }
+
+  // Einspeisung: die abgeschlossenen Abrechnungsjahre in der Historie
+  _feedInHistory(c) {
+    const years = (c.historie || []).filter((x) => x && x.feed_in_jahr).slice().reverse();
+    const open = this._histOpen.has(c.entry_id);
+    const sgn = (v) => (isNum(v) ? `<span class="${this._tone(v)}">${this._eur(v, 2, true)}</span>` : "–");
+    const rows = years.map((x) => ({ cells: [`<span class="fy" style="border:0;padding:0"><span class="fy-n">${esc(this._feedInYear(x))}</span>${this._feedInBadge(x)}${this._feedInPen(c, x)}</span>`,
+      isNum(x.eingespeist) ? `${this._num(x.eingespeist, 0)} kWh` : "–", sgn(x.verguetung), isNum(x.messstelle) ? sgn(-x.messstelle) : "–", sgn(x.saldo)] }));
+    const meta = years.length === 1 ? T("1 Abrechnungsjahr") : `${years.length} ${T("Abrechnungsjahre")}`;
+    return `<div class="row ${open ? "open" : ""}" data-hrow="${esc(c.entry_id)}">
+      <button type="button" class="rh" data-htoggle="${esc(c.entry_id)}" aria-expanded="${open}">
+        ${this._icon(c.sparte, null, c.icon)}
+        <span class="n"><b>${esc(c.title)}${this._leaf(c)}</b><span>${esc([c.anbieter, c.tarif].filter(Boolean).join(" · "))}</span><span class="st" style="color:var(--muted)">${esc(meta)}</span></span>
+        <span class="chip gray">${esc(meta)}</span>
+        <svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="rb">${this._adminActions(c)}<div class="hist fi">${rows.length ? this._tbl([T("Jahr"), T("Eingespeist"), T("Vergütung"), T("Messstelle"), T("Saldo")], rows, "2fr repeat(4,1fr)") : `<div class="sub">${T("Noch kein Abrechnungsjahr abgeschlossen.")}</div>`}${this._isAdmin ? `<div class="acts" style="margin-top:8px">${this._feedInVorjahreBtn(c)}</div>` : ""}</div></div></div>`;
   }
 
   _leasingBody(c) {
@@ -5012,11 +5747,88 @@ class TariffyGlow extends HTMLElement {
     const off = c.kredit_rate_passt === false && isNum(c.kredit_rate_abweichung);
     const note = off ? `<div class="hint" style="color:var(--orange)">${esc(T("Deine Rate weicht um {p} % von der ab, die der Zins ergibt ({r}).", { p: this._num(Math.abs(c.kredit_rate_abweichung), 1), r: this._eur(c.kredit_rate_berechnet, 2) }))}</div>` : "";
     return `${note}<div class="cols">
-      ${tile(T("Restschuld"), this._kv(T("Offen"), this._eur(c.kredit_restschuld)) + this._kv(T("Darlehen"), this._eur(c.kredit_summe)) + `<div class="bar" style="color:var(--green);margin-top:8px"><i style="width:${pct}%;background:var(--green)"></i></div>`)}
-      ${tile(T("Zins"), this._kv(T("Sollzins"), `${this._num(c.kredit_sollzins)} %`) + this._kv(T("Effektiv"), `${this._num(c.kredit_effektivzins)} %`) + this._kv(T("Zinsen bisher"), this._eur(c.kredit_zinsen_bisher)))}
+      ${tile(T("Restschuld"), this._kv(T("Offen"), this._eur(c.kredit_restschuld)) + this._kv(T("Darlehen"), this._eur(c.kredit_summe)) + `<div class="bar" style="color:var(--green);margin-top:8px"><i style="width:${pct}%;background:var(--green)"></i></div>` + this._loanEnd(c))}
+      ${tile(T("Zins"), this._kv(T("Sollzins"), `${this._num(c.kredit_sollzins)} %`) + this._kv(T("Effektiv"), `${this._num(c.kredit_effektivzins)} %`) + this._kv(T("Zinsen bisher"), this._eur(c.kredit_zinsen_bisher)) + (this._hasSonder(c) ? this._kv(T("Zinsen gesamt"), this._eur(c.kredit_zinsen_gesamt)) + (isNum(c.kredit_zinsen_ersparnis) && c.kredit_zinsen_ersparnis > 0 ? `<div class="sub" style="color:var(--green)">${esc(T("{n} weniger als ohne Sondertilgung", { n: this._eur(c.kredit_zinsen_ersparnis, 2) }))}</div>` : "") : ""))}
       ${tile(T("Nächste Rate"), this._kv(T("Datum"), this._date(c.kredit_naechste_zahlung)) + this._kv(T("Betrag"), this._eur(c.kredit_naechste_betrag)) + this._kv(T("Zinsen"), this._eur(c.kredit_zins_anteil)) + this._kv(T("Tilgung"), this._eur(c.kredit_tilgung_anteil)))}
-      ${tile(T("Verlauf"), this._kv(T("Raten"), `${c.kredit_zahlungen_geleistet ?? "–"} / ${c.kredit_zahlungen_gesamt ?? "–"}`) + this._kv(T("Gezahlt"), this._eur(c.kredit_gezahlt)) + (isNum(c.kredit_tilgung_bisher) ? this._kv(T("Tilgung bisher"), this._eur(c.kredit_tilgung_bisher)) : "") + this._kv(T("Restsumme"), this._eur(c.kredit_restsumme)) + (c.kredit_rate_passt === false && isNum(c.kredit_rate_berechnet) ? this._kv(T("Berechnete Rate"), this._eur(c.kredit_rate_berechnet, 2)) : "") + this._kv(T("Ende"), this._date(c.ende)))}
+      ${tile(T("Verlauf"), this._kv(T("Raten"), `${c.kredit_zahlungen_geleistet ?? "–"} / ${c.kredit_zahlungen_gesamt ?? "–"}`) + this._kv(T("Gezahlt"), this._eur(c.kredit_gezahlt)) + (isNum(c.kredit_sondertilgung_summe) && c.kredit_sondertilgung_summe > 0 ? this._kv(T("Sondertilgungen"), this._eur(c.kredit_sondertilgung_summe)) : "") + (isNum(c.kredit_tilgung_bisher) ? this._kv(T("Tilgung bisher"), this._eur(c.kredit_tilgung_bisher)) : "") + this._kv(T("Restsumme"), this._eur(c.kredit_restsumme)) + (c.kredit_rate_passt === false && isNum(c.kredit_rate_berechnet) ? this._kv(T("Berechnete Rate"), this._eur(c.kredit_rate_berechnet, 2)) : "") + this._kv(T("Ende"), this._date(c.ende)))}
+      ${this._sonderTile(c)}
     </div>`;
+  }
+
+  // Kredit: Sondertilgungen (Issue 214)
+  _hasSonder(c) { return (c.sondertilgungen || []).length > 0; }
+
+  _monthYear(iso) {
+    const d = iso ? new Date(iso + (String(iso).length === 10 ? "T00:00:00" : "")) : null;
+    return d && !isNaN(d) ? d.toLocaleDateString(this._lang, { month: "long", year: "numeric" }) : "–";
+  }
+
+  // Tilgungsende, was die Sondertilgungen bringen, und die Zinsbindung (alles nur, wo es etwas zu zeigen gibt)
+  _loanEnd(c) {
+    if (!c.kredit_tilgungsende) return "";
+    let html = this._kv(T("Tilgungsende"), this._monthYear(c.kredit_tilgungsende));
+    if (isNum(c.kredit_tilgungsende_frueher_monate) && c.kredit_tilgungsende_frueher_monate > 0) {
+      const m = c.kredit_tilgungsende_frueher_monate;
+      const d = this._monthYear(c.kredit_tilgungsende_ohne_sonder);
+      const text = m >= 12 && m % 12 === 0 ? T(m === 12 ? "{n} Jahr früher als ohne Sondertilgung ({d})" : "{n} Jahre früher als ohne Sondertilgung ({d})", { n: m / 12, d })
+        : T(m === 1 ? "{n} Monat früher als ohne Sondertilgung ({d})" : "{n} Monate früher als ohne Sondertilgung ({d})", { n: m, d });
+      html += `<div class="sub" style="color:var(--green)">${esc(text)}</div>`;
+    }
+    if (c.kredit_tilgungsende_prognose) html += this._kv(T("Mit geplanter Sondertilgung"), this._monthYear(c.kredit_tilgungsende_prognose));
+    if (c.kredit_zinsbindung_ende) html += this._kv(T("Zinsbindung bis"), this._date(c.kredit_zinsbindung_ende)) + this._kv(T("Restschuld dann"), this._eur(c.kredit_restschuld_zinsbindung));
+    return html;
+  }
+
+  _sonderTile(c) {
+    const items = c.sondertilgungen || [];
+    if (!items.length && !this._isAdmin) return "";
+    const id = esc(c.entry_id);
+    const edit = (i) => (this._isAdmin ? ` <button type="button" class="ib2 sm" data-act="sonder-edit" data-id="${id}" data-idx="${i}" title="${esc(T("Sondertilgung bearbeiten"))}" aria-label="${esc(T("Sondertilgung bearbeiten"))}"><svg viewBox="0 0 24 24"><path d="M4 20h4l10.500-10.500a2.100 2.100 0 0 0-3-3L5 17zM13.500 7.500l3 3"/></svg></button>` : "");
+    const rows = items.map((it, i) => ({ it, i })).reverse().map(({ it, i }) => `<div class="kv"><span>${this._date(it.datum)}${it.wirkt_ab ? `<span class="t2">${esc(T("wirkt ab Rate {d}", { d: this._date(it.wirkt_ab) }))}</span>` : ""}</span><b class="num">${this._eur(it.betrag, 2)}${edit(i)}</b></div>`).join("");
+    const total = items.reduce((a, it) => a + (isNum(it.betrag) ? it.betrag : 0), 0);
+    const sum = items.length > 1 ? this._kv(T("Zusammen"), this._eur(total, 2)) : "";
+    const hint = items.length ? `<div class="sub" style="margin-top:6px">${esc(T("Die Rate bleibt gleich, die Schuld ist früher getilgt. Ohne Einträge rechnet Tariffy wie bisher."))}</div>` : "";
+    const plan = isNum(c.kredit_sonder_geplant) && c.kredit_sonder_stichtag ? this._kv(T("Geplant pro Jahr"), `${this._eur(c.kredit_sonder_geplant, 2)} · ${this._shortDate(c.kredit_sonder_stichtag)}`) : "";
+    const add = this._isAdmin ? `<div class="acts" style="margin-top:8px"><button type="button" class="btn" data-act="sonder-add" data-id="${id}">+ ${esc(T("Sondertilgung eintragen"))}</button></div>` : "";
+    return `<div class="mini" style="grid-column:1/-1"><span class="lbl">${esc(T("Sondertilgungen"))}</span>${rows}${sum}${plan}${hint}${add}</div>`;
+  }
+
+  _openSonder(c, index) {
+    this._closeFlow(false);
+    const item = index === null ? {} : (c.sondertilgungen || [])[index] || {};
+    this._dlg = {
+      mode: "sonder", stage: "form", id: c.entry_id, name: c.title, contract: c, index, flowId: null, localize: () => "", asking: null,
+      fields: [this._spec("datum", "date", T("Datum"), { required: true }), this._spec("betrag", "number", T("Betrag (€)"), { required: true, min: 0 })],
+      values: { datum: item.datum || "", betrag: isNum(item.betrag) ? String(item.betrag) : "" },
+      fieldErrors: {}, message: null, seq: 0,
+    };
+    this._renderDialog();
+  }
+
+  // Vorschau im Dialog: was die Sondertilgung bewirkt (rein gerechnet, nichts wird gespeichert)
+  _sonderVorschau(dlg, el) {
+    const box = el.querySelector("[data-sonder-vorschau]");
+    if (!box) return;
+    clearTimeout(dlg.timer);
+    const betrag = this._parseNum(dlg.values.betrag);
+    const datum = String(dlg.values.datum || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(datum) || !isNum(betrag) || betrag <= 0) { box.textContent = ""; box.hidden = true; return; }
+    const seq = ++dlg.seq;
+    dlg.timer = setTimeout(async () => {
+      try {
+        const r = await this._hass.callWS({ type: "tariffy/sondertilgung_vorschau", entry_id: dlg.id, values: { datum, betrag }, ...(dlg.index === null ? {} : { index: dlg.index }) });
+        if (this._dlg !== dlg || seq !== dlg.seq || !box.isConnected) return;
+        if (!r || !isNum(r.restschuld_danach)) { box.textContent = ""; box.hidden = true; return; }
+        const m = isNum(r.monate_frueher) && r.monate_frueher > 0 ? ` ${T(r.monate_frueher === 1 ? "({n} Monat früher als jetzt)" : "({n} Monate früher als jetzt)", { n: r.monate_frueher })}` : "";
+        box.textContent = T("Vorschau: Restschuld danach {r} · Tilgungsende {e}", { r: this._eur(r.restschuld_danach, 2), e: this._monthYear(r.tilgungsende) }) + m;
+        box.hidden = false;
+      } catch (_err) { box.textContent = ""; box.hidden = true; }
+    }, 350);
+  }
+
+  _parseNum(raw) {
+    const r = String(raw ?? "").trim().replace(/[\s\u00a0]/g, "").replace(/[\u2212\u2013\u2012]/g, "-").replace(",", ".");
+    return r === "" ? null : Number(r);
   }
 }
 

@@ -54,7 +54,7 @@ Das zweite Formular heißt **Strom-Details** („Preise, Verbrauch und Zählerda
 | PV-Autarkie in der Prognose berücksichtigen | nein | Freiwillig, nur für die Restlaufzeit. Dazu **Gesamtverbrauch des Hauses (Sensor)**, **Autarkie-Sensor (%)** oder **Autarkie, eigene Werte (%)**. Beim Zweizählertarif zusätzlich **Gesamtverbrauch Niedertarif-Zeit (Sensor)**. Alles dazu unter [PV-Autarkie](PV-Autarkie). |
 | Einspeisevergütung (€/kWh, optional) | nein | Siehe [Einspeisevergütung](#einspeisevergütung). |
 | Neukundenbonus / Sofortbonus (€) | nein | Einmaliger Bonus des Anbieters. Der Wert wird gespeichert und als Attribut `bonus` am Sensor **Arbeitspreis** gezeigt, fließt aber nicht in die Kosten ein. Für einen Bonus, der den Saldo ändern soll, nutzt Du einen Einmalposten, siehe [Abschlagsverlauf und Einmalposten](Abschlagsverlauf-und-Einmalposten). |
-| Ökostrom | ja | Ja oder Nein, nur zur Dokumentation (Attribut `oekostrom`). |
+| Ökostrom | ja | Ja oder Nein (Attribut `oekostrom`); in Tariffy Glow erscheint ein kleines grünes Blatt neben dem Namen des Vertrags. |
 | Zählernummer | nein | Zur Dokumentation. Beim Zweizählertarif ist das das Hochtarif-Register. |
 | Marktlokation (MaLo-ID) / Zählpunkt | nein | Zur Dokumentation. |
 | Preisgarantie bis | nein | Datum, bis zu dem der Arbeitspreis garantiert ist (Attribut `preisgarantie_bis`). |
@@ -147,6 +147,18 @@ Du kannst den Haken auch später setzen, unter **Bearbeiten** im Schritt mit den
 ## Einspeisevergütung
 
 Das Feld **Einspeisevergütung (€/kWh, optional)** speichert die Vergütung für eingespeisten Strom (zum Beispiel bei Photovoltaik). Sie ist überall verfügbar und wird als Sensor **Einspeisevergütung** angezeigt. Tariffy rechnet damit **nichts**: Es gibt keine Erlös-Rechnung und die Kosten ändern sich nicht.
+
+## Gutschrift je kWh aus einem Sensor
+
+Manche Tarife schreiben für eine gemessene Menge einen festen Betrag je kWh gut, zum Beispiel der SmartConnect-Bonus von Octopus für gesteuert geladene Energie. Tariffy rechnet das, wenn Du einen **Sensor der gutgeschriebenen Menge** einträgst (aufsummierender kWh-Sensor, im Assistenten unter **Gutschrift je kWh**, Schritt „Preise“). Es gibt sie bei **Strom** und **Strom HT/NT**.
+
+- **Gutschrift je kWh** und **gilt ab** legen einen Satz fest. Ohne Datum gilt er ab Vertragsbeginn. Ändert sich der Satz, trägst Du in den Vertragsdetails unter **Gutschrift-Sätze** mit **+ Satz ab Datum eintragen** den neuen Satz mit seinem Datum ein (nur Administratoren). Jeder Zeitraum wird mit dem Satz gerechnet, der damals galt.
+- Die Gutschrift ist **Menge × Satz** und senkt die **Kosten bisher**, den **Saldo heute** und die **Prognose zum Vertragsende**. In der Prognose steht sie als „davon Gutschrift“.
+- Die gutgeschriebene Menge wird **nie höher gerechnet als Dein Verbrauch** im selben Zeitraum. Das fängt einen falschen oder zurückgesetzten Sensor ab.
+- Die Prognose nimmt den Tagesdurchschnitt der Menge seit dem ersten Satz, nicht den Gesamtverbrauch (das Laden eines E-Autos schwankt stark), und kappt sie am hochgerechneten Verbrauch.
+- Der **Startwert** ist der Stand des Sensors bei Vertragsbeginn, falls die Statistik von Home Assistant nicht so weit zurückreicht.
+- Bei einem **Folgevertrag** bleiben der Sensor und der zuletzt geltende Satz angeschlossen (der Satz gilt ab dem neuen Beginn); ändert er sich, trägst Du ihn in den Vertragsdetails nach.
+- Ohne Sensor und ohne Satz bleibt alles genau wie vorher. Zwei Sensoren **Gutschrift (Bisher)** und **Gutschrift Menge** gibt es nur mit Sensor, siehe [Sensoren-Referenz](Sensoren-Referenz).
 
 ## Staffelpreise
 

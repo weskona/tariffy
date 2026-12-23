@@ -45,12 +45,34 @@ Personal details are only sent to administrators:
 
 ## Theme, colours and icons
 
-At the top of the **Settings** tab there is the section **Appearance** (administrators only). The tile **Appearance** has three buttons:
+At the top of the **Settings** tab there is the section **Appearance** (administrators only). The tile **Appearance** has four buttons:
 
 - **Auto:** The panel follows the **theme of Home Assistant** (light or dark, depending on profile, automatic switching or system setting). A change in Home Assistant applies at once, without reloading the page.
 - **Light** and **Dark:** The panel stays in this theme, whatever Home Assistant is set to.
+- **Home Assistant:** Like Auto, but it also takes the **background, tiles, lines and text colours** of your Home Assistant theme (`primary-background-color`, `ha-card-background`, `divider-color`, `primary-text-color`, `secondary-text-color`, `ha-card-border-radius`). The colours for credit, balance due and warnings stay fixed so they remain readable.
 
 The choice is saved in your user account in Home Assistant and applies on all your devices. Whoever cannot change the setting (non-administrators) has **Auto**. The colours for credit, balance due and warnings are darker in the light theme so that they stay readable.
+
+### Your own colours with a theme or card-mod
+
+To set single colours yourself, define these variables in your Home Assistant theme (or with card-mod). Without an entry everything stays as before. The names apply in the light and the dark mode of the theme, and they also override the values from the **Home Assistant** button:
+
+With glass themes that use semi-transparent cards, the **Home Assistant** mode also takes over the blur (`--ha-card-backdrop-filter`) for tiles and dialogs. Without a value in the theme nothing changes.
+
+```yaml
+my_theme:
+  tariffy-bg: "#2b2019"          # background
+  tariffy-tile: "#3a2d24"        # tile
+  tariffy-tile-start: "#3f3027"  # tile gradient, start
+  tariffy-tile-end: "#34281f"    # tile gradient, end
+  tariffy-line: "rgba(255,255,255,.12)"
+  tariffy-text: "#f1e6dc"
+  tariffy-muted: "#b9a595"       # muted text
+  tariffy-dim: "#8a7a6c"
+  tariffy-field: "#3a2d24"       # input fields
+  tariffy-radius: "14px"         # corners of the panel
+  tariffy-green: "#6ee7b7"       # likewise tariffy-red, -orange, -blue, -gold, -cyan, -violet
+```
 
 The tile **Colours and icons** below it sets a **colour** and an **icon** for every contract type you use. The colour applies to icons, the cost split and legends, the icon to cards and rows; an icon you chose on the contract itself takes precedence. The **groups** (Energy & water, Phone & subscriptions and so on) colour the bar of the **Fixed costs per month** on the overview. **Reset all** sets everything back. For all users at once you enter colours and icons in the configuration of the dashboard card; **Copy as YAML** gives you the finished YAML for it.
 
@@ -111,7 +133,7 @@ The contract **Strom Haus** shows the same for everybody in the overview: foreca
 - There is no "Switch now" function: the switch to the next contract happens automatically on the planned date ([Panel contracts](EN-Panel-Contracts)).
 - It does not archive or delete anything by itself.
 - It does not send customer number, meter numbers, MaLo ID, licence plate and notification target to non-administrators.
-- Only administrators change the theme (Auto, Light, Dark) and the colours in the Settings tab; everybody else follows the theme of Home Assistant.
+- Only administrators change the theme (Auto, Light, Dark, Home Assistant) and the colours in the Settings tab; everybody else follows the theme of Home Assistant.
 - The panel only exists once at least one contract exists.
 
 ## Troubleshooting

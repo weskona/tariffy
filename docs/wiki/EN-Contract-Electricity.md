@@ -54,7 +54,7 @@ The second form is called **Electricity details** ("Prices, usage and meter data
 | Take PV self-sufficiency into account | no | Optional, for the remaining term only. Together with **Total consumption of the house (sensor)**, **Self-sufficiency sensor (%)** or **Self-sufficiency, own values (%)**. For the dual tariff additionally **Total consumption, low-tariff period (sensor)**. All of it at [PV self-sufficiency](EN-PV-Self-Sufficiency). |
 | Feed-in tariff (per kWh, optional) | no | See [Feed-in tariff](#feed-in-tariff). |
 | Sign-up bonus (€) | no | One-time bonus from the provider. The value is stored and shown as the attribute `bonus` of the sensor **Unit price**, but it does not enter the cost. For a bonus that should change the balance, use a one-off item, see [Payment history and one-off items](EN-Payment-History-and-One-off-Items). |
-| Green energy | yes | Yes or no, for documentation only (attribute `oekostrom`). |
+| Green energy | yes | Yes or no (attribute `oekostrom`); Tariffy Glow shows a small green leaf next to the contract name. |
 | Meter number | no | For documentation. For the dual tariff this is the high-tariff register. |
 | Market location (MaLo) / metering point | no | For documentation. |
 | Price guarantee until | no | Date until which the unit price is guaranteed (attribute `preisgarantie_bis`). |
@@ -147,6 +147,18 @@ You can also tick the box later, under **Edit** in the step with the prices. The
 ## Feed-in tariff
 
 The field **Feed-in tariff (per kWh, optional)** stores the remuneration for electricity fed into the grid (for example with photovoltaics). It is available everywhere and shown as the sensor **Feed-in tariff**. Tariffy calculates **nothing** with it: there is no revenue calculation and the cost does not change.
+
+## Credit per kWh from a sensor
+
+Some tariffs credit a fixed amount per kWh for a measured quantity, for example the Octopus SmartConnect bonus for smart-charged energy. Tariffy works this out when you enter a **credited quantity sensor** (a cumulative kWh sensor, in the wizard under **Credit per kWh**, step "Prices"). It exists for **Electricity** and **Electricity HT/NT**.
+
+- **Credit per kWh** and **valid from** set a rate. Without a date it applies from the contract start. When the rate changes, add the new rate with its date in the contract details under **Credit rates** with **+ Enter a rate from a date** (administrators only). Each period is worked out with the rate that applied then.
+- The credit is **quantity × rate** and lowers the **cost so far**, the **balance today** and the **forecast at the end of the term**. In the forecast it shows as "of which credit".
+- The credited quantity is **never counted higher than your consumption** in the same period. That catches a wrong or reset sensor.
+- The forecast uses the daily average of the quantity since the first rate, not the total consumption (charging an EV varies a lot), and caps it at the projected consumption.
+- The **start value** is the sensor reading at the contract start, if Home Assistant statistics do not reach back that far.
+- With a **follow-up contract** the sensor and the latest rate stay connected (the rate applies from the new start); if it changes, add it in the contract details.
+- Without a sensor and a rate everything stays exactly as before. Two sensors, **Credit (so far)** and **Credit quantity**, only exist with a sensor, see [Sensor reference](EN-Sensor-Reference).
 
 ## Tiered prices
 
