@@ -7,117 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.37.0-rc.8] - 2026-12-22
+## [1.37.0] - 2026-12-23
 
-### Added
-- **Price history:** if a contract counts its consumption from a meter reading at the start of the contract, the "Price history" tile and the "Price from date" dialog now say that the price history does not yet apply to "Costs so far", balance and forecast in that case (Tariffy does not know how the consumption is spread over the price periods; it calculates with the contract price). Display only, nothing is calculated differently. Card 0.40.4.
-
-## [1.37.0-rc.7] - 2026-12-21
-
-### Fixed
-- **Feed-in:** the annual reading dialog says "matches your reading" instead of "equal than your reading" when the sensor shows exactly your value. Card 0.40.3.
-
-### Added
-- **Design "Home Assistant":** tiles and dialog now take over `--ha-card-backdrop-filter` of the HA theme (blur for glass themes with semi-transparent cards). Without a value in the theme nothing changes.
-
-## [1.37.0-rc.6] - 2026-12-21
-
-### Fixed
-- **Feed-in:** an annual reading entered afterwards for an already booked year (e.g. via the pencil in "Earlier billing years") is now applied: the year is recalculated from the reported reading (quantity, remuneration, balance) and shows the reading. Before, the reading was saved but the booked year stayed "calculated". Years with the network operator's bill figures are never overwritten. Card 0.40.2: the sensor difference line under a billing year is left-aligned under the year; when the annual reading is due, the tile button reads "+ Enter annual reading" and opens a new reading (the last one is changed under "Earlier billing years").
-
-
-## [1.37.0-rc.5] - 2026-12-21
-
-### Fixed
-- **Feed-in:** entering an annual reading no longer fails on small differences between the meter and the sensor. The grid operator's meter reading counts, the sensor is only a cross-check with a tolerance of max(50 kWh, 3 %) in both directions. Only clearly wrong values (negative, not a number, date in the future or outside the contract) are still blocked. For a larger difference Tariffy asks with the figures and saves on "Save anyway". The calculation is unchanged: the year's amount is the reported reading minus the reading at the start of the year, and the next year starts at the reported reading.
-
-### Added
-- **Feed-in:** the sensor difference is shown: under every past billing year with a reading ("Meter 3,716 kWh · Sensor 3,692 kWh · Sensor 24 kWh lower (-0.6 %)", between two readings also the annual amount per sensor), live in the "Enter annual reading" dialog and in the "Annual reading" tile. Display only, nothing is calculated differently. Card 0.40.0.
-## [1.37.0-rc.4] - 2026-12-21
-
-### Added
-- Glow card: new design choice **Home Assistant** (Settings → Design, fourth button; card configuration `theme: ha`). Like Auto it follows light/dark of Home Assistant, and it also takes background, tiles, lines, text colours and corner radius from your Home Assistant theme. The colours for credit, balance due and warnings stay fixed (issue 219).
-- Glow card: the colours can be set from outside with CSS variables `tariffy-bg`, `tariffy-tile`, `tariffy-tile-start`, `tariffy-tile-end`, `tariffy-line`, `tariffy-text`, `tariffy-muted`, `tariffy-dim`, `tariffy-field`, `tariffy-radius` and the accents `tariffy-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet`, in a theme or with card-mod. Without an entry the card looks exactly as before. Glow card 0.39.0.
-
-## [1.37.0-rc.3] - 2026-12-20
-
-### Changed
-- Loan: a **special repayment works from the first rate after the end of its month** (issue 214). The rate of the same month still charges its interest on the old balance, as banks do (cut-off at month end). Example: a payment on 10th, 15th or 20th December counts from the January rate. The **remaining debt today** and "Repaid so far" still count it from its date. Applies to entered and planned special repayments, the repayment end, the interest and the preview. Contracts without special repayments are unchanged. The earlier rule (from the rate on or after the date) charged one monthly interest on the amount too little, about 25 EUR for 10,000 EUR at 3 %.
-
-### Fixed
-- Glow card (issue 183): fields that accept negative amounts (e.g. one-time items) have a **± button**, because the decimal keypad of the iPhone has no minus sign.
-- Glow card (issue 183): the price history dialog and its tile labelled gas prices with **EUR/m³** when the gas meter counts in m³. Gas and electricity are priced per kWh, only water uses the unit of its meter. Glow card 0.38.1.
-
-## [1.37.0-rc.2] - 2026-12-20
-
-### Added
-- Electricity and electricity HT/NT: **credit per kWh from a sensor** (issue 215), e.g. the Octopus SmartConnect bonus for smart-charged energy. Enter a cumulative kWh sensor and a rate (€/kWh) in the wizard (step "Prices", section "Credit per kWh"). The credit is quantity × rate, lowers the cost so far, the balance today and the forecast at the end of the term, and is shown as its own lines and tiles. A rate can apply **from a date**: new rates are added with "+ Enter a rate from a date" in the contract details (administrators only), each period uses the rate that applied then.
-- The credited quantity is never counted higher than your consumption; the forecast uses the daily average of the quantity since the first rate and caps it at the projected consumption.
-- Two new sensors **Credit (so far)** and **Credit quantity**, only for contracts with a credit sensor. A follow-up contract keeps the sensor and the latest rate.
-
-### Changed
-- Without a credit sensor every value is exactly as before. Glow card 0.38.0.
-
-## [1.37.0-rc.1] - 2026-12-20
-
-### Added
-- Loan: **special repayments** (issue 214). A new tile in the contract details lists them; add, edit and delete them (administrators only) with a live preview of the remaining debt and the new repayment end. A special repayment lowers the remaining debt from the next rate on, the rate stays the same, the loan is repaid sooner. The remaining debt tile shows the repayment end and how much sooner it is, the interest tile the total interest and the saving.
-- Loan: optional **planned special repayment per year** (amount and date) for the forecast only, and optional **end of the fixed interest period** with the remaining debt on that day.
-- Four new loan sensors: **Repaid so far**, **Repayment progress**, **Repayment end** and **Remaining debt at the end of the fixed interest period** (only with a date).
-
-### Changed
-- Loan: **Paid so far** counts the rates only; special repayments count towards the principal repaid. Without entered special repayments every value is exactly as before.
-
-## [1.36.0-rc.4] - 2026-12-19
-
-### Fixed
-- Glow card: amounts with a space after the minus sign (`- 175,95`) or a typographic minus (`−175,95`) are accepted, e.g. for one-time items. Fields that allow negative amounts no longer say "zero or greater" in their error message.
-- Edit dialog, step "Price change": a hint now points to the price history in the contract details for the base price and for costs so far. Glow card 0.36.2.
-
-## [1.36.0-rc.3] - 2026-12-18
-
-### Fixed
-- Feed-in details: on medium-width screens the third column wrapped under the first and left a gap. The three columns now fit from about 930 px and below that the third one spans the full width. Glow card 0.36.1.
-
-## [1.36.0-rc.2] - 2026-12-18
-
-Second release candidate. Fixes after feedback on 1.36.0-rc.1. **Existing contracts keep working**: only Feed-in contracts are affected.
-
-### Added
-- **Feed-in: contract end and minimum term are optional.** Without an end the contract runs open-ended (no remaining term, no reminder). The form suggests start + 20 years.
-- **Feed-in: "Advance payment from date".** Changes of the monthly advance payment can be entered with a date; year closing and the previous-years preview use this history per year.
-- **Feed-in: "Annual statement" dialog (pencil per year).** Enter reading day, meter reading, fed-in kWh, remuneration, metering fee and paid advances exactly as on the statement; empty fields stay calculated. Marked "per statement", never overwritten automatically, resettable.
-- **Feed-in: "Total since start" tile** and new sensor **Feed-in total** (kWh, with remuneration, balance and years as attributes).
-
-### Fixed
-- **Feed-in: first previous year** is now computed from the start value (reading at year end minus start value) when set, cross-checked against the statistics (hint on deviation). Years not fully covered by statistics are marked "(from dd.mm.)" instead of using a later value as year start.
-- Paid advances of previous years are taken from the advance history, not from today's advance.
-- Layout of the Feed-in details: single-line rows, three aligned columns, saldos green/red, no "-0,00 €".
-
-## [1.36.0-rc.1] - 2026-12-18
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: nothing in your existing contracts, figures or sensors changes. The new contract type **Feed-in** only exists for contracts you create yourself.
+**Existing contracts keep working.** Contracts without the new features keep exactly their figures and sensors; nothing is removed or renamed. This release brings together the release candidates `1.35.1-rc.1`, `1.36.0-rc.1` to `1.36.0-rc.4` and `1.37.0-rc.1` to `1.37.0-rc.8`.
 
 ### Added
 
-- **New contract type *Feed-in* (issue 200).** Tracks the feed-in tariff of your solar plant: energy fed in (from a counting sensor, protected against meter resets, unavailable sensors and impossible jumps), rate per kWh (fixed or from a sensor; an invalid sensor value falls back to the last valid and then the fixed rate, never to 0), optional two tiers by plant size (kWp), metering fee, forecast for the billing year (by last year, otherwise linear) and the balance. **Plus means you receive money, minus means you pay.** The billing year is the calendar year (or the contract year); the contract keeps running for the whole term and every finished year is **closed automatically** into the history, optionally carrying the balance over. Income is not part of the costs of your other contracts. **Annual reading:** the grid operator usually settles up to the meter reading of a day in December; enter that day and value (in Tariffy Glow or the options form of the contract) and the year ends there, the rest of the days until 31 December count in the next year, even when entered after the year change. A note appears from 1 December while nothing is entered. Seven sensors, creating and editing in Tariffy Glow (card 0.35.0), wiki page *Contract: Feed-in*. **Previous years on demand:** a button in the history calculates earlier billing years from the long-term statistics of the feed-in meter (preview first, marked *calculated*, existing years are never overwritten), and a pencil per year lets you enter the reading day and value for earlier years (value suggested from the sensor history). Contract identifiers are no sensors or attributes.
-
-### Fixed
-
-- **Tariffy Glow: the green leaf of a green-electricity contract is shown in the contract overview again.** The panel did not receive the setting (`oekostrom`), so the leaf only appeared in the dialog for creating and editing. It now shows next to the contract name in the list, the details and the tiles. Display only; no figure changes.
-
-## [1.35.1-rc.1] - 2026-12-18
-
-Release candidate of the next version. Please report problems with the bug report form and mention this exact version. **Existing contracts keep working**: only the display of Tariffy Glow changes (card 0.34.0); nothing in your contracts, figures or sensors is touched.
+- **New contract type *Feed-in* (issues 200, 183).** Tracks the feed-in tariff of your solar plant: energy fed in (from a counting sensor, protected against meter resets, unavailable sensors and impossible jumps), rate per kWh (fixed or from a sensor; an invalid sensor value falls back to the last valid and then the fixed rate, never to 0), optional two tiers by plant size (kWp), metering fee, forecast for the billing year (by last year, otherwise linear) and the balance. **Plus means you receive money, minus means you pay.** Every finished billing year is **closed automatically** into the history, optionally carrying the balance over. Income is not part of the costs of your other contracts. Contract end and minimum term are optional (open-ended contracts have no remaining term and no reminder); changes of the monthly advance payment can be entered **from a date**; the "Total since start" tile and the sensor **Feed-in total** add up all years. Own sensors (among them *Feed-in total*), creating and editing in Tariffy Glow, wiki page *Contract: Feed-in*. Contract identifiers are no sensors or attributes.
+- **Feed-in: annual reading and annual statement.** The grid operator usually settles up to the meter reading of a day in December: enter that day and value and the year ends there; the rest of the days count in the next year, also when entered after the year change. From 1 December a note shows while nothing is entered (the button then reads "+ Enter annual reading" and opens a new reading with today's date). The **meter reading of the grid operator always counts**: the sensor is only a cross-check, differences up to max(50 kWh, 3 %) are saved as entered, for a larger difference Tariffy asks with the figures and saves on "Save anyway". The sensor difference is shown under every past billing year, live in the dialog and in the "Annual reading" tile (display only). A reading entered afterwards for an already booked year recalculates that year. The pencil per year opens the "Annual statement" dialog: reading day, meter reading, fed-in kWh, remuneration, metering fee and paid advances exactly as on the statement; empty fields stay calculated, entered values are marked "per statement", never overwritten and resettable.
+- **Feed-in: previous years on demand.** A button in the history calculates earlier billing years from the long-term statistics of the feed-in meter (preview first, marked *calculated*, existing years are never overwritten). The first previous year uses the start value when set, years not fully covered by statistics are marked "(from dd.mm.)", paid advances come from the advance history.
+- **Loan: special repayments (issue 214).** A tile in the contract details lists them; add, edit and delete them (administrators only) with a live preview of the remaining debt and the new repayment end. The rate stays the same, the loan is repaid sooner. **A special repayment works from the first rate after the end of its month**, like banks do (the rate of the same month still charges its interest on the old balance); the **remaining debt today** and "Repaid so far" count it from its date. Also optional: a **planned special repayment per year** (forecast only) and the **end of the fixed interest period** with the remaining debt on that day. Four new loan sensors: **Repaid so far**, **Repayment progress**, **Repayment end** and **Remaining debt at the end of the fixed interest period** (only with a date). *Paid so far* counts the rates only. Without entered special repayments every value is exactly as before.
+- **Electricity and electricity HT/NT: credit per kWh from a sensor (issue 215)**, e.g. the Octopus SmartConnect bonus for smart-charged energy. Enter a cumulative kWh sensor and a rate (€/kWh) in the step "Prices"; the credit is quantity × rate and lowers the cost so far, the balance and the forecast. A rate can apply **from a date** ("+ Enter a rate from a date" in the contract details, administrators only). The credited quantity is never counted higher than your consumption. New sensors **Credit (so far)** and **Credit quantity**, only for contracts with a credit sensor. Without a credit sensor every value is exactly as before.
+- **Tariffy Glow: design *Home Assistant* (issue 219).** Settings → Design, fourth button (card configuration `theme: ha`): like Auto it follows light/dark of Home Assistant and also takes background, tiles, lines, text colours, corner radius and, for glass themes, the blur (`--ha-card-backdrop-filter`) from your theme. The colours for credit, balance due and warnings stay fixed. All colours can also be set with CSS variables (`tariffy-bg`, `tariffy-tile`, `tariffy-tile-start`, `tariffy-tile-end`, `tariffy-line`, `tariffy-text`, `tariffy-muted`, `tariffy-dim`, `tariffy-field`, `tariffy-radius`, `tariffy-green`, `-red`, `-orange`, `-blue`, `-gold`, `-cyan`, `-violet`) in a theme or with card-mod. Without an entry the card looks exactly as before.
+- **Tariffy Glow: input and hints.** Number fields that accept negative amounts have a **± button** (the iPhone keypad has no minus); amounts like `- 175,95` or `−175,95` are accepted. The edit dialog points from the step "Price change" to the price history for the base price and the costs so far. If a contract counts its consumption from a meter reading at the start of the contract, the "Price history" tile and the "Price from date" dialog say that the price history does not apply to "Costs so far", balance and forecast in that case (display only).
 
 ### Changed
 
 - **Tariffy Glow: the density switch is called *Compact | Extended*** instead of *Current | Extended*.
-- **Tariffy Glow on a phone: the overview filters are two selection lists**, *Contract type* and *Label*, instead of many buttons. On wide screens the buttons stay. New is the filter **No label**, which shows the contracts without a label (only if there are labels at all).
+- **Tariffy Glow on a phone: the overview filters are two selection lists**, *Contract type* and *Label*, instead of many buttons; on wide screens the buttons stay. New is the filter **No label**.
 
 ### Fixed
 
-- **Tariffy Glow on a phone: the sort bar of the overview and the contracts wraps** instead of making the page wider than the screen. Because of this the contract pop-up opened too large and had to be zoomed out; it now adapts to the width and height of the screen.
+- **Tariffy Glow on a phone: the sort bar of the overview and the contracts wraps** instead of making the page wider than the screen; the contract pop-up adapts to the width and height of the screen.
+- **Tariffy Glow: the green leaf of a green-electricity contract is shown in the contract overview again** (the panel did not receive the setting). Display only.
+- **Tariffy Glow: the price history dialog and tile labelled gas prices with €/m³** when the meter counts in m³. Gas and electricity are priced per kWh (only water uses the unit of its meter); the calculation was always per kWh.
+- **Feed-in details layout:** single-line rows, three aligned columns, saldos green/red; on medium-width screens the third column no longer wraps under the first.
 
 ## [1.35.0] - 2026-12-18
 
