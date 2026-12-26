@@ -52,6 +52,7 @@ PAIRS = {
     "Panel-Kosten": "EN-Panel-Costs",
     "Panel-Vertraege": "EN-Panel-Contracts",
     "Panel-Historie": "EN-Panel-History",
+    "Steuer": "EN-Tax",
     "Panel-Sicherung": "EN-Panel-Backup",
     "Panel-Rechte-und-Design": "EN-Panel-Permissions-and-Design",
     "Sensoren-Referenz": "EN-Sensor-Reference",

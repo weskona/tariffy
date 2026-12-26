@@ -32,7 +32,7 @@ Tariffy verwaltet Deine Energie- und Dienstleistungsverträge in Home Assistant:
 | Verbrauch | [Verbrauch messen](Verbrauch-Messen) · [PV-Autarkie](PV-Autarkie) |
 | Abschläge und Kosten | [Abschläge und Kosten](Abschlaege-und-Kosten) · [Prognose](Prognose) · [Abschlagsverlauf und Einmalposten](Abschlagsverlauf-und-Einmalposten) |
 | Vertragsende und Wechsel | [Vertragsende und Wechsel](Vertragsende-und-Wechsel) · [Folgevertrag oder Verlängern](Folgevertrag-oder-Verlaengern) · [Archiv und Historie](Archiv-und-Historie) |
-| Panel | [Übersicht](Panel-Uebersicht) · [Kosten](Panel-Kosten) · [Verträge](Panel-Vertraege) · [Historie](Panel-Historie) · [Sicherung](Panel-Sicherung) · [Rechte und Design](Panel-Rechte-und-Design) |
+| Panel | [Übersicht](Panel-Uebersicht) · [Kosten](Panel-Kosten) · [Verträge](Panel-Vertraege) · [Historie](Panel-Historie) · [Steuer](Steuer) · [Sicherung](Panel-Sicherung) · [Rechte und Design](Panel-Rechte-und-Design) |
 | Referenz | [Sensoren](Sensoren-Referenz) · [Dashboard-Beispiele](Dashboard-Beispiele) · [Automationen](Automationen) |
 | Betrieb | [Sicherung und Umzug](Sicherung-und-Umzug) · [FAQ](FAQ) · [Fehlerbehebung](Fehlerbehebung) |
 | Projekt | [Releases und Beta](Releases-und-Beta) · [Für Entwickler](Entwickler) |

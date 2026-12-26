@@ -7,6 +7,13 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.38.0-rc.3] - 2026-12-26
+
+### Hinzugefügt
+- Panel: neuer Tab **Steuer** (nur Administratoren) für die Steuererklärung (Issue 225). Er sammelt für ein Kalenderjahr, was Du selbst markiert hast, nach Themen sortiert, mit absetzbarem Anteil und Summe. Tariffy gibt keine Steuerberatung und kennt keine Steuerregeln, es sammelt und sortiert nur, was Du einträgst.
+- Einmalposten können optional ein **Thema**, einen **absetzbaren Anteil** (Betrag oder Prozent) und einen **Beleg** (nur Text, kein Upload) tragen. Verträge (Strom, Gas, Wasser und die Pauschalverträge) lassen sich mit einem Thema und einem Prozentsatz markieren; sie zählen dann mit den im Kalenderjahr tatsächlich gezahlten Beträgen (frühere Laufzeiten anteilig nach Tagen). Kredit, Leasing und Einspeisung lassen sich noch nicht markieren.
+- Alles ist freiwillig: Verträge und Posten ohne diese Felder behalten genau ihre Zahlen, Sensoren und Attribute. Thema, Anteil und Beleg gehen nur an Administratoren und sind in der Diagnose geschwärzt.
+
 ## [1.38.0-rc.2] - 2026-12-23
 
 ### Geändert

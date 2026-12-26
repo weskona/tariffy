@@ -22,6 +22,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from . import coordinator as coord
+from . import steuer
 from .const import (
     ABSCHLAG_VERLAUF_MAX,
     CONF_ABSCHLAG,
@@ -533,6 +534,10 @@ def _einmal_posten(values: dict[str, Any]) -> dict[str, Any]:
         except ValueError as err:
             raise HistoryError("invalid_dates") from err
     posten = {"bezeichnung": bezeichnung, "betrag": round(betrag, 2), "datum": datum}
+    try:  # freiwillige Steuerfelder (Thema, absetzbar, Beleg); ohne sie bleibt der Posten wie bisher
+        posten.update(steuer.posten_felder(values))
+    except steuer.SteuerError as err:
+        raise HistoryError(err.code) from err
     if values.get("uebertrag"):
         # ein Uebertrag (z. B. ein Guthaben aus dem Vorvertrag) zaehlt in der Prognose zum Vertragsende mit
         # und nicht in den Gesamtkosten, siehe coordinator._einmal_summen()

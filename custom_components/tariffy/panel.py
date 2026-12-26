@@ -29,7 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
 from homeassistant.util import dt as dt_util
 
-from . import backup, history, loan
+from . import backup, history, loan, steuer
 from .const import (
     CONF_GAS_EINHEIT,
     CONF_SPARTE,
@@ -38,6 +38,7 @@ from .const import (
     GAS_SPARTE,
     NEXT_PREFIX,
     SPARTE_FEED_IN,
+    STEUER_POSTEN_FELDER,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -339,6 +340,13 @@ def contract_payload(hass: HomeAssistant, entry: ConfigEntry, admin: bool = Fals
     if admin:
         for key in PERSOENLICH:
             payload[key] = _json_safe(entry.data.get(key)) or None
+        if (markierung := steuer.vertrag_steuer(entry.data)) is not None:  # nur markierte Vertraege bekommen den Schluessel
+            payload["steuer"] = markierung
+    elif isinstance(payload.get("einmalposten"), list):  # Thema, absetzbarer Anteil und Beleg sind nur fuer Administratoren
+        payload["einmalposten"] = [
+            {k: v for k, v in e.items() if k not in STEUER_POSTEN_FELDER} if isinstance(e, dict) else e
+            for e in payload["einmalposten"]
+        ]
 
     nxt = data.get("next") or {}
     payload["next"] = (
@@ -787,6 +795,40 @@ async def ws_preisverlauf_delete(hass: HomeAssistant, connection, msg: dict[str,
     except history.HistoryError as err:
         connection.send_error(msg["id"], err.code, err.code)
         return
+    await entry.runtime_data.async_refresh()
+    connection.send_result(msg["id"], {"ok": True})
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command({vol.Required("type"): "tariffy/steuer_uebersicht"})
+@callback
+def ws_steuer_uebersicht(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Der Reiter Steuer: Positionen je Jahr und Thema, dazu die Vertraege zum Markieren."""
+    connection.send_result(msg["id"], _json_safe(steuer.uebersicht(hass, dt_util.now().date())))
+
+
+@websocket_api.require_admin
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "tariffy/steuer_vertrag_save",
+        vol.Required("entry_id"): str,
+        vol.Required("thema"): vol.Any(None, str),
+        vol.Optional("prozent"): vol.Any(None, str, int, float),
+    }
+)
+@websocket_api.async_response
+async def ws_steuer_vertrag_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Markiert einen Vertrag mit einem Steuer-Thema (leeres Thema entfernt die Markierung)."""
+    entry = _loaded_entry(hass, msg["entry_id"])
+    if entry is None:
+        connection.send_error(msg["id"], "not_found", "Contract not found or not loaded")
+        return
+    try:
+        daten = steuer.vertrag_speichern(entry.data, msg["thema"], msg.get("prozent"))
+    except steuer.SteuerError as err:
+        connection.send_error(msg["id"], err.code, err.code)
+        return
+    hass.config_entries.async_update_entry(entry, data=daten)
     await entry.runtime_data.async_refresh()
     connection.send_result(msg["id"], {"ok": True})
 
@@ -1242,6 +1284,8 @@ async def async_setup_panel(hass: HomeAssistant) -> None:
             websocket_api.async_register_command(hass, ws_jahr_abrechnung_save)
             websocket_api.async_register_command(hass, ws_preisverlauf_delete)
             websocket_api.async_register_command(hass, ws_einmal_save)
+            websocket_api.async_register_command(hass, ws_steuer_uebersicht)
+            websocket_api.async_register_command(hass, ws_steuer_vertrag_save)
             websocket_api.async_register_command(hass, ws_einmal_delete)
             websocket_api.async_register_command(hass, ws_gutschrift_save)
             websocket_api.async_register_command(hass, ws_gutschrift_delete)

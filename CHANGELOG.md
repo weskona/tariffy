@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.38.0-rc.3] - 2026-12-26
+
+### Added
+- Panel: new tab **Tax** (administrators only) for the tax return (issue 225). It collects, for one calendar year, what you marked yourself, sorted by topic, with the deductible share and a total. Tariffy gives no tax advice and knows no tax rules; it only collects and sorts what you enter.
+- One-off items can optionally carry a **topic**, a **deductible** share (amount or percent) and a **receipt** (text only, no upload). Contracts (electricity, gas, water and the flat contracts) can be marked with a topic and a percentage; they then count with the amounts actually paid in the calendar year (earlier terms pro rata by days). Loans, leasing and feed-in cannot be marked yet.
+- Everything is optional: contracts and items without these fields keep exactly their figures, sensors and attributes. Topic, share and receipt only go to administrators and are redacted in the diagnostics.
+
 ## [1.38.0-rc.2] - 2026-12-23
 
 ### Changed

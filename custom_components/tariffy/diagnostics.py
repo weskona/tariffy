@@ -22,6 +22,7 @@ from .const import (
     CONF_NOTIFY_TARGET,
     CONF_NOTIZ,
     CONF_PORTAL_URL,
+    CONF_STEUER,
     CONF_TELEFON,
     CONF_VERTRAGSNUMMER,
     CONF_VERBRAUCH_SENSOR,
@@ -31,6 +32,8 @@ from .const import (
 )
 
 TO_REDACT = {
+    "beleg",  # Steuer-Helfer: Beleg-Text und Thema eines Einmalpostens sind persoenlich
+    "thema",
     CONF_KENNZEICHEN,
     CONF_KUENDIGUNG_EMAIL,
     CONF_KUENDIGUNG_POST,
@@ -39,6 +42,7 @@ TO_REDACT = {
     CONF_NOTIFY_TARGET,
     CONF_NOTIZ,
     CONF_PORTAL_URL,
+    CONF_STEUER,
     CONF_TELEFON,
     CONF_VERTRAGSNUMMER,
     CONF_ZAEHLERNUMMER,
