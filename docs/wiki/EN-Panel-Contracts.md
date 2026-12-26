@@ -47,7 +47,7 @@ Other users see the list without icons and without the button **New contract**.
 
 ## The contract details
 
-**Since 1.38:** for electricity, electricity HT/NT, gas and water the details use the layout of feed-in, in **three columns**: *Contract, Prices, Price history, One-off items* | *Settlement, Instalment, Credit* | *Forecast to contract end, Extra meters, Total since the start*. Below, **Earlier terms** lists every finished term with period, usage and balance; the pencil opens the term dialog, **+ Add a term** adds an old term. The **Total since the start** tile appears as soon as there are earlier terms or one-off items. On a phone the columns stack. Only the presentation changes, all figures stay the same.
+**Since 1.38:** for electricity, electricity HT/NT, gas and water the details use the layout of feed-in, in **three columns**: *Contract and prices (with follow-up contract)* | *Settlement, Instalment, Credit* | *Forecast to contract end with Total since the start, Extra meters, Price history, One-off items, Add*. There are no empty tiles: price history and one-off items appear only with entries; the buttons to add them (admins only) are in the **Add** tile. Below, **Earlier terms** lists every finished term with period, usage and balance; the pencil opens the term dialog, **+ Add a term** adds an old term. The **Total since the start** section appears as soon as there are earlier terms or one-off items. On a phone the columns stack. Only the presentation changes, all figures stay the same.
 
 Expanded, a metered contract shows several blocks side by side (stacked on narrow screens):
 

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.38.0-rc.2] - 2026-12-23
+
+### Changed
+- Panel: the details of electricity, electricity HT/NT, gas and water contracts are more compact. Contract and prices are one tile; the columns are no longer stretched to the same height; empty tiles (price history, one-off items, earlier terms) are gone. Price history and one-off items appear in the third column only when there are entries, and the buttons "+ Price from a date", "+ Add item", "+ Add a term" (and for water "+ Add an outdoor meter") sit together in a tile "Add" (admins only). "Total since the start" is a section of the forecast tile. Display only: all figures, sensors and settings are unchanged.
+
 ## [1.38.0-rc.1] - 2026-12-23
 
 ### Changed

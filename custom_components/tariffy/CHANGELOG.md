@@ -7,6 +7,11 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [1.38.0-rc.2] - 2026-12-23
+
+### Geändert
+- Panel: Die Details von Strom, Strom HT/NT, Gas und Wasser sind kompakter. Vertrag und Preise sind eine Kachel, die Spalten werden nicht mehr auf gleiche Höhe gestreckt, leere Kacheln (Preisverlauf, Einmalposten, frühere Laufzeiten) entfallen. Preisverlauf und Einmalposten stehen in der dritten Spalte und nur, wenn es Einträge gibt. Die Knöpfe „+ Preis ab Datum“, „+ Posten hinzufügen“, „+ Laufzeit nachtragen“ (bei Wasser auch „+ Außenzähler hinzufügen“) stehen gesammelt in der Kachel „Hinzufügen“ (nur für Admins). „Gesamt seit Beginn“ ist jetzt ein Abschnitt der Prognose-Kachel. Nur die Darstellung: Zahlen, Sensoren und Einstellungen bleiben unverändert.
+
 ## [1.38.0-rc.1] - 2026-12-23
 
 ### Geändert

@@ -143,14 +143,21 @@ def test_metered_contracts_use_the_three_column_layout_with_a_list_of_earlier_te
     card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
     assert "if (metered) return this._energyBody(c, unit, folge, hintHtml);" in card
     body = card.split("  _energyBody(c, unit, folge, hintHtml) {", 1)[1].split("\n  _contractBody(c) {", 1)[0]
-    # Spalten: Vertrag/Preise | Abrechnung/Abschlag | Prognose/Gesamt, darunter die früheren Laufzeiten
+    # Spalten: Vertrag und Preise | Abrechnung/Abschlag/Gutschrift | Prognose, Zähler, Preisverlauf, Einmalposten, Hinzufügen; darunter die früheren Laufzeiten
     layout = body.split("const col1 =", 1)[1]
-    assert layout.index('T("Vertrag"), this._termRows(c)') < layout.index('T("Abrechnung")') < layout.index('T("Prognose zum Vertragsende")') < layout.index("${earlier}")
-    assert 'data-act="term-add"' in body and "this._termBtn(c, r.i)" in body
+    assert layout.index('T("Vertrag und Preise")') < layout.index('T("Abrechnung")') < layout.index('"Prognose zum Vertragsende"') < layout.index("this._progTile(c)") < layout.index("this._aussenTile(c, true)") < layout.index("this._pvTile(c, true)") < layout.index("this._onceTile(c, true)") < layout.index("${adds}") < layout.index("${earlier}")
+    # nichts wird gestreckt, leere Kacheln entfallen, die Knöpfe stehen in „Hinzufügen“ (nur Admins)
+    assert ".cols.fi.en{align-items:start}" in card
+    assert "if (!items.length && (en || !this._isAdmin)) return \"\";" in card
+    assert 'const adds = this._isAdmin ?' in body
+    for act in ("pv-add", "once-add", "term-add", "aussen-add"):
+        assert f'b("{act}"' in body
+    assert "Noch keine früheren Laufzeiten" not in body
+    assert "this._termBtn(c, r.i)" in body
     assert "if (act === \"term-add\") { this._openTerm(id ? this._byId(id) : null, null); return; }" in card
     # Kennungen kommen nur aus _termRows (dort für Admins); der neue Block liest sie nicht
     for ident in ("kundennummer", "zaehlernummer", "marktlokation", "kennzeichen"):
         assert ident not in body
     # Gesamt seit Beginn nur mit Historie/Einmalposten und vorhandenen Zahlen
     assert "(hist.length || (c.einmalposten || []).length) && isNum(c.kosten_gesamt)" in body
-    assert "this._isAdmin ? `<button" in body  # "+ Laufzeit nachtragen" nur für Admins
+    assert "const earlier = terms ?" in body  # die Liste gibt es nur mit Einträgen
