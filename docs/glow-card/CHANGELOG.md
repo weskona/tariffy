@@ -2,6 +2,11 @@
 
 Alle Änderungen der Karte. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionen nach [SemVer](https://semver.org/lang/de/). Bis 0.23.0 entstand die Karte im Repository `deepblue120/glow-dashboard-tariffy` (dessen Git-Tags `v0.8.1` bis `v0.23.0`); seit der Übernahme in dieses Repository wird sie hier gepflegt und mit Tariffy ausgeliefert. Neue Einträge kommen oben dazu.
 
+## [0.42.0]
+
+### Hinzugefügt
+- Neuer Reiter „Steuer“ (nur Admins): Jahr wählen, je Thema die Positionen mit Summe und absetzbarem Anteil, Verträge mit Thema und Prozent markieren. Einmalposten-Dialog mit den freiwilligen Feldern Thema, davon absetzbar (Betrag oder Prozent) und Beleg. Thema und Beleg zeigt die Karte nur Admins.
+
 ## [0.41.1]
 
 ### Geändert
