@@ -9,9 +9,6 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [1.38.0-rc.3] - 2026-12-26
 
-### Behoben
-- Diagnose: Die Kennungen eines geplanten Folgevertrags (`next_kundennummer`, `next_kennzeichen`, `next_zaehlernummer`, `next_zaehlernummer_nt`, `next_marktlokation`, `next_notiz` und die übrigen persönlichen Felder) werden jetzt ebenfalls geschwärzt, in den Optionen und im Datenblock `next`. Vorher waren sie in der heruntergeladenen Datei lesbar.
-
 ### Hinzugefügt
 - Panel: neuer Tab **Steuer** (nur Administratoren) für die Steuererklärung (Issue 225). Er sammelt für ein Kalenderjahr, was Du selbst markiert hast, nach Themen sortiert, mit absetzbarem Anteil und Summe. Tariffy gibt keine Steuerberatung und kennt keine Steuerregeln, es sammelt und sortiert nur, was Du einträgst.
 - Einmalposten können optional ein **Thema**, einen **absetzbaren Anteil** (Betrag oder Prozent) und einen **Beleg** (nur Text, kein Upload) tragen. Verträge (Strom, Gas, Wasser und die Pauschalverträge) lassen sich mit einem Thema und einem Prozentsatz markieren; sie zählen dann mit den im Kalenderjahr tatsächlich gezahlten Beträgen (frühere Laufzeiten anteilig nach Tagen). Kredit, Leasing und Einspeisung lassen sich noch nicht markieren.
@@ -29,6 +26,11 @@ das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Hinzugefügt
 - Panel: Kachel „Gesamt seit Beginn“ (Verbrauch, Kosten gesamt, gezahlte Abschläge, Saldo) bei Verträgen mit früheren Laufzeiten oder Einmalposten, berechnet aus den schon angezeigten Zahlen.
+
+## [1.37.1] - 2026-12-28
+
+### Behoben
+- Diagnose: Die Kennungen eines geplanten Folgevertrags (`next_kundennummer`, `next_kennzeichen`, `next_zaehlernummer`, `next_zaehlernummer_nt`, `next_marktlokation`, `next_notiz` und die übrigen persönlichen Felder) werden jetzt auch in der heruntergeladenen Diagnose-Datei geschwärzt, in den Optionen und im Datenblock `next`. Vorher waren sie dort lesbar. Sonst ändert sich nichts; Verträge, Sensoren und Zahlen bleiben unberührt.
 
 ## [1.37.0] - 2026-12-23
 
