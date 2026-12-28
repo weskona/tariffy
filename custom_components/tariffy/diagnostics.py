@@ -28,9 +28,10 @@ from .const import (
     CONF_VERBRAUCH_SENSOR_NT,
     CONF_ZAEHLERNUMMER,
     CONF_ZAEHLERNUMMER_NT,
+    NEXT_PREFIX,
 )
 
-TO_REDACT = {
+_PERSONAL_KEYS = {
     CONF_KENNZEICHEN,
     CONF_KUENDIGUNG_EMAIL,
     CONF_KUENDIGUNG_POST,
@@ -44,6 +45,10 @@ TO_REDACT = {
     CONF_ZAEHLERNUMMER,
     CONF_ZAEHLERNUMMER_NT,
 }
+
+# Der geplante Folgevertrag steht mit dem Praefix "next_" in den Optionen (und im Datenblock
+# "next"). async_redact_data vergleicht exakte Schluesselnamen, daher auch diese Varianten.
+TO_REDACT = _PERSONAL_KEYS | {NEXT_PREFIX + key for key in _PERSONAL_KEYS}
 
 
 def _plain(value: Any) -> Any:

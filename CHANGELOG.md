@@ -20,6 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Panel: tile "Total since the start" (usage, total cost, instalments paid, balance) for contracts with earlier terms or one-off items, calculated from the figures already shown.
 
+## [1.37.1] - 2026-12-28
+
+### Fixed
+- Diagnostics: the identifiers of a planned next contract (`next_kundennummer`, `next_kennzeichen`, `next_zaehlernummer`, `next_zaehlernummer_nt`, `next_marktlokation`, `next_notiz` and the other personal fields) are now redacted in the downloaded diagnostics file too, in the options and in the data block `next`. Before, they were readable there. Nothing else changes; contracts, sensors and figures are untouched.
+
 ## [1.37.0] - 2026-12-23
 
 **Existing contracts keep working.** Contracts without the new features keep exactly their figures and sensors; nothing is removed or renamed. This release brings together the release candidates `1.35.1-rc.1`, `1.36.0-rc.1` to `1.36.0-rc.4` and `1.37.0-rc.1` to `1.37.0-rc.8`.
