@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.38.0-rc.3] - 2026-12-26
 
+### Fixed
+- Diagnostics: the identifiers of a planned next contract (`next_kundennummer`, `next_kennzeichen`, `next_zaehlernummer`, `next_zaehlernummer_nt`, `next_marktlokation`, `next_notiz` and the other personal fields) are now redacted too, in the options and in the data block `next`. Before, they were readable in the downloaded file.
+
 ### Added
 - Panel: new tab **Tax** (administrators only) for the tax return (issue 225). It collects, for one calendar year, what you marked yourself, sorted by topic, with the deductible share and a total. Tariffy gives no tax advice and knows no tax rules; it only collects and sorts what you enter.
 - One-off items can optionally carry a **topic**, a **deductible** share (amount or percent) and a **receipt** (text only, no upload). Contracts (electricity, gas, water and the flat contracts) can be marked with a topic and a percentage; they then count with the amounts actually paid in the calendar year (earlier terms pro rata by days). Loans, leasing and feed-in cannot be marked yet.

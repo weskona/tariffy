@@ -46,6 +46,31 @@ async def test_download_is_redacted_and_serializable(hass, setup_contract):
     assert result["daten"]["verbrauch_bisher"] == 63.57
 
 
+async def test_planned_next_contract_identifiers_are_redacted(hass, setup_contract):
+    """The planned next contract is stored with the "next_" prefix; its identifiers stay out of the download."""
+    options = {
+        "next_beginn": "2027-01-01",
+        "next_kundennummer": "NK-424242",
+        "next_kennzeichen": "XX-NK 4242",
+        "next_zaehlernummer_nt": "NZ-777777",
+        "next_zaehlernummer": "NZ-888888",
+        "next_marktlokation": "DE000NEXTMALO",
+        "next_notiz": "geheime Notiz",
+    }
+    entry, data = await setup_contract(
+        dict(WASSER), options=dict(options), sensor_states={SENSOR: "211.5663"}
+    )
+    result = await async_get_config_entry_diagnostics(hass, entry)
+    text = json.dumps(result)
+
+    assert "next" in data and data["next"].get("next_kundennummer") == "NK-424242"  # the block exists
+    for secret in ("NK-424242", "XX-NK 4242", "NZ-777777", "NZ-888888", "DE000NEXTMALO", "geheime Notiz"):
+        assert secret not in text
+    assert result["entry"]["options"]["next_kundennummer"] == "**REDACTED**"
+    assert result["daten"]["next"]["next_kennzeichen"] == "**REDACTED**"
+    assert result["entry"]["options"]["next_beginn"] == "2027-01-01"  # everything else stays readable
+
+
 async def test_warning_once_when_unknown_and_info_on_recovery(
     hass, setup_contract, contract, caplog
 ):
