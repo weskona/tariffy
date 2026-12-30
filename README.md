@@ -6,14 +6,14 @@
 
 <div align="center">
 
-[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://hacs.xyz)
+[![HACS Default](https://img.shields.io/badge/HACS-Default-41BDF5.svg)](https://github.com/hacs/integration)
 [![HA Version](https://img.shields.io/badge/Home%20Assistant-2026.6%2B-blue.svg)](https://www.home-assistant.io)
 [![Version](https://img.shields.io/github/v/release/weskona/tariffy)](https://github.com/weskona/tariffy/releases)
 [![Validate](https://github.com/weskona/tariffy/actions/workflows/validate.yml/badge.svg)](https://github.com/weskona/tariffy/actions/workflows/validate.yml)
 [![Downloads](https://img.shields.io/github/downloads/weskona/tariffy/total)](https://github.com/weskona/tariffy/releases)
 [![Downloads latest](https://img.shields.io/github/downloads/weskona/tariffy/latest/total)](https://github.com/weskona/tariffy/releases/latest)
+[![Installations](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=installations&cacheSeconds=15600&query=%24.tariffy.total&url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json)](https://analytics.home-assistant.io/custom_integrations)
 [![Stars](https://img.shields.io/github/stars/weskona/tariffy?style=flat)](https://github.com/weskona/tariffy/stargazers)
-[![Last commit](https://img.shields.io/github/last-commit/weskona/tariffy)](https://github.com/weskona/tariffy/commits/main)
 [![Open issues](https://img.shields.io/github/issues/weskona/tariffy)](https://github.com/weskona/tariffy/issues)
 [![License: MIT](https://img.shields.io/github/license/weskona/tariffy)](LICENSE)
 ![Languages](https://img.shields.io/badge/languages-DE%20%7C%20EN-informational.svg)
