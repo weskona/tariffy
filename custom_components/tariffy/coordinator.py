@@ -52,6 +52,7 @@ from .const import (
     CONF_BRENNWERT,
     CONF_EFFEKTIVZINS,
     CONF_EINMALPOSTEN,
+    CONF_STEUER,
     CONF_GUTSCHRIFT_SENSOR,
     CONF_GUTSCHRIFT_START_WERT,
     CONF_GUTSCHRIFT_VERLAUF,
@@ -143,6 +144,7 @@ from .const import (
     DEFAULT_ABSCHLAG_WARNUNG_SCHWELLE,
     DEFAULT_ZAHLWEISE,
     EINMALPOSTEN_MAX,
+    STEUER_POSTEN_FELDER,
     GAS_SPARTE,
     HISTORIE_MAX,
     MAX_TIERS,
@@ -576,6 +578,9 @@ def _einmal_summen(
         )
         if item.get(UEBERTRAG_KENNZEICHEN):
             posten[-1][UEBERTRAG_KENNZEICHEN] = True
+        for feld in STEUER_POSTEN_FELDER:  # freiwillige Steuerfelder (Panel zeigt sie nur Administratoren)
+            if item.get(feld) not in (None, ""):
+                posten[-1][feld] = item[feld]
         if tag is not None and tag > heute:
             continue
         # ein Uebertrag aus der Vorlaufzeit ist kein Bonus und keine Rechnung: er zaehlt nur im Saldo der
@@ -1414,6 +1419,8 @@ class TariffyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             **({CONF_ICON: self.entry.data[CONF_ICON]} if self.entry.data.get(CONF_ICON) else {}),
             # die Gruppe (gemeinsame Kostenuebersicht im Panel) gehoert zum Vertrag und bleibt beim Wechsel
             **({CONF_GRUPPE: self.entry.data[CONF_GRUPPE]} if self.entry.data.get(CONF_GRUPPE) else {}),
+            # die Steuer-Markierung (Thema, Prozent) gehoert zum Vertrag und bleibt beim Wechsel
+            **({CONF_STEUER: self.entry.data[CONF_STEUER]} if self.entry.data.get(CONF_STEUER) else {}),
             # Einmalposten gehoeren zum Vertrag (auch in die Gesamtkosten ueber alle Laufzeiten)
             **(
                 {CONF_EINMALPOSTEN: self.entry.data[CONF_EINMALPOSTEN]}

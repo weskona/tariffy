@@ -164,3 +164,5 @@ Ohne Verlauf würde Tariffy rund 299 € mehr gezahlt annehmen, als Du wirklich 
 - [Panel-Historie](Panel-Historie): frühere Laufzeiten und alte Verträge von Hand eintragen
 - [Archiv-und-Historie](Archiv-und-Historie)
 - [Sensoren-Referenz](Sensoren-Referenz)
+
+> **Steuer:** Ein Einmalposten kann optional ein Thema, einen absetzbaren Anteil und einen Beleg tragen. Er erscheint dann im Tab [Steuer](Steuer).

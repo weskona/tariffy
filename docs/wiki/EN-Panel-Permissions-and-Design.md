@@ -23,6 +23,7 @@ This page explains **who sees and may do what in the Tariffy panel** (administra
 |---|---|---|
 | View the tabs **Overview**, **Contracts**, **Costs**, **Forecast**, **History** | yes | yes |
 | Tab **Settings** (theme, colours and icons, dashboard card, name in the sidebar, backup) | not visible | yes ([Panel backup](EN-Panel-Backup)) |
+| Tab **Tax** (collect topics, deductible share and receipt) | not visible | yes ([Tax](EN-Tax)) |
 | Contract details (click on a card or row) with the values of the contract | yes | yes |
 | Customer number, meter number(s), MaLo ID with copy symbol | no | yes |
 | Icons on the card and row (pencil, calendar, renew) and **"+ New contract"** | no | yes |

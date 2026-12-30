@@ -39,6 +39,13 @@
     callWS: async (message) => {
       window.__calls.push(message);
       if (message.type === "tariffy/settings_get") return { glow_card: false, glow_title: "" };
+      if (message.type === "tariffy/steuer_uebersicht") { // like the backend: positions per year and topic (invented example)
+        const post = (titel, datum, betrag, absetzbar, beleg, idx) => ({ art: "posten", titel, vertrag: "Strom Haus", entry_id: fixtures.contracts[0].entry_id, index: idx, datum, beleg: beleg || null, prozent: null, betrag, absetzbar });
+        const hw = { thema: "Handwerkerleistungen", summe: 500, absetzbar: 200, positionen: [post("Rechnung Fliesenleger", "2026-03-14", 500, 200, "2026-03-fliesenleger.pdf", 0)] };
+        const vs = { thema: "Versicherungen", summe: 350, absetzbar: 70, positionen: [{ art: "vertrag", titel: "Haftpflicht", entry_id: fixtures.contracts[1].entry_id, prozent: 20, betrag: 350, absetzbar: 70 }] };
+        return { heute_jahr: 2026, ohne_datum: 0, jahre: { 2025: { themen: [{ thema: "Arbeitsmittel", summe: 89, absetzbar: 89, positionen: [post("Bürostuhl", "2025-05-02", 89, 89, null, 1)] }], absetzbar: 89 }, 2026: { themen: [hw, vs], absetzbar: 270 } },
+          vertraege: fixtures.contracts.filter((c) => !["loan", "leasing", "feed_in"].includes(c.sparte)).map((c, i) => ({ entry_id: c.entry_id, title: c.title, sparte: c.sparte, unterstuetzt: true, thema: i === 1 ? "Versicherungen" : null, prozent: i === 1 ? 20 : null })) };
+      }
       if (message.type === "config/label_registry/list") return [];
       if (message.type === "tariffy/history_calc") { // like the backend: typed values stay, empty ones are worked out
         const v = message.values;

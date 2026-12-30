@@ -164,3 +164,5 @@ Without the history Tariffy would assume about 299 € more paid than you really
 - [Panel-History](EN-Panel-History): earlier terms and entering old contracts by hand
 - [Archive-and-History](EN-Archive-and-History)
 - [Sensor-Reference](EN-Sensor-Reference)
+
+> **Tax:** A one-off item can optionally carry a topic, a deductible share and a receipt. It then appears in the [Tax](EN-Tax) tab.

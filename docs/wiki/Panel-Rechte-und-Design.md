@@ -23,6 +23,7 @@ Das Panel sehen **alle Benutzer** von Home Assistant, aber nicht alle dürfen al
 |---|---|---|
 | Tabs **Übersicht**, **Verträge**, **Kosten**, **Vorschau**, **Historie** ansehen | ja | ja |
 | Tab **Einstellungen** (Design, Farben und Symbole, Dashboard-Karte, Name in der Seitenleiste, Sicherung) | nicht sichtbar | ja ([Panel-Sicherung](Panel-Sicherung)) |
+| Tab **Steuer** (Themen, absetzbarer Anteil und Beleg sammeln) | nicht sichtbar | ja ([Steuer](Steuer)) |
 | Vertragsdetails (Klick auf eine Karte oder Zeile) mit den Werten des Vertrags | ja | ja |
 | Kundennummer, Zählernummer(n), Marktlokations-ID mit Kopieren-Symbol | nein | ja |
 | Symbole an Karte und Zeile (Stift, Kalender, Verlängern) und **„+ Neuer Vertrag“** | nein | ja |

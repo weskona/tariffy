@@ -30,7 +30,7 @@ def test_no_html_sinks(sink, path):
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
 def test_every_file_is_small_enough_to_ship(path):
-    assert len(path.read_bytes()) < (500_000 if path.name == "tariffy-glow.js" else 190_000)
+    assert len(path.read_bytes()) < (520_000 if path.name == "tariffy-glow.js" else 190_000)
 
 
 def test_the_wrapper_defines_the_element_the_backend_announces():
@@ -161,3 +161,24 @@ def test_metered_contracts_use_the_three_column_layout_with_a_list_of_earlier_te
     # Gesamt seit Beginn nur mit Historie/Einmalposten und vorhandenen Zahlen
     assert "(hist.length || (c.einmalposten || []).length) && isNum(c.kosten_gesamt)" in body
     assert "const earlier = terms ?" in body  # die Liste gibt es nur mit Einträgen
+
+
+def test_the_tax_tab_is_for_administrators_and_uses_the_new_commands():
+    """Reiter „Steuer“ (Issue 225): nur Admins sehen ihn, die Karte nutzt genau die beiden neuen Befehle des Panels."""
+    card = (FRONTEND / "tariffy-glow.js").read_text(encoding="utf-8")
+    panel_py = (FRONTEND.parent / "panel.py").read_text(encoding="utf-8")
+    assert '["history", "Historie"], ["tax", "Steuer"], ["settings", "Einstellungen"]' in card
+    assert '(k !== "settings" && k !== "tax") || this._isAdmin' in card  # kein Reiter für Nicht-Admins
+    assert '(this._tab === "settings" || this._tab === "tax") && !this._isAdmin ? "overview"' in card  # auch nicht über den Tab-Wert
+    for command in ("tariffy/steuer_uebersicht", "tariffy/steuer_vertrag_save"):
+        assert command in card and f'"{command}"' in panel_py
+    # die Felder des Einmalposten-Dialogs sind genau die, die das Backend speichert
+    from custom_components.tariffy.const import STEUER_POSTEN_FELDER
+
+    dialog = card.split("  _openOnce(c, index) {", 1)[1].split("\n  }\n", 1)[0]
+    for feld in STEUER_POSTEN_FELDER:
+        assert f'"{feld}"' in dialog
+    # Nutzereingaben (Thema, Beleg, Titel) kommen nur escaped ins HTML
+    view = card.split("  _taxView() {", 1)[1].split("\n  }\n", 1)[0]
+    for ausdruck in ("esc(g.thema)", "esc(p.titel)", "esc(p.beleg)", "esc(v.title)", "esc(v.thema)"):
+        assert ausdruck in view

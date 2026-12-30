@@ -32,7 +32,7 @@ Tariffy manages your energy and service contracts in Home Assistant: electricity
 | Consumption | [Measuring consumption](EN-Measuring-Consumption) · [PV self-sufficiency](EN-PV-Self-Sufficiency) |
 | Payments and costs | [Payments and costs](EN-Payments-and-Costs) · [Forecast](EN-Forecast) · [Payment history and one-off items](EN-Payment-History-and-One-off-Items) |
 | Contract end and switching | [Contract end and switching](EN-Contract-End-and-Switching) · [Next contract or renew](EN-Next-Contract-or-Renew) · [Archive and history](EN-Archive-and-History) |
-| Panel | [Overview](EN-Panel-Overview) · [Costs](EN-Panel-Costs) · [Contracts](EN-Panel-Contracts) · [History](EN-Panel-History) · [Backup](EN-Panel-Backup) · [Permissions and design](EN-Panel-Permissions-and-Design) |
+| Panel | [Overview](EN-Panel-Overview) · [Costs](EN-Panel-Costs) · [Contracts](EN-Panel-Contracts) · [History](EN-Panel-History) · [Tax](EN-Tax) · [Backup](EN-Panel-Backup) · [Permissions and design](EN-Panel-Permissions-and-Design) |
 | Reference | [Sensors](EN-Sensor-Reference) · [Dashboard examples](EN-Dashboard-Examples) · [Automations](EN-Automations) |
 | Operation | [Backup and migration](EN-Backup-and-Migration) · [FAQ](EN-FAQ) · [Troubleshooting](EN-Troubleshooting) |
 | Project | [Releases and beta](EN-Releases-and-Beta) · [Development](EN-Development) |

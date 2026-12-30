@@ -286,6 +286,15 @@ CONF_SALDO_UEBERNEHMEN = "saldo_uebernehmen"
 UEBERTRAG_KENNZEICHEN = "uebertrag"
 EINMALPOSTEN_MAX = 50
 
+# Steuer-Helfer (Issue 225): Tariffy rechnet keine Steuerregeln, es sammelt nur, was der Nutzer eintraegt.
+# Einmalposten koennen optional `thema`, `absetzbar` (+ `absetzbar_art` "betrag"/"prozent") und `beleg` tragen;
+# ein Vertrag kann mit `_steuer` = {"thema": ..., "prozent": ...} (Prozent der im Kalenderjahr gezahlten Betraege)
+# markiert werden. Interner Schluessel, kein Sensor, kein Attribut; beides geht nur an Administratoren.
+CONF_STEUER = "_steuer"
+STEUER_THEMA_MAX = 60
+STEUER_BELEG_MAX = 120
+STEUER_POSTEN_FELDER = ("thema", "absetzbar", "absetzbar_art", "beleg")
+
 # Abschlagsverlauf: hat der Versorger den Abschlag selbst geaendert, traegt man hier ein, was wann gezahlt
 # wurde. Liste von {"ab": Datum, "betrag": Monatsbetrag}; der Betrag gilt ab diesem Tag, bis der naechste
 # Eintrag beginnt; der letzte Eintrag ist der aktuelle Abschlag. Ohne Liste bleibt alles wie bisher.
