@@ -24,12 +24,13 @@ Diese Seite führt Dich von der Installation bis zum ersten Vertrag: Tariffy üb
 
 ## Installation über HACS
 
-1. Öffne in Home Assistant **HACS → Integrationen → ⋮ → Benutzerdefinierte Repositories**.
-2. Trage als URL `https://github.com/weskona/tariffy` ein und wähle die Kategorie **Integration**.
-3. Installiere **Tariffy** und starte Home Assistant neu.
-4. Gehe zu **Einstellungen → Geräte & Dienste** und füge **Tariffy** hinzu (siehe [Integration hinzufügen](#integration-hinzufügen)).
+1. Öffne in Home Assistant **HACS → Integrationen** und suche nach **Tariffy**.
+2. Wähle **Herunterladen** und starte Home Assistant neu.
+3. Gehe zu **Einstellungen → Geräte & Dienste** und füge **Tariffy** hinzu (siehe [Integration hinzufügen](#integration-hinzufügen)).
 
 HACS bietet Dir normalerweise nur stabile Versionen an. Updates meldet HACS wie bei jeder anderen Integration.
+
+Hast Du Tariffy früher als benutzerdefiniertes Repository (`https://github.com/weskona/tariffy`) eingebunden, musst Du nichts tun: Die Updates kommen weiter, und Du kannst den alten Eintrag entfernen.
 
 ## Beta-Versionen aktivieren
 
